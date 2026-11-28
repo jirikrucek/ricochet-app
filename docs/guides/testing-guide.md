@@ -21,6 +21,12 @@ Every E2E test fails on a console error, an uncaught error, or a report to Sentr
 - **"No Sentry client on … to flush"**: at teardown the fixture sends what Sentry still buffers, through the client the SDK keeps on `window.__SENTRY__`. If the app started fine, a `@sentry/react` upgrade moved that client; update `SentryCarrier` in `tests/e2e/fixtures.ts`, and the flush-time log case in `tests/e2e/internals/fixtures.spec.ts`, to the SDK's new layout.
 - **Anything else**: a real error in the app. Fix the app, not the test.
 
+## A test fails with "The page has accessibility violations"
+
+Every E2E test fails on an axe violation of WCAG 2.2 A or AA, scanned when the test ends (see `docs/standards/testing-standard.md`). Each line names the rule, the page, the element's selector, and what axe measured, for example `axe color-contrast on …/players: … .bg-primary: … contrast of 3.51 (foreground color: #ffffff, background color: #ff385c …)`. Look the rule up at `https://dequeuniversity.com/rules/axe/` and fix the element. For a contrast failure, use the colour token DESIGN.md gives that component: the default button once failed because it used `primary` where DESIGN.md specifies `primary-aa`.
+
+A failure that reads "The accessibility check could not run on …" is not a violation: axe couldn't scan the page, for example because it was replaced while the scan ran. Make the test wait for the navigation it starts before it ends.
+
 ## `npm run spec:coverage` fails
 
 The check (`checks/checkScenarioCoverage.ts`, also run by `npm run spec:validate`) reads the specs with the OpenSpec CLI and the tests with `playwright test --list`, and fails in one of these ways:

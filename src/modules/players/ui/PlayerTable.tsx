@@ -120,6 +120,7 @@ function NationalityFlag({ nationality }: { nationality: Nationality }) {
           <span
             role="img"
             aria-label={countryName}
+            // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- the tooltip trigger must take keyboard focus
             tabIndex={0}
             className="inline-flex rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
           />

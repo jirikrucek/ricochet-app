@@ -1,3 +1,4 @@
+import AxeBuilder from '@axe-core/playwright';
 import { expect, test as base, type Page } from '@playwright/test';
 
 import { sentryErrorReports } from '../support/sentryEnvelope';
@@ -25,6 +26,7 @@ type Internal = {
   allowedSentryReports: RegExp[];
   acceptSentryEnvelopes: void;
   failOnPageErrors: void;
+  failOnAccessibilityViolations: void;
 };
 
 // How Chromium words a Content Security Policy violation in the console.
@@ -100,6 +102,65 @@ async function flushSentry(
   }
 }
 
+// The axe rules for WCAG 2.2 levels A and AA. Axe's best-practice rules are
+// left out: they are advice, not conformance failures.
+const WCAG_TAGS = [
+  'wcag2a',
+  'wcag2aa',
+  'wcag21a',
+  'wcag21aa',
+  'wcag22a',
+  'wcag22aa',
+];
+
+// The axe violations on a page of the app, as failure lines: one per element
+// that breaks a rule. Throws when the scan can't run, so that failure doesn't
+// read as a violation.
+export async function accessibilityViolations(
+  page: Page,
+  appOrigin: string,
+): Promise<string[]> {
+  if (!isFromApp(page.url(), appOrigin)) {
+    return [];
+  }
+  try {
+    // A test can end on a click that is still navigating.
+    await page.waitForLoadState();
+    if (!isFromApp(page.url(), appOrigin)) {
+      return [];
+    }
+    // Mid-fade, a popup or backdrop is partly transparent, and axe measures
+    // the blended colours. Scan the state the page settles in. An infinite or
+    // paused animation never finishes, so it isn't waited for.
+    await page.evaluate(() =>
+      Promise.allSettled(
+        document
+          .getAnimations()
+          .filter(
+            ({ effect, playState }) =>
+              playState === 'running' &&
+              effect?.getTiming().iterations !== Infinity,
+          )
+          .map(({ finished }) => finished),
+      ),
+    );
+    const { violations } = await new AxeBuilder({ page })
+      .withTags(WCAG_TAGS)
+      .analyze();
+    return violations.flatMap(({ id, help, nodes }) =>
+      nodes.map(
+        ({ target, failureSummary }) =>
+          `axe ${id} on ${page.url()}: ${help}. ${target.join(' ')}: ${failureSummary}`,
+      ),
+    );
+  } catch (error) {
+    throw new Error(
+      `The accessibility check could not run on ${page.url()}: ${error instanceof Error ? error.message : String(error)}`,
+      { cause: error },
+    );
+  }
+}
+
 function isFromApp(url: string, appOrigin: string) {
   return URL.canParse(url) && new URL(url).origin === appOrigin;
 }
@@ -128,7 +189,7 @@ function unexpectedSentryReports(envelopes: string[], allowed: RegExp[]) {
 // Every E2E spec imports `test` from here (docs/standards/testing-standard.md).
 // A console error, an uncaught error or a report to Sentry fails the test,
 // and so does a Content Security Policy violation, which the browser logs as
-// a console error.
+// a console error, and an axe accessibility violation on a page of the app.
 export const test = base.extend<Fixtures & Internal>({
   // Playwright reads a fixture's dependencies from this object pattern, so it
   // must be there even when empty.
@@ -226,6 +287,29 @@ export const test = base.extend<Fixtures & Internal>({
         [...problems, ...unexpectedErrors, ...unexpectedReports],
         'The page logged or reported errors',
       ).toEqual([]);
+    },
+    { auto: true },
+  ],
+  // Depends on failOnPageErrors, so Playwright tears it down first: the scan
+  // runs while that fixture still records console errors. It checks each open
+  // page of the app in the state the test leaves it, an open sheet or
+  // popover included.
+  failOnAccessibilityViolations: [
+    async ({ context, baseURL, failOnPageErrors: _ }, provide) => {
+      if (!baseURL) {
+        throw new Error(
+          'The accessibility fixture needs baseURL in the config.',
+        );
+      }
+      const appOrigin = new URL(baseURL).origin;
+
+      await provide();
+
+      const violations: string[] = [];
+      for (const page of context.pages()) {
+        violations.push(...(await accessibilityViolations(page, appOrigin)));
+      }
+      expect(violations, 'The page has accessibility violations').toEqual([]);
     },
     { auto: true },
   ],
