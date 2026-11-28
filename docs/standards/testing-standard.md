@@ -45,6 +45,12 @@ Rules for what data each test level may use, how tests reach a database, and how
 - A test that causes an error on purpose, such as a request it makes fail, allows exactly that error with `allowConsoleErrors(pattern)` in its own body. The pattern names the status and the request path, so any other error still fails the test. A Content Security Policy violation fails the test even when a pattern matches it.
 - A test that causes a report to Sentry on purpose, such as the event for a query it makes fail, allows exactly that report with `allowSentryReports(pattern)` in its own body. The pattern is matched against the report as JSON (an event without its breadcrumbs, or one log entry) and names what failed, such as the query key: `/"queryKey":\["players_sorted"/`.
 
+## E2E accessibility
+
+- The fixture in `tests/e2e/fixtures.ts` also fails a test on any axe violation of WCAG 2.2 levels A and AA, on each open page of the app in the state the test ends in, an open sheet, popover or menu included. It waits for running animations to finish first, so a fade doesn't count as low contrast. No test needs to call it.
+- Fix the app, not the test: no pattern allows an axe violation. A rule axe gets wrong for this app is turned off in the fixture, with the reason next to it.
+- JSX is also checked statically: `npm run lint` runs the recommended rules of `eslint-plugin-jsx-a11y-x` on `src/**/*.tsx`. Turn a rule off only on its line, with `// eslint-disable-next-line <rule> -- <reason>`, when the rendered element is accessible and the rule can't tell: an element template whose props are merged in later, or a non-interactive element that takes focus on purpose, such as a tooltip trigger.
+
 ## E2E page loads
 
 - Page loads don't depend on the internet. The app bundles third-party assets (webfonts, CDN scripts) instead of loading them from another host, as it does with the Inter font and the flags ([ADR 0006](../adr/ADR0006-language-selector-uses-native-labels-and-flags.md)). Such a request holds up every `page.goto`, and a slow host fails the test.

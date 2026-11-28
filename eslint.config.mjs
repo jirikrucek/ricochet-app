@@ -4,6 +4,9 @@ import globals from 'globals';
 import boundaries from 'eslint-plugin-boundaries';
 import reactHooks from 'eslint-plugin-react-hooks';
 import reactRefresh from 'eslint-plugin-react-refresh';
+// The es-tooling fork, until the official eslint-plugin-jsx-a11y supports
+// ESLint 10 (#200).
+import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import tseslint from 'typescript-eslint';
 
 const parentImportsPattern = {
@@ -210,6 +213,12 @@ export default tseslint.config(
     },
   },
   {
+    // Accessibility rules for JSX. Rendered pages are also checked with axe
+    // in every E2E test (docs/standards/testing-standard.md).
+    files: ['src/**/*.tsx'],
+    ...jsxA11y.configs.recommended,
+  },
+  {
     // route files export `Route` next to a local page component by design
     files: ['src/routes/**/*.{ts,tsx}'],
     rules: { 'react-refresh/only-export-components': 'off' },
@@ -392,8 +401,8 @@ export default tseslint.config(
   },
   {
     // Specs take `test` from the shared fixture, which fails a test on a
-    // console error, an uncaught error or a CSP violation
-    // (docs/standards/testing-standard.md).
+    // console error, an uncaught error, a CSP violation or an accessibility
+    // violation (docs/standards/testing-standard.md).
     files: ['tests/e2e/**/*.spec.ts'],
     rules: {
       'no-restricted-imports': [

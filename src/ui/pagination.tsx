@@ -49,6 +49,7 @@ function PaginationLink({
   className,
   isActive,
   size = 'icon',
+  // eslint-disable-next-line jsx-a11y-x/anchor-has-content, jsx-a11y-x/anchor-is-valid -- a template only: href and children are merged in from props
   render = <a />,
   ...props
 }: PaginationLinkProps) {
