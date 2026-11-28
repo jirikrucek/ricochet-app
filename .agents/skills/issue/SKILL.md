@@ -7,10 +7,10 @@ Write the issue so a reader who knows only the repo can tell why it matters, wha
 
 ## Steps
 
-1. **Labels**: pick the type labels from the **Covers** column of [`docs/guides/triage-labels-guide.md`](../../../docs/guides/triage-labels-guide.md), plus `needs-triage`.
+1. **Labels**: pick the type labels from the **Covers** column of [`docs/guides/triage-labels-guide.md`](../../../docs/guides/triage-labels-guide.md), plus `needs-triage` on a new issue.
 2. **Title**: an imperative sentence naming the change, like a commit subject without its type prefix: `Fix white-on-primary contrast in the error fallback button`.
 3. **Body**: fill the template below, in its order. Keep **User story** only for an `enhancement`, and **Steps to reproduce** and **Expected and actual** only for a `bug`. Use the terms in [`glossary/`](../../../glossary/), and keep prose brief.
-4. **Publish**: create a new issue with the create command in [`docs/guides/issue-tracker-guide.md`](../../../docs/guides/issue-tracker-guide.md). Rewrite an existing one in place with `gh issue edit <number> --title "..." --body "..."`, adding any missing label with `--add-label`.
+4. **Publish**: create a new issue with the create command in [`docs/guides/issue-tracker-guide.md`](../../../docs/guides/issue-tracker-guide.md). Rewrite an existing one in place with `gh issue edit <number> --title "..." --body "..."`, adding any missing type label with `--add-label`.
 
 Done when the issue exists, or the existing one is updated, with its labels, every section its type needs is filled, and every acceptance criterion is checkable.
 
