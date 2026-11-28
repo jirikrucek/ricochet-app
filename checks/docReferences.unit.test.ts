@@ -192,6 +192,7 @@ describe('findOutsideReferences', () => {
           'See `../pr/SKILL.md`, `.agents/skills/pr/SKILL.md` and `.agents/skills/issue/../pr/SKILL.md`.',
           'Then run the Definition of Done in `AGENTS.md#definition-of-done`.',
           'The check is `checks/docReferences.ts:12`, in `checks/`.',
+          'Or reach it as `./../../../AGENTS.md`.',
         ].join('\n'),
       ),
     ).toEqual([
@@ -204,6 +205,7 @@ describe('findOutsideReferences', () => {
       '4: AGENTS.md#definition-of-done',
       '5: checks/docReferences.ts:12',
       '5: checks/',
+      '6: ./../../../AGENTS.md',
     ]);
   });
 
@@ -213,7 +215,7 @@ describe('findOutsideReferences', () => {
         [
           'See [mechanics](SKILL-MECHANICS.md), `references/x.md` and `.agents/skills/issue/agents/`.',
           'Keep `NOTES.md`, `agents/openai.yaml` and `references/shared.md`, files of its own.',
-          'Its [folder](.) is also `.claude/skills/issue/SKILL.md`, through the symlink.',
+          'Its [folder](.) is also `.claude/skills/issue/SKILL.md`, through the symlink, and `./NOTES.md`.',
           'Then run /pr, or read [the spec](https://example.com/x.md).',
           'Fill in `README.md` and `src`, which the repository root lacks or are no paths.',
           '```bash',

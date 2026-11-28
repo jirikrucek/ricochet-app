@@ -261,6 +261,23 @@ function rootTargets(text: string, file: string, repository: RepositoryFiles) {
   });
 }
 
+// Backticked paths that start with ./, resolved from the document's folder,
+// such as `./../../../AGENTS.md`. Only the outside check reads them: other
+// skills name `./` paths as examples of a command's arguments.
+function dotRelativeTargets(text: string, file: string) {
+  return backtickedTargets(text).flatMap(({ index, reference, target }) =>
+    target.startsWith('./')
+      ? [
+          {
+            index,
+            reference,
+            resolved: path.posix.join(path.posix.dirname(file), target),
+          },
+        ]
+      : [],
+  );
+}
+
 /**
  * The links and backticked paths in a skill's document that resolve outside
  * the skill's folder, `.agents/skills/<name>/`. A repo-local skill keeps
@@ -288,6 +305,7 @@ export function findOutsideReferences(
       ...linkTargets(text, file),
       ...pathTargets(text, file, 'all'),
       ...rootTargets(text, file, repository),
+      ...dotRelativeTargets(text, file),
     ]
       .filter(({ resolved }) => !isInside(resolved))
       .map((target) => [target.index, target]),
