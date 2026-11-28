@@ -4,7 +4,13 @@ Issues and PRDs for this repo live as GitHub issues. Use the `gh` CLI for all op
 
 ## Conventions
 
-- **Create an issue**: write the title, body and labels with the `/issue` skill, then `gh issue create --title "..." --body "..." --label needs-triage --label <type>`, with one `--label` per type label. Use a heredoc for multi-line bodies.
+- **Write an issue**: write the title and body with the `/issue` skill, using this repo's conventions:
+  - **Kind**: an `enhancement` is a feature, a `bug` is a bug, and an issue with any other type label is a chore.
+  - **Labels**: the type labels from the **Covers** column of the [Triage Labels Guide](triage-labels-guide.md), plus `needs-triage` on a new issue.
+  - **Terms**: the terms in [`glossary/`](../../glossary/); a user story's role comes from `glossary/business.md` (a visitor, a player).
+  - **Environments**: a bug's steps to reproduce name local, Preview or Production.
+- **Create an issue**: `gh issue create --title "..." --body "..." --label needs-triage --label <type>`, with one `--label` per type label. Use a heredoc for multi-line bodies.
+- **Rewrite an issue**: `gh issue edit <number> --title "..." --body "..."`, adding a missing type label with `--add-label`. The state label stays as it is.
 - **Read an issue**: `gh issue view <number> --json title,body,labels,comments`.
 - **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
 - **Comment on an issue**: `gh issue comment <number> --body "..."`. It prints the comment's URL; the number after `#issuecomment-` is the comment id.
