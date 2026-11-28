@@ -106,16 +106,21 @@ function lineOf(text: string, index: number) {
   return text.slice(0, index).split('\n').length;
 }
 
+// Inline links, `[text](path)`, and the definitions of reference-style
+// links, `[label]: path` at the start of a line.
 function linkTargets(text: string, file: string) {
-  return [...text.matchAll(/\]\(([^)\s]+)\)/g)].flatMap((match) => {
-    const target = match[1].split('#')[0];
+  return [
+    ...text.matchAll(/\]\(([^)\s]+)\)|^ {0,3}\[[^\]]+\]:[ \t]*(\S+)/gm),
+  ].flatMap((match) => {
+    const reference = match[1] ?? match[2];
+    const target = reference.split('#')[0];
     // URLs (https:, mailto:), anchors within the page and <placeholders>.
     if (!target || /^[a-z][a-z0-9+.-]*:/i.test(target)) return [];
     if (target.startsWith('<')) return [];
     const resolved = target.startsWith('/')
       ? target.slice(1)
       : path.posix.join(path.posix.dirname(file), decodeURI(target));
-    return [{ index: match.index, reference: match[1], resolved }];
+    return [{ index: match.index, reference, resolved }];
   });
 }
 

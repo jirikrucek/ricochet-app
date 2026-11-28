@@ -45,11 +45,16 @@ describe('findBrokenReferences', () => {
           '[ok](/AGENTS.md)',
           '[moved](../guides/e2e-tests.md)',
           '[gone](/docs/references/definition-of-done.md)',
+          'A [reference-style][ok] link and [another][moved].',
+          '[ok]: ../guides/testing-guide.md',
+          '  [moved]: ../guides/e2e-tests.md#seed',
+          '- [x] 7. **Verify**: not a definition',
         ].join('\n'),
       ),
     ).toEqual([
       '3: ../guides/e2e-tests.md',
       '4: /docs/references/definition-of-done.md',
+      '7: ../guides/e2e-tests.md#seed',
     ]);
   });
 
@@ -192,7 +197,8 @@ describe('findOutsideReferences', () => {
           'See `../pr/SKILL.md`, `.agents/skills/pr/SKILL.md` and `.agents/skills/issue/../pr/SKILL.md`.',
           'Then run the Definition of Done in `AGENTS.md#definition-of-done`.',
           'The check is `checks/docReferences.ts:12`, in `checks/`.',
-          'Or reach it as `./../../../AGENTS.md`.',
+          'Or reach it as `./../../../AGENTS.md`, or as [the rules][rules].',
+          '[rules]: ../../../AGENTS.md',
         ].join('\n'),
       ),
     ).toEqual([
@@ -206,6 +212,7 @@ describe('findOutsideReferences', () => {
       '5: checks/docReferences.ts:12',
       '5: checks/',
       '6: ./../../../AGENTS.md',
+      '7: ../../../AGENTS.md',
     ]);
   });
 
