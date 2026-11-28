@@ -252,17 +252,21 @@ export function repoLocalSkills(
 
 type RepositoryFiles = Pick<Repository, 'exists'>;
 
-// Backticked paths from the repository root that exist, such as `AGENTS.md`
-// or `checks/`, in any top-level folder: pathTargets counts only the folders
+// Backticked paths from the repository root that exist, such as `AGENTS.md`,
+// `/AGENTS.md` or `checks/`, in any top-level folder: pathTargets counts only the folders
 // a doc usually names. A relative path is pathTargets' job, and a word with
 // no / or extension, such as `src`, is no path. A file of the skill's own
 // with the same name, such as its `agents/openai.yaml`, is no root path.
 function rootTargets(text: string, file: string, repository: RepositoryFiles) {
   return backtickedTargets(text).flatMap(({ index, reference, target }) => {
-    if (isRelativePath(target) || !/\/|\.[a-z0-9]+$/i.test(target)) return [];
-    const own = path.posix.join(path.posix.dirname(file), target);
-    if (!repository.exists(target) || repository.exists(own)) return [];
-    return [{ index, reference, resolved: target }];
+    // A leading / names the root too: `/AGENTS.md`, as in a link.
+    const fromRoot = target.replace(/^\//, '');
+    if (isRelativePath(fromRoot) || !/\/|\.[a-z0-9]+$/i.test(fromRoot)) {
+      return [];
+    }
+    const own = path.posix.join(path.posix.dirname(file), fromRoot);
+    if (!repository.exists(fromRoot) || repository.exists(own)) return [];
+    return [{ index, reference, resolved: fromRoot }];
   });
 }
 

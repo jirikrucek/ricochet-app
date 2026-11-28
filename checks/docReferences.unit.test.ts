@@ -199,6 +199,7 @@ describe('findOutsideReferences', () => {
           'The check is `checks/docReferences.ts:12`, in `checks/`.',
           'Or reach it as `./../../../AGENTS.md`, or as [the rules][rules].',
           '[rules]: ../../../AGENTS.md',
+          'From the root: `/AGENTS.md` and `/docs/standards/`, but not `/pr` or `/tmp`.',
         ].join('\n'),
       ),
     ).toEqual([
@@ -213,6 +214,8 @@ describe('findOutsideReferences', () => {
       '5: checks/',
       '6: ./../../../AGENTS.md',
       '7: ../../../AGENTS.md',
+      '8: /AGENTS.md',
+      '8: /docs/standards/',
     ]);
   });
 
