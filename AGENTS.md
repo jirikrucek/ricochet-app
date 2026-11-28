@@ -47,6 +47,7 @@
 - **security**: when adding or editing a Supabase migration (tables, RLS policies), read `docs/standards/security-standard.md` first
 - **observability**: when adding a Supabase call, a new route, or a background/retry path, read `docs/standards/observability-standard.md` first
 - **list filters**: when adding or changing filters on a list, read `docs/standards/list-filters-standard.md` first
+- **harness**: when adding or editing a skill in `.agents/skills/`, read `docs/standards/harness-standard.md` first
 
 ## Workflows and Tasks
 

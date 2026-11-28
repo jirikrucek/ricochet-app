@@ -5,6 +5,10 @@ import path from 'node:path';
 import {
   applyExceptions,
   findBrokenReferences,
+  findOutsideReferences,
+  repoLocalSkills,
+  skillOf,
+  staleExemptions,
   type Exception,
   type ReferenceKinds,
 } from './docReferences.ts';
@@ -21,6 +25,10 @@ import { findRepoRoot } from './repoRoot.ts';
 // as /players; backticked paths in the docs that describe the repository as
 // it is now, and only file paths in skills, which name example folders, not
 // in ADRs, which name old paths on purpose.
+//
+// It also fails when a repo-local skill links or names a path outside its
+// own folder (docs/standards/harness-standard.md), unless the skill is
+// exempt below.
 
 const root = path.resolve(process.argv[2] ?? findRepoRoot(import.meta.dirname));
 
@@ -69,6 +77,21 @@ const EXCEPTIONS: Exception[] = [
     approvedBy: 'jirikrucek (2026-11-18)',
   },
 ];
+
+// Repo-local skills whose subject is this repository's own docs, so they
+// name them: the harness standard's exemption.
+const OUTSIDE_REFERENCES_EXEMPT: ReadonlyMap<string, string> = new Map([
+  [
+    'standards-and-adrs-audit',
+    'audits the code against docs/standards/ and the accepted ADRs, then runs the Definition of Done in AGENTS.md',
+  ],
+  ['validate-adrs', 'validates the ADRs in docs/adr/ against AGENTS.md'],
+  ['validate-guides', 'validates the guides in docs/guides/ against AGENTS.md'],
+  [
+    'validate-standards',
+    'validates the standards in docs/standards/ against AGENTS.md',
+  ],
+]);
 
 const git = (...args: string[]) =>
   execFileSync('git', ['-C', root, ...args], {
@@ -141,7 +164,7 @@ const checked = tracked.filter((file) =>
 // relative path in it resolves from there too, as GitHub Copilot's
 // .agents/skills/<name> does: check a skill's links and paths from both.
 function claudeCopyOf(file: string) {
-  const skill = file.match(/^\.agents\/skills\/([^/]+)\//)?.[1];
+  const skill = skillOf(file);
   return skill && trackedPaths.has(`.claude/skills/${skill}`)
     ? file.replace(/^\.agents\//, '.claude/')
     : undefined;
@@ -168,6 +191,48 @@ const found = checked.flatMap((file) => {
       : []),
   ];
 });
+
+// The names skills-lock.json lists: the vendored skills.
+function vendoredSkills() {
+  const lock: unknown = JSON.parse(
+    readFileSync(path.join(root, 'skills-lock.json'), 'utf8'),
+  );
+  const skills =
+    lock && typeof lock === 'object' && 'skills' in lock ? lock.skills : null;
+  if (!skills || typeof skills !== 'object') {
+    throw new Error('skills-lock.json has no "skills" object');
+  }
+  return new Set(Object.keys(skills));
+}
+
+const skillTexts = new Map(
+  [...repository.skills].map((name) => [
+    name,
+    readFileSync(path.join(root, `.agents/skills/${name}/SKILL.md`), 'utf8'),
+  ]),
+);
+const localSkills = repoLocalSkills(skillTexts, vendoredSkills());
+const outside = tracked
+  .filter((file) => {
+    const skill = skillOf(file);
+    return file.endsWith('.md') && skill && localSkills.has(skill);
+  })
+  .flatMap((file) =>
+    findOutsideReferences(
+      { file, text: readFileSync(path.join(root, file), 'utf8') },
+      repository,
+    ),
+  );
+const outsideViolations = outside.filter(({ file }) => {
+  const skill = skillOf(file);
+  return !(skill && OUTSIDE_REFERENCES_EXEMPT.has(skill));
+});
+const staleExempt = staleExemptions(
+  OUTSIDE_REFERENCES_EXEMPT.keys(),
+  localSkills,
+  outside,
+);
+
 const today = new Date().toISOString().slice(0, 10);
 const { broken, stale } = applyExceptions(found, EXCEPTIONS, today);
 
@@ -190,8 +255,38 @@ if (stale.length > 0) {
   }
 }
 
-if (broken.length > 0 || stale.length > 0) process.exit(1);
+if (outsideViolations.length > 0) {
+  if (broken.length > 0 || stale.length > 0) console.error('');
+  console.error(
+    `${outsideViolations.length} reference(s) in repo-local skills leave the skill's folder (docs/standards/harness-standard.md). Move the repository's part into a guide or AGENTS.md that points at the skill, or exempt the skill in OUTSIDE_REFERENCES_EXEMPT in checks/checkDocReferences.ts if its subject is the repository's own docs:`,
+  );
+  for (const { file, line, reference, reason } of outsideViolations) {
+    console.error(`  ${file}:${line}  ${reference}  (${reason})`);
+  }
+}
 
+if (staleExempt.length > 0) {
+  if (broken.length + stale.length + outsideViolations.length > 0) {
+    console.error('');
+  }
+  console.error(
+    `${staleExempt.length} exemption(s) in OUTSIDE_REFERENCES_EXEMPT in checks/checkDocReferences.ts no longer apply. Delete each:`,
+  );
+  for (const { skill, why } of staleExempt) {
+    console.error(`  ${skill}  (${why})`);
+  }
+}
+
+if (
+  broken.length + stale.length + outsideViolations.length + staleExempt.length >
+  0
+) {
+  process.exit(1);
+}
+
+const checkedSkills = [...localSkills].filter(
+  (skill) => !OUTSIDE_REFERENCES_EXEMPT.has(skill),
+);
 console.log(
-  `All references in ${checked.length} docs, skills and specs resolve (${EXCEPTIONS.length} allowed by an exception).`,
+  `All references in ${checked.length} docs, skills and specs resolve (${EXCEPTIONS.length} allowed by an exception), and ${checkedSkills.length} repo-local skills reference nothing outside their folder (${OUTSIDE_REFERENCES_EXEMPT.size} exempt).`,
 );
