@@ -1,0 +1,5 @@
+interface:
+  display_name: "Codebase Audit"
+  short_description: "Audit the whole codebase across categories, vet the findings, and turn the picked ones into issues."
+policy:
+  allow_implicit_invocation: false
