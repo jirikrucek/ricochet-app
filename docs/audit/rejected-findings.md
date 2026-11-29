@@ -1,6 +1,6 @@
 # Rejected Findings
 
-`/codebase-audit` remembers across runs what it vetted and rejected. Each run reads this file before it audits and leaves out every finding listed here. This file changes only through a merged pull request, so a reviewer has approved every entry. A run proposes its changes in its own PR, whose body carries the run's record.
+`/codebase-audit` remembers across runs what it vetted and rejected. Each run reads this file before it audits and leaves out every finding listed here. This file changes only through a merged pull request, so a reviewer has approved every entry. A run proposes its changes in its own PR, whose body carries the run's record. To reconsider a finding, for example a `not now` one whose priority has grown, delete its row in a PR: the next run reports it again.
 
 ## Entries
 
