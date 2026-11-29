@@ -29,6 +29,7 @@
 - **glossary** (`glossary/`): business and technical terms (created or updated using /glossary skill)
 - **specifications** (`openspec/`): required product behavior in `specs/` and proposed changes in `changes/` (created or updated using /openspec-* skills)
 - **ADRs** (`docs/adr/`): architecture and design decisions, indexed with their status in `docs/adr/README.md`
+- **audit** (`docs/audit/`): `/codebase-audit`'s memory across runs, the findings it rejected, in `docs/audit/rejected-findings.md`
 
 ### Guides
 
@@ -55,7 +56,7 @@ Skills marked _(human only)_ start only when a human types the slash command: an
 
 ### Change Workflow
 
-Every change to the repository follows this path: features, bug fixes and refactors, and also dependency updates, tooling config and docs-only edits. Those last three have no OpenSpec change, so they skip the steps marked _(OpenSpec)_. When the idea is still fuzzy, run `/openspec-explore` first, until you can name what changes.
+Every change to the repository follows this path: features, bug fixes and refactors, and also dependency updates, tooling config and docs-only edits. Those last three have no OpenSpec change, so they skip the steps marked _(OpenSpec)_. A `/codebase-audit` run's PR, which changes only `docs/audit/rejected-findings.md`, takes steps 2, 8, 9 and 11 alone: its body carries the run record in place of an issue, and the human's review approves its rejections. When the idea is still fuzzy, run `/openspec-explore` first, until you can name what changes.
 
 Each step ends on its **done when**; finish it before moving on. A human or an agent may do any step, as the human prefers, except those marked _(human only)_.
 
