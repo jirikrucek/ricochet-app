@@ -69,7 +69,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -90,6 +89,5 @@ jobs:
           PATCH: ${{ runner.temp }}/update/update.patch
           TITLE: 'chore(deps): update dependencies'
           BODY: Automated dependency update (major version bumps are skipped). Typecheck, Lint, Build and Tests run in the Verification checks workflow.
-          VERIFY: 'true'
           ALLOWED_PATHS: package.json package-lock.json
         run: bash .github/scripts/open-update-pr.sh

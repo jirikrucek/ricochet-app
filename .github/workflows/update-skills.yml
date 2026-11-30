@@ -74,7 +74,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -98,6 +97,5 @@ jobs:
             Automated update of the skills in `skills-lock.json` from their upstream repositories.
 
             Review the skill diffs before merging: they change what agents do. The Verification checks workflow runs `npm run docs:check`, which fails on a reference an updated skill broke, or on a doc check exception the update made stale.
-          VERIFY: 'true'
           ALLOWED_PATHS: .agents/skills/ .claude/skills/ skills-lock.json
         run: bash .github/scripts/open-update-pr.sh

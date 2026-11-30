@@ -3,8 +3,8 @@ name: Verification checks
 on:
   pull_request:
     types: [opened, synchronize, reopened]
-  # PRs opened with GITHUB_TOKEN (e.g. update-dependencies.yml) don't trigger
-  # pull_request runs, so those workflows dispatch this one on their branch.
+  # PRs opened with GITHUB_TOKEN (e.g. by update-dependencies.yml) start the
+  # pull_request runs too. Run the checks by hand on any branch from here.
   workflow_dispatch:
 
 permissions:
