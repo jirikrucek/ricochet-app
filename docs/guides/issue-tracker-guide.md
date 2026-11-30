@@ -51,7 +51,7 @@ Adding `ready-for-agent` to an issue without `needs-triage` runs `.github/workfl
 ### Set it up
 
 1. **Scheduled task** at claude.ai/code/routines: this repository; model Sonnet 5.5 with effort High; the Claude_Code_Remote connector, whose `subscribe_pr_activity` tool lets the session watch its PR; the "Auto-fix pull requests" behavior turned on, so the platform watches every PR a session opens; and the saved prompt "Read `.github/claude/implement-prompt.md` on `main` and follow it for the issue named in the `<routine-fire-payload>` block." Add an API trigger and generate its token.
-2. **Cloud environment** of the task: one of its own, named `ricochet-app`, with network access Limited, Allow package managers checked and these allowed domains, which serve the ghcr.io and public.ecr.aws image layers and the Playwright browser:
+2. **Cloud environment** of the task: one of its own, named `ricochet-app`, chosen in the scheduled task's settings, so a new or renamed environment has to be selected there too, with network access Limited, Allow package managers checked and these allowed domains, which serve the ghcr.io and public.ecr.aws image layers and the Playwright browser:
    ```
    pkg-containers.githubusercontent.com
    d2glxqk2uabbnd.cloudfront.net
