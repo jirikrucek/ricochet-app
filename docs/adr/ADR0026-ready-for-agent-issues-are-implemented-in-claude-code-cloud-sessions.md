@@ -1,6 +1,6 @@
 # ADR 0026: Ready-for-Agent Issues Are Implemented in Claude Code Cloud Sessions
 
-- Status: Accepted
+- Status: Superseded by ADR 0027
 - Created: 2026-11-30
 - Updated: 2026-11-30
 

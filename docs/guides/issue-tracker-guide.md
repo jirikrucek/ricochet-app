@@ -40,7 +40,7 @@ The session's GitHub proxy rejects GraphQL, so `gh issue` and `gh pr` fail with 
 
 ## Ready-for-agent issues
 
-Adding `ready-for-agent` to an issue without `needs-triage` runs `.github/workflows/claude-code-implement.yml`, which starts a Claude Code cloud session for it and comments the session's link on the issue ([ADR 0026](../adr/ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md)). The session follows `.github/claude/implement-prompt.md` up to an open PR and watches the PR until it is merged or closed.
+Adding `ready-for-agent` to an issue without `needs-triage` runs `.github/workflows/claude-code-implement.yml`, which starts a Claude Code cloud session for it and comments the session's link on the issue ([ADR 0027](../adr/ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-without-a-hash-check.md)). The session follows `.github/claude/implement-prompt.md` up to an open PR and watches the PR until it is merged or closed.
 
 - **Who can start one**: only an issue opened by the repository's owner or a collaborator starts a session, because its title and body become the agent's specification. To hand someone else's issue to the agent, open a new issue with the content you've checked, and close theirs as a duplicate. Sessions act as the owner, so their issues would pass too: they open issues with `needs-triage` and leave `ready-for-agent` to you.
 - **Cost**: every labelled issue starts its own session at once, on the maintainer's Claude plan, and the scheduled task takes at most 30 starts an hour. Label a batch one issue at a time.
