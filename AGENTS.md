@@ -87,15 +87,15 @@ Done when the Definition of Done's final report shows every line OK.
 
 ### Maintenance
 
-| Task                     | Skill                                                                      | Reach for it when                                                                                                                                                     |
-| ------------------------ | -------------------------------------------------------------------------- | --------------------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Check blast radius       | `/blast-radius` _(human only)_                                             | a diff you don't trust, such as a migration, an RLS policy or a shared `src/ui/` component: find what it breaks beyond the diff, proven by running code               |
-| Diagnose a bug           | `/diagnosing-bugs`                                                         | something is broken, failing, or got slower and the cause is unclear; the fix then enters the change workflow                                                         |
-| Optimize performance     | `/performance-optimization`                                                | a page or query misses a performance target (Core Web Vitals, a budget in the spec); measure first, and the fix enters the change workflow                            |
-| Improve architecture     | `/improve-codebase-architecture` _(human only)_                            | you want a visual report of which modules are worth deepening first                                                                                                   |
-| Codebase audit           | `/codebase-audit` _(human only)_                                           | you want to sweep the whole codebase for what is worth doing next, across every category at once, and turn the vetted findings you pick into issues                   |
-| Standards and ADRs audit | `/standards-and-adrs-audit` _(human only)_                                 | you want to audit the code against the standards and accepted ADRs, fix the approved violations, and commit                                                           |
-| Validate docs            | `/validate-adrs`, `/validate-guides`, `/validate-standards` _(human only)_ | you changed `docs/adr/`, `docs/guides/`, or `docs/standards/`, or want to check they still hold                                                                       |
+| Task                     | Skill                                                                      | Reach for it when                                                                                                                                       |
+| ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Check blast radius       | `/blast-radius` _(human only)_                                             | a diff you don't trust, such as a migration, an RLS policy or a shared `src/ui/` component: find what it breaks beyond the diff, proven by running code |
+| Diagnose a bug           | `/diagnosing-bugs`                                                         | something is broken, failing, or got slower and the cause is unclear; the fix then enters the change workflow                                           |
+| Optimize performance     | `/performance-optimization`                                                | a page or query misses a performance target (Core Web Vitals, a budget in the spec); measure first, and the fix enters the change workflow              |
+| Improve architecture     | `/improve-codebase-architecture` _(human only)_                            | you want a visual report of which modules are worth deepening first                                                                                     |
+| Codebase audit           | `/codebase-audit` _(human only)_                                           | you want to sweep the whole codebase for what is worth doing next, across every category at once, and turn the vetted findings you pick into issues     |
+| Standards and ADRs audit | `/standards-and-adrs-audit` _(human only)_                                 | you want to audit the code against the standards and accepted ADRs, fix the approved violations, and commit                                             |
+| Validate docs            | `/validate-adrs`, `/validate-guides`, `/validate-standards` _(human only)_ | you changed `docs/adr/`, `docs/guides/`, or `docs/standards/`, or want to check they still hold                                                         |
 
 ### Research
 
@@ -151,6 +151,7 @@ This project's Definition of Done is the Change Workflow above and the phases be
 
 #### Phase 3: Automated Verification
 
+- Run `npm run build` (must pass clean). It runs first because it generates the gitignored `src/routeTree.gen.ts` that typecheck needs.
 - Run `npm run typecheck` (must pass 0 errors).
 - Run `npm run lint` (must pass 0 errors).
 - Run `npm run lint:workflows` (must pass 0 findings; needs Docker).
@@ -158,7 +159,6 @@ This project's Definition of Done is the Change Workflow above and the phases be
 - Run `npm run design:lint` (must pass 0 errors).
 - Run `npm run docs:check` (must pass 0 errors).
 - Run `npm run conventions:check` (must pass 0 errors).
-- Run `npm run build` (must pass clean).
 - Run `npm run test:all` (must pass 100%).
 - _Self-correction:_ On error, parse stderr, fix code, and retry until clean.
 
@@ -168,6 +168,7 @@ Output concise status:
 
 - Standards: [OK / NOK]
 - ADRs: [OK / NOK]
+- Build: [OK / NOK]
 - Typecheck: [OK / NOK]
 - Lint: [OK / NOK]
 - Workflow Lint: [OK / NOK]
@@ -175,5 +176,4 @@ Output concise status:
 - Design Lint: [OK / NOK]
 - Docs Check: [OK / NOK]
 - Conventions Check: [OK / NOK]
-- Build: [OK / NOK]
 - Tests: [OK / NOK]

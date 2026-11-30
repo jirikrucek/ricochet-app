@@ -29,3 +29,4 @@ Every architectural decision record, with its current status. Only `Accepted` AD
 | 0023 | [Adopt Single-Package Layout](ADR0023-adopt-single-package-layout.md) | Accepted |
 | 0024 | [Folder Boundaries Are Enforced by ESLint](ADR0024-folder-boundaries-are-enforced-by-eslint.md) | Accepted |
 | 0025 | [Type-Check App and Node Code with Separate Configs](ADR0025-type-check-app-and-node-code-with-separate-configs.md) | Accepted |
+| 0026 | [Ready-for-Agent Issues Are Implemented in Claude Code Cloud Sessions](ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md) | Accepted |
