@@ -7,7 +7,6 @@
 #
 # Environment:
 #   GH_TOKEN     token with contents and pull-requests write
-#                (and actions write when VERIFY is true)
 #   BASE_BRANCH  branch the pull request targets
 #   BRANCH       branch to create, chore/update-<what>-<date or version>
 #   PATCH        the update job's patch (git diff --cached --binary)
@@ -16,8 +15,6 @@
 #                may change; any other path fails the run
 #   TITLE        commit message and pull request title
 #   BODY         pull request body
-#   VERIFY       true to start the Verification checks on the branch, as
-#                pushes made with GITHUB_TOKEN don't start them
 
 set -euo pipefail
 
@@ -76,7 +73,3 @@ git commit -m "$TITLE"
 # Without --force: if the branch appeared since the check, fail.
 git "${git_auth[@]}" push origin "$BRANCH"
 gh pr create --base "$BASE_BRANCH" --head "$BRANCH" --title "$TITLE" --body "$BODY"
-
-if [ "${VERIFY:-}" = true ]; then
-  gh workflow run verification-checks.yml --ref "$BRANCH"
-fi

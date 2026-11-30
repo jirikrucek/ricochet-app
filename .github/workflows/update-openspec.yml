@@ -99,7 +99,6 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 10
     permissions:
-      actions: write
       contents: write
       pull-requests: write
     steps:
@@ -137,6 +136,5 @@ jobs:
             - Refreshes OpenSpec skills via `npx openspec update`
 
             Review the skill diffs and run the Definition of Done checks before merging.
-          VERIFY: 'true'
           ALLOWED_PATHS: .agents/skills/ .claude/skills/ package.json package-lock.json
         run: bash .github/scripts/open-update-pr.sh
