@@ -46,15 +46,15 @@ Adding `ready-for-agent` to an issue without `needs-triage` runs `.github/workfl
 - **Cost**: every labelled issue starts its own session at once, on the maintainer's Claude plan, and the scheduled task takes at most 30 starts an hour. Label a batch one issue at a time.
 - **Continue or retry**: remove and add `ready-for-agent` again. A new session continues from the issue's workflow checklist.
 - **Spot a stuck session**: the trigger's comment says when a start couldn't be confirmed. A session that stopped later leaves the issue or its PR with no new checklist tick, commit or reply; open the session from the trigger's comment to see why, and continue or retry.
-- **Turn it off**: `gh variable delete CLAUDE_IMPLEMENT_ROUTINE_ID`, after which the workflow skips with a warning, or `gh workflow disable claude-code-implement.yml`. Stop a running session from its page on claude.ai, and pause the scheduled task or delete its API token at claude.ai/code/routines.
+- **Turn it off**: `gh variable delete CLAUDE_IMPLEMENT_ROUTINE_ID --env claude-code-implement`, after which the workflow skips with a warning, or `gh workflow disable claude-code-implement.yml`. Stop a running session from its page on claude.ai, and pause the scheduled task or delete its API token at claude.ai/code/routines.
 
 ### Set it up
 
-1. **Scheduled task** at claude.ai/code/routines: this repository; model Sonnet 5.5 with effort High; the Claude_Code_Remote connector, whose `subscribe_pr_activity` tool lets the session watch its PR; and the saved prompt "Read `.github/claude/implement-prompt.md` on `main` and follow it for the issue named in the `<routine-fire-payload>` block." Add an API trigger and generate its token.
-2. **Cloud environment** of the task: network access Limited, with Allow package managers checked and these allowed domains, which serve the ghcr.io and public.ecr.aws image layers and the Playwright browser:
+1. **Scheduled task** at claude.ai/code/routines: this repository; model Sonnet 5.5 with effort High; the Claude_Code_Remote connector, whose `subscribe_pr_activity` tool lets the session watch its PR; the "Auto-fix pull requests" behavior turned on, so the platform watches every PR a session opens; and the saved prompt "Read `.github/claude/implement-prompt.md` on `main` and follow it for the issue named in the `<routine-fire-payload>` block." Add an API trigger and generate its token.
+2. **Cloud environment** of the task: one of its own, named `ricochet-app`, with network access Limited, Allow package managers checked and these allowed domains, which serve the ghcr.io and public.ecr.aws image layers and the Playwright browser:
    ```
    pkg-containers.githubusercontent.com
    d2glxqk2uabbnd.cloudfront.net
    cdn.playwright.dev
    ```
-3. **Repository**: the `claude-code-implement` environment, with `main` as its only deployment branch; the task's token as its `CLAUDE_IMPLEMENT_ROUTINE_TOKEN` secret; and the task's `trig_` ID as the `CLAUDE_IMPLEMENT_ROUTINE_ID` repository variable.
+3. **Repository**: the `claude-code-implement` environment, with `main` as its only deployment branch; the task's token as its `CLAUDE_IMPLEMENT_ROUTINE_TOKEN` secret; and the task's `trig_` ID as the `CLAUDE_IMPLEMENT_ROUTINE_ID` variable of that environment, next to the token.
