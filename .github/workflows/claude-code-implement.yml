@@ -121,9 +121,11 @@ jobs:
           # Any claude.ai URL of URL-safe characters: none of them can break
           # out of the Markdown link the comment puts it in. Control
           # characters are removed first, so that the warning below stays one
-          # line and can't start a workflow command.
+          # line and can't start a workflow command, and so is any query or
+          # fragment, so that nothing like a token reaches a public comment.
           session_url=$(jq -r '.claude_code_session_url // empty' "$RUNNER_TEMP/fire-response.json" | tr -d '[:cntrl:]')
-          url_pattern='^https://claude\.ai/[A-Za-z0-9._~/?#=&%+-]+$'
+          session_url=${session_url%%[?#]*}
+          url_pattern='^https://claude\.ai/[A-Za-z0-9._~/%+-]+$'
           if [[ "$session_url" =~ $url_pattern ]]; then
             echo "::notice::Started $session_url for #$ISSUE."
             echo "Started [a cloud session]($session_url) for #$ISSUE." >> "$GITHUB_STEP_SUMMARY"
@@ -131,8 +133,9 @@ jobs:
           else
             if [ -n "$session_url" ]; then
               echo "::warning::The fire endpoint answered with an unexpected session URL: $(cut -c 1-200 <<< "$session_url")"
+              update_comment "A Claude Code cloud session most likely started, but the link the endpoint returned doesn't look like one; it is in the workflow run's log. Check the scheduled task's runs on claude.ai before adding \`ready-for-agent\` again."
             else
               echo "::warning::The fire endpoint answered without a session URL (keys: $(jq -c 'keys' "$RUNNER_TEMP/fire-response.json" 2>/dev/null))."
+              update_comment "The request to start a Claude Code cloud session got no session link back. $retry_hint"
             fi
-            update_comment "The request to start a Claude Code cloud session got no usable session link back. $retry_hint"
           fi
