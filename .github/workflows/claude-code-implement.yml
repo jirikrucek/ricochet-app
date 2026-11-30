@@ -17,7 +17,7 @@ jobs:
     # The labels are the event's own snapshot, taken after that change.
     # The repository is public: only an issue that its owner or a collaborator
     # opened becomes an agent's specification. Others are restated in a new
-    # issue. The session checks the author's permission again.
+    # issue. The session checks the author association again.
     if: >-
       github.event.issue.state == 'open'
       && contains(fromJSON('["OWNER", "COLLABORATOR"]'), github.event.issue.author_association)
@@ -57,7 +57,7 @@ jobs:
           ROUTINE_TOKEN: ${{ secrets.CLAUDE_IMPLEMENT_ROUTINE_TOKEN }}
         run: |
           if [ -z "$ROUTINE_ID" ]; then
-            echo "::warning::The CLAUDE_IMPLEMENT_ROUTINE_ID repository variable is not set, so no session starts (see docs/guides/issue-tracker-guide.md)."
+            echo "::warning::The CLAUDE_IMPLEMENT_ROUTINE_ID variable of the claude-code-implement environment is not set, so no session starts (see docs/guides/issue-tracker-guide.md)."
             exit 0
           fi
           [[ "$ROUTINE_ID" =~ ^trig_[A-Za-z0-9]+$ ]] || { echo "::error::CLAUDE_IMPLEMENT_ROUTINE_ID must be the scheduled task's trig_ ID"; exit 1; }
@@ -118,11 +118,24 @@ jobs:
             exit 1
           fi
 
-          session_url=$(jq -r '.claude_code_session_url // empty' "$RUNNER_TEMP/fire-response.json")
-          if [[ "$session_url" =~ ^https://claude\.ai/code/session_[A-Za-z0-9]+$ ]]; then
+          # Control characters go first, so the warning below stays one line
+          # and can't start a workflow command. The query and fragment go
+          # next, so nothing like a token reaches a public comment. Only
+          # URL-safe characters are left, so the URL can't break out of the
+          # Markdown link the comment puts it in. A body that isn't JSON
+          # counts as no URL.
+          session_url=$( { jq -r '.claude_code_session_url // empty' "$RUNNER_TEMP/fire-response.json" 2>/dev/null || true; } | tr -d '[:cntrl:]')
+          session_url=${session_url%%[?#]*}
+          url_pattern='^https://claude\.ai/[A-Za-z0-9._~/%+-]+$'
+          if [[ "$session_url" =~ $url_pattern ]]; then
             echo "::notice::Started $session_url for #$ISSUE."
             echo "Started [a cloud session]($session_url) for #$ISSUE." >> "$GITHUB_STEP_SUMMARY"
             update_comment "Started a [Claude Code cloud session]($session_url) for this issue. It posts the workflow checklist, opens the pull request and watches it until it is merged or closed."
+          elif [ -n "$session_url" ]; then
+            # The log is public: show the URL's shape, with long runs of
+            # letters and digits, such as IDs, masked.
+            echo "::warning::The fire endpoint answered with an unexpected session URL: $(sed -E 's/[A-Za-z0-9]{8,}/…/g' <<< "${session_url:0:200}")"
+            update_comment "A Claude Code cloud session most likely started, but the link the endpoint returned doesn't look like one; its shape is in the workflow run's log. Check the scheduled task's runs on claude.ai before adding \`ready-for-agent\` again."
           else
             echo "::warning::The fire endpoint answered without a session URL (keys: $(jq -c 'keys' "$RUNNER_TEMP/fire-response.json" 2>/dev/null))."
             update_comment "The request to start a Claude Code cloud session got no session link back. $retry_hint"
