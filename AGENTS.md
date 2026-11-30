@@ -56,7 +56,7 @@ Skills marked _(human only)_ start only when a human types the slash command: an
 
 ### Change Workflow
 
-Every change to the repository follows this path: features, bug fixes and refactors, and also dependency updates, tooling config and docs-only edits. Those last three have no OpenSpec change, so they skip the steps marked _(OpenSpec)_. A `/codebase-audit` run's PR, which changes only `docs/audit/rejected-findings.md`, takes steps 2, 8, 9 and 11 alone, with no issue or workflow checklist: its body carries the run record, its PR checks (which run every Phase 3 command of the Definition of Done) stand in for the Definition of Done, and the human's review approves its rejections. When the idea is still fuzzy, run `/openspec-explore` first, until you can name what changes.
+Every change to the repository follows this path: features, bug fixes and refactors, and also dependency updates, tooling config and docs-only edits. Those last three have no OpenSpec change, so they skip the steps marked _(OpenSpec)_. A `/codebase-audit` run's PR, which changes only `docs/audit/rejected-findings.md`, takes steps 2, 8, 9 and 11 alone, with no issue, so no workflow checklist or acceptance criteria to tick: its body carries the run record, its PR checks (which run every Phase 3 command of the Definition of Done) stand in for the Definition of Done, and the human's review approves its rejections. When the idea is still fuzzy, run `/openspec-explore` first, until you can name what changes.
 
 Each step ends on its **done when**; finish it before moving on. A human or an agent may do any step, as the human prefers, except those marked _(human only)_.
 
