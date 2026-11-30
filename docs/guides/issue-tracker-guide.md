@@ -17,7 +17,7 @@ Issues and PRDs for this repo live as GitHub issues. Use the `gh` CLI for all op
 - **Tick the workflow checklist**: rewrite its comment by id, `gh api -X PATCH repos/{owner}/{repo}/issues/comments/<id> -F body=@<file>`, with the whole updated checklist in `<file>`. Find the id with `gh api repos/{owner}/{repo}/issues/<number>/comments --jq '.[] | select(.body | startswith("## Workflow checklist")) | .id'`. Editing by id keeps later comments untouched, unlike `--edit-last`.
 - **Tick an acceptance criterion**: save the body with `gh issue view <number> --json body --jq .body > <file>`, change the criterion's `- [ ]` to `- [x]` in `<file>`, then `gh issue edit <number> --body-file <file>`.
 - **Reply to a review comment**: `gh api repos/{owner}/{repo}/pulls/<number>/comments/<comment id>/replies -F body=@<file>`
-- **Answer a conversation comment or a review body**: read a comment's link and text with `gh api repos/{owner}/{repo}/issues/comments/<comment id> --jq '.html_url, .body'`, or a PR's reviews with `gh api --paginate repos/{owner}/{repo}/pulls/<number>/reviews --jq '.[] | {id, html_url, body}'`, then post the answer from a file with `gh pr comment <number> --body-file <file>` on a PR, or `gh issue comment <number> --body-file <file>` on an issue.
+- **Answer a conversation comment or a review body**: read a comment's link and text with `gh api repos/{owner}/{repo}/issues/comments/<comment id> --jq '.html_url, .body'`, or a PR's reviews with `gh api --paginate repos/{owner}/{repo}/pulls/<number>/reviews --jq '.[] | {id, user: .user.login, author_association, html_url, body}'`, then post the answer from a file with `gh pr comment <number> --body-file <file>` on a PR, or `gh issue comment <number> --body-file <file>` on an issue.
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --reason "completed|not planned|duplicate" --comment "..."`, with one of the three reasons.
 
@@ -55,7 +55,7 @@ The session's GitHub proxy rejects GraphQL, so `gh issue` and `gh pr` fail with 
 - **Open a PR**: `gh api R/pulls -f title="..." -f head=<branch> -f base=main -F body=@<file> --jq .html_url`
 - **Read a PR and its comments**: `gh api R/pulls/<number>`, its conversation with `gh api --paginate R/issues/<number>/comments`, and its review comments with `gh api --paginate R/pulls/<number>/comments`
 - **Reply to a review comment**: `gh api R/pulls/<number>/comments/<comment id>/replies -F body=@<file>`
-- **Answer a conversation comment or a review body**: read a comment's link and text with `gh api R/issues/comments/<comment id> --jq '.html_url, .body'`, or a PR's reviews with `gh api --paginate R/pulls/<number>/reviews --jq '.[] | {id, html_url, body}'`, then post the answer with `gh api R/issues/<number>/comments -F body=@<file> --jq .html_url`
+- **Answer a conversation comment or a review body**: read a comment's link and text with `gh api R/issues/comments/<comment id> --jq '.html_url, .body'`, or a PR's reviews with `gh api --paginate R/pulls/<number>/reviews --jq '.[] | {id, user: .user.login, author_association, html_url, body}'`, then post the answer with `gh api R/issues/<number>/comments -F body=@<file> --jq .html_url`
 - **Read a PR's checks**: `gh api "R/commits/$(gh api R/pulls/<number> --jq .head.sha)/check-runs" --jq '.check_runs[] | {name, status, conclusion, html_url}'`
 
 ## Ready-for-agent issues
