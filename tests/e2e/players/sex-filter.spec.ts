@@ -17,6 +17,7 @@ import {
   appliedFilters,
   clearAllFilters,
   filtersButton,
+  noMatchMessage,
   removeFilter,
 } from './overview';
 
@@ -78,9 +79,7 @@ test.describe('Player overview shows loading, error, and empty states', () => {
     await chooseFilter(page, 'Nationality', 'United Kingdom');
     await chooseFilter(page, 'Sex', 'Female');
 
-    await expect(
-      page.getByText('No players match the selected filters'),
-    ).toBeVisible();
+    await expect(noMatchMessage(page)).toBeVisible();
     await expect(removeFilter(page, 'United Kingdom')).toBeVisible();
     await expect(removeFilter(page, 'Female')).toBeVisible();
     await expect(clearAllFilters(page)).toBeVisible();
