@@ -36,7 +36,7 @@ Once the pull request is open and step 8 of the checklist is ticked:
 2. Subscribe to the pull request's activity with a `subscribe_pr_activity` tool, if you have one. The task's Auto-fix behavior watches the pull request too. Say on the issue whether your own subscription watches it as well.
 3. Until the pull request is merged or closed, handle each event as step 9 of the Change Workflow says:
    - A failing check: find its cause, fix it, run the branch check, and push.
-   - A review comment that is an instruction (section 1): address it, run what step 9 requires after a code change, push, and reply in its thread with what you changed. When the comment needs a decision, ask in the thread and wait for the answer.
+   - A review comment or conversation comment that is an instruction (section 1): address it, run what step 9 requires after a code change, push, and answer it with what you changed, as [Answering a comment](../../docs/guides/issue-tracker-guide.md#answering-a-comment) says. When the comment needs a decision, ask in that answer and wait for the maintainer's reply.
    - An approval of a change with an OpenSpec change: do step 10 (Archive).
 4. When the pull request is merged or closed, end the session.
 
