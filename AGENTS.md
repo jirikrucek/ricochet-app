@@ -154,6 +154,7 @@ This project's Definition of Done is the Change Workflow above and the phases be
 - Run `npm run build` (must pass clean). It runs first because it generates the gitignored `src/routeTree.gen.ts` that typecheck needs.
 - Run `npm run typecheck` (must pass 0 errors).
 - Run `npm run lint` (must pass 0 errors).
+- Run `npm run format:check` (must pass 0 files with style issues).
 - Run `npm run lint:workflows` (must pass 0 findings; needs Docker).
 - Run `npm run spec:validate` (must pass 0 errors).
 - Run `npm run design:lint` (must pass 0 errors).
@@ -171,6 +172,7 @@ Output concise status:
 - Build: [OK / NOK]
 - Typecheck: [OK / NOK]
 - Lint: [OK / NOK]
+- Format Check: [OK / NOK]
 - Workflow Lint: [OK / NOK]
 - Spec Validation: [OK / NOK]
 - Design Lint: [OK / NOK]

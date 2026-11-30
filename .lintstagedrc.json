@@ -4,6 +4,7 @@
   ".prettierrc.json": ["prettier --write"],
   ".lintstagedrc.json": ["prettier --write"],
   "tsconfig*.json": ["prettier --write"],
+  "*.md": ["prettier --write"],
   "src/**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,json,css,html}": [
     "prettier --write",
     "eslint --fix"
