@@ -3,6 +3,7 @@ import { expect, test } from '../fixtures';
 import {
   DESKTOP,
   PHONE,
+  noMatchMessage,
   openFiltersPanel,
   openOverview,
   playersTable,
@@ -216,7 +217,7 @@ test.describe('Player overview is translated into every supported UI language', 
       await expect(
         page.getByRole('link', { name: expected.clearAll, exact: true }),
       ).toBeVisible();
-      await expect(page.getByText(expected.noMatch)).toBeVisible();
+      await expect(noMatchMessage(page, expected.noMatch)).toBeVisible();
     });
 
     test(`Filters panel text follows the UI language: ${expected.language}, the sheet`, async ({
