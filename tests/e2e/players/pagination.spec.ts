@@ -21,6 +21,7 @@ import {
   clearAllFilters,
   removeFilter,
   chooseFilters,
+  noMatchMessage,
 } from './overview';
 
 test.use({ viewport: DESKTOP });
@@ -185,9 +186,7 @@ test.describe('Pagination hides what does not apply', () => {
     await chooseFilter(page, 'Nationality', 'United Kingdom');
     await chooseFilter(page, 'Sex', 'Female');
 
-    await expect(
-      page.getByText('No players match the selected filters'),
-    ).toBeVisible();
+    await expect(noMatchMessage(page)).toBeVisible();
     await expect(summary(page)).toHaveCount(0);
     await expect(pagination(page)).toHaveCount(0);
   });

@@ -297,6 +297,16 @@ export function summary(page: Page) {
     .filter({ hasText: /^Showing \d+–\d+ of \d+$/ });
 }
 
+// The visible no-match message (the live region repeats it after a filter
+// change, so `getByText` can match two elements). `text` is the message in
+// another UI language.
+export function noMatchMessage(
+  page: Page,
+  text = 'No players match the selected filters',
+) {
+  return page.getByRole('paragraph').filter({ hasText: text });
+}
+
 // The two backend calls behind the overview, for the states the seed can't
 // produce (docs/standards/testing-standard.md).
 export const PLAYERS_API = '**/rest/v1/rpc/players_sorted*';
