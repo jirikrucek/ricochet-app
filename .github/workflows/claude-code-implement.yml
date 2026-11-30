@@ -1,7 +1,7 @@
 name: Claude Code implement
 
 # Starts a Claude Code cloud session for an issue that is ready for an agent:
-# labelled ready-for-agent and not needs-triage (ADR 0026). The session
+# labelled ready-for-agent and not needs-triage (ADR 0027). The session
 # follows .github/claude/implement-prompt.md. This job only asks the scheduled
 # task's API trigger to start it: it checks out nothing and runs no
 # third-party code, so its write token can't reach any.
@@ -47,10 +47,6 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
-          # The title and body as they were when this label event happened:
-          # the session refuses to start if they have changed since.
-          ISSUE_TITLE: ${{ github.event.issue.title }}
-          ISSUE_BODY: ${{ github.event.issue.body }}
           LABEL_ADDED_AT: ${{ github.event.action == 'labeled' && github.event.issue.updated_at || '' }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ROUTINE_ID: ${{ vars.CLAUDE_IMPLEMENT_ROUTINE_ID }}
@@ -87,11 +83,10 @@ jobs:
 
           # The comment comes before the request, so that a request that
           # times out after the session started still blocks a second one.
-          # Its first two lines are what the session reads; the last one
-          # tells the maintainer what happened.
-          issue_sha256=$(printf '%s\n%s' "$ISSUE_TITLE" "$ISSUE_BODY" | sha256sum | cut -d ' ' -f 1)
+          # Its marker line is what later runs look for; the rest tells the
+          # maintainer what happened.
           write_comment_body() {
-            printf '<!-- claude-code-implement -->\nissue-sha256: %s\n\n%s ([workflow run](%s))\n' "$issue_sha256" "$1" "$RUN_URL" > "$RUNNER_TEMP/comment.md"
+            printf '<!-- claude-code-implement -->\n%s ([workflow run](%s))\n' "$1" "$RUN_URL" > "$RUNNER_TEMP/comment.md"
           }
           write_comment_body "Starting a Claude Code cloud session for this issue."
           comment_id=$(gh api "repos/$REPO/issues/$ISSUE/comments" -F "body=@$RUNNER_TEMP/comment.md" --jq .id)
