@@ -46,7 +46,7 @@ Adding `ready-for-agent` to an issue without `needs-triage` runs `.github/workfl
 - **Cost**: every labelled issue starts its own session at once, on the maintainer's Claude plan, and the scheduled task takes at most 30 starts an hour. Label a batch one issue at a time.
 - **Continue or retry**: remove and add `ready-for-agent` again. A new session continues from the issue's workflow checklist.
 - **Edit before labelling**: a session works from the issue as it reads it at start, so an edit made later doesn't reach it. To change a running issue, edit it, then remove and add `ready-for-agent` again.
-- **Spot a stuck session**: the trigger's comment says when a start couldn't be confirmed. A session that stopped later leaves the issue or its PR with no new checklist tick, commit or reply; open the session from the trigger's comment to see why, and continue or retry.
+- **Spot a stuck session**: the trigger's comment says when a start couldn't be confirmed. A session that stopped later leaves the issue or its PR with no new checklist tick, commit or reply. Every session keeps the scheduled task's name, because sessions have no tool to rename themselves, so the list at claude.ai/code shows identical names. The link in the trigger's comment on the issue (a `cse_` session ID) is how to find the session for that issue: open it to see why the session stopped, and continue or retry.
 - **Turn it off**: `gh variable delete CLAUDE_IMPLEMENT_ROUTINE_ID --env claude-code-implement`, after which the workflow skips with a warning, or `gh workflow disable claude-code-implement.yml`. Stop a running session from its page on claude.ai, and pause the scheduled task or delete its API token at claude.ai/code/routines.
 
 ### Set it up
