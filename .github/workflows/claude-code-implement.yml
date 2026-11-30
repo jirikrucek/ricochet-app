@@ -15,8 +15,12 @@ jobs:
   start:
     # Only a change to one of the two state labels can make an issue ready.
     # The labels are the event's own snapshot, taken after that change.
+    # The repository is public: only an issue that its owner or a collaborator
+    # opened becomes an agent's specification. Others are restated in a new
+    # issue. The session checks the author's permission again.
     if: >-
       github.event.issue.state == 'open'
+      && contains(fromJSON('["OWNER", "COLLABORATOR"]'), github.event.issue.author_association)
       && (github.event.label.name == 'ready-for-agent' || github.event.label.name == 'needs-triage')
       && contains(github.event.issue.labels.*.name, 'ready-for-agent')
       && !contains(github.event.issue.labels.*.name, 'needs-triage')
