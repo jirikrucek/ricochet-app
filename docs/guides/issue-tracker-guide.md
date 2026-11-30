@@ -15,6 +15,7 @@ Issues and PRDs for this repo live as GitHub issues. Use the `gh` CLI for all op
 - **List issues**: `gh issue list --state open --json number,title,body,labels,comments --jq '[.[] | {number, title, body, labels: [.labels[].name], comments: [.comments[].body]}]'` with appropriate `--label` and `--state` filters.
 - **Comment on an issue**: `gh issue comment <number> --body "..."`. It prints the comment's URL; the number after `#issuecomment-` is the comment id.
 - **Tick the workflow checklist**: rewrite its comment by id, `gh api -X PATCH repos/{owner}/{repo}/issues/comments/<id> -F body=@<file>`, with the whole updated checklist in `<file>`. Find the id with `gh api repos/{owner}/{repo}/issues/<number>/comments --jq '.[] | select(.body | startswith("## Workflow checklist")) | .id'`. Editing by id keeps later comments untouched, unlike `--edit-last`.
+- **Tick an acceptance criterion**: save the body with `gh issue view <number> --json body --jq .body > <file>`, change the criterion's `- [ ]` to `- [x]` in `<file>`, then `gh issue edit <number> --body-file <file>`.
 - **Apply / remove labels**: `gh issue edit <number> --add-label "..."` / `--remove-label "..."`
 - **Close**: `gh issue close <number> --reason "completed|not planned|duplicate" --comment "..."`, with one of the three reasons.
 
@@ -28,6 +29,7 @@ The session's GitHub proxy rejects GraphQL, so `gh issue` and `gh pr` fail with 
 
 - **Create an issue**: `gh api R/issues -f title="..." -F body=@<file> -f 'labels[]=needs-triage' -f 'labels[]=<type>'`
 - **Rewrite an issue**: `gh api -X PATCH R/issues/<number> -f title="..." -F body=@<file>`
+- **Tick an acceptance criterion**: save the body with `gh api R/issues/<number> --jq .body > <file>`, change the criterion's `- [ ]` to `- [x]` in `<file>`, then `gh api -X PATCH R/issues/<number> -F body=@<file>`
 - **Read an issue**: `gh api R/issues/<number> --jq '{title, body, state, labels: [.labels[].name], pull_request}'`, where `pull_request` is non-null when the number is a PR, and its comments with `gh api --paginate R/issues/<number>/comments --jq '.[] | {id, user: .user.login, body}'`
 - **List issues**: `gh api --paginate 'R/issues?state=open&labels=<label>' --jq '[.[] | select(.pull_request | not) | {number, title, labels: [.labels[].name]}]'`; the endpoint lists PRs too, which the `select` drops
 - **Comment on an issue or PR**: `gh api R/issues/<number>/comments -F body=@<file> --jq .html_url`
