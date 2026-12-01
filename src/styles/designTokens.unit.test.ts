@@ -1,4 +1,4 @@
-import { readFileSync } from 'node:fs';
+import { readdirSync, readFileSync } from 'node:fs';
 import { createRequire } from 'node:module';
 import path from 'node:path';
 import { compile } from 'tailwindcss';
@@ -123,4 +123,23 @@ describe('width utilities use the Tailwind container scale', () => {
       expect(actual).toEqual(containerWidths);
     },
   );
+});
+
+// In this theme `muted` is the gray text colour, and globals.css defines no
+// background `muted`, so Shadcn's `bg-muted` renders as that gray: ink text on
+// it hovers at about 2.9:1, below WCAG AA (#211). A `shadcn add` brings the
+// class back, so a hover fill uses `accent` instead.
+describe('src/ui does not fill backgrounds with the muted text colour', () => {
+  const uiFiles = readdirSync(path.join(root, 'src/ui'), { recursive: true })
+    .map(String)
+    .filter((file) => /\.tsx?$/.test(file));
+
+  it('has files to check', () => {
+    expect(uiFiles.length).toBeGreaterThan(0);
+  });
+
+  it.each(uiFiles)('%s', (file) => {
+    const source = readFileSync(path.join(root, 'src/ui', file), 'utf8');
+    expect(source).not.toMatch(/(?<![\w-])(?:[\w-]+:)*bg-muted(?![\w-])/);
+  });
 });

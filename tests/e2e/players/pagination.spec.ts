@@ -22,6 +22,7 @@ import {
   removeFilter,
   chooseFilters,
   noMatchMessage,
+  expectReadableHover,
 } from './overview';
 
 test.use({ viewport: DESKTOP });
@@ -335,5 +336,15 @@ test.describe('The view is kept in the URL', () => {
     await expect(page).not.toHaveURL(/[?&]page=/);
     await expect(playersTable(page)).toBeVisible();
     await expectFilterValue(page, 'Nationality', 'All');
+  });
+});
+
+test.describe('Hovered controls keep their text readable', () => {
+  test('Hovered page link keeps readable text', async ({ page }) => {
+    await openOverview(page);
+
+    await expectReadableHover(
+      pagination(page).getByRole('link', { name: 'Next' }),
+    );
   });
 });
