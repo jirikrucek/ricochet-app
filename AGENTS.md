@@ -56,7 +56,7 @@ Skills marked _(human only)_ start only when a human types the slash command: an
 
 ### Change Workflow
 
-Every change that resolves an issue follows this path. The **Taken by** column of the steps table says which issues take each step: `all`, or only issues with the type label `enhancement` or `bug` (see the [Triage Labels Guide](docs/guides/triage-labels-guide.md)).
+Every change that resolves an issue follows this path. The **Taken by** column of the steps table says which issues take each step: `all`, or only issues with one of the type labels it names (see the [Triage Labels Guide](docs/guides/triage-labels-guide.md)).
 
 A PR with no issue, opened by Dependabot, an `update-*` workflow or a `/codebase-audit` run, is outside this workflow: the `main` ruleset's required checks and code-owner review cover it instead.
 
@@ -85,7 +85,7 @@ The issue's **workflow checklist** is the record of where the change stands. At 
 The **label check** keeps the issue's type labels in step with the files the change touches:
 
 1. Check the issue's type labels against the files in `git diff main...HEAD`, as the [Triage Labels Guide](docs/guides/triage-labels-guide.md) says. When a file matches no label's **Covers** column, stop and ask the human.
-2. For each label the issue lacks: when it is `enhancement` or `bug`, stop and ask the human before adding it, since it adds steps 3, 4, 7 and 10, and once the human approves, add it, add those steps' lines to the workflow checklist, and take steps 3, 4 and 7 before going on; otherwise add it.
+2. For each label the issue lacks: when the steps table's **Taken by** column gives that label steps the issue doesn't take yet, stop and ask the human before adding it, and once the human approves, add it, add those steps' lines to the workflow checklist, and take the ones before the current step before going on; otherwise add it.
 3. When the issue is labeled `refactor` and the diff changes app behavior, such as a test's expected value, a migration that changes schema or RLS behavior, or an `openspec/specs/` file, stop and ask the human whether to swap `refactor` for `bug` or `enhancement`.
 
 Done when the issue's type labels cover every file in the diff.
