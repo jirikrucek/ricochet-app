@@ -25,7 +25,7 @@ const repository = {
     ].includes(relativePath),
   anchors: (relativePath: string) =>
     relativePath === 'docs/guides/testing-guide.md'
-      ? new Set(['seed', 'run-the-tests', 'run-the-tests-1'])
+      ? new Set(['seed', 'run-the-tests', 'run-the-tests-1', 'café', '100'])
       : undefined,
   skills: new Set(['pr', 'code-health']),
 };
@@ -50,6 +50,7 @@ describe('headingAnchors', () => {
           '## In a Claude Code cloud session',
           '### Whose comments to act on? (`gh`, REST)',
           '## A [link](x.md) and **bold** ##',
+          '## 🚀 Launch',
           '#  Run the tests',
           '## Run the tests',
           '## Café_au-lait',
@@ -64,6 +65,7 @@ describe('headingAnchors', () => {
       'in-a-claude-code-cloud-session',
       'whose-comments-to-act-on-gh-rest',
       'a-link-and-bold',
+      '-launch',
       'run-the-tests',
       'run-the-tests-1',
       'café_au-lait',
@@ -104,12 +106,15 @@ describe('findBrokenReferences', () => {
           '[gone](../guides/e2e-tests.md#seed)',
           '[ok]: ../guides/testing-guide.md#seed',
           '[renamed]: ../guides/testing-guide.md#seeding',
+          '[encoded](../guides/testing-guide.md#caf%C3%A9)',
+          '[malformed escape](../guides/testing-guide.md#100%)',
         ].join('\n'),
       ),
     ).toEqual([
       '3: ../guides/testing-guide.md#seeding',
       '5: ../guides/e2e-tests.md#seed',
       '7: ../guides/testing-guide.md#seeding',
+      '9: ../guides/testing-guide.md#100%',
     ]);
   });
 

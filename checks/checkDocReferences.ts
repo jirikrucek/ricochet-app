@@ -21,7 +21,8 @@ import { findRepoRoot } from './repoRoot.ts';
 // checked out elsewhere.
 //
 // Each kind of reference is checked only where it can't be a false alarm:
-// links everywhere (and, in a link to another Markdown file, its #anchor); skills in the harness (AGENTS.md, skills, guides,
+// links everywhere (a link to another Markdown file also has its #anchor
+// checked); skills in the harness (AGENTS.md, skills, guides,
 // standards, OpenSpec config), not in specs and ADRs, which name app routes
 // as /players; backticked paths in the docs that describe the repository as
 // it is now, and only file paths in skills, which name example folders, not
@@ -150,8 +151,9 @@ function exists(relativePath: string) {
 
 const anchorsOf = new Map<string, ReadonlySet<string>>();
 
-// Read from disk after `exists` has decided the file is there, through a
-// symlink or not. A path git ignores, or that isn't Markdown, has none.
+// Read from the working tree, after `exists` has decided the file is there:
+// a heading edited and not yet committed counts here. A path that isn't
+// Markdown or isn't on disk has none.
 function anchors(relativePath: string) {
   if (!relativePath.endsWith('.md')) return undefined;
   const cached = anchorsOf.get(relativePath);

@@ -119,7 +119,9 @@ function linkTargets(text: string, file: string) {
     ...text.matchAll(/\]\(([^)\s]+)\)|^ {0,3}\[[^\]]+\]:[ \t]*(\S+)/gm),
   ].flatMap((match) => {
     const reference = match[1] ?? match[2];
-    const [target, ...anchor] = reference.split('#');
+    const hash = reference.indexOf('#');
+    const target = hash < 0 ? reference : reference.slice(0, hash);
+    const anchor = hash < 0 ? undefined : reference.slice(hash + 1);
     // URLs (https:, mailto:), anchors within the page and <placeholders>.
     if (!target || /^[a-z][a-z0-9+.-]*:/i.test(target)) return [];
     if (target.startsWith('<')) return [];
@@ -131,7 +133,7 @@ function linkTargets(text: string, file: string) {
         index: match.index,
         reference,
         resolved,
-        anchor: anchor.length > 0 ? anchor.join('#') : undefined,
+        anchor,
       },
     ];
   });
@@ -199,21 +201,24 @@ function decodeAnchor(anchor: string) {
  * headings outside code blocks, with their inline formatting dropped, then
  * lowercased, stripped of punctuation and joined by hyphens. A repeated
  * heading gets `-1`, `-2` and so on, as on GitHub. Setext headings
- * (underlined) aren't read.
+ * (underlined) and explicit `<a id>` anchors aren't read.
  */
 export function headingAnchors(text: string): Set<string> {
   const seen = new Map<string, number>();
   const anchors = new Set<string>();
   for (const line of withoutCodeBlocks(text).split('\n')) {
-    const heading = line.match(/^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/);
+    const heading = line.trimEnd().match(/^ {0,3}#{1,6}[ \t]+(.+)$/);
     if (!heading) continue;
+    // A heading's text is trimmed before its punctuation goes: GitHub keeps
+    // the hyphen of a leading emoji (`## 🚀 Launch` is `#-launch`).
     const slug = heading[1]
+      .replace(/\s#+$/, '')
+      .trimEnd()
       // An image or a link keeps only its text.
       .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
       .replace(/<[^>]*>/g, '')
       .toLowerCase()
       .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '')
-      .trim()
       .replace(/\s/g, '-');
     const count = seen.get(slug) ?? 0;
     seen.set(slug, count + 1);
@@ -253,8 +258,9 @@ export function findBrokenReferences(
         report(index, reference, `no file at ${resolved}`, resolved);
         continue;
       }
-      const anchors = anchor ? repository.anchors(resolved) : undefined;
-      if (anchor && anchors && !anchors.has(decodeAnchor(anchor))) {
+      if (!anchor) continue;
+      const anchors = repository.anchors(resolved);
+      if (anchors && !anchors.has(decodeAnchor(anchor))) {
         report(
           index,
           reference,
