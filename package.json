@@ -88,6 +88,7 @@
   "overrides": {
     "cross-spawn": "^7.1.0",
     "minimatch": "^11.0.1",
+    "tar": "^8.0.0",
     "@google/design.md": {
       "zod": "$zod"
     }
