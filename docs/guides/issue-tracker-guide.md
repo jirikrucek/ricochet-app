@@ -33,6 +33,7 @@ Write an issue's title and body with the `/issue` skill, using this repo's conve
 - **Read a PR's checks**: `gh api --paginate "R/commits/<sha>/check-runs" --jq '.check_runs[] | {id, name, app_id: .app.id, status, conclusion, html_url}'`
 - **Read a PR's commit statuses**: `gh api --paginate "R/commits/<sha>/status" --jq '.statuses[] | {context, state, target_url}'`
 - **Read the checks `main` requires**: `gh api R/rules/branches/main --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[] | {context, integration_id}'`
+- **Read the repository's visibility**: `gh api R --jq .visibility`, which prints `public`, `private` or `internal`.
 
 ## When a PR's checks pass
 
