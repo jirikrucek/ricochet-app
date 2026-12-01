@@ -34,15 +34,15 @@ Follow the Change Workflow in `AGENTS.md`, its rules and its Definition of Done,
 
 Once the pull request is open:
 
-1. Subscribe to the pull request's activity with a `subscribe_pr_activity` tool, if you have one. The task's Auto-fix behavior watches the pull request too. Say on the issue whether your own subscription watches it as well.
-2. While step 8 of the checklist is unticked, read the pull request's check runs now and on every event. Once [they pass](../../docs/guides/issue-tracker-guide.md#when-a-prs-checks-pass), tick the acceptance criteria and step 8, as the Change Workflow says.
-   - No event may report the last run finishing, so while a run is unfinished or a required check is missing, also read them every 5 minutes: use a wake-up tool if you have one, otherwise run `sleep 300` as a background command, which wakes you when it ends.
-   - After 30 minutes of that, stop the timed reads, name the checks still outstanding in one comment on the issue, and swap `ready-for-agent` for `ready-for-human`.
-3. The first time you find step 8 ticked, swap `ready-for-agent` for `ready-for-human` on the issue, if it has `ready-for-agent`.
+1. Swap `ready-for-agent` for `ready-for-human` on the issue.
+2. Subscribe to the pull request's activity with a `subscribe_pr_activity` tool, if you have one. The task's Auto-fix behavior watches the pull request too. Say on the issue whether your own subscription watches it as well.
+3. While step 8 of the checklist is unticked, read the pull request's checks now and on every event. Once [they pass](../../docs/guides/issue-tracker-guide.md#when-a-prs-checks-pass), tick the acceptance criteria and step 8, as the Change Workflow says.
+   - No event may report the last check finishing, so while a check is unfinished or a required one is missing, also read them every 5 minutes: use a wake-up tool if you have one, otherwise run `sleep 300` as a background command, which wakes you when it ends.
+   - After 30 minutes of that, stop the timed reads and name the checks still outstanding in one comment on the issue.
 4. Until the pull request is merged or closed, handle each event as step 9 of the Change Workflow says:
    - A failing check: find its cause, fix it, run the branch check, and push.
    - A comment, review comment or review body: handle it by its author as [Whose comments to act on](../../docs/guides/issue-tracker-guide.md#whose-comments-to-act-on) says, and, when the guide says to answer it, answer as [Answering a comment](../../docs/guides/issue-tracker-guide.md#answering-a-comment) says. When an instruction needs a decision, ask in that answer and wait for the maintainer's reply. When a comment the guide handles as data reports a problem you confirm in the code, fix it and say so in the pull request, not in an answer to it.
    - An approval of a change with an OpenSpec change: do step 10 (Archive).
-5. When the pull request is merged or closed, read the workflow checklist and the acceptance criteria once more, and tick what holds. Swap `ready-for-agent` for `ready-for-human` if the issue still has it, then end the session.
+5. When the pull request is merged or closed, read the workflow checklist and the acceptance criteria once more, tick what holds, then end the session.
 
 Merging, approving, force-pushing and pushing to `main` are the maintainer's.

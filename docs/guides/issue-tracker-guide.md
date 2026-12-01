@@ -29,15 +29,17 @@ Write an issue's title and body with the `/issue` skill, using this repo's conve
 - **Read a PR's reviews**: `gh api --paginate R/pulls/<number>/reviews --jq '.[] | {id, user: .user.login, author_association, html_url, body}'`
 - **Read one comment**: `gh api R/issues/comments/<comment id> --jq '{user: .user.login, author_association, html_url, body}'`
 - **Reply to a review comment**: `gh api R/pulls/<number>/comments/<comment id>/replies -F body=@<file>`
-- **Read a PR's checks**: `gh api --paginate "R/commits/$(gh api R/pulls/<number> --jq .head.sha)/check-runs" --jq '.check_runs[] | {id, name, status, conclusion, html_url}'`
-- **Read the checks `main` requires**: `gh api R/rules/branches/main --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[].context'`
+- **Read a PR's checks**: `gh api --paginate "R/commits/$(gh api R/pulls/<number> --jq .head.sha)/check-runs" --jq '.check_runs[] | {id, name, app_id: .app.id, status, conclusion, html_url}'`
+- **Read a PR's commit statuses**: `gh api --paginate "R/commits/$(gh api R/pulls/<number> --jq .head.sha)/status" --jq '.statuses[] | {context, state, target_url}'`
+- **Read the checks `main` requires**: `gh api R/rules/branches/main --jq '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[] | {context, integration_id}'`
 
 ## When a PR's checks pass
 
-A PR's checks pass when both hold for the check runs that **Read a PR's checks** in [Commands](#commands) lists:
+A PR's checks are the check runs and commit statuses of its head commit, read with **Read a PR's checks** and **Read a PR's commit statuses** in [Commands](#commands). They pass when all of these hold:
 
-- every check that **Read the checks `main` requires** names is among them;
-- the newest run of each name, the one with the greatest `id`, is `completed` with the conclusion `success`, `neutral` or `skipped`. A `cancelled` or failed run stays listed after a newer one replaces it.
+- every check that **Read the checks `main` requires** names is there under its `context`: with an `integration_id`, as a check run whose `app_id` equals it, since a commit status names no app; without one, as a check run or a commit status;
+- for each check run name and `app_id`, the newest run, the one with the greatest `id`, is `completed` with the conclusion `success`, `neutral` or `skipped`. A `cancelled` or failed run stays listed after a newer one replaces it;
+- every commit status is `success`.
 
 ## Whose comments to act on
 
