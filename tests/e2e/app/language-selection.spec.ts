@@ -100,3 +100,61 @@ test.describe('Flag icon is decorative to assistive technology', () => {
     await expect(trigger.locator('img')).toHaveAttribute('aria-hidden', 'true');
   });
 });
+
+test.describe('Page language follows the UI language', () => {
+  const choices = [
+    { from: 'Deutsch', language: 'English', name: 'English', code: 'en' },
+    { from: 'English', language: 'Czech', name: 'Čeština', code: 'cs' },
+    { from: 'English', language: 'German', name: 'Deutsch', code: 'de' },
+    { from: 'English', language: 'Polish', name: 'Polski', code: 'pl' },
+    { from: 'English', language: 'Dutch', name: 'Nederlands', code: 'nl' },
+    { from: 'English', language: 'Hungarian', name: 'Magyar', code: 'hu' },
+  ];
+
+  for (const choice of choices) {
+    test(`Choosing a language sets the page language: ${choice.language}`, async ({
+      page,
+    }) => {
+      await page.goto('/');
+      const trigger = page.locator('#language-trigger');
+      if (choice.from !== 'English') {
+        await trigger.click();
+        await page.getByRole('option', { name: choice.from }).click();
+        await expect(trigger).toContainText(choice.from);
+        await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+      }
+
+      await trigger.click();
+      await page.getByRole('option', { name: choice.name }).click();
+
+      await expect(trigger).toContainText(choice.name);
+      await expect(page.locator('html')).toHaveAttribute('lang', choice.code);
+    });
+  }
+});
+
+// `locale` is a per-describe option, so each browser language gets its own
+// describe, titled with the requirement like the one above.
+test.describe('Page language follows the UI language', () => {
+  test.use({ locale: 'cs-CZ' });
+
+  test('A detected language sets the page language', async ({ page }) => {
+    await page.goto('/players');
+
+    await expect(page.locator('#language-trigger')).toContainText('Čeština');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'cs');
+  });
+});
+
+test.describe('Page language follows the UI language', () => {
+  test.use({ locale: 'fr-FR' });
+
+  test('An unsupported browser language sets the page language to English', async ({
+    page,
+  }) => {
+    await page.goto('/players');
+
+    await expect(page.locator('#language-trigger')).toContainText('English');
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+});

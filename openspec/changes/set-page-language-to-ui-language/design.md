@@ -40,7 +40,7 @@ flowchart LR
   i18n --> handler --> html
 ```
 
-The handler writes `resolveSupportedLanguage(i18n.resolvedLanguage ?? i18n.language)` to `document.documentElement.lang`.
+The handler writes `resolveSupportedLanguage(i18n.resolvedLanguage)` to `document.documentElement.lang`.
 
 - **Why an event, not React state:** the attribute belongs to the document, and the event covers the detected language and every later change from one place, with no component to mount first. The first paint after detection is already correct.
 - **Why before `init()`:** the initial `languageChanged` fires inside `init()`, which is synchronous with bundled resources. A handler registered after it, or in a `.then`, would depend on that timing.
