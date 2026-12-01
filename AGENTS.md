@@ -60,8 +60,6 @@ Every change that resolves an issue follows this path. The **Taken by** column o
 
 A PR with no issue, opened by Dependabot, an `update-*` workflow or a `/codebase-audit` run, is outside this workflow: the `main` ruleset's required checks and code-owner review cover it instead.
 
-When the idea is still fuzzy, run `/openspec-explore` first, until you can name what changes.
-
 Each step ends on its **done when**; finish it before moving on. A human or an agent may do any step, as the human prefers, except those marked _(human only)_.
 
 | #   | Step                      | Taken by             | Do                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Done when                                                                                                                                                                                                           |
@@ -119,11 +117,12 @@ Done when the Definition of Done's final report shows every line OK.
 
 ### Research
 
-| Task      | Skill        | Reach for it when                                                      |
-| --------- | ------------ | ---------------------------------------------------------------------- |
-| Research  | `/research`  | you need a cited answer from primary sources, saved as Markdown        |
-| Prototype | `/prototype` | a design question is cheaper to answer with throwaway code than debate |
-| Grilling  | `/grilling`  | you want a plan or decision stress-tested before you commit to it      |
+| Task      | Skill               | Reach for it when                                                      |
+| --------- | ------------------- | ---------------------------------------------------------------------- |
+| Explore   | `/openspec-explore` | an idea is still too fuzzy to name what changes                        |
+| Research  | `/research`         | you need a cited answer from primary sources, saved as Markdown        |
+| Prototype | `/prototype`        | a design question is cheaper to answer with throwaway code than debate |
+| Grilling  | `/grilling`         | you want a plan or decision stress-tested before you commit to it      |
 
 ### Sessions and Harness
 
