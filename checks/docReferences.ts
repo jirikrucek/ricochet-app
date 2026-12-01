@@ -211,12 +211,18 @@ export function headingAnchors(text: string): Set<string> {
     if (!heading) continue;
     // A heading's text is trimmed before its punctuation goes: GitHub keeps
     // the hyphen of a leading emoji (`## 🚀 Launch` is `#-launch`).
-    const slug = heading[1]
+    let text = heading[1]
       .replace(/\s#+$/, '')
       .trimEnd()
       // An image or a link keeps only its text.
-      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
-      .replace(/<[^>]*>/g, '')
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1');
+    // Drop HTML tags until none is left: removing one can join the text
+    // around it into another (`<<b>b>`).
+    for (let before = ''; before !== text;) {
+      before = text;
+      text = text.replace(/<[^>]*>/g, '');
+    }
+    const slug = text
       .toLowerCase()
       .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '')
       .replace(/\s/g, '-');
