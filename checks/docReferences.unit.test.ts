@@ -4,6 +4,7 @@ import {
   applyExceptions,
   findBrokenReferences,
   findOutsideReferences,
+  headingAnchors,
   repoLocalSkills,
   staleExemptions,
   type BrokenReference,
@@ -22,6 +23,10 @@ const repository = {
       'docs/references/accessibility-checklist.md',
       '.agents/skills/frontend-ui-engineering/references/shared/accessibility-checklist.md',
     ].includes(relativePath),
+  anchors: (relativePath: string) =>
+    relativePath === 'docs/guides/testing-guide.md'
+      ? new Set(['seed', 'run-the-tests', 'run-the-tests-1'])
+      : undefined,
   skills: new Set(['pr', 'code-health']),
 };
 
@@ -35,6 +40,36 @@ function brokenIn(
     ({ line, reference }) => `${line}: ${reference}`,
   );
 }
+
+describe('headingAnchors', () => {
+  it("gives each heading GitHub's anchor", () => {
+    expect([
+      ...headingAnchors(
+        [
+          '# Issue Tracker Guide',
+          '## In a Claude Code cloud session',
+          '### Whose comments to act on? (`gh`, REST)',
+          '## A [link](x.md) and **bold** ##',
+          '#  Run the tests',
+          '## Run the tests',
+          '## Café_au-lait',
+          '#hashtag is no heading',
+          '```md',
+          '## In a code block',
+          '```',
+        ].join('\n'),
+      ),
+    ]).toEqual([
+      'issue-tracker-guide',
+      'in-a-claude-code-cloud-session',
+      'whose-comments-to-act-on-gh-rest',
+      'a-link-and-bold',
+      'run-the-tests',
+      'run-the-tests-1',
+      'café_au-lait',
+    ]);
+  });
+});
 
 describe('findBrokenReferences', () => {
   it('resolves links from the document folder, or the root with a leading /', () => {
@@ -55,6 +90,26 @@ describe('findBrokenReferences', () => {
       '3: ../guides/e2e-tests.md',
       '4: /docs/references/definition-of-done.md',
       '7: ../guides/e2e-tests.md#seed',
+    ]);
+  });
+
+  it("finds a link's #anchor that names no heading in a Markdown file", () => {
+    expect(
+      brokenIn(
+        [
+          '[ok](../guides/testing-guide.md#seed)',
+          '[ok](../guides/testing-guide.md#Run-the-tests-1)',
+          '[renamed](../guides/testing-guide.md#seeding)',
+          '[no heading to check](/AGENTS.md#anything)',
+          '[gone](../guides/e2e-tests.md#seed)',
+          '[ok]: ../guides/testing-guide.md#seed',
+          '[renamed]: ../guides/testing-guide.md#seeding',
+        ].join('\n'),
+      ),
+    ).toEqual([
+      '3: ../guides/testing-guide.md#seeding',
+      '5: ../guides/e2e-tests.md#seed',
+      '7: ../guides/testing-guide.md#seeding',
     ]);
   });
 

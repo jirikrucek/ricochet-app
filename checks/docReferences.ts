@@ -24,6 +24,12 @@ export type ReferenceKinds = {
 export type Repository = {
   /** Whether a path, relative to the repository root, exists. */
   exists: (relativePath: string) => boolean;
+  /**
+   * The anchors of the headings in a Markdown file, relative to the
+   * repository root, as `headingAnchors` makes them; undefined for a path
+   * that isn't a Markdown file, so a link into it has no anchor to check.
+   */
+  anchors: (relativePath: string) => ReadonlySet<string> | undefined;
   /** The names of the installed skills. */
   skills: ReadonlySet<string>;
 };
@@ -113,14 +119,21 @@ function linkTargets(text: string, file: string) {
     ...text.matchAll(/\]\(([^)\s]+)\)|^ {0,3}\[[^\]]+\]:[ \t]*(\S+)/gm),
   ].flatMap((match) => {
     const reference = match[1] ?? match[2];
-    const target = reference.split('#')[0];
+    const [target, ...anchor] = reference.split('#');
     // URLs (https:, mailto:), anchors within the page and <placeholders>.
     if (!target || /^[a-z][a-z0-9+.-]*:/i.test(target)) return [];
     if (target.startsWith('<')) return [];
     const resolved = target.startsWith('/')
       ? target.slice(1)
       : path.posix.join(path.posix.dirname(file), decodeURI(target));
-    return [{ index: match.index, reference, resolved }];
+    return [
+      {
+        index: match.index,
+        reference,
+        resolved,
+        anchor: anchor.length > 0 ? anchor.join('#') : undefined,
+      },
+    ];
   });
 }
 
@@ -171,6 +184,44 @@ function pathTargets(text: string, file: string, scope: 'all' | 'files') {
   });
 }
 
+// An anchor as GitHub matches it: percent-decoded, and lowercase, because
+// GitHub's own anchors are.
+function decodeAnchor(anchor: string) {
+  try {
+    return decodeURIComponent(anchor).toLowerCase();
+  } catch {
+    return anchor.toLowerCase();
+  }
+}
+
+/**
+ * The anchors GitHub gives the headings of a Markdown document: ATX
+ * headings outside code blocks, with their inline formatting dropped, then
+ * lowercased, stripped of punctuation and joined by hyphens. A repeated
+ * heading gets `-1`, `-2` and so on, as on GitHub. Setext headings
+ * (underlined) aren't read.
+ */
+export function headingAnchors(text: string): Set<string> {
+  const seen = new Map<string, number>();
+  const anchors = new Set<string>();
+  for (const line of withoutCodeBlocks(text).split('\n')) {
+    const heading = line.match(/^ {0,3}#{1,6}[ \t]+(.*?)(?:[ \t]+#+)?[ \t]*$/);
+    if (!heading) continue;
+    const slug = heading[1]
+      // An image or a link keeps only its text.
+      .replace(/!?\[([^\]]*)\]\([^)]*\)/g, '$1')
+      .replace(/<[^>]*>/g, '')
+      .toLowerCase()
+      .replace(/[^\p{L}\p{N}\p{M}\s_-]/gu, '')
+      .trim()
+      .replace(/\s/g, '-');
+    const count = seen.get(slug) ?? 0;
+    seen.set(slug, count + 1);
+    anchors.add(count === 0 ? slug : `${slug}-${count}`);
+  }
+  return anchors;
+}
+
 /** The references in a document that point at nothing. */
 export function findBrokenReferences(
   document: { file: string; text: string; kinds: ReferenceKinds },
@@ -194,9 +245,22 @@ export function findBrokenReferences(
     });
 
   if (kinds.links) {
-    for (const { index, reference, resolved } of linkTargets(text, file)) {
+    for (const { index, reference, resolved, anchor } of linkTargets(
+      text,
+      file,
+    )) {
       if (!repository.exists(resolved)) {
         report(index, reference, `no file at ${resolved}`, resolved);
+        continue;
+      }
+      const anchors = anchor ? repository.anchors(resolved) : undefined;
+      if (anchor && anchors && !anchors.has(decodeAnchor(anchor))) {
+        report(
+          index,
+          reference,
+          `no heading with the anchor #${anchor} in ${resolved}`,
+          resolved,
+        );
       }
     }
   }
