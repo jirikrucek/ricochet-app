@@ -20,3 +20,6 @@ updates:
     commit-message:
       prefix: ci
       include: scope
+    # Replaces Dependabot's default labels, which include ones that
+    # docs/guides/triage-labels-guide.md does not list.
+    labels: [dependencies, config]
