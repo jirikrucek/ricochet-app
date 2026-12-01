@@ -2,6 +2,7 @@
 @import '@fontsource-variable/inter/opsz.css';
 @import '@fontsource-variable/inter/opsz-italic.css';
 @import 'tailwindcss';
+@import 'tw-animate-css';
 
 @theme {
   /* Colors */
