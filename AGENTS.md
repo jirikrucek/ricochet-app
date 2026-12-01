@@ -56,23 +56,34 @@ Skills marked _(human only)_ start only when a human types the slash command: an
 
 ### Change Workflow
 
-Every change to the repository follows this path: features, bug fixes and refactors, and also dependency updates, tooling config and docs-only edits. Those last three have no OpenSpec change, so they skip the steps marked _(OpenSpec)_. A `/codebase-audit` run's PR, which changes only `docs/audit/rejected-findings.md`, takes steps 2, 8, 9 and 11 alone, with no issue, so no workflow checklist or acceptance criteria to tick: its body carries the run record, its PR checks (which run every Phase 3 command of the Definition of Done) stand in for the Definition of Done, and the human's review approves its rejections. When the idea is still fuzzy, run `/openspec-explore` first, until you can name what changes.
+Every change to the repository follows this path. Its issue's type labels (see the [Triage Labels Guide](docs/guides/triage-labels-guide.md)) decide which steps it takes: the **OpenSpec steps**, marked _(OpenSpec)_, and the **code/config steps**, marked _(code/config)_: step 6 (Production readiness) and `/code-health` in the branch check. Every other step applies to every change. An issue with several type labels takes every step any of its labels requires.
+
+| Type label                             | OpenSpec steps | Code/config steps |
+| -------------------------------------- | -------------- | ----------------- |
+| `enhancement`, `bug`, `refactor`       | yes            | yes               |
+| `config`, `dependencies`, `harness`    | no             | yes               |
+| `documentation`                        | no             | no                |
+| no issue: a `/codebase-audit` run's PR | no             | no                |
+
+A `/codebase-audit` run's PR, which changes only `docs/audit/rejected-findings.md`, takes steps 2, 8, 9 and 11 alone, with no issue, so no workflow checklist or acceptance criteria to tick: its body carries the run record, its PR checks (which run every Phase 3 command of the Definition of Done) stand in for the Definition of Done, and the human's review approves its rejections.
+
+When the idea is still fuzzy, run `/openspec-explore` first, until you can name what changes.
 
 Each step ends on its **done when**; finish it before moving on. A human or an agent may do any step, as the human prefers, except those marked _(human only)_.
 
 The issue's **workflow checklist** is the record of where the change stands. Before each step, read it and take its first unticked line. When a step's done-when holds, tick its line and append a one-line note of the evidence, e.g. `- [x] 7. **Verify**: 0 CRITICAL, [report](<comment URL>)`. The human ticks the lines of _(human only)_ steps.
 
-1. **Issue**: find the issue the change resolves, or create one with `/issue`. Post the workflow checklist on it as one comment headed `## Workflow checklist`: a `- [ ] N. **Step**` line per step of this list, numbered as here, leaving out the _(OpenSpec)_ steps when the change has none. Done when the checklist comment is on the issue.
+1. **Issue**: find the issue the change resolves, or create one with `/issue`. When it has no type label, label it as the [Triage Labels Guide](docs/guides/triage-labels-guide.md) says. Post the workflow checklist on it as one comment headed `## Workflow checklist`: a `- [ ] N. **Step**` line per step its type labels take (see the table above), numbered as here. Done when the issue has at least one type label and the checklist comment is on it.
 2. **Branch**: create a Conventional Branch off `main`. Done when `HEAD` is on the new branch.
 3. **Create change** _(OpenSpec)_: run `/openspec-new-change`. Done when `openspec/changes/<name>/` exists.
 4. **Plan** _(OpenSpec)_: run `/openspec-continue-change` once per planning artifact, or `/openspec-ff-change` to create them all in one pass. Done when `openspec status --change <name>` shows every artifact complete.
 5. **Implement**:
    - _OpenSpec change_: run `/openspec-apply-change`. When the plan turns out wrong mid-way, revise it with `/openspec-update-change` and resume. Done when every task in `tasks.md` is checked.
    - _Other change_: make the edits, then run the branch check. Done when the branch check is done.
-6. **Production readiness**: for code or config edits, run `/production-readiness` with `main` as the fixed point, and fix its critical findings. After any code change it leads to, run the branch check again. Done when no critical findings remain, or the change has no code or config edits.
+6. **Production readiness** _(code/config)_: run `/production-readiness` with `main` as the fixed point, and fix its critical findings. After any code change it leads to, run the branch check again. Done when no critical findings remain.
 7. **Verify** _(OpenSpec)_: run `/openspec-verify-change`. After any code change it leads to, run the branch check again. Post the verify skill's final report on the issue as a comment, and link that comment in the checklist note. Done when the report shows no CRITICAL issues and is on the issue.
-8. **Pull request**: commit, then write the body with `/pr`. Check every factual claim in it against its source (the code, `git diff main...HEAD`, or, once the PR is open, `gh pr view <number> --comments`) and fix any that don't hold. Once its checks pass, tick each acceptance criterion in the issue body that holds, each with a matching line in the PR body's **Evidence**, and leave any that doesn't hold unticked, with a comment on the issue saying why. Ticking a criterion is not a rewrite of the issue body, so it needs no `/issue`. Done when the PR is open against `main`, every claim in its body holds, its checks pass, and every acceptance criterion is ticked with its evidence or explained in a comment.
-9. **Review** _(human only)_: review the PR, check each ticked acceptance criterion against its line in **Evidence**, and request changes. Address each one. After any code change, run the branch check, then re-run Production readiness and Verify _(OpenSpec)_, with a fresh verify report on the issue. After any code or scope change, check the ticks again: untick a criterion that no longer holds, and tick one that now does, with its evidence. Done when the PR is approved.
+8. **Pull request**: check the issue's type labels against the files in `git diff main...HEAD`, as the [Triage Labels Guide](docs/guides/triage-labels-guide.md) says. Add each label it lacks. When that label requires OpenSpec steps, stop and ask the human how to proceed; otherwise add the lines of the steps it requires to the checklist and take them first. Then commit, and write the body with `/pr`. Check every factual claim in it against its source (the code, `git diff main...HEAD`, or, once the PR is open, `gh pr view <number> --comments`) and fix any that don't hold. Once its checks pass, tick each acceptance criterion in the issue body that holds, each with a matching line in the PR body's **Evidence**, and leave any that doesn't hold unticked, with a comment on the issue saying why. Ticking a criterion is not a rewrite of the issue body, so it needs no `/issue`. Done when the PR is open against `main`, every claim in its body holds, its checks pass, and every acceptance criterion is ticked with its evidence or explained in a comment.
+9. **Review** _(human only)_: review the PR, check each ticked acceptance criterion against its line in **Evidence**, and request changes. Address each one. After any code change, check the labels as in step 8, run the branch check, then re-run Production readiness _(code/config)_ and Verify _(OpenSpec)_, with a fresh verify report on the issue. After any code or scope change, check the ticks again: untick a criterion that no longer holds, and tick one that now does, with its evidence. Done when the PR is approved.
 10. **Archive** _(OpenSpec)_: run `/openspec-archive-change`, then commit and push to the PR branch. Post its final report on the issue as a comment, and link that comment in the checklist note. Done when the change sits under `openspec/changes/archive/`, its delta specs are merged into `openspec/specs/`, `npm run spec:validate` passes on the merged specs, the PR checks pass again, and the report is on the issue.
 11. **Merge** _(human only)_: merge the PR into `main`. Done when the PR shows as merged.
 
@@ -80,7 +91,7 @@ The issue's **workflow checklist** is the record of where the change stands. Bef
 
 The **branch check** checks the whole branch after a round of edits:
 
-1. For code or config edits, run `/code-health` with `main` as the fixed point, and fix its critical findings.
+1. When the issue's type labels take the code/config steps, run `/code-health` with `main` as the fixed point, and fix its critical findings.
 2. Work through every phase of the Definition of Done.
 
 Done when the Definition of Done's final report shows every line OK.
