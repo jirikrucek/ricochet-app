@@ -30,4 +30,5 @@ Every architectural decision record, with its current status. Only `Accepted` AD
 | 0024 | [Folder Boundaries Are Enforced by ESLint](ADR0024-folder-boundaries-are-enforced-by-eslint.md) | Accepted |
 | 0025 | [Type-Check App and Node Code with Separate Configs](ADR0025-type-check-app-and-node-code-with-separate-configs.md) | Accepted |
 | 0026 | [Ready-for-Agent Issues Are Implemented in Claude Code Cloud Sessions](ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md) | Superseded by ADR 0027 |
-| 0027 | [Ready-for-Agent Issues Are Implemented in Claude Code Cloud Sessions Gated by Issue Author](ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) | Accepted |
+| 0027 | [Ready-for-Agent Issues Are Implemented in Claude Code Cloud Sessions Gated by Issue Author](ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) | Superseded by ADR 0028 |
+| 0028 | [Ready-for-Agent Issues Are Implemented in Claude Code Cloud Sessions That Read the Live Issue](ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md) | Accepted |
