@@ -1,7 +1,7 @@
 name: Claude Code implement
 
 # Starts a Claude Code cloud session for an issue that is ready for an agent:
-# labelled ready-for-agent and not needs-triage (ADR 0027). The session
+# labelled ready-for-agent and not needs-triage (ADR 0028). The session
 # follows .github/claude/implement-prompt.md. This job only asks the scheduled
 # task's API trigger to start it: it checks out nothing and runs no
 # third-party code, so its write token can't reach any.
