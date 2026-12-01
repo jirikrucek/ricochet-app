@@ -56,9 +56,9 @@ Skills marked _(human only)_ start only when a human types the slash command: an
 
 ### Change Workflow
 
-Every change to the repository follows this path. The **Taken by** column of the steps table says which issues take each step: `all`, or only issues with the type label `enhancement` or `bug` (see the [Triage Labels Guide](docs/guides/triage-labels-guide.md)).
+Every change that resolves an issue follows this path. The **Taken by** column of the steps table says which issues take each step: `all`, or only issues with the type label `enhancement` or `bug` (see the [Triage Labels Guide](docs/guides/triage-labels-guide.md)).
 
-Two kinds of PR have no issue. A `/codebase-audit` run's PR, which changes only `docs/audit/rejected-findings.md`, takes steps 2, 8, 9 and 11 alone, so it has no workflow checklist or acceptance criteria to tick: its body carries the run record, its PR checks (which run every Phase 3 command of the Definition of Done) stand in for the Definition of Done, and the human's review approves its rejections. A PR opened by Dependabot (author `app/dependabot`, pinned GitHub Actions) or by the `update-dependencies`, `update-skills` or `update-openspec` workflow (author `app/github-actions`) takes steps 9 and 11 alone: its PR checks stand in for the Definition of Done, and it gets `/code-health` with `main` as the fixed point before the human approves it, since it brings in third-party code.
+A PR with no issue, opened by Dependabot, an `update-*` workflow or a `/codebase-audit` run, is outside this workflow: the `main` ruleset's required checks and code-owner review cover it instead.
 
 When the idea is still fuzzy, run `/openspec-explore` first, until you can name what changes.
 
@@ -84,7 +84,7 @@ The issue's **workflow checklist** is the record of where the change stands. At 
 
 ### Label Check
 
-The **label check** keeps the issue's type labels in step with the files the change touches. It applies when the change has an issue:
+The **label check** keeps the issue's type labels in step with the files the change touches:
 
 1. Check the issue's type labels against the files in `git diff main...HEAD`, as the [Triage Labels Guide](docs/guides/triage-labels-guide.md) says. When a file matches no label's **Covers** column, stop and ask the human.
 2. For each label the issue lacks: when it is `enhancement` or `bug`, stop and ask the human before adding it, since it adds steps 3, 4, 7 and 10, and once the human approves, add it, add those steps' lines to the workflow checklist, and take steps 3, 4 and 7 before going on; otherwise add it.
