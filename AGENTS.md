@@ -78,7 +78,7 @@ Each step ends on its **done when**; finish it before moving on. A human or an a
 
 ### Workflow Checklist
 
-The issue's **workflow checklist** is the record of where the change stands. At step 1, post it on the issue as one comment headed `## Workflow checklist`: a `- [ ] N. **Step**` line per step the issue's type labels take, numbered as in the steps table. Before each step, read it and take its first unticked line. When a step's done-when holds, tick its line and append a one-line note of the evidence, e.g. `- [x] 7. **Verify**: 0 CRITICAL, [report](<comment URL>)`. When a change to the branch or the PR breaks a ticked step's done-when, untick its line until it holds again: after a push, step 8 stays unticked until the new commit's checks pass. The human ticks and unticks the lines of _(human only)_ steps.
+The issue's **workflow checklist** is the record of where the change stands. At step 1, post it on the issue as one comment headed `## Workflow checklist`: a `- [ ] N. **Step**` line per step the issue's type labels take, numbered as in the steps table. Before each step, read it and take its first unticked line. When a step's done-when holds, tick its line and append a one-line note of the evidence, e.g. `- [x] 7. **Verify**: 0 CRITICAL, [report](<comment URL>)`. After a push, untick step 8 until the new commit's checks pass. The human ticks the lines of _(human only)_ steps.
 
 ### Label Check
 
