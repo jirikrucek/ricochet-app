@@ -16,7 +16,7 @@ Write an issue's title and body with the `/issue` skill, using this repo's conve
 `R` stands for `repos/jirikrucek/ricochet-app`: write it out, because a session's git remote may not name the repository the way `{owner}/{repo}` needs. Pass multi-line text as a file with `-F body=@<file>`, and put a title in single quotes, so the shell expands nothing in it, writing an apostrophe in it as `'\''`.
 
 - **Create an issue**: `gh api R/issues -f title='...' -F body=@<file> -f 'labels[]=needs-triage' -f 'labels[]=<type>'`, with one `labels[]` per type label.
-- **Rewrite an issue**: `gh api -X PATCH R/issues/<number> -f title='...' -F body=@<file>`
+- **Rewrite an issue**: `gh api -X PATCH R/issues/<number> -f title='...' -F body=@<file>`, then add a missing type label with Add / remove a label.
 - **Read an issue**: `gh api R/issues/<number> --jq '{title, body, state, user: .user.login, author_association, labels: [.labels[].name], pull_request}'`, where `pull_request` is non-null when the number is a PR (GitHub shares one number space across issues and PRs), and its comments with `gh api --paginate R/issues/<number>/comments --jq '.[] | {id, user: .user.login, author_association, html_url, body}'`
 - **List issues**: `gh api --paginate 'R/issues?state=open&labels=<label>' --jq '[.[] | select(.pull_request | not) | {number, title, body, user: .user.login, author_association, labels: [.labels[].name]}]'`, with `state` and `labels` as filters; the endpoint lists PRs too, which the `select` drops. Read each issue's comments with Read an issue.
 - **Comment on an issue or PR**: `gh api R/issues/<number>/comments -F body=@<file> --jq '{id, html_url}'`
