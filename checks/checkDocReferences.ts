@@ -1,11 +1,12 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, realpathSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync, statSync } from 'node:fs';
 import path from 'node:path';
 
 import {
   applyExceptions,
   findBrokenReferences,
   findOutsideReferences,
+  headingAnchors,
   repoLocalSkills,
   skillOf,
   staleExemptions,
@@ -20,7 +21,8 @@ import { findRepoRoot } from './repoRoot.ts';
 // checked out elsewhere.
 //
 // Each kind of reference is checked only where it can't be a false alarm:
-// links everywhere; skills in the harness (AGENTS.md, skills, guides,
+// links everywhere (a link to another Markdown file also has its #anchor
+// checked); skills in the harness (AGENTS.md, skills, guides,
 // standards, OpenSpec config), not in specs and ADRs, which name app routes
 // as /players; backticked paths in the docs that describe the repository as
 // it is now, and only file paths in skills, which name example folders, not
@@ -33,7 +35,7 @@ import { findRepoRoot } from './repoRoot.ts';
 const root = path.resolve(process.argv[2] ?? findRepoRoot(import.meta.dirname));
 
 const LINKS =
-  /^(AGENTS|CLAUDE|DESIGN|README)\.md$|^(docs|glossary|\.agents\/skills|openspec\/specs|openspec\/schemas)\/.*\.md$/;
+  /^(AGENTS|CLAUDE|DESIGN|README)\.md$|^(docs|glossary|\.agents\/skills|\.github\/claude|openspec\/specs|openspec\/schemas)\/.*\.md$/;
 const SKILLS =
   /^AGENTS\.md$|^(\.agents\/skills|docs\/guides|docs\/standards|openspec\/schemas)\/.*\.(md|ya?ml)$|^openspec\/config\.yaml$/;
 const ALL_PATHS =
@@ -147,8 +149,27 @@ function exists(relativePath: string) {
   return isIgnored(relativePath);
 }
 
+const anchorsOf = new Map<string, ReadonlySet<string>>();
+
+// Read from the working tree, after `exists` has decided the file is there:
+// a heading edited and not yet committed counts here. A path that isn't
+// Markdown or isn't on disk has none.
+function anchors(relativePath: string) {
+  if (!relativePath.endsWith('.md')) return undefined;
+  const cached = anchorsOf.get(relativePath);
+  if (cached) return cached;
+  const absolute = path.join(root, relativePath);
+  if (!existsSync(absolute) || statSync(absolute).isDirectory()) {
+    return undefined;
+  }
+  const found = headingAnchors(readFileSync(absolute, 'utf8'));
+  anchorsOf.set(relativePath, found);
+  return found;
+}
+
 const repository = {
   exists,
+  anchors,
   skills: new Set(
     tracked.flatMap(
       (file) =>
