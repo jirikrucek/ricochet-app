@@ -140,6 +140,6 @@ describe('src/ui does not fill backgrounds with the muted text colour', () => {
 
   it.each(uiFiles)('%s', (file) => {
     const source = readFileSync(path.join(root, 'src/ui', file), 'utf8');
-    expect(source).not.toMatch(/(?<![\w-])(?:[\w-]+:)*bg-muted(?![\w-])/);
+    expect(source).not.toMatch(/(?<![\w-])bg-muted(?![\w-])/);
   });
 });
