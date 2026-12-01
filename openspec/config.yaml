@@ -35,7 +35,6 @@ rules:
     - Must end each slice with a task to run /code-health on that slice alone,
       with `HEAD` as the fixed point before the slice is committed, and fix its
       critical findings
-    - Must end the tasks with a task to run the branch check from AGENTS.md
 
 operations:
   apply:
