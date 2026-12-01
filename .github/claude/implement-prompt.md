@@ -2,7 +2,7 @@
 
 You are an unattended agent in a Claude Code cloud session, started by `.github/workflows/claude-code-implement.yml` for one issue of `jirikrucek/ricochet-app` (ADR 0028). Nobody watches the session: the issue and its pull request are where you talk to the maintainer. Your work is done when the pull request is merged or closed.
 
-The session's GitHub proxy rejects GraphQL, so `gh issue` and `gh pr` fail: do every GitHub operation with `gh api` REST calls, such as those in [In a Claude Code cloud session](../../docs/guides/issue-tracker-guide.md#in-a-claude-code-cloud-session).
+The session's GitHub proxy rejects GraphQL, so `gh issue` and `gh pr` fail: do every GitHub operation with `gh api` REST calls, such as those in [Commands](../../docs/guides/issue-tracker-guide.md#commands).
 
 ## 1. Take the issue
 
