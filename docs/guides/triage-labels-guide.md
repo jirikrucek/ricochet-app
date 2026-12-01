@@ -43,8 +43,9 @@ GitHub's close reason records how an issue ended, so no label does. Close with t
 
 ## Keeping GitHub in sync
 
-When `gh label list` differs from the tables above, change GitHub to match them:
+When the repository's labels differ from the tables above, change GitHub to match them. `R` and the `gh api` conventions are those of the [Issue Tracker Guide's Commands](issue-tracker-guide.md#commands); put a label's name in a URL percent-encoded.
 
-- Add a label: `gh label create "<name>" --description "<meaning>" --color "<color>"`.
-- Change a label: `gh label edit "<name>" --description "<meaning>" --color "<color>"`.
-- Remove a label: `gh label delete "<name>" --yes`.
+- List the labels: `gh api --paginate R/labels --jq '.[] | {name, description, color}'`.
+- Add a label: `gh api R/labels -f name='<name>' -f description='<meaning>' -f color='<color>'`.
+- Change a label: `gh api -X PATCH R/labels/<name> -f description='<meaning>' -f color='<color>'`, and add `-f new_name='<new name>'` to rename it.
+- Remove a label: `gh api -X DELETE R/labels/<name>`.
