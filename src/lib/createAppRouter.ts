@@ -15,6 +15,8 @@ export function createAppRouter<TRouteTree extends AnyRoute>(options: {
   routeTree: TRouteTree;
   history?: RouterHistory;
 }) {
+  // The cast is needed because TypeScript can't prove a generic route tree
+  // satisfies the router's context option; the unit test guards the option.
   return createRouter({
     ...options,
     disableGlobalCatchBoundary: true,

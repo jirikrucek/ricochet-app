@@ -21,7 +21,7 @@ None.
 
 ## Impact
 
-- **App code:** `src/router.tsx`, `src/app/AppProviders.tsx`, `src/main.tsx`.
+- **App code:** `src/lib/createAppRouter.ts` (new), `src/router.tsx`, `src/app/AppProviders.tsx`, `src/main.tsx`.
 - **Tests:** a unit test of the provider and router wiring (`src/app/AppProviders.unit.test.tsx`) and an E2E test in `tests/e2e/app/unexpected-errors.spec.ts`.
 - **Specs:** `openspec/specs/app/unexpected-errors/spec.md`, through the delta in this change.
 - **Dependencies:** none.

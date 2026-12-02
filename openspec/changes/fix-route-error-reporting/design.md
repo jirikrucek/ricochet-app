@@ -50,7 +50,7 @@ flowchart LR
 
 ### 2. Build the router with a function, and pass it to `AppProviders`
 
-`src/router.tsx` exports `createAppRouter(options)`, which holds the router's configuration, and the `router` singleton made with it. `AppProviders` takes the router as a prop, and `main.tsx` passes the singleton. A test calls `createAppRouter` with a route tree whose route throws and a memory history, and renders the real `AppProviders`.
+`src/lib/createAppRouter.ts` exports `createAppRouter(options)`, which holds the router's configuration, and `src/router.tsx` makes the `router` singleton with it. The factory sits outside `src/router.tsx` because that file imports the generated route tree, which pulls in every route and the Supabase client. `AppProviders` takes the router as a prop, and `main.tsx` passes the singleton. A test calls `createAppRouter` with a route tree whose route throws and a memory history, and renders the real `AppProviders`.
 
 - **Why not `vi.mock('@/router')`:** it replaces the configuration under test, so the test would pass without `disableGlobalCatchBoundary`.
 
