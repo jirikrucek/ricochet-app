@@ -18,8 +18,8 @@ const NO_PLAYER_ID = -1;
 
 // Postgres' "object not in prerequisite state": the nationalities view selects
 // DISTINCT, so Postgres refuses to write through it before it checks any grant,
-// and the refusal can never be 42501. The delete
-// aims at a nationality no player has, so it changes nothing if that ever changes.
+// and the refusal can never be 42501. The delete aims at a nationality no
+// player has, so it would change nothing even if the view became writable.
 const VIEW_NOT_WRITABLE = '55000';
 
 async function snapshot() {
@@ -72,7 +72,7 @@ describe('players access with the publishable key', () => {
       .delete()
       .eq('nationality', 'ZZ');
 
-    expect(error?.code).toBe(VIEW_NOT_WRITABLE);
+    expect(error).toMatchObject({ code: VIEW_NOT_WRITABLE });
     expect(await snapshot()).toEqual(before);
   });
 
@@ -86,7 +86,7 @@ describe('players access with the publishable key', () => {
       sex: 'male',
     });
 
-    expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+    expect(error).toMatchObject({ code: INSUFFICIENT_PRIVILEGE });
     expect(await snapshot()).toEqual(before);
   });
 
@@ -98,7 +98,7 @@ describe('players access with the publishable key', () => {
       .update({ surname: 'Changed' })
       .eq('id', NO_PLAYER_ID);
 
-    expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+    expect(error).toMatchObject({ code: INSUFFICIENT_PRIVILEGE });
     expect(await snapshot()).toEqual(before);
   });
 
@@ -110,7 +110,7 @@ describe('players access with the publishable key', () => {
       .delete()
       .eq('id', NO_PLAYER_ID);
 
-    expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+    expect(error).toMatchObject({ code: INSUFFICIENT_PRIVILEGE });
     expect(await snapshot()).toEqual(before);
   });
 });

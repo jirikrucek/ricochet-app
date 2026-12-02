@@ -130,8 +130,12 @@ test.describe('Player data is public and read-only', () => {
       headers,
     });
 
-    for (const response of [insert, update, remove]) {
-      expect(response.status()).toBe(REFUSED_STATUS);
+    for (const [write, response] of [
+      ['insert', insert],
+      ['update', update],
+      ['delete', remove],
+    ] as const) {
+      expect(response.status(), write).toBe(REFUSED_STATUS);
       expect(await response.json()).toMatchObject({
         code: INSUFFICIENT_PRIVILEGE,
       });
