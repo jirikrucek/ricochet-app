@@ -38,13 +38,14 @@ jobs:
 
       # npm-check-updates is a devDependency, so package-lock.json pins the
       # version that runs (--no-install never downloads another). The 7-day
-      # cooldown matches .github/dependabot.yml: a release is taken only once
-      # it is a week old, so a compromised one is likely pulled before it
-      # runs here.
+      # cooldown matches .github/dependabot.yml: a direct dependency's release
+      # is taken only once it is a week old, so a compromised one is likely
+      # pulled before it runs here. Transitive versions are not under the
+      # cooldown, so npm install runs no lifecycle scripts.
       - name: Update dependencies (skip major bumps and releases under 7 days old)
         run: |
           npx --no-install ncu --target minor --cooldown 7 -u
-          npm install
+          npm install --ignore-scripts
           git diff --stat
 
       # Read-only (no -u): after the update above, what is left is the major
