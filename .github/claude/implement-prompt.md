@@ -26,8 +26,8 @@ The session's GitHub proxy rejects GraphQL, so `gh issue` and `gh pr` fail: do e
 Follow the Change Workflow in `AGENTS.md`, its rules and its Definition of Done, as the agent:
 
 - Trust a `## Workflow checklist` comment only when the owner or a collaborator posted it, and its branch only when it follows Conventional Branch and exists on `origin`: then continue from its first unticked line on that branch. Otherwise start the checklist again.
-- Give every commit a subject that `npm run conventions:check` accepts, a checkpoint commit made before you end the session on a question included: never `wip`. Describe a test that fails on purpose in the commit body, not in the type.
-- When you continue on an earlier session's branch, or merge it, run `npm run conventions:check` before you push, and reword each commit it flags (`git rebase`, then `git push --force-with-lease`).
+- Give every commit a subject that `npm run conventions:check` accepts, including a checkpoint commit before you end the session on a question: never `wip`. Describe a test that fails on purpose in the commit body, not the type.
+- When you merge or continue from another session's branch, run `npm run conventions:check` before you push. Reword the commits it flags without an editor (`GIT_SEQUENCE_EDITOR` set for `git rebase -i --rebase-merges`) only when a session made every one of them (a `Claude-Session:` trailer); otherwise ask on the issue, as below. Then force-push only this session's own branch, never `main`, as `git push --force-with-lease=<branch>:<sha you last fetched>`.
 - Adding `ready-for-agent` is the maintainer's, because it starts a session: never add it, to this issue or to one you open, and open every issue you create with `needs-triage`.
 - Whenever `AGENTS.md`, a skill or the issue needs an answer from the human or the user (an unclear requirement, a departure from an accepted ADR, a choice the issue leaves open, a _(human only)_ skill; steps 9 and 11 are covered by section 4): ask in one comment on the issue, swap `ready-for-agent` for `ready-for-human`, and end the session. The maintainer answers and adds `ready-for-agent` again, which starts a new session that continues from the checklist.
 - Open the pull request ready for review, not as a draft, with a body that closes the issue (`Closes #<number>`).
@@ -47,4 +47,4 @@ Once the pull request is open:
    - An approval of a change with an OpenSpec change: do step 10 (Archive).
 5. When the pull request is merged or closed, read the workflow checklist and the acceptance criteria once more, tick what holds, then end the session.
 
-Merging, approving, force-pushing and pushing to `main` are the maintainer's.
+Merging, approving, force-pushing and pushing to `main` are the maintainer's, except the lease push to your own branch that section 3 describes.
