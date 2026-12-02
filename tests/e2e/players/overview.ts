@@ -38,15 +38,6 @@ export async function expectPlayersListed(page: Page) {
   await expect(bodyRows(page).first()).toBeVisible();
 }
 
-// Full surnames as shown in the first column, in display order.
-export async function shownSurnames(page: Page) {
-  await expectPlayersListed(page);
-  return bodyRows(page)
-    .locator('td:nth-child(1)')
-    .allInnerTexts()
-    .then((texts) => texts.map((text) => text.trim()));
-}
-
 export function rowFor(page: Page, surname: string, firstName: string) {
   return bodyRows(page)
     .filter({ has: page.getByRole('cell', { name: surname, exact: true }) })

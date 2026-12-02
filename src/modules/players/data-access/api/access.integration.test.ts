@@ -18,7 +18,8 @@ const NO_PLAYER_ID = -1;
 
 // Postgres' "object not in prerequisite state": the nationalities view selects
 // DISTINCT, so Postgres refuses to write through it before it checks any grant,
-// and the refusal can never be 42501.
+// and the refusal can never be 42501. The delete
+// aims at a nationality no player has, so it changes nothing if that ever changes.
 const VIEW_NOT_WRITABLE = '55000';
 
 async function snapshot() {

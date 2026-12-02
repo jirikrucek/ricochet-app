@@ -18,6 +18,8 @@ import {
 // (insufficient privilege), as HTTP 401 for the anonymous role.
 const INSUFFICIENT_PRIVILEGE = '42501';
 const REFUSED_STATUS = 401;
+// An id no player has, so an update or delete aimed at it changes nothing.
+const NO_PLAYER_ID = -1;
 
 test.use({ viewport: DESKTOP });
 
@@ -106,9 +108,9 @@ test.describe('Player data is public and read-only', () => {
       return response.headers()['content-range'];
     };
     const before = await countPlayers();
-    expect(before).toMatch(/^0-0\/\d+$/);
+    expect(before, 'the seed has players').toMatch(/^0-0\/\d+$/);
 
-    // The update and delete match no player (`id=-1`), so they change nothing
+    // The update and delete match no player, so they change nothing
     // even if the grants regress; a revoked privilege is refused before any
     // row is looked up.
     const insert = await request.post(playersUrl, {
@@ -120,11 +122,11 @@ test.describe('Player data is public and read-only', () => {
         sex: 'male',
       },
     });
-    const update = await request.patch(`${playersUrl}?id=eq.-1`, {
+    const update = await request.patch(`${playersUrl}?id=eq.${NO_PLAYER_ID}`, {
       headers,
       data: { surname: 'Aaaaa' },
     });
-    const remove = await request.delete(`${playersUrl}?id=eq.-1`, {
+    const remove = await request.delete(`${playersUrl}?id=eq.${NO_PLAYER_ID}`, {
       headers,
     });
 
