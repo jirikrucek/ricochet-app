@@ -36,11 +36,28 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Update dependencies (skip major bumps)
+      # npm-check-updates is a devDependency, so package-lock.json pins the
+      # version that runs (--no-install never downloads another). The 7-day
+      # cooldown matches .github/dependabot.yml: a release is taken only once
+      # it is a week old, so a compromised one is likely pulled before it
+      # runs here.
+      - name: Update dependencies (skip major bumps and releases under 7 days old)
         run: |
-          npx --yes npm-check-updates --target minor -u
+          npx --no-install ncu --target minor --cooldown 7 -u
           npm install
           git diff --stat
+
+      # Read-only (no -u): after the update above, what is left is the major
+      # bumps it skipped, which nothing else reports.
+      - name: List skipped major updates
+        run: |
+          {
+            echo "### Major updates skipped"
+            echo
+            echo '```'
+            npx --no-install ncu --target latest --cooldown 7
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Package the update
         id: package
@@ -88,6 +105,6 @@ jobs:
           BRANCH: ${{ needs.update.outputs.branch }}
           PATCH: ${{ runner.temp }}/update/update.patch
           TITLE: 'chore(deps): update dependencies'
-          BODY: Automated dependency update (major version bumps are skipped). Typecheck, Lint, Build and Tests run in the Verification checks workflow.
+          BODY: Automated dependency update (major version bumps and releases less than 7 days old are skipped, the skipped majors are listed in the run summary). Typecheck, Lint, Build and Tests run in the Verification checks workflow.
           ALLOWED_PATHS: package.json package-lock.json
         run: bash .github/scripts/open-update-pr.sh
