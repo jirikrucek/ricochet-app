@@ -10,5 +10,5 @@
 
 ## 2. Wrap-up
 
-- [ ] 2.1 Run `openspec validate fix-route-error-reporting --type change --strict`.
-- [ ] 2.2 Run the branch check from `AGENTS.md`.
+- [x] 2.1 Run `openspec validate fix-route-error-reporting --type change --strict`.
+- [x] 2.2 Run the branch check from `AGENTS.md`.
