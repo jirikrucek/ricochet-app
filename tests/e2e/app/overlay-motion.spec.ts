@@ -15,7 +15,9 @@ test.beforeEach(async ({ page }) => {
 });
 
 // A floating panel runs no animation when its computed animation is `none`.
-// The tests read the style, not pixels (ADR 0009).
+// The tests read the style, not pixels (ADR 0009). They guard against the
+// animation coming back, for example by importing `tw-animate-css` again, and
+// pass on a build that never animated.
 const NO_ANIMATION = 'none';
 
 function hungarianFlag(page: Page) {
