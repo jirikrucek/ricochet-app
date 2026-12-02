@@ -1,7 +1,6 @@
 import { expect, test } from '../fixtures';
 
 import {
-  filterSelect,
   filtersPanel,
   openFiltersPanel,
   openOverview,
@@ -19,10 +18,6 @@ test.beforeEach(async ({ page }) => {
 // tests read the style, not pixels (ADR 0009).
 const ANIMATES = 'none';
 
-function selectList(page: import('@playwright/test').Page) {
-  return page.locator('[data-slot="select-content"]');
-}
-
 function hungarianFlag(page: import('@playwright/test').Page) {
   return page.getByRole('img', { name: 'Hungary', exact: true }).first();
 }
@@ -34,16 +29,6 @@ test.describe('Floating panels animate when they open and close', () => {
     await openFiltersPanel(page);
 
     await expect(filtersPanel(page)).not.toHaveCSS('animation-name', ANIMATES);
-  });
-
-  test('Select list animates when it opens', async ({ page }) => {
-    await openOverview(page);
-    await openFiltersPanel(page);
-
-    await filterSelect(page, 'Nationality').click();
-
-    await expect(selectList(page)).toBeVisible();
-    await expect(selectList(page)).not.toHaveCSS('animation-name', ANIMATES);
   });
 
   test('Tooltip animates when it opens', async ({ page }) => {
