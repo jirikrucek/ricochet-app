@@ -4,6 +4,7 @@ import { createCn } from 'cn/config';
 // only knows Tailwind's own, so without them it reads `text-body-sm` as a text
 // colour that a later colour class removes, and treats `px-md` and `px-base`
 // as unrelated (#209). A unit test fails when this list and globals.css differ.
+// Exported for the drift test in cn.unit.test.ts.
 export const themeNames = {
   // --text-*: font sizes
   text: [

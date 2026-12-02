@@ -3,9 +3,7 @@ import path from 'node:path';
 import { describe, expect, it } from 'vitest';
 import { cn, themeNames } from './cn';
 
-// `cn` must know the custom names of the design system's @theme
-// (src/styles/globals.css). Without them it reads `text-body-sm` as a text
-// colour and a later colour class removes it (#209).
+// Why `cn` needs the theme names: see src/ui/cn.ts (#209).
 describe('cn keeps the design system classes of different groups', () => {
   it.each([
     [
@@ -38,9 +36,7 @@ describe('cn merges the design system classes of one group', () => {
   });
 });
 
-// A token added to globals.css and not to cn.ts brings #209 back for that
-// token, and a name left in cn.ts after its token is gone misleads the next
-// reader. This test makes both fail.
+// Fails on a token missing from cn.ts and on a name left after its token is gone.
 describe('cn knows exactly the names globals.css adds to the theme', () => {
   const css = readFileSync(
     path.resolve(import.meta.dirname, '../styles/globals.css'),
