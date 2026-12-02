@@ -6,6 +6,16 @@ import { supabase } from '@/db/supabaseClient';
 // (docs/standards/security-standard.md): the browser's publishable key can read
 // players but never write them.
 
+// Postgres' "insufficient privilege": the grants refuse the write, as opposed to
+// any other error (a renamed column, a failed constraint) that would also pass
+// a bare "an error happened" check.
+const INSUFFICIENT_PRIVILEGE = '42501';
+
+// An id no player has, so an update or delete aimed at it changes nothing even
+// if the grants regress. A revoked privilege is refused before any row is
+// looked up, so the refusal is still the one asserted.
+const NO_PLAYER_ID = -1;
+
 async function snapshot() {
   const { count, error: countError } = await supabase
     .from('players')
@@ -54,9 +64,9 @@ describe('players access with the publishable key', () => {
     const { error } = await supabase
       .from('player_nationalities')
       .delete()
-      .eq('nationality', 'CZ');
+      .eq('nationality', 'ZZ');
 
-    expect(error).not.toBeNull();
+    expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
     expect(await snapshot()).toEqual(before);
   });
 
@@ -70,7 +80,7 @@ describe('players access with the publishable key', () => {
       sex: 'male',
     });
 
-    expect(error).not.toBeNull();
+    expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
     expect(await snapshot()).toEqual(before);
   });
 
@@ -80,9 +90,9 @@ describe('players access with the publishable key', () => {
     const { error } = await supabase
       .from('players')
       .update({ surname: 'Changed' })
-      .eq('id', before.sample.id);
+      .eq('id', NO_PLAYER_ID);
 
-    expect(error).not.toBeNull();
+    expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
     expect(await snapshot()).toEqual(before);
   });
 
@@ -92,9 +102,9 @@ describe('players access with the publishable key', () => {
     const { error } = await supabase
       .from('players')
       .delete()
-      .eq('id', before.sample.id);
+      .eq('id', NO_PLAYER_ID);
 
-    expect(error).not.toBeNull();
+    expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
     expect(await snapshot()).toEqual(before);
   });
 });
