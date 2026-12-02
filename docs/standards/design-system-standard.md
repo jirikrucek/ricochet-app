@@ -35,6 +35,10 @@ Prefer Tailwind classes backed by the theme tokens. Inline `style={{ ... }}` is 
 
 Reusable `type-*` classes (for example `type-body-md`, `type-caption`) are defined in `src/styles/globals.css`. Use them instead of repeating font size, weight, line-height, and tracking in component files. Add a new primitive there when a text style repeats; don't define it in a component.
 
+## Motion
+
+Floating Shadcn components (the popover, the select list and the tooltip) appear and disappear at once, without animation ([#217](https://github.com/jirikrucek/ricochet-app/issues/217)). `tw-animate-css` is not installed, so its classes (`animate-in`, `animate-out`, `fade-*`, `zoom-*`, `slide-in-from-*`) generate no CSS. After `shadcn add` or an update, remove them from `src/ui/`; a unit test fails on them. Tests read the computed `animation-name`, not pixels ([ADR 0009](../adr/ADR0009-e2e-tests-do-not-use-pixel-snapshots.md)).
+
 ## Dark mode
 
 Dark mode is **not currently supported**. Do not add `dark:*` classes or dark-theme token overrides until the product explicitly adopts a dark theme.

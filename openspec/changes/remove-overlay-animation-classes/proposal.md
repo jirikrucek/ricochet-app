@@ -5,7 +5,7 @@ The Shadcn **popover**, select list and tooltip carry classes such as `animate-i
 ## What Changes
 
 - `tw-animate-css` is removed from `package.json` and `package-lock.json`.
-- The `animate-*`, `fade-*`, `zoom-*` and `slide-in-from-*` classes are removed from `src/ui/popover.tsx`, `src/ui/select.tsx` and `src/ui/tooltip.tsx`, including `data-[align-trigger=true]:animate-none`, which only switched those classes off for the item-aligned select list.
+- The `animate-*`, `fade-*`, `zoom-*` and `slide-in-from-*` classes are removed from `src/ui/popover.tsx`, `src/ui/select.tsx` and `src/ui/tooltip.tsx`, including `data-[align-trigger=true]:animate-none`, which only switched those classes off for the item-aligned select list, with the `data-align-trigger` attribute it read and the `duration-100` class that only timed them.
 - A unit test fails when a class from `tw-animate-css` comes back into `src/ui/`, for example after a `shadcn add`.
 - The design system standard records the rule: floating panels appear and disappear at once, and `tw-animate-css` is not used.
 - E2E tests prove the **popover**, the tooltip and the select list run no animation when they open. The behaviour a **visitor** sees does not change.

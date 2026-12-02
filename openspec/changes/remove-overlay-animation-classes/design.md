@@ -22,13 +22,13 @@ flowchart LR
 **Non-Goals:**
 - Animating any overlay, with `tw-animate-css` or otherwise.
 - Changing the **sheet**, `animate-pulse` or any other Shadcn default.
-- Changing the components' positioning, colours, durations or `data-*` selectors that do not drive an animation.
+- Changing the components' positioning, colours or `data-*` selectors that do not drive an animation.
 
 ## Decisions
 
 1. **Remove the package and the classes.** This is the maintainer's decision. Alternative: import the package, which the maintainer first chose and then reversed.
-2. **Remove `data-[align-trigger=true]:animate-none` from the select list too.** It exists only to switch off the classes this change removes, so it would be dead after it.
-3. **Keep `duration-100`.** It sets the transition duration, which no longer matters but belongs to Shadcn's default for these components; removing it widens the diff for nothing.
+2. **Remove `data-[align-trigger=true]:animate-none` from the select list too, and the `data-align-trigger` attribute it read.** They exist only to switch off the classes this change removes, so they would be dead after it. `alignItemWithTrigger` stays on the primitive.
+3. **Remove `duration-100` from the popover and the select list.** It only set the duration of the removed animation classes, and neither panel has a `transition-*` class, so it would do nothing and suggest the panels still animate. The tooltip never had it.
 4. **Guard with a unit test in `src/styles/designTokens.unit.test.ts`**, next to the test that guards `bg-muted` in `src/ui/`, which has the same cause: a `shadcn add` re-introduces the class. It fails on `animate-in`, `animate-out`, `fade-in-*`, `fade-out-*`, `zoom-in-*`, `zoom-out-*` and `slide-in-from-*`.
 5. **Prove the behaviour with computed styles, not pixels** (ADR 0009). E2E tests read each panel's `animation-name` through `getComputedStyle` and expect `none`. They pass before and after the change, since the visible behaviour does not change; the unit guard is the test that goes red first.
 

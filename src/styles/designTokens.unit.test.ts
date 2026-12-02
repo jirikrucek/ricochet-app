@@ -143,3 +143,19 @@ describe('src/ui does not fill backgrounds with the muted text colour', () => {
     expect(source).not.toMatch(/(?<![\w-])bg-muted(?![\w-])/);
   });
 });
+
+// `tw-animate-css` is not installed and the maintainer decided that floating
+// panels appear at once (#217), so its classes generate no CSS. A `shadcn add`
+// brings them back, so they are removed from `src/ui/` again.
+describe('src/ui carries no tw-animate-css classes', () => {
+  const uiFiles = readdirSync(path.join(root, 'src/ui'), { recursive: true })
+    .map(String)
+    .filter((file) => /\.tsx?$/.test(file));
+
+  it.each(uiFiles)('%s', (file) => {
+    const source = readFileSync(path.join(root, 'src/ui', file), 'utf8');
+    expect(source).not.toMatch(
+      /(?<![\w-])(animate-(in|out)|(fade|zoom)-(in|out)(-\d+)?|slide-(in|out)-(from|to)-[\w-]+)(?![\w-])/,
+    );
+  });
+});
