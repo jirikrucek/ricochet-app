@@ -13,4 +13,4 @@ if (!container) {
   throw new Error(i18n.t('errors.rootContainerNotFound'));
 }
 
-createRoot(container).render(<AppProviders />);
+createRoot(container).render(<AppProviders router={router} />);
