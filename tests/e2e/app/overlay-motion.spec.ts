@@ -72,3 +72,30 @@ test.describe('Floating panels animate when they open and close', () => {
     expect(seen).not.toContain(ANIMATES);
   });
 });
+
+test.describe('Floating panels do not animate for a visitor who prefers reduced motion', () => {
+  test.beforeEach(async ({ page }) => {
+    await page.emulateMedia({ reducedMotion: 'reduce' });
+  });
+
+  test('Filters popover opens without motion', async ({ page }) => {
+    await openOverview(page);
+
+    await openFiltersPanel(page);
+
+    await expect(filtersPanel(page)).toBeVisible();
+    await expect(filtersPanel(page)).toHaveCSS('animation-name', ANIMATES);
+  });
+
+  test('Tooltip appears without motion', async ({ page }) => {
+    await openOverview(page, 'nationality=HU');
+
+    await hungarianFlag(page).focus();
+
+    await expect(page.getByRole('tooltip')).toHaveText('Hungary');
+    await expect(page.getByRole('tooltip')).toHaveCSS(
+      'animation-name',
+      ANIMATES,
+    );
+  });
+});

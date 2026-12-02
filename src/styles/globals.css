@@ -204,3 +204,16 @@
     min-height: 100vh;
   }
 }
+
+/* ── Reduced motion ──
+   A visitor whose device asks for reduced motion gets no animation from the
+   floating panels. The rule sits outside any @layer on purpose: unlayered
+   styles beat the `utilities` layer, where tw-animate-css's `animate-in` and
+   `animate-out` live, without `!important`. A new floating component adds its
+   `data-slot` here. */
+@media (prefers-reduced-motion: reduce) {
+  [data-slot='popover-content'],
+  [data-slot='tooltip-content'] {
+    animation: none;
+  }
+}

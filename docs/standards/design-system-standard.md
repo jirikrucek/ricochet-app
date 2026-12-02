@@ -35,6 +35,10 @@ Prefer Tailwind classes backed by the theme tokens. Inline `style={{ ... }}` is 
 
 Reusable `type-*` classes (for example `type-body-md`, `type-caption`) are defined in `src/styles/globals.css`. Use them instead of repeating font size, weight, line-height, and tracking in component files. Add a new primitive there when a text style repeats; don't define it in a component.
 
+## Motion
+
+Floating Shadcn components animate through `tw-animate-css`, which `src/styles/globals.css` imports after `tailwindcss`: the popover and the tooltip open and close with a fade and zoom. The select lists keep Shadcn's `animate-none` for an item-aligned list, which opens over its trigger. A device that asks for `prefers-reduced-motion: reduce` gets no motion from them: one unlayered rule at the end of `src/styles/globals.css` sets `animation: none` on each floating component's `data-slot`, so a new floating component adds its slot there instead of a `motion-reduce:` class in its own file. Don't add a global `animation: none` reset, which would also stop `animate-pulse` on the loading skeleton. Tests read the computed `animation-name`, not pixels ([ADR 0009](../adr/ADR0009-e2e-tests-do-not-use-pixel-snapshots.md)).
+
 ## Dark mode
 
 Dark mode is **not currently supported**. Do not add `dark:*` classes or dark-theme token overrides until the product explicitly adopts a dark theme.
