@@ -100,13 +100,13 @@ test.describe('Player data is public and read-only', () => {
     // The total comes from Content-Range, so it counts every player, not the
     // ones on page 1.
     const countPlayers = async () => {
-      const response = await request.head(`${playersUrl}?select=id`, {
+      const response = await request.get(`${playersUrl}?select=id&limit=1`, {
         headers: { ...headers, Prefer: 'count=exact' },
       });
       return response.headers()['content-range'];
     };
     const before = await countPlayers();
-    expect(before).toMatch(/^\*\/\d+$/);
+    expect(before).toMatch(/^0-0\/\d+$/);
 
     // The update and delete match no player (`id=-1`), so they change nothing
     // even if the grants regress; a revoked privilege is refused before any

@@ -16,6 +16,11 @@ const INSUFFICIENT_PRIVILEGE = '42501';
 // looked up, so the refusal is still the one asserted.
 const NO_PLAYER_ID = -1;
 
+// Postgres' "object not in prerequisite state": the nationalities view selects
+// DISTINCT, so Postgres refuses to write through it before it checks any grant,
+// and the refusal can never be 42501.
+const VIEW_NOT_WRITABLE = '55000';
+
 async function snapshot() {
   const { count, error: countError } = await supabase
     .from('players')
@@ -66,7 +71,7 @@ describe('players access with the publishable key', () => {
       .delete()
       .eq('nationality', 'ZZ');
 
-    expect(error?.code).toBe(INSUFFICIENT_PRIVILEGE);
+    expect(error?.code).toBe(VIEW_NOT_WRITABLE);
     expect(await snapshot()).toEqual(before);
   });
 
