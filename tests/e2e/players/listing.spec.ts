@@ -12,8 +12,14 @@ import {
   openOverview,
   playersTable,
   rowFor,
-  shownSurnames,
 } from './overview';
+
+// PostgREST's answer to a write the grants refuse: Postgres code 42501
+// (insufficient privilege), as HTTP 401 for the anonymous role.
+const INSUFFICIENT_PRIVILEGE = '42501';
+const REFUSED_STATUS = 401;
+// An id no player has, so an update or delete aimed at it changes nothing.
+const NO_PLAYER_ID = -1;
 
 test.use({ viewport: DESKTOP });
 
@@ -91,18 +97,22 @@ test.describe('Player data is public and read-only', () => {
     expect(authKeys).toEqual([]);
   });
 
-  test('Visitor cannot change player data', async ({ page, request }) => {
+  test('Visitor cannot change player data', async ({ request }) => {
     const { playersUrl, headers } = localSupabase();
-    await openOverview(page);
-    const before = await shownSurnames(page);
-    const first = await request.get(
-      `${playersUrl}?select=id&order=id&limit=1`,
-      {
-        headers,
-      },
-    );
-    const [{ id }] = (await first.json()) as { id: number }[];
+    // The total comes from Content-Range, so it counts every player, not the
+    // ones on page 1.
+    const countPlayers = async () => {
+      const response = await request.get(`${playersUrl}?select=id&limit=1`, {
+        headers: { ...headers, Prefer: 'count=exact' },
+      });
+      return response.headers()['content-range'];
+    };
+    const before = await countPlayers();
+    expect(before, 'the seed has players').toMatch(/^0-0\/\d+$/);
 
+    // The update and delete match no player, so they change nothing
+    // even if the grants regress; a revoked privilege is refused before any
+    // row is looked up.
     const insert = await request.post(playersUrl, {
       headers,
       data: {
@@ -112,18 +122,24 @@ test.describe('Player data is public and read-only', () => {
         sex: 'male',
       },
     });
-    const update = await request.patch(`${playersUrl}?id=eq.${id}`, {
+    const update = await request.patch(`${playersUrl}?id=eq.${NO_PLAYER_ID}`, {
       headers,
       data: { surname: 'Aaaaa' },
     });
-    const remove = await request.delete(`${playersUrl}?id=eq.${id}`, {
+    const remove = await request.delete(`${playersUrl}?id=eq.${NO_PLAYER_ID}`, {
       headers,
     });
 
-    for (const response of [insert, update, remove]) {
-      expect(response.status()).toBeGreaterThanOrEqual(400);
+    for (const [write, response] of [
+      ['insert', insert],
+      ['update', update],
+      ['delete', remove],
+    ] as const) {
+      expect(response.status(), write).toBe(REFUSED_STATUS);
+      expect(await response.json()).toMatchObject({
+        code: INSUFFICIENT_PRIVILEGE,
+      });
     }
-    await page.reload();
-    expect(await shownSurnames(page)).toEqual(before);
+    expect(await countPlayers()).toBe(before);
   });
 });

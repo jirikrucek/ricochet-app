@@ -36,11 +36,47 @@ jobs:
       - name: Install dependencies
         run: npm ci
 
-      - name: Update dependencies (skip major bumps)
+      # npm-check-updates is a devDependency, so package-lock.json pins the
+      # version that runs (--no-install never downloads another), and
+      # --reject keeps the update from bumping it: its upgrade is a reviewed
+      # change. The 7-day cooldown matches .github/dependabot.yml: a release
+      # is taken only once it is a week old, so a compromised one is likely
+      # pulled before it runs here. ncu applies it to the ranges it writes
+      # and npm (11.10 or later, which Node 24 ships) to the versions it
+      # installs, transitive ones included; npm runs no lifecycle scripts.
+      - name: Update dependencies (skip major bumps and releases under 7 days old)
         run: |
-          npx --yes npm-check-updates --target minor -u
-          npm install
+          # An older npm ignores --min-release-age without a word.
+          npm_version=$(npm --version)
+          if [ "$(printf '%s\n11.10.0\n' "$npm_version" | sort -V | head -n 1)" != 11.10.0 ]; then
+            echo "::error::npm $npm_version ignores --min-release-age, which needs npm 11.10 or later"
+            exit 1
+          fi
+          npx --no-install ncu --target minor --cooldown 7 --reject npm-check-updates -u
+          npm install --ignore-scripts --min-release-age=7
           git diff --stat
+
+      # Read-only (no -u): after the update above, what is left is what it
+      # did not apply, the major bumps and the releases still in cooldown
+      # (so no --cooldown here), which nothing else reports. Informational,
+      # so a registry error here doesn't block the update.
+      - name: List updates not applied
+        continue-on-error: true
+        run: |
+          # Capture first, so a failure leaves no half-written summary.
+          skipped=$(npx --no-install ncu --target latest 2>&1) || {
+            echo "Could not list the updates not applied, see the step log." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          }
+          {
+            echo "### Updates not applied"
+            echo
+            echo "Major versions and releases under 7 days old."
+            echo
+            echo '```'
+            echo "$skipped"
+            echo '```'
+          } >> "$GITHUB_STEP_SUMMARY"
 
       - name: Package the update
         id: package
@@ -48,7 +84,7 @@ jobs:
           git add package.json package-lock.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "All dependencies are up to date (excluding major bumps)." >> "$GITHUB_STEP_SUMMARY"
+            echo "All dependencies are up to date (excluding major bumps and releases under 7 days old)." >> "$GITHUB_STEP_SUMMARY"
           else
             git diff --cached --binary > "$RUNNER_TEMP/update.patch"
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -88,6 +124,6 @@ jobs:
           BRANCH: ${{ needs.update.outputs.branch }}
           PATCH: ${{ runner.temp }}/update/update.patch
           TITLE: 'chore(deps): update dependencies'
-          BODY: Automated dependency update (major version bumps are skipped). Typecheck, Lint, Build and Tests run in the Verification checks workflow.
+          BODY: Automated dependency update (major version bumps and releases less than 7 days old are skipped, what is skipped is listed in the summary of run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Typecheck, Lint, Build and Tests run in the Verification checks workflow.
           ALLOWED_PATHS: package.json package-lock.json
         run: bash .github/scripts/open-update-pr.sh
