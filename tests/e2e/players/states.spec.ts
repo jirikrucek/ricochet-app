@@ -5,6 +5,7 @@ import {
   NATIONALITIES_API,
   PLAYERS_API,
   expectPlayersListed,
+  expectReadableHover,
   fulfillPlayers,
   openOverview,
   playersTable,
@@ -133,5 +134,24 @@ test.describe('Player overview shows loading, error, and empty states', () => {
       page.getByRole('navigation', { name: 'Pagination' }),
     ).toHaveCount(0);
     await expect(page.getByText(/^Showing /)).toHaveCount(0);
+  });
+});
+
+test.describe('Hovered controls keep their text readable', () => {
+  test('Hovered Retry button keeps readable text', async ({
+    page,
+    allowConsoleErrors,
+    allowSentryReports,
+  }) => {
+    allowConsoleErrors(FAILED_PLAYERS_REQUEST);
+    allowSentryReports(FAILED_PLAYERS_QUERY);
+    await failPlayersRequests(page);
+    await openOverview(page);
+    const retry = page
+      .getByRole('alert')
+      .getByRole('button', { name: 'Retry' });
+    await expect(retry).toBeVisible({ timeout: ERROR_STATE_TIMEOUT });
+
+    await expectReadableHover(retry);
   });
 });
