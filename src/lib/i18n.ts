@@ -2,8 +2,22 @@ import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
-import { defaultLanguage, supportedLanguages } from '@/locales/languages';
+import {
+  defaultLanguage,
+  resolveSupportedLanguage,
+  supportedLanguages,
+} from '@/locales/languages';
 import { resources } from '@/locales/resources';
+
+// The page language names the language the interface is shown in, so screen
+// readers, browser translation and `:lang()` rules treat the text as it is.
+// i18next emits `languageChanged` for the detected language inside `init()` and
+// for every `changeLanguage`, so registering this first covers both.
+i18n.on('languageChanged', () => {
+  document.documentElement.lang = resolveSupportedLanguage(
+    i18n.resolvedLanguage,
+  );
+});
 
 void i18n
   .use(LanguageDetector)
