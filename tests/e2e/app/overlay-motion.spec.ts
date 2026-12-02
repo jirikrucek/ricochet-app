@@ -22,6 +22,26 @@ function hungarianFlag(page: Page) {
   return page.getByRole('img', { name: 'Hungary', exact: true }).first();
 }
 
+// A closing panel is gone within 100ms, so record what it looks like from
+// inside the page instead of racing it. Only the closing state proves an exit
+// animation: the entrance animation name stays set on an open panel.
+function recordClosingAnimation(page: Page, slot: string) {
+  return page.evaluateHandle((slot) => {
+    const seen: string[] = [];
+    new MutationObserver(() => {
+      const panel = document.querySelector(`[data-slot="${slot}"]`);
+      if (panel?.hasAttribute('data-closed')) {
+        seen.push(getComputedStyle(panel).animationName);
+      }
+    }).observe(document.body, {
+      subtree: true,
+      childList: true,
+      attributes: true,
+    });
+    return seen;
+  }, slot);
+}
+
 test.describe('Floating panels animate when they open and close', () => {
   test('Filters popover animates when it opens', async ({ page }) => {
     await openOverview(page);
@@ -50,28 +70,25 @@ test.describe('Floating panels animate when they open and close', () => {
     await openOverview(page);
     await openFiltersPanel(page);
     await expect(filtersPanel(page)).toBeVisible();
-    // The closing panel is gone within 100ms, so record what it looks like
-    // from inside the page instead of racing it.
-    const seen = await page.evaluateHandle(() => {
-      const seen: string[] = [];
-      new MutationObserver(() => {
-        const panel = document.querySelector('[data-slot="popover-content"]');
-        // Only the closing state proves an exit animation: the entrance
-        // animation name stays set on an open panel.
-        if (panel?.hasAttribute('data-closed')) {
-          seen.push(getComputedStyle(panel).animationName);
-        }
-      }).observe(document.body, {
-        subtree: true,
-        childList: true,
-        attributes: true,
-      });
-      return seen;
-    });
+    const seen = await recordClosingAnimation(page, 'popover-content');
 
     await page.keyboard.press('Escape');
 
     await expect(filtersPanel(page)).toHaveCount(0);
+    const names = await seen.jsonValue();
+    expect(names.length).toBeGreaterThan(0);
+    expect(names).not.toContain(NO_ANIMATION);
+  });
+
+  test('Tooltip animates when it closes', async ({ page }) => {
+    await openOverview(page, 'nationality=HU');
+    await hungarianFlag(page).focus();
+    await expect(page.getByRole('tooltip')).toHaveText('Hungary');
+    const seen = await recordClosingAnimation(page, 'tooltip-content');
+
+    await page.keyboard.press('Escape');
+
+    await expect(page.getByRole('tooltip')).toHaveCount(0);
     const names = await seen.jsonValue();
     expect(names.length).toBeGreaterThan(0);
     expect(names).not.toContain(NO_ANIMATION);

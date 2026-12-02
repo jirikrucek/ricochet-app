@@ -27,6 +27,14 @@ Rule: Opening a floating panel runs an entrance animation
 - **THEN** the filters panel runs an exit animation
 - **AND** the filters panel is closed when that animation ends
 
+#### Scenario: Tooltip animates when it closes
+- **GIVEN** a visitor is on the player overview with a viewport 1000px wide
+- **AND** the visitor has not asked for reduced motion
+- **AND** the visitor has focused a nationality flag so its tooltip is open
+- **WHEN** the visitor presses Escape
+- **THEN** the tooltip runs an exit animation
+- **AND** the tooltip is closed when that animation ends
+
 ### Requirement: Floating panels do not animate for a visitor who prefers reduced motion
 The system SHALL open and close its **popover** and its tooltip without motion when the **visitor**'s device asks for reduced motion.
 
