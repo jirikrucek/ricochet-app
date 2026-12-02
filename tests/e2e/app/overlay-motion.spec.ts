@@ -1,4 +1,4 @@
-import { expect, test } from '../fixtures';
+import { expect, test, type Page } from '../fixtures';
 
 import {
   filtersPanel,
@@ -16,9 +16,9 @@ test.beforeEach(async ({ page }) => {
 
 // A floating panel animates when its computed animation is not `none`. The
 // tests read the style, not pixels (ADR 0009).
-const ANIMATES = 'none';
+const NO_ANIMATION = 'none';
 
-function hungarianFlag(page: import('@playwright/test').Page) {
+function hungarianFlag(page: Page) {
   return page.getByRole('img', { name: 'Hungary', exact: true }).first();
 }
 
@@ -28,7 +28,10 @@ test.describe('Floating panels animate when they open and close', () => {
 
     await openFiltersPanel(page);
 
-    await expect(filtersPanel(page)).not.toHaveCSS('animation-name', ANIMATES);
+    await expect(filtersPanel(page)).not.toHaveCSS(
+      'animation-name',
+      NO_ANIMATION,
+    );
   });
 
   test('Tooltip animates when it opens', async ({ page }) => {
@@ -39,7 +42,7 @@ test.describe('Floating panels animate when they open and close', () => {
     await expect(page.getByRole('tooltip')).toHaveText('Hungary');
     await expect(page.getByRole('tooltip')).not.toHaveCSS(
       'animation-name',
-      ANIMATES,
+      NO_ANIMATION,
     );
   });
 
@@ -49,27 +52,29 @@ test.describe('Floating panels animate when they open and close', () => {
     await expect(filtersPanel(page)).toBeVisible();
     // The closing panel is gone within 100ms, so record what it looks like
     // from inside the page instead of racing it.
-    await page.evaluate(() => {
+    const seen = await page.evaluateHandle(() => {
       const seen: string[] = [];
-      (window as unknown as { seenAnimations: string[] }).seenAnimations = seen;
       new MutationObserver(() => {
         const panel = document.querySelector('[data-slot="popover-content"]');
-        if (panel) seen.push(getComputedStyle(panel).animationName);
+        // Only the closing state proves an exit animation: the entrance
+        // animation name stays set on an open panel.
+        if (panel?.hasAttribute('data-closed')) {
+          seen.push(getComputedStyle(panel).animationName);
+        }
       }).observe(document.body, {
         subtree: true,
         childList: true,
         attributes: true,
       });
+      return seen;
     });
 
     await page.keyboard.press('Escape');
 
     await expect(filtersPanel(page)).toHaveCount(0);
-    const seen = await page.evaluate(
-      () => (window as unknown as { seenAnimations: string[] }).seenAnimations,
-    );
-    expect(seen.length).toBeGreaterThan(0);
-    expect(seen).not.toContain(ANIMATES);
+    const names = await seen.jsonValue();
+    expect(names.length).toBeGreaterThan(0);
+    expect(names).not.toContain(NO_ANIMATION);
   });
 });
 
@@ -84,7 +89,7 @@ test.describe('Floating panels do not animate for a visitor who prefers reduced 
     await openFiltersPanel(page);
 
     await expect(filtersPanel(page)).toBeVisible();
-    await expect(filtersPanel(page)).toHaveCSS('animation-name', ANIMATES);
+    await expect(filtersPanel(page)).toHaveCSS('animation-name', NO_ANIMATION);
   });
 
   test('Tooltip appears without motion', async ({ page }) => {
@@ -95,7 +100,7 @@ test.describe('Floating panels do not animate for a visitor who prefers reduced 
     await expect(page.getByRole('tooltip')).toHaveText('Hungary');
     await expect(page.getByRole('tooltip')).toHaveCSS(
       'animation-name',
-      ANIMATES,
+      NO_ANIMATION,
     );
   });
 });
