@@ -1,18 +1,17 @@
 // For format details, see https://aka.ms/devcontainer.json.
 {
   "name": "ricochet-app",
-  // The Dockerfile builds on the Ubuntu base image and installs GitHub CLI and Claude Code from
-  // their apt repositories (OpenCode comes from npm, see postStartCommand). They aren't features: a
-  // feature bakes a fixed version into the cached image layer, which only a no-cache rebuild
-  // refreshes, while apt can upgrade them on every start (postStartCommand).
+  // The Dockerfile builds on the Ubuntu base image and installs GitHub CLI, Claude Code and
+  // Node.js from their apt repositories, then Codex CLI, OpenCode CLI and GitHub Copilot CLI from
+  // npm. They aren't features: a feature bakes a fixed version into the cached image layer, which
+  // only a no-cache rebuild refreshes, while apt and npm can upgrade the CLIs on every start
+  // (postStartCommand).
   "build": {
     "dockerfile": "Dockerfile"
   },
 
   // Features to add to the dev container. More info: https://containers.dev/features.
   "features": {
-    // Same major version as the Node used in CI (node-version in .github/workflows).
-    "ghcr.io/devcontainers/features/node:2.1.1": { "version": "24" },
     // Compose isn't used. Skipping it also skips the feature's download from GitHub releases,
     // which fails the whole image build whenever GitHub returns a 5xx.
     "ghcr.io/devcontainers/features/docker-in-docker:4.1.3": {
@@ -31,13 +30,32 @@
   // are never shared with macOS and need no volumes of their own. Don't open a host checkout
   // with "Reopen in Container": npm installs native optional deps (e.g. @rolldown/binding-*)
   // only for the OS it runs on, so a shared node_modules breaks Vite/Vitest on one side.
-  // The whole home folder is one named volume, so Claude Code, GitHub CLI and OpenCode logins
-  // (~/.claude, ~/.claude.json, ~/.config/gh, ~/.local/share/opencode) survive a rebuild. Docker
-  // fills a new volume from the image's /home/vscode, ownership included, so no chown is needed. It's filled only once: dotfiles the
-  // image changes later reach the container only after the volume is deleted.
+  // The whole home folder is one named volume, so Claude Code, GitHub CLI, Codex, OpenCode and
+  // Copilot CLI logins (~/.claude, ~/.claude.json, ~/.config/gh, ~/.codex, ~/.local/share/opencode,
+  // ~/.copilot) survive a rebuild. Docker fills a new volume from the image's /home/vscode,
+  // ownership included, so no chown is needed. It's filled only once: dotfiles the image changes
+  // later reach the container only after the volume is deleted.
   // ${devcontainerId} is stable across rebuilds and unique per workspace.
   "mounts": [
     "source=ricochet-app-home-${devcontainerId},target=/home/vscode,type=volume"
+  ],
+
+  // Mounts the host folder named by RICOCHET_APP_SUPABASE_DATA (an absolute path, e.g. a host
+  // checkout's supabase/data) at supabase/data, read-write, so the gitignored production data
+  // scripts can be run from the container (docs/guides/deployment-guide.md). The variable must be
+  // in VS Code's own environment on the host, e.g. exported in ~/.zshrc: VS Code on macOS reads
+  // the login shell's environment at start, even from the Dock. A file in the repo, such as
+  // .env.local, can't set it: the config is resolved on the host before the container exists,
+  // and the checkout lives in the container's volume.
+  // Unset, the folder is an empty named volume instead, so the container still starts. It's a
+  // --volume run arg, not a mount: --volume reads a path as a bind mount and a name as a volume,
+  // while a mount's type is fixed, and a localEnv default can't hold another variable such as
+  // ${localEnv:HOME}, so a per-user fallback folder isn't possible.
+  // Production data is personal data: coding agents in the container can read it, and what they
+  // read goes to their model provider. Keep them out of this folder.
+  "runArgs": [
+    "--volume",
+    "${localEnv:RICOCHET_APP_SUPABASE_DATA:ricochet-app-supabase-data}:${containerWorkspaceFolder}/supabase/data"
   ],
 
   // Installs the dependencies. VS Code waits for this command (the default "waitFor") before it
@@ -60,23 +78,23 @@
   // aren't in the base image) before downloading Playwright's browser binaries, so Playwright's
   // post-download host-requirements check doesn't fail with a "missing dependencies"
   // warning on every fresh build.
-  // It passes PATH through sudo: sudo resets PATH, and Node (installed by nvm) isn't on the
-  // default one, so a bare `sudo npx` fails with "command not found".
+  // It passes PATH through sudo, which resets PATH, so the root npx sees the same PATH as the
+  // vscode user, project CLIs in node_modules/.bin included.
   "postCreateCommand": "sudo env \"PATH=$PATH\" npx playwright install-deps chromium && npm run test:e2e:setup",
 
   // Runs on every container start, including restarts that don't rebuild it, so GitHub CLI, Claude
-  // Code and OpenCode are on the latest release before the first session. A failed or timed-out
-  // update (e.g. offline) doesn't fail the start: it prints the exit code (124 is a timeout) and
-  // the next start tries again. Each task ends by printing the installed version. apt installs
-  // don't update themselves, so this is the only place they are upgraded.
-  // OpenCode has no apt repository, so it comes from npm (`@opencode/cli`, the 2.x package
-  // line). The Node feature installs after the image build, so the Dockerfile can't run npm:
-  // the install happens here instead. The global prefix is in the nvm directory, which the
-  // vscode user owns, so it needs no sudo. Its login and config live in ~/.local/share/opencode
-  // and ~/.config/opencode, inside the home volume, so they survive a rebuild.
+  // Code, Codex, OpenCode and Copilot CLI are on the latest release before the first session. A
+  // failed or timed-out update (e.g. offline) doesn't fail the start: it prints the exit code (124
+  // is a timeout) and the next start tries again. Each task ends by printing the installed version.
+  // Nothing else upgrades these CLIs: the image keeps the version from its last build.
+  // Codex, OpenCode and Copilot CLI are npm global packages in a prefix the vscode user owns (see
+  // the Dockerfile), so no sudo. One npm call upgrades all three, so two installs never write it
+  // at once.
+  // Node.js isn't upgraded here: a new node swapped in while npm ci or Playwright runs could
+  // break them, so it moves to the latest 24.x only when the image is rebuilt.
   "postStartCommand": {
     "updateGhAndClaude": "sudo timeout 120 apt-get update -qq --error-on=any || echo \"apt update failed or timed out (exit $?); GitHub CLI and Claude Code may be out of date\"; sudo timeout 300 apt-get install -y -qq --only-upgrade gh claude-code || echo \"apt upgrade failed or timed out (exit $?)\"; gh --version | head -1; claude --version || true",
-    "updateOpenCode": "timeout 300 npm install -g --no-fund --no-audit --loglevel=error @opencode/cli@latest || echo \"OpenCode install failed or timed out (exit $?); it may be missing or out of date\"; opencode --version || true"
+    "updateNpmClis": "timeout 300 npm install -g --no-fund --no-audit --loglevel=error @openai/codex@latest @opencode/cli@latest @github/copilot@latest || echo \"npm install failed or timed out (exit $?); Codex, OpenCode and Copilot CLI may be out of date\"; codex --version || true; opencode --version || true; copilot --version || true"
   },
 
   // Configure tool-specific properties.
@@ -94,7 +112,10 @@
         "Supabase.vscode-supabase-extension",
         "redhat.vscode-yaml",
         "github.vscode-github-actions",
-        "anthropic.claude-code"
+        "anthropic.claude-code",
+        "openai.chatgpt",
+        "openai.codex-audio",
+        "GitHub.vscode-pull-request-github"
       ],
       "settings": {
         // vitest.unit.config.ts and vitest.integration.config.ts each declare `projects`, so the
