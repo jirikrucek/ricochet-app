@@ -28,7 +28,7 @@ Add each label whose **Covers** column names the files the issue touches. The **
 
 A bug takes `feature-bug` when its fix adds or changes a scenario that passes all three tests below, and `bug` otherwise:
 
-1. **A user triggers it**: a visitor or player brings it about in the running app, with nothing a test injects.
+1. **A user meets it**: a visitor or player meets it in the running app, through their own actions or a state outside the app, such as a server error or an empty table, which a test may simulate ([Testing Standard](../standards/testing-standard.md)). A state only a defect in the app's own code causes, such as a component that throws while rendering, doesn't count.
 2. **A user perceives it**: the scenario checks what the user sees or does, in the [glossary](../../glossary/)'s terms, not a px value, a class name, a monitoring event or a log.
 3. **It belongs in the spec**: a product owner would keep the scenario in `openspec/specs/` for good.
 
