@@ -38,15 +38,16 @@ A new issue opens with `ready-for-human`, since the maintainer triages it next. 
 
 GitHub's issue status says how far an issue has come. Statuses are in public preview, so GitHub may still change them ([About issue statuses](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses)). Read and set an issue's status with the [Issue Tracker Guide's Commands](issue-tracker-guide.md#commands).
 
-| Status                       | Means                                       | Moved there by                                                                                                                                 |
-| ---------------------------- | ------------------------------------------- | ---------------------------------------------------------------------------------------------------------------------------------------------- |
-| Backlog                      | Waiting for the maintainer to choose it     | GitHub, when the issue is opened                                                                                                               |
-| Todo                         | Chosen for implementation, not started      | A human, on choosing the issue; GitHub, when a human assigns a person                                                                          |
-| In progress                  | Someone works on it                         | Whoever starts the work, at step 2 of the [Change Workflow](../../AGENTS.md#change-workflow); GitHub, when a linked PR is a draft, goes back to draft or closes unmerged |
-| In review                    | Its PR is ready for review                  | GitHub, when a linked PR is ready for review                                                                                                   |
-| Done, Not planned, Duplicate | Closed, for the reason the status names     | [Closing](#closing) the issue                                                                                                                  |
+| Status                 | Means                                   | Moved there by                                                                                                                                                           |
+| ---------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
+| Backlog                | Waiting for the maintainer to choose it | GitHub, when the issue is opened                                                                                                                                         |
+| Todo                   | Chosen for implementation, not started  | A human, on choosing the issue; GitHub, when a human assigns a person                                                                                                    |
+| In progress            | Someone works on it                     | Whoever starts the work, at step 2 of the [Change Workflow](../../AGENTS.md#change-workflow); GitHub, when a linked PR is a draft, goes back to draft or closes unmerged |
+| In review              | Its PR is ready for review              | GitHub, when a linked PR is ready for review                                                                                                                             |
+| Done                   | Closed as completed                     | GitHub, when a linked PR merges, or closing the issue as [completed](#closing)                                                                                           |
+| Not planned, Duplicate | Closed for the reason the status names  | The maintainer, on [closing](#closing) the issue                                                                                                                         |
 
-Only a human moves an issue from Backlog to Todo, because that is the choice to implement it. An agent leaves every issue in Backlog for the human, one it opened included.
+Only a human moves an issue from Backlog to Todo, one an agent opened included, because that is the choice to implement it.
 
 A **linked** PR is one in this repository whose body closes the issue (`Closes #<number>`), or one added in the issue's **Development** section. GitHub moves only open issues this way.
 
@@ -55,8 +56,8 @@ A **linked** PR is one in this repository whose body closes the issue (`Closes #
 GitHub's close reason records how an issue ended, and sets the matching status, so no label does. Close with the reason that fits:
 
 - **Completed** (status Done): the work is done. A merged PR with `Closes #<number>` does this.
-- **Not planned** (status Not planned): the issue will not be worked on. Comment the reason.
-- **Duplicate** (status Duplicate): the issue already exists. Comment a link to the original.
+- **Not planned**: the issue will not be worked on. Comment the reason.
+- **Duplicate**: the issue already exists. Comment a link to the original.
 
 ## Keeping GitHub in sync
 

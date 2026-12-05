@@ -1,10 +1,10 @@
 name: Claude Code implement
 
 # Starts a Claude Code cloud session for an issue that is ready for an agent:
-# labelled ready-for-agent (ADR 0029). The session
-# follows .github/claude/implement-prompt.md. This job only asks the scheduled
-# task's API trigger to start it: it checks out nothing and runs no
-# third-party code, so its write token can't reach any.
+# labelled ready-for-agent (ADR 0029). The session follows
+# .github/claude/implement-prompt.md. This job only asks the scheduled task's
+# API trigger to start it: it checks out nothing and runs no third-party code,
+# so its write token can't reach any.
 on:
   issues:
     types: [labeled, unlabeled]

@@ -47,7 +47,7 @@ Implement `ready-for-agent` issues in Claude Code cloud sessions, which a GitHub
 
 ## Consequences
 
-- Positive: one label starts a session, and nothing else does: no other label and no status change starts or blocks one.
+- Positive: one label starts a session, and nothing else does: the trigger reads no other label and no status.
 - Positive: the agent stays with its PR until the PR is merged or closed. It fixes failing checks and answers review comments as they arrive.
 - Positive: an edit to the issue reaches a running session at its next step, without restarting it, and the issue body stays the one specification the session and the maintainer share.
 - Positive: the trigger workflow holds no Claude credentials beyond the task's token, and runs no third-party code. Inside the session, the GitHub credentials stay on Anthropic's servers and are attached by a proxy.
