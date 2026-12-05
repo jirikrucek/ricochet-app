@@ -7,14 +7,13 @@ name: Claude Code implement
 # so its write token can't reach any.
 on:
   issues:
-    types: [labeled, unlabeled]
+    types: [labeled]
 
 permissions: {}
 
 jobs:
   start:
     # Only adding ready-for-agent can make an issue ready.
-    # The labels are the event's own snapshot, taken after that change.
     # The repository is public: only an issue that its owner or a collaborator
     # opened becomes an agent's specification. Others are restated in a new
     # issue. The session checks the author association again.
@@ -22,16 +21,16 @@ jobs:
       github.event.issue.state == 'open'
       && contains(fromJSON('["OWNER", "COLLABORATOR"]'), github.event.issue.author_association)
       && github.event.label.name == 'ready-for-agent'
-      && contains(github.event.issue.labels.*.name, 'ready-for-agent')
     runs-on: ubuntu-latest
     timeout-minutes: 5
     # Holds the task's token. Only main may use the environment, so a
     # workflow pushed on another branch, by anyone or by an agent, can't
     # read the token.
     environment: claude-code-implement
-    # One run at a time per issue, so the second of two label events from one
-    # swap sees the comment the first one posted. At job level, so that label
-    # events the condition skips never cancel a pending run in the group.
+    # One run at a time per issue, so a second run for the same add, such as
+    # a re-run or a repeated delivery, sees the comment the first one posted.
+    # At job level, so that label events the condition skips never cancel a
+    # pending run in the group.
     concurrency:
       group: claude-code-implement-${{ github.event.issue.number }}
       cancel-in-progress: false
@@ -46,7 +45,7 @@ jobs:
           GH_TOKEN: ${{ github.token }}
           REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
-          LABEL_ADDED_AT: ${{ github.event.action == 'labeled' && github.event.issue.updated_at || '' }}
+          LABEL_ADDED_AT: ${{ github.event.issue.updated_at }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ROUTINE_ID: ${{ vars.CLAUDE_IMPLEMENT_ROUTINE_ID }}
           ROUTINE_TOKEN: ${{ secrets.CLAUDE_IMPLEMENT_ROUTINE_TOKEN }}
@@ -58,19 +57,12 @@ jobs:
           [[ "$ROUTINE_ID" =~ ^trig_[A-Za-z0-9]+$ ]] || { echo "::error::CLAUDE_IMPLEMENT_ROUTINE_ID must be the scheduled task's trig_ ID"; exit 1; }
           [[ -n "$ROUTINE_TOKEN" ]] || { echo "::error::Add the scheduled task's API trigger token as the CLAUDE_IMPLEMENT_ROUTINE_TOKEN secret of the claude-code-implement environment"; exit 1; }
 
-          # A label swap sends two events whose snapshots can both pass the
-          # condition above. Start one session per time ready-for-agent is
-          # added: skip when this workflow already commented since then. A
-          # labeled event that gets here has just added ready-for-agent, at
-          # the issue's updated_at. On an unlabeled event, read the add time
-          # from the events API, after a pause in case it lags.
+          # A re-run or a repeated delivery of one labeled event can pass the
+          # condition above again. Start one session per time ready-for-agent
+          # is added: skip when this workflow already commented since then.
+          # The event has just added ready-for-agent, at the issue's
+          # updated_at.
           labelled_at=$LABEL_ADDED_AT
-          if [ -z "$labelled_at" ]; then
-            sleep 10
-            label_adds=$(gh api --paginate "repos/$REPO/issues/$ISSUE/events" \
-              --jq '.[] | select(.event == "labeled" and .label.name == "ready-for-agent") | .created_at')
-            labelled_at=$(sort <<< "$label_adds" | tail -n 1)
-          fi
           [[ -n "$labelled_at" ]] || { echo "::error::Found no time at which ready-for-agent was added to #$ISSUE."; exit 1; }
           markers=$(gh api --paginate "repos/$REPO/issues/$ISSUE/comments" \
             --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- claude-code-implement -->"))) | .created_at')
