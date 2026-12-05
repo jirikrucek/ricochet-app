@@ -10,7 +10,9 @@ type RouterOptions<TRouteTree extends AnyRoute> = Parameters<
 
 // The router's one configuration. The router's own catch boundary is off, so a
 // route's render error reaches AppErrorBoundary: the translated fallback and
-// the report to Sentry (ADR 0014).
+// the report to Sentry (ADR 0014). No onCaughtError handler is set:
+// Sentry.ErrorBoundary already reports what it catches, so a handler would
+// report each error twice.
 export function createAppRouter<TRouteTree extends AnyRoute>(options: {
   routeTree: TRouteTree;
   history?: RouterHistory;
