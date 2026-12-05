@@ -9,7 +9,7 @@ Ask the user, with a recommendation, before you move a skill to another section,
 
 ## Steps
 
-1. **Check**: `npm run docs:check` lists only the skills git tracks, so first look at `git status --short -- .agents/skills .claude/skills`, and where a skill is added, renamed or removed but not staged, stage its folder and its `.claude/skills/` link with `git add -A -- <paths>`. Then run the check and fix every problem it reports in the guide. A new skill goes in the section that fits its kind of task, with a row of its own or, where the standard allows, a mention in the row of the skill that runs it. Tell the user about any problem it reports elsewhere. Done when the only problems it reports in the guide are ones the user chose to leave.
+1. **Check**: `npm run docs:check` reads its list of files from git, so first run `git status --short -- .agents/skills .claude/skills`, and stage with `git add -A -- <paths>` every file or link there that is added, renamed or removed but not staged, whether it is a whole skill or a file inside one. Then run the check and fix every problem it reports in the guide. A new skill goes in the section that fits its kind of task, with a row of its own or, where the standard allows, a mention in the row of the skill that runs it. Tell the user about any problem it reports elsewhere. Done when the only problems it reports in the guide are ones the user chose to leave.
 
 2. **Compare**: read the `SKILL.md` of every skill the guide names, and judge what no check reads:
    - **Reach for it when** says when to pick the skill, and holds for what its `SKILL.md` does today.
