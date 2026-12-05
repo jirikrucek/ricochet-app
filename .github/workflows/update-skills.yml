@@ -96,6 +96,6 @@ jobs:
           BODY: |-
             Automated update of the skills in `skills-lock.json` from their upstream repositories.
 
-            Review the skill diffs before merging: they change what agents do. The Verification checks workflow runs `npm run docs:check`, which fails on a reference an updated skill broke, on a doc check exception the update made stale, or on a skills guide that no longer matches the skills.
+            Review the whole diff, `skills-lock.json` included, before merging or running anything on this branch: the updated skills change what agents do. The Verification checks workflow runs `npm run docs:check`, which fails on a reference an updated skill broke, on a doc check exception the update made stale, or on a skills guide that no longer matches the skills. The check can't tell that a skill's purpose changed, so after your review, run `/sync-skills-guide` on this branch, even if the check passes, and push its changes here: this workflow can't change the guide.
           ALLOWED_PATHS: .agents/skills/ .claude/skills/ skills-lock.json
         run: bash .github/scripts/open-update-pr.sh

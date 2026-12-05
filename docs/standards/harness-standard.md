@@ -6,7 +6,7 @@ The harness is the agent setup: `AGENTS.md`, `CLAUDE.md` and the skills in `.age
 
 - **A repo-local skill references nothing outside its folder.** Its links and the paths it names resolve inside `.agents/skills/<name>/`, so the skill reads the same in any repository and a moved doc can't break it. Naming another skill (`/pr`) is how skills compose and stays allowed.
 - **The repository points at the skill.** The conventions a skill needs from this repository (labels, terms, folders, commands) live in a guide or in `AGENTS.md`, beside the line that sends the agent to the skill. The [issue tracker guide](../guides/issue-tracker-guide.md) does this for `/issue`.
-- **A skill whose subject is this repository's own docs is exempt.** A skill that audits the code against the standards and ADRs, or validates the ADRs, guides or standards, has those docs as its input, so it names them. Each exempt skill is listed with its reason in `checks/checkDocReferences.ts`.
+- **A skill whose subject is this repository's own docs is exempt.** A skill that audits the code against the standards and ADRs, validates the ADRs, guides or standards, or syncs the skills guide, has those docs as its input, so it names them. Each exempt skill is listed with its reason in `checks/checkDocReferences.ts`.
 
 ## Skills guide
 
