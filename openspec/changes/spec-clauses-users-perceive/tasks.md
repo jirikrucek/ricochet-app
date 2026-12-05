@@ -1,9 +1,9 @@
 ## 1. Slice: a failed query is reported to Sentry, proven below the spec
 
-- [ ] 1.1 Write `src/lib/queryClient.unit.test.ts` (the `unit` project, Node): mock `./sentry` with a `captureException` spy, fetch a query that rejects through `queryClient` with `retry: false`, and expect `captureException` to have been called with the query's error and `{ extra: { queryKey } }`. Confirm it passes on today's code, then remove the `QueryCache` `onError` handler temporarily, confirm the test fails, and restore it.
-- [ ] 1.2 In `tests/e2e/players/states.spec.ts`, take the Sentry envelope check out of "Fetching fails": drop the `sentryEnvelopes` helper and its poll, and keep `allowSentryReports(FAILED_PLAYERS_QUERY)`. Drop the `Request` import if nothing else uses it.
-- [ ] 1.3 Run the E2E tests of `tests/e2e/players/states.spec.ts` and confirm they pass.
-- [ ] 1.4 Run `/code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+- [x] 1.1 Write `src/lib/queryClient.unit.test.ts` (the `unit` project, Node): mock `./sentry` with a `captureException` spy, fetch a query that rejects through `queryClient` with `retry: false`, and expect `captureException` to have been called with the query's error and `{ extra: { queryKey } }`. Confirm it passes on today's code, then remove the `QueryCache` `onError` handler temporarily, confirm the test fails, and restore it.
+- [x] 1.2 In `tests/e2e/players/states.spec.ts`, take the Sentry envelope check out of "Fetching fails": drop the `sentryEnvelopes` helper and its poll, and keep `allowSentryReports(FAILED_PLAYERS_QUERY)`. Drop the `Request` import if nothing else uses it.
+- [x] 1.3 Run the E2E tests of `tests/e2e/players/states.spec.ts` and confirm they pass.
+- [x] 1.4 Run `/code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
 ## 2. Slice: the menu button's touch target, proven below the spec
 
