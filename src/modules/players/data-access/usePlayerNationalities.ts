@@ -8,7 +8,7 @@ const staleTime = 5 * 60 * 1000;
 export function usePlayerNationalities() {
   return useQuery({
     queryKey: ['player_nationalities'],
-    queryFn: () => fetchPlayerNationalities(),
+    queryFn: ({ signal }) => fetchPlayerNationalities({ signal }),
     staleTime,
   });
 }

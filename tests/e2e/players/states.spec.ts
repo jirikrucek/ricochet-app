@@ -13,10 +13,6 @@ import {
 // The seed can't produce these states, so these tests intercept the requests
 // behind the overview (docs/standards/testing-standard.md).
 
-// TanStack Query retries a failed query 3 times with backoff (about 7 s)
-// before showing the error state.
-const ERROR_STATE_TIMEOUT = 20_000;
-
 test.use({ viewport: DESKTOP });
 
 // The browser logs each failed request as a console error.
@@ -26,6 +22,9 @@ const FAILED_PLAYERS_REQUEST =
 // The shared query cache reports the failed query to Sentry, with its key.
 const FAILED_PLAYERS_QUERY = /"queryKey":\["players_sorted"/;
 
+// Neither the query nor postgrest-js retries a 500 (src/lib/queryClient.ts), so
+// the error state shows within the default expect timeout. A retry layer
+// coming back, about 7 s of backoff, fails these tests.
 function failPlayersRequests(page: Page) {
   return page.route(PLAYERS_API, (route) =>
     route.fulfill({
@@ -67,9 +66,7 @@ test.describe('Player overview shows loading, error, and empty states', () => {
     await openOverview(page);
 
     const alert = page.getByRole('alert');
-    await expect(alert).toContainText("Players couldn't be loaded.", {
-      timeout: ERROR_STATE_TIMEOUT,
-    });
+    await expect(alert).toContainText("Players couldn't be loaded.");
     await expect(alert.getByRole('button', { name: 'Retry' })).toBeVisible();
   });
 
@@ -85,7 +82,7 @@ test.describe('Player overview shows loading, error, and empty states', () => {
     const retry = page
       .getByRole('alert')
       .getByRole('button', { name: 'Retry' });
-    await expect(retry).toBeVisible({ timeout: ERROR_STATE_TIMEOUT });
+    await expect(retry).toBeVisible();
 
     await page.unroute(PLAYERS_API);
     await retry.click();

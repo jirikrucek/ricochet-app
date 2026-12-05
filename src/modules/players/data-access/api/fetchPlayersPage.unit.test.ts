@@ -1,5 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
-import { beforeEach, describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
+import { ZodError } from 'zod';
 
 import type { Database } from '@/db/supabase.types';
 import {
@@ -69,7 +70,7 @@ describe('fetchPlayersPage', () => {
   it('asks for the sorted page of the language, without filters for "all"', async () => {
     const { client, calls } = clientAnswering(answer);
 
-    await fetchPlayersPage(view({ page: 2 }), 'cs', client);
+    await fetchPlayersPage(view({ page: 2 }), 'cs', { client });
 
     expect(calls.rpc.mock.calls[0]?.[1]).toEqual({ ui_language: 'cs' });
     expect(calls.eq).not.toHaveBeenCalled();
@@ -85,7 +86,7 @@ describe('fetchPlayersPage', () => {
     await fetchPlayersPage(
       view({ nationality: 'CZ', sex: 'female', sort: 'desc' }),
       'en',
-      client,
+      { client },
     );
 
     expect(calls.eq).toHaveBeenCalledWith('nationality', 'CZ');
@@ -98,7 +99,7 @@ describe('fetchPlayersPage', () => {
   it('derives the page count from the total', async () => {
     const { client } = clientAnswering(answer);
 
-    expect(await fetchPlayersPage(view(), 'en', client)).toMatchObject({
+    expect(await fetchPlayersPage(view(), 'en', { client })).toMatchObject({
       total: 60,
       page: 1,
       pageCount: 3,
@@ -108,7 +109,7 @@ describe('fetchPlayersPage', () => {
   it('counts an empty list as one page', async () => {
     const { client } = clientAnswering({ data: [], count: 0, error: null });
 
-    expect(await fetchPlayersPage(view(), 'en', client)).toEqual({
+    expect(await fetchPlayersPage(view(), 'en', { client })).toEqual({
       rows: [],
       total: 0,
       page: 1,
@@ -122,7 +123,7 @@ describe('fetchPlayersPage', () => {
       answer,
     );
 
-    const result = await fetchPlayersPage(view({ page: 9 }), 'en', client);
+    const result = await fetchPlayersPage(view({ page: 9 }), 'en', { client });
 
     expect(result).toMatchObject({ page: 1, total: 60 });
     expect(calls.range).toHaveBeenLastCalledWith(0, 24);
@@ -134,7 +135,7 @@ describe('fetchPlayersPage', () => {
       answer,
     );
 
-    const result = await fetchPlayersPage(view({ page: 3 }), 'en', client);
+    const result = await fetchPlayersPage(view({ page: 3 }), 'en', { client });
 
     expect(result).toMatchObject({ page: 1, total: 60 });
   });
@@ -144,7 +145,7 @@ describe('fetchPlayersPage', () => {
     const { client } = clientAnswering({ data: null, count: null, error });
 
     await expect(
-      fetchPlayersPage(view({ page: 2 }), 'en', client),
+      fetchPlayersPage(view({ page: 2 }), 'en', { client }),
     ).rejects.toBe(error);
   });
 
@@ -155,8 +156,70 @@ describe('fetchPlayersPage', () => {
       error: null,
     });
 
-    await expect(fetchPlayersPage(view(), 'en', client)).rejects.toThrow(
+    await expect(fetchPlayersPage(view(), 'en', { client })).rejects.toThrow(
       /players_page_missing_count/,
     );
+  });
+});
+
+// The app's own client, so these pin the retry policy it ships with
+// (src/lib/queryClient.ts): postgrest-js is the one layer that retries.
+describe('fetchPlayersPage retries', () => {
+  const fetchMock = vi.fn<typeof fetch>();
+
+  beforeEach(() => {
+    vi.useFakeTimers();
+    fetchMock.mockReset();
+    vi.stubGlobal('fetch', fetchMock);
+  });
+
+  afterEach(() => {
+    vi.useRealTimers();
+    vi.unstubAllGlobals();
+  });
+
+  it('retries a network failure 3 times before it throws', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+
+    const result = expect(fetchPlayersPage(view(), 'en')).rejects.toMatchObject(
+      { message: 'TypeError: Failed to fetch' },
+    );
+    await vi.runAllTimersAsync();
+    await result;
+
+    expect(fetchMock).toHaveBeenCalledTimes(4);
+  });
+
+  it("doesn't retry a row that fails validation", async () => {
+    fetchMock.mockResolvedValue(
+      new Response(
+        JSON.stringify([buildPlayerRow({ sex: 'unknown' as 'male' })]),
+        {
+          status: 200,
+          headers: { 'Content-Range': '0-0/1' },
+        },
+      ),
+    );
+
+    const result = expect(
+      fetchPlayersPage(view(), 'en'),
+    ).rejects.toBeInstanceOf(ZodError);
+    await vi.runAllTimersAsync();
+    await result;
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('passes the signal to the request, so leaving the view aborts it', async () => {
+    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+    const controller = new AbortController();
+
+    const result = fetchPlayersPage(view(), 'en', {
+      signal: controller.signal,
+    }).catch(() => {});
+    await vi.runAllTimersAsync();
+    await result;
+
+    expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
   });
 });

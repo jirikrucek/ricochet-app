@@ -1,13 +1,11 @@
-import type { SupabaseClient } from '@supabase/supabase-js';
-
 import { itemsPerPage } from '@/config/pagination';
 import type { PlayerOverviewPage } from '@/modules/players/domain/types/playerOverviewPage';
 import {
   all,
   type PlayerOverviewView,
 } from '@/modules/players/domain/types/playerOverviewSearch';
-import type { Database } from '@/db/supabase.types';
 import { supabase } from '@/db/supabaseClient';
+import type { FetchOptions } from './fetchOptions';
 import { playerColumns } from './playerRow';
 import { toPlayer } from './toPlayer';
 
@@ -19,7 +17,7 @@ const rangeNotSatisfiable = 'PGRST103';
 export async function fetchPlayersPage(
   view: PlayerOverviewView,
   language: string,
-  client: SupabaseClient<Database> = supabase,
+  { client = supabase, signal }: FetchOptions = {},
 ): Promise<PlayerOverviewPage> {
   const from = (view.page - 1) * itemsPerPage;
 
@@ -36,6 +34,9 @@ export async function fetchPlayersPage(
   if (view.sex !== all) {
     query = query.eq('sex', view.sex);
   }
+  if (signal) {
+    query = query.abortSignal(signal);
+  }
 
   const { data, count, error } = await query
     .order('sort_position', { ascending: view.sort === 'asc' })
@@ -47,7 +48,7 @@ export async function fetchPlayersPage(
     view.page > 1 &&
     (error?.code === rangeNotSatisfiable || data?.length === 0)
   ) {
-    return fetchPlayersPage({ ...view, page: 1 }, language, client);
+    return fetchPlayersPage({ ...view, page: 1 }, language, { client, signal });
   }
 
   if (error) {

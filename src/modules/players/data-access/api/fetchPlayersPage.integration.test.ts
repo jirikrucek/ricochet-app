@@ -231,7 +231,7 @@ describe('fetchPlayersPage mapping and failures', () => {
     );
 
     await expect(
-      fetchPlayersPage(view(), 'en', misconfiguredClient),
+      fetchPlayersPage(view(), 'en', { client: misconfiguredClient }),
     ).rejects.toMatchObject({ code: 'PGRST106' });
   });
 });
