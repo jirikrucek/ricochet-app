@@ -494,7 +494,7 @@ Examples:
 | an unknown sort direction | players sorted ascending |
 
 ### Requirement: Player overview shows loading, error, and empty states
-The system SHALL show a loading state while **players** are being fetched. If fetching fails, it SHALL show an error message with a Retry action and report the failure per the observability standard. If no **players** exist, it SHALL show "No players yet". If **players** exist but none match the filters, it SHALL show "No players match the selected filters", and the **applied filters** with Clear all filters SHALL stay shown beside the **filters button**.
+The system SHALL show a loading state while **players** are being fetched. If fetching fails, it SHALL show an error message with a Retry action. If no **players** exist, it SHALL show "No players yet". If **players** exist but none match the filters, it SHALL show "No players match the selected filters", and the **applied filters** with Clear all filters SHALL stay shown beside the **filters button**.
 
 #### Scenario: Loading
 - **GIVEN** players are still being fetched
@@ -505,7 +505,6 @@ The system SHALL show a loading state while **players** are being fetched. If fe
 - **GIVEN** the player data cannot be fetched
 - **WHEN** a visitor opens the player overview
 - **THEN** an error message with a Retry action is shown
-- **AND** the failure is reported to error monitoring
 
 #### Scenario: Retry after a failure
 - **GIVEN** the player overview shows the error message

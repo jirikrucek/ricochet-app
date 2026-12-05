@@ -17,7 +17,7 @@ No ADR in force needs revisiting.
 
 **Goals:**
 
-- Each clause the proposal removes stays proven, at the level the [Testing Standard's Spec scenarios](../../../docs/standards/testing-standard.md#spec-scenarios) allows for behavior that fails the three tests.
+- Each clause the proposal removes stays proven, at the level the [Testing Standard's Spec scenarios](../../../../docs/standards/testing-standard.md#spec-scenarios) allows for behavior that fails the three tests.
 - Each changed scenario's E2E test checks what the scenario now states, and nothing the specs no longer state.
 
 **Non-Goals:**
@@ -66,7 +66,7 @@ The test keeps its first two checks: the logo is inside the bar, and the section
 
 ### 4. An internals test proves the menu button's touch target
 
-A new `tests/e2e/internals/menu-button-touch-target.spec.ts` opens the app at the `PHONE` viewport (375px wide), where the menu button shows. It expects the button's box to be at least 48px wide and 48px high. Its header comment says why no scenario covers it: a touch target size is a px value, which fails test 2 of the [Triage Guide's Scenario tests](../../../docs/guides/triage-guide.md#scenario-tests).
+A new `tests/e2e/internals/menu-button-touch-target.spec.ts` opens the app at the `PHONE` viewport (375px wide), where the menu button shows. It expects the button's box to be at least 48px wide and 48px high. Its header comment says why no scenario covers it: a touch target size is a px value, which fails test 2 of the [Triage Guide's Scenario tests](../../../../docs/guides/triage-guide.md#scenario-tests).
 
 - **Why an internals test:** jsdom computes no layout, so a unit test could only check the `size-xxl` class name, which says nothing about the rendered size.
 

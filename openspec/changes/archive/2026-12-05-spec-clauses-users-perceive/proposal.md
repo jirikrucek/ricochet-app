@@ -1,6 +1,6 @@
 ## Why
 
-[#309](https://github.com/jirikrucek/ricochet-app/issues/309) kept 42 requirements in `openspec/specs/` that pass the three tests of the [Triage Guide's Scenario tests](../../../docs/guides/triage-guide.md#scenario-tests). Three of them still contain a clause that fails test 2 (a user perceives it) or that no reader can check: a monitoring event, a px value, and a layout that stays "as it is today". The specs should state only what a **visitor** meets and sees, so that the behavior they protect is the behavior the **visitor** gets.
+[#309](https://github.com/jirikrucek/ricochet-app/issues/309) kept 42 requirements in `openspec/specs/` that pass the three tests of the [Triage Guide's Scenario tests](../../../../docs/guides/triage-guide.md#scenario-tests). Three of them still contain a clause that fails test 2 (a user perceives it) or that no reader can check: a monitoring event, a px value, and a layout that stays "as it is today". The specs should state only what a **visitor** meets and sees, so that the behavior they protect is the behavior the **visitor** gets.
 
 ## What Changes
 
