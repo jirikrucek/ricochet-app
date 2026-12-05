@@ -13,7 +13,6 @@ permissions: {}
 
 jobs:
   start:
-    # Only adding ready-for-agent can make an issue ready.
     # The repository is public: only an issue that its owner or a collaborator
     # opened becomes an agent's specification. Others are restated in a new
     # issue. The session checks the author association again.
@@ -62,13 +61,12 @@ jobs:
           # is added: skip when this workflow already commented since then.
           # The event has just added ready-for-agent, at the issue's
           # updated_at.
-          labelled_at=$LABEL_ADDED_AT
-          [[ -n "$labelled_at" ]] || { echo "::error::Found no time at which ready-for-agent was added to #$ISSUE."; exit 1; }
+          [[ -n "$LABEL_ADDED_AT" ]] || { echo "::error::The labeled event for #$ISSUE carries no updated_at."; exit 1; }
           markers=$(gh api --paginate "repos/$REPO/issues/$ISSUE/comments" \
             --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- claude-code-implement -->"))) | .created_at')
           started_at=$(tail -n 1 <<< "$markers")
-          if [[ -n "$started_at" && ! "$started_at" < "$labelled_at" ]]; then
-            echo "::notice::A session already started for #$ISSUE at $started_at, not before ready-for-agent was added at $labelled_at."
+          if [[ -n "$started_at" && ! "$started_at" < "$LABEL_ADDED_AT" ]]; then
+            echo "::notice::A session already started for #$ISSUE at $started_at, not before ready-for-agent was added at $LABEL_ADDED_AT."
             exit 0
           fi
 

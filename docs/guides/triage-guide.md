@@ -1,6 +1,6 @@
 # Triage Guide
 
-An issue carries labels and a [status](#status). The labels say what the issue changes and who acts next; the status says how far it has come. The two are independent: an issue In progress with `ready-for-agent` has a cloud session working on it, and one In progress with `ready-for-human` has a human working on it, or an agent waiting for the human's answer.
+An issue carries labels and a [status](#status), and the two are independent: an issue In progress with `ready-for-agent` has a cloud session working on it, and one In progress with `ready-for-human` has a human working on it, or an agent waiting for the human's answer.
 
 Labels fall into two groups. The tables below are the source of truth for the repo's GitHub labels: name, meaning (the GitHub description) and color.
 
@@ -40,14 +40,14 @@ GitHub's issue status says how far an issue has come. Statuses are in public pre
 
 | Status                 | Means                                   | Moved there by                                                                                                                                                           |
 | ---------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Backlog                | Waiting for the maintainer to choose it | GitHub, when the issue is opened                                                                                                                                         |
+| Backlog                | Waiting for a human to choose it        | GitHub, when the issue is opened                                                                                                                                         |
 | Todo                   | Chosen for implementation, not started  | A human, on choosing the issue; GitHub, when a human assigns a person                                                                                                    |
 | In progress            | Someone works on it                     | Whoever starts the work, at step 2 of the [Change Workflow](../../AGENTS.md#change-workflow); GitHub, when a linked PR is a draft, goes back to draft or closes unmerged |
 | In review              | Its PR is ready for review              | GitHub, when a linked PR is ready for review                                                                                                                             |
 | Done                   | Closed as completed                     | GitHub, when a linked PR merges, or closing the issue as [completed](#closing)                                                                                           |
 | Not planned, Duplicate | Closed for the reason the status names  | The maintainer, on [closing](#closing) the issue                                                                                                                         |
 
-Only a human moves an issue from Backlog to Todo, one an agent opened included, because that is the choice to implement it.
+Only a human moves an issue out of Backlog, one an agent opened included, because moving it to Todo is the choice to implement it. An agent never sets Todo.
 
 A **linked** PR is one in this repository whose body closes the issue (`Closes #<number>`), or one added in the issue's **Development** section. GitHub moves only open issues this way.
 
