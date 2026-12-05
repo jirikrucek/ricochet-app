@@ -16,4 +16,4 @@ The harness is the agent setup: `AGENTS.md`, `CLAUDE.md` and the skills in `.age
 
 `npm run docs:check` fails on a reference in a repo-local skill's Markdown files that leaves the skill's folder, unless the skill is exempt. It reads inline links, reference-style link definitions and backticked paths. Other forms, such as angle-bracket link destinations, paths in plain prose and fenced code blocks, rest on review. It also fails on an exemption for a skill that no longer exists or no longer references anything outside its folder, so the list stays current.
 
-`npm run docs:check` also fails when the skills guide names a skill that does not exist. A missing skill, a wrong **Started by** or **Origin** value or stale text rests on review.
+`npm run docs:check` also fails when the skills guide names a skill that does not exist. A skill the guide leaves out, a wrong **Started by** or **Origin** value or stale text rests on review.

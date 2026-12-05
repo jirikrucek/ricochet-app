@@ -1,6 +1,6 @@
 # Skills Guide
 
-How to pick a skill for a task beside the [Change Workflow](../../AGENTS.md#change-workflow). A skill **Started by** `human` is _(human only)_: it runs when a human types its slash command, and the [Rules](../../AGENTS.md#rules) say what an agent does with it.
+How to pick a skill for a task beside the [Change Workflow](../../AGENTS.md#change-workflow). A skill **Started by** `human` is _(human only)_; the [Rules](../../AGENTS.md#rules) say what that means for an agent.
 
 ## Development
 
