@@ -15,7 +15,7 @@ const staleTime = 5 * 60 * 1000;
 export function usePlayersPage(view: PlayerOverviewView, language: string) {
   return useQuery({
     queryKey: ['players_sorted', language, view],
-    queryFn: () => fetchPlayersPage(view, language),
+    queryFn: ({ signal }) => fetchPlayersPage(view, language, { signal }),
     staleTime,
     placeholderData: keepPreviousData,
   });
