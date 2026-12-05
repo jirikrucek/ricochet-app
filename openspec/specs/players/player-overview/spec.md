@@ -354,19 +354,6 @@ The system SHALL show the filtered and sorted **players** one page at a time, wi
 - **WHEN** the visitor filters by the sex Female
 - **THEN** the summary reads "Showing 1–25 of 40"
 
-### Requirement: Only the shown page of players is loaded
-The system SHALL load only the **players** of the page being shown, with the backend applying the filters, the sort order, and the page. It SHALL NOT download the full list of **players** to the browser.
-
-#### Scenario: Opening the overview loads one page
-- **GIVEN** 100 players exist
-- **WHEN** a visitor opens the player overview
-- **THEN** the browser receives 25 players
-
-#### Scenario: Filtering is answered by the backend
-- **GIVEN** 100 players exist, 4 of them with nationality HU
-- **WHEN** the visitor filters by the nationality Hungary
-- **THEN** the browser receives only those 4 players
-
 ### Requirement: Page links show a compact page range on wide screens
 From 744px upward the system SHALL show numbered page links with Previous and Next. The links SHALL include the first page, the last page, and the current page with one page on each side, with an ellipsis for each gap of two or more pages. A gap of exactly one page SHALL show that page's number instead of an ellipsis. The current page SHALL be marked with `aria-current="page"`. Previous SHALL be disabled on the first page and Next on the last page.
 
@@ -578,34 +565,3 @@ Examples:
 | Polish |
 | Dutch |
 | Hungarian |
-
-### Requirement: Player data is public and read-only
-The system SHALL let every **visitor**, signed in or not, read the **players**. No **visitor** SHALL be able to add, change, or delete a **player**.
-
-#### Scenario: Anonymous visitor reads players
-- **GIVEN** a visitor is not signed in
-- **WHEN** the visitor opens the player overview
-- **THEN** the players are listed
-
-#### Scenario: Visitor cannot change player data
-- **GIVEN** a visitor is not signed in
-- **WHEN** the visitor tries to add, change, or delete a player through the public data API
-- **THEN** the request is refused
-- **AND** the players are unchanged
-
-### Requirement: Hovered controls keep their text readable
-The system SHALL keep the text of a hovered **player overview** control at a contrast of at least 4.5:1 against its hover fill. A hovered page link, and a hovered Retry button, SHALL use the light hover fill of the design system, not its gray text colour.
-
-#### Scenario: Hovered page link keeps readable text
-- **GIVEN** more players exist than fit on one page
-- **AND** the visitor has opened the player overview
-- **WHEN** the visitor hovers the Next page link
-- **THEN** the link has the light hover fill
-- **AND** its text has a contrast of at least 4.5:1 against that fill
-
-#### Scenario: Hovered Retry button keeps readable text
-- **GIVEN** loading the players has failed
-- **AND** the player overview shows the Retry button
-- **WHEN** the visitor hovers the Retry button
-- **THEN** the button has the light hover fill
-- **AND** its text has a contrast of at least 4.5:1 against that fill
