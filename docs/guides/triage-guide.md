@@ -26,13 +26,15 @@ Add each label whose **Covers** column names the files the issue touches. The **
 
 ### Bugs
 
-A bug takes `feature-bug` when its correct behavior is a scenario that passes all three tests below, and `bug` otherwise:
+A bug takes `feature-bug` when its fix adds or changes a scenario that passes all three tests below, and `bug` otherwise:
 
 1. **A user triggers it**: a visitor or player brings it about in the running app, with nothing a test injects.
 2. **A user perceives it**: the scenario checks what the user sees or does, in the [glossary](../../glossary/)'s terms, not a px value, a class name, a monitoring event or a log.
 3. **It belongs in the spec**: a product owner would keep the scenario in `openspec/specs/` for good.
 
-A `feature-bug` takes the OpenSpec steps, and its scenario's E2E test proves the fix. A `bug` takes only the steps the [Change Workflow](../../AGENTS.md#change-workflow) gives to `all`, and a unit or integration test that fails before the fix and passes after it proves the fix; an internals test in `tests/e2e/internals/` does so only when nothing below a browser reproduces the bug ([Testing Standard](../standards/testing-standard.md#spec-scenarios)).
+A bug that breaks a scenario already in the spec is a `bug`: the spec is right, so an OpenSpec change would have no delta to make. That scenario's E2E test proves the fix, strengthened first when it missed the bug.
+
+A `feature-bug` takes the OpenSpec steps, and its scenario's E2E test proves the fix. A `bug` takes only the steps the [Change Workflow](../../AGENTS.md#change-workflow) gives to `all`. When it breaks no scenario, a unit or integration test that fails before the fix and passes after it proves the fix; an internals test in `tests/e2e/internals/` does so only when nothing below a browser reproduces the bug ([Testing Standard](../standards/testing-standard.md#spec-scenarios)).
 
 Whoever labels the issue applies the three tests. The human checks the label on moving the issue out of Backlog, and swaps it when it is wrong. The [label check](../../AGENTS.md#label-check) catches a wrong label later, from the diff.
 
