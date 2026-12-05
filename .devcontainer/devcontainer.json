@@ -2,9 +2,10 @@
 {
   "name": "ricochet-app",
   // The Dockerfile builds on the Ubuntu base image and installs GitHub CLI, Claude Code and
-  // Node.js from their apt repositories, then Codex CLI and OpenCode CLI from npm. They aren't
-  // features: a feature bakes a fixed version into the cached image layer, which only a no-cache
-  // rebuild refreshes, while apt and npm can upgrade the CLIs on every start (postStartCommand).
+  // Node.js from their apt repositories, then Codex CLI, OpenCode CLI and GitHub Copilot CLI from
+  // npm. They aren't features: a feature bakes a fixed version into the cached image layer, which
+  // only a no-cache rebuild refreshes, while apt and npm can upgrade the CLIs on every start
+  // (postStartCommand).
   "build": {
     "dockerfile": "Dockerfile"
   },
@@ -29,11 +30,11 @@
   // are never shared with macOS and need no volumes of their own. Don't open a host checkout
   // with "Reopen in Container": npm installs native optional deps (e.g. @rolldown/binding-*)
   // only for the OS it runs on, so a shared node_modules breaks Vite/Vitest on one side.
-  // The whole home folder is one named volume, so Claude Code, GitHub CLI, Codex and OpenCode
-  // logins (~/.claude, ~/.claude.json, ~/.config/gh, ~/.codex, ~/.local/share/opencode) survive a
-  // rebuild. Docker fills a new volume from the image's /home/vscode, ownership included, so no
-  // chown is needed. It's filled only once: dotfiles the image changes later reach the container
-  // only after the volume is deleted.
+  // The whole home folder is one named volume, so Claude Code, GitHub CLI, Codex, OpenCode and
+  // Copilot CLI logins (~/.claude, ~/.claude.json, ~/.config/gh, ~/.codex, ~/.local/share/opencode,
+  // ~/.copilot) survive a rebuild. Docker fills a new volume from the image's /home/vscode,
+  // ownership included, so no chown is needed. It's filled only once: dotfiles the image changes
+  // later reach the container only after the volume is deleted.
   // ${devcontainerId} is stable across rebuilds and unique per workspace.
   "mounts": [
     "source=ricochet-app-home-${devcontainerId},target=/home/vscode,type=volume"
@@ -82,17 +83,18 @@
   "postCreateCommand": "sudo env \"PATH=$PATH\" npx playwright install-deps chromium && npm run test:e2e:setup",
 
   // Runs on every container start, including restarts that don't rebuild it, so GitHub CLI, Claude
-  // Code, Codex and OpenCode are on the latest release before the first session. A failed or
-  // timed-out update (e.g. offline) doesn't fail the start: it prints the exit code (124 is a
-  // timeout) and the next start tries again. Each task ends by printing the installed version.
+  // Code, Codex, OpenCode and Copilot CLI are on the latest release before the first session. A
+  // failed or timed-out update (e.g. offline) doesn't fail the start: it prints the exit code (124
+  // is a timeout) and the next start tries again. Each task ends by printing the installed version.
   // Nothing else upgrades these CLIs: the image keeps the version from its last build.
-  // Codex and OpenCode are npm global packages in a prefix the vscode user owns (see the
-  // Dockerfile), so no sudo. One npm call upgrades both, so two installs never write it at once.
+  // Codex, OpenCode and Copilot CLI are npm global packages in a prefix the vscode user owns (see
+  // the Dockerfile), so no sudo. One npm call upgrades all three, so two installs never write it
+  // at once.
   // Node.js isn't upgraded here: a new node swapped in while npm ci or Playwright runs could
   // break them, so it moves to the latest 24.x only when the image is rebuilt.
   "postStartCommand": {
     "updateGhAndClaude": "sudo timeout 120 apt-get update -qq --error-on=any || echo \"apt update failed or timed out (exit $?); GitHub CLI and Claude Code may be out of date\"; sudo timeout 300 apt-get install -y -qq --only-upgrade gh claude-code || echo \"apt upgrade failed or timed out (exit $?)\"; gh --version | head -1; claude --version || true",
-    "updateCodexAndOpenCode": "timeout 300 npm install -g --no-fund --no-audit --loglevel=error @openai/codex@latest @opencode/cli@latest || echo \"npm install failed or timed out (exit $?); Codex and OpenCode may be out of date\"; codex --version || true; opencode --version || true"
+    "updateNpmClis": "timeout 300 npm install -g --no-fund --no-audit --loglevel=error @openai/codex@latest @opencode/cli@latest @github/copilot@latest || echo \"npm install failed or timed out (exit $?); Codex, OpenCode and Copilot CLI may be out of date\"; codex --version || true; opencode --version || true; copilot --version || true"
   },
 
   // Configure tool-specific properties.

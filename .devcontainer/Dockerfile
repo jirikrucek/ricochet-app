@@ -44,21 +44,25 @@ RUN set -eux; \
     node --version; \
     rm -rf /var/lib/apt/lists/*
 
-# Codex CLI and OpenCode CLI have no apt repository, so they come from npm: `@openai/codex` and
-# `@opencode/cli` (OpenCode's 2.x package line). npm's global prefix is a folder the vscode user
-# owns, so `codex update`, `opencode upgrade` and postStartCommand upgrade them without sudo. The
+# Codex CLI, OpenCode CLI and GitHub Copilot CLI have no apt repository, so they come from npm:
+# `@openai/codex`, `@opencode/cli` (OpenCode's 2.x package line) and `@github/copilot`. npm's
+# global prefix is a folder the vscode user owns, so their own update commands and
+# postStartCommand upgrade them without sudo. The
 # folder is outside the home volume, which Docker fills from the image only once, so a rebuilt
-# image's versions still reach an existing container. Their logins live in ~/.codex and
-# ~/.local/share/opencode, inside the home volume.
+# image's versions still reach an existing container. Their logins live in ~/.codex,
+# ~/.local/share/opencode and ~/.copilot, inside the home volume.
 #   Codex: https://github.com/openai/codex
 #   OpenCode: https://opencode.ai/docs
+#   GitHub Copilot CLI: https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli
 ENV NPM_CONFIG_PREFIX=/usr/local/share/npm-global
 ENV PATH=/usr/local/share/npm-global/bin:$PATH
 RUN install -d -o vscode -g vscode "$NPM_CONFIG_PREFIX"
 USER vscode
 RUN set -eux; \
-    npm install -g --no-fund --no-audit --loglevel=error @openai/codex@latest @opencode/cli@latest; \
+    npm install -g --no-fund --no-audit --loglevel=error \
+        @openai/codex@latest @opencode/cli@latest @github/copilot@latest; \
     npm cache clean --force; \
     codex --version; \
-    opencode --version
+    opencode --version; \
+    copilot --version
 USER root
