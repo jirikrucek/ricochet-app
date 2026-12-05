@@ -55,10 +55,11 @@ The test drops the `sentryEnvelopes` helper, which nothing else uses, and its po
 
 ### 3. The desktop branding test checks where the section links and the language selector sit
 
-The test keeps its first two checks: the logo is inside the bar, and the section links are centred in the bar (±2px). For "the language selector sits at the right end of the nav bar" it checks two things:
+The test keeps its first two checks: the logo is inside the bar, and the section links are centred in the bar (±2px). For "the language selector sits at the right end of the nav bar" it checks three things:
 
 - **Order:** the selector's left edge is right of the Tournaments link's right edge.
-- **Right alignment:** the selector's right gutter, the distance from its right edge to the bar's right edge, is no wider than the logo's left gutter plus 1px. The logo is the bar's first item, so its left gutter is the bar's padding. A selector at the right end has nothing but that padding to its right.
+- **Inside the bar:** the selector's box lies inside the nav bar's box.
+- **Right alignment:** the selector's right gutter, the distance from its right edge to the bar's right edge, is no wider than the logo's left gutter plus 1px. The logo is the bar's first item, so its left gutter is the space before the bar's content: its padding, plus the centring margin when the bar is wider than the app shell. A selector at the right end has no more than that space to its right.
 
 - **Why not mirrored gutters:** "equal to the logo's gutter" checks the symmetry of a past layout. "No wider than" checks that the selector is at the end of the bar, which is what the scenario now states.
 - **Why not the bar's height:** no test checked it before, and the requirement no longer mentions it.
@@ -72,7 +73,7 @@ A new `tests/e2e/internals/menu-button-touch-target.spec.ts` opens the app at th
 ## Risks / Trade-offs
 
 - [The unit test imports `queryClient` at module load, so the mock must be in place first] -> `vi.mock('./sentry', ...)` is hoisted above the import.
-- [The right-alignment check is looser than the mirrored-gutter check it replaces] -> a selector that drifts left by more than 1px past the bar's padding still fails. A selector that drifts right of the padding would only show the bar's padding as uneven, which the specs don't state.
+- [The right-alignment check is looser than the mirrored-gutter check it replaces] -> a selector that drifts left by more than 1px still fails, and the inside-the-bar check fails one that spills past the bar's right edge. A selector that drifts right within the bar would only make the bar's padding uneven, which the specs don't state.
 
 ## Migration Plan
 

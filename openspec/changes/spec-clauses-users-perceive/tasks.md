@@ -13,9 +13,9 @@
 
 ## 3. Slice: the section links and the language selector sit where a visitor sees them
 
-- [ ] 3.1 In `tests/e2e/app/branding.spec.ts`, change "Logo sits inside the nav bar at desktop width" to match its scenario: keep the logo-inside and section-links-centred checks, and replace the mirrored-gutter check with two checks: the language selector's left edge is right of the Tournaments link's right edge, and its right gutter is no wider than the logo's left gutter plus 1px.
-- [ ] 3.2 Run the E2E tests of `tests/e2e/app/branding.spec.ts` and confirm they pass. Move the language selector to the start of the bar's grid temporarily (`justify-self-start` in `src/app/layout/TopNav.tsx`), confirm the test fails, and restore it.
-- [ ] 3.3 Run `/code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+- [x] 3.1 In `tests/e2e/app/branding.spec.ts`, change "Logo sits inside the nav bar at desktop width" to match its scenario: keep the logo-inside and section-links-centred checks, and replace the mirrored-gutter check with three checks: the language selector's box lies inside the nav bar, its left edge is right of the Tournaments link's right edge, and its right gutter is no wider than the logo's left gutter plus 1px.
+- [x] 3.2 Run the E2E tests of `tests/e2e/app/branding.spec.ts` and confirm they pass. Move the language selector to the start of the bar's grid temporarily (`justify-self-start` in `src/app/layout/TopNav.tsx`), confirm the test fails, and restore it.
+- [x] 3.3 Run `/code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
 ## 4. Wrap-up
 
