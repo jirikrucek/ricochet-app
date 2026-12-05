@@ -10,10 +10,17 @@ The harness is the agent setup: `AGENTS.md`, `CLAUDE.md` and the skills in `.age
 
 ## Skills guide
 
-- **The [skills guide](../guides/skills-guide.md) stays current.** It covers every _(human only)_ skill and each skill a human picks for a task beside the Change Workflow. A change that adds, renames or removes such a skill, or changes whether it is human only, what it is for or where it comes from, updates the guide.
+- **The [skills guide](../guides/skills-guide.md) covers every skill** in `.agents/skills/`. A skill has a row of its own, unless a repo-local skill runs it and that skill's row names it. _(human only)_ means that the skill's `SKILL.md` sets `disable-model-invocation: true`. A change that adds, renames or removes a skill, or changes who can start it, what it is for or where it comes from, updates the guide.
 
 ## Enforcement
 
 `npm run docs:check` fails on a reference in a repo-local skill's Markdown files that leaves the skill's folder, unless the skill is exempt. It reads inline links, reference-style link definitions and backticked paths. Other forms, such as angle-bracket link destinations, paths in plain prose and fenced code blocks, rest on review. It also fails on an exemption for a skill that no longer exists or no longer references anything outside its folder, so the list stays current.
 
-`npm run docs:check` also fails when the skills guide names a skill that does not exist. A skill the guide leaves out, a wrong **Started by** or **Origin** value or stale text rests on review.
+`npm run docs:check` also fails when the skills guide names a skill that does not exist, and when:
+
+- a skill in `.agents/skills/` has neither a row nor a mention, as `/<name>`, in the row of a repo-local skill whose `SKILL.md` names it;
+- a row's **Started by** differs from the skill's `disable-model-invocation` and `user-invocable` settings;
+- a row's **Origin** differs from the skill's source in `skills-lock.json`, or, for a skill not listed there, from its frontmatter (`author: openspec` or repo-local);
+- a table in the guide has other columns than **Task**, **Skill**, **Reach for it when**, **Started by** and **Origin**, or a **Skill** cell isn't one `/<name>`.
+
+The guide's sections, its other text and whether a repo-local skill really runs a skill its row names rest on review.
