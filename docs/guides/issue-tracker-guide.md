@@ -7,7 +7,7 @@ Issues and PRDs for this repo live as GitHub issues. Run every operation with a 
 Write an issue's title and body with the `/issue` skill, using this repo's conventions:
 
 - **Kind**: an `enhancement` is a feature, a `bug` is a bug, and an issue with any other type label, `refactor` included, is a chore.
-- **Labels**: the type labels from the **Covers** column of the [Triage Labels Guide](triage-labels-guide.md), plus `needs-triage` on a new issue. Rewriting an issue adds a missing type label and leaves its state label as it is.
+- **Labels**: the type labels from the **Covers** column of the [Triage Guide](triage-guide.md), plus `needs-triage` on a new issue. Rewriting an issue adds a missing type label and leaves its state label as it is.
 - **Terms**: the terms in [`glossary/`](../../glossary/); a user story's role comes from `glossary/business.md` (a visitor, a player).
 - **Environments**: a bug's steps to reproduce name local, Preview or Production.
 

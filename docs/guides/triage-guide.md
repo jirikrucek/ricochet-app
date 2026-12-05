@@ -1,4 +1,4 @@
-# Triage Labels Guide
+# Triage Guide
 
 Labels fall into two groups. The tables below are the source of truth for the repo's GitHub labels: name, meaning (the GitHub description) and color.
 
