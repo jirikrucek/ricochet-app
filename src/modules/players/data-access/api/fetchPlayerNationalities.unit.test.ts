@@ -23,4 +23,19 @@ describe('fetchPlayerNationalities', () => {
 
     expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
   });
+
+  it('throws an error response with its status', async () => {
+    vi.stubGlobal(
+      'fetch',
+      vi.fn<typeof fetch>(() =>
+        Promise.resolve(
+          new Response('{"message":"Bad Gateway"}', { status: 502 }),
+        ),
+      ),
+    );
+
+    await expect(fetchPlayerNationalities()).rejects.toMatchObject({
+      status: 502,
+    });
+  });
 });

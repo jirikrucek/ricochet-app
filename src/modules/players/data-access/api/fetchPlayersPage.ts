@@ -8,6 +8,7 @@ import { supabase } from '@/db/supabaseClient';
 import type { FetchOptions } from './fetchOptions';
 import { playerColumns } from './playerRow';
 import { toPlayer } from './toPlayer';
+import { withStatus } from './withStatus';
 
 // PostgREST's answer to an offset beyond the total.
 const rangeNotSatisfiable = 'PGRST103';
@@ -17,8 +18,9 @@ const rangeNotSatisfiable = 'PGRST103';
 export async function fetchPlayersPage(
   view: PlayerOverviewView,
   language: string,
-  { client = supabase, signal }: FetchOptions = {},
+  options: FetchOptions = {},
 ): Promise<PlayerOverviewPage> {
+  const { client = supabase, signal } = options;
   const from = (view.page - 1) * itemsPerPage;
 
   let query = client
@@ -38,7 +40,7 @@ export async function fetchPlayersPage(
     query = query.abortSignal(signal);
   }
 
-  const { data, count, error } = await query
+  const { data, count, error, status } = await query
     .order('sort_position', { ascending: view.sort === 'asc' })
     .range(from, from + itemsPerPage - 1);
 
@@ -48,11 +50,11 @@ export async function fetchPlayersPage(
     view.page > 1 &&
     (error?.code === rangeNotSatisfiable || data?.length === 0)
   ) {
-    return fetchPlayersPage({ ...view, page: 1 }, language, { client, signal });
+    return fetchPlayersPage({ ...view, page: 1 }, language, options);
   }
 
   if (error) {
-    throw error;
+    throw withStatus(error, status);
   }
 
   if (count === null) {

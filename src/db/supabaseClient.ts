@@ -11,7 +11,9 @@ if (!supabaseUrl || !supabasePublishableKey) {
   );
 }
 
+// The query client is the one retry layer (src/lib/queryClient.ts).
 export const supabase = createClient<Database>(
   supabaseUrl,
   supabasePublishableKey,
+  { db: { retry: false } },
 );

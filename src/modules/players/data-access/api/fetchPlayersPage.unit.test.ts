@@ -162,9 +162,10 @@ describe('fetchPlayersPage', () => {
   });
 });
 
-// The app's own client, so these pin the retry policy it ships with
-// (src/lib/queryClient.ts): postgrest-js is the one layer that retries.
-describe('fetchPlayersPage retries', () => {
+// The app's own client, so these pin what the query client's retry policy
+// relies on (src/lib/queryClient.ts): one request per call, and the status on
+// the error.
+describe('fetchPlayersPage failures', () => {
   const fetchMock = vi.fn<typeof fetch>();
 
   beforeEach(() => {
@@ -178,19 +179,33 @@ describe('fetchPlayersPage retries', () => {
     vi.unstubAllGlobals();
   });
 
-  it('retries a network failure 3 times before it throws', async () => {
+  it('throws a network failure as status 0, without retrying it', async () => {
     fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
 
     const result = expect(fetchPlayersPage(view(), 'en')).rejects.toMatchObject(
-      { message: 'TypeError: Failed to fetch' },
+      { message: 'TypeError: Failed to fetch', status: 0 },
     );
     await vi.runAllTimersAsync();
     await result;
 
-    expect(fetchMock).toHaveBeenCalledTimes(4);
+    expect(fetchMock).toHaveBeenCalledTimes(1);
   });
 
-  it("doesn't retry a row that fails validation", async () => {
+  it('throws an error response with its status, without retrying it', async () => {
+    fetchMock.mockResolvedValue(
+      new Response('{"message":"Service Unavailable"}', { status: 503 }),
+    );
+
+    const result = expect(fetchPlayersPage(view(), 'en')).rejects.toMatchObject(
+      { status: 503 },
+    );
+    await vi.runAllTimersAsync();
+    await result;
+
+    expect(fetchMock).toHaveBeenCalledTimes(1);
+  });
+
+  it('throws a row that fails validation as a ZodError', async () => {
     fetchMock.mockResolvedValue(
       new Response(
         JSON.stringify([buildPlayerRow({ sex: 'unknown' as 'male' })]),
@@ -211,14 +226,15 @@ describe('fetchPlayersPage retries', () => {
   });
 
   it('passes the signal to the request, so leaving the view aborts it', async () => {
-    fetchMock.mockRejectedValue(new TypeError('Failed to fetch'));
+    fetchMock.mockResolvedValue(
+      new Response(JSON.stringify(rows(1)), {
+        status: 200,
+        headers: { 'Content-Range': '0-0/1' },
+      }),
+    );
     const controller = new AbortController();
 
-    const result = fetchPlayersPage(view(), 'en', {
-      signal: controller.signal,
-    }).catch(() => {});
-    await vi.runAllTimersAsync();
-    await result;
+    await fetchPlayersPage(view(), 'en', { signal: controller.signal });
 
     expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
   });

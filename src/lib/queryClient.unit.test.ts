@@ -1,6 +1,6 @@
 // @vitest-environment jsdom
 // query-core retries only where a `window` exists, as in the browser.
-import { describe, expect, it, vi } from 'vitest';
+import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import { QueryObserver } from '@tanstack/react-query';
 
 import { queryClient } from './queryClient';
@@ -29,24 +29,50 @@ describe('queryClient', () => {
     });
   });
 
-  // postgrest-js already retries the requests that can succeed on a second try
-  // (src/lib/queryClient.ts), so a query fails on its first error.
-  it('runs a failing query only once', async () => {
-    const queryFn = vi.fn(() => Promise.reject(new Error('invalid row')));
-    const observer = new QueryObserver(queryClient, {
-      queryKey: ['retry_policy'],
-      queryFn,
+  describe('retry policy', () => {
+    beforeEach(() => {
+      vi.useFakeTimers();
     });
 
-    await new Promise<void>((resolve) => {
-      const unsubscribe = observer.subscribe((result) => {
-        if (result.isError) {
-          unsubscribe();
-          resolve();
-        }
+    afterEach(() => {
+      queryClient.clear();
+      vi.useRealTimers();
+    });
+
+    // Runs a query that always fails with `error` until it settles, and says
+    // how many times it ran.
+    async function attemptsUntilError(error: unknown) {
+      const queryFn = vi.fn(() => Promise.reject(error));
+      const observer = new QueryObserver(queryClient, {
+        queryKey: ['retry_policy'],
+        queryFn,
       });
+      const settled = new Promise<void>((resolve) => {
+        const unsubscribe = observer.subscribe((result) => {
+          if (result.isError) {
+            unsubscribe();
+            resolve();
+          }
+        });
+      });
+      await vi.runAllTimersAsync();
+      await settled;
+      return queryFn.mock.calls.length;
+    }
+
+    it.each([0, 502, 503, 504, 520])(
+      'retries a request that failed with status %i 3 times',
+      async (status) => {
+        expect(await attemptsUntilError({ status })).toBe(4);
+      },
+    );
+
+    it("doesn't retry a 500", async () => {
+      expect(await attemptsUntilError({ status: 500 })).toBe(1);
     });
 
-    expect(queryFn).toHaveBeenCalledTimes(1);
+    it("doesn't retry a row that fails validation", async () => {
+      expect(await attemptsUntilError(new Error('invalid row'))).toBe(1);
+    });
   });
 });

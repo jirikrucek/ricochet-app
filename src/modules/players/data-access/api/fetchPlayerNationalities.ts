@@ -4,6 +4,7 @@ import {
 } from '@/modules/players/domain/types/player';
 import { supabase } from '@/db/supabaseClient';
 import type { FetchOptions } from './fetchOptions';
+import { withStatus } from './withStatus';
 
 // The nationalities some player has. Empty means no players exist, because every
 // player has a nationality.
@@ -15,10 +16,10 @@ export async function fetchPlayerNationalities({
   if (signal) {
     query = query.abortSignal(signal);
   }
-  const { data, error } = await query;
+  const { data, error, status } = await query;
 
   if (error) {
-    throw error;
+    throw withStatus(error, status);
   }
 
   return data.map((row) => nationalitySchema.parse(row.nationality));
