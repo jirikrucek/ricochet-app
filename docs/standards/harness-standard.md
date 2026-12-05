@@ -10,10 +10,10 @@ The harness is the agent setup: `AGENTS.md`, `CLAUDE.md` and the skills in `.age
 
 ## Skills guide
 
-- **The [skills guide](../guides/skills-guide.md) stays current.** A change that adds, renames or removes a _(human only)_ skill, or one a human picks for a task beside the Change Workflow, updates the guide.
+- **The [skills guide](../guides/skills-guide.md) stays current.** It covers every _(human only)_ skill and each skill a human picks for a task beside the Change Workflow. A change that adds, renames or removes such a skill, or changes whether it is human only or what it is for, updates the guide.
 
 ## Enforcement
 
 `npm run docs:check` fails on a reference in a repo-local skill's Markdown files that leaves the skill's folder, unless the skill is exempt. It reads inline links, reference-style link definitions and backticked paths. Other forms, such as angle-bracket link destinations, paths in plain prose and fenced code blocks, rest on review. It also fails on an exemption for a skill that no longer exists or no longer references anything outside its folder, so the list stays current.
 
-`npm run docs:check` also fails when the skills guide names a skill that does not exist. A skill missing from the guide rests on review.
+`npm run docs:check` also fails when the skills guide names a skill that does not exist. A missing skill, a wrong _(human only)_ mark or stale text rests on review.
