@@ -8,6 +8,12 @@ The harness is the agent setup: `AGENTS.md`, `CLAUDE.md` and the skills in `.age
 - **The repository points at the skill.** The conventions a skill needs from this repository (labels, terms, folders, commands) live in a guide or in `AGENTS.md`, beside the line that sends the agent to the skill. The [issue tracker guide](../guides/issue-tracker-guide.md) does this for `/issue`.
 - **A skill whose subject is this repository's own docs is exempt.** A skill that audits the code against the standards and ADRs, or validates the ADRs, guides or standards, has those docs as its input, so it names them. Each exempt skill is listed with its reason in `checks/checkDocReferences.ts`.
 
+## Skills guide
+
+- **The [skills guide](../guides/skills-guide.md) stays current.** It covers every _(human only)_ skill and each skill a human picks for a task beside the Change Workflow. A change that adds, renames or removes such a skill, or changes whether it is human only, what it is for or where it comes from, updates the guide.
+
 ## Enforcement
 
 `npm run docs:check` fails on a reference in a repo-local skill's Markdown files that leaves the skill's folder, unless the skill is exempt. It reads inline links, reference-style link definitions and backticked paths. Other forms, such as angle-bracket link destinations, paths in plain prose and fenced code blocks, rest on review. It also fails on an exemption for a skill that no longer exists or no longer references anything outside its folder, so the list stays current.
+
+`npm run docs:check` also fails when the skills guide names a skill that does not exist. A skill the guide leaves out, a wrong **Started by** or **Origin** value or stale text rests on review.
