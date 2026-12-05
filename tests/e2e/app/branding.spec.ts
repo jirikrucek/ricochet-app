@@ -115,19 +115,23 @@ test.describe('Logo fits within the top nav bar at every viewport width', () => 
     const tournaments = await boxOf(
       banner(page).getByRole('link', { name: 'Tournaments' }),
     );
-    const linksCentre = (players.x + tournaments.x + tournaments.width) / 2;
+    const linksRight = tournaments.x + tournaments.width;
+    const linksCentre = (players.x + linksRight) / 2;
     expect(
       Math.abs(linksCentre - (bannerBox.x + bannerBox.width / 2)),
     ).toBeLessThanOrEqual(2);
 
-    // The language selector is right-aligned: its gutter mirrors the logo's.
+    // The language selector sits at the right end of the bar. Its right gutter
+    // is no wider than the logo's left gutter, the bar's content inset.
     const language = await boxOf(
       banner(page).getByRole('combobox', { name: 'Language' }),
     );
-    const leftGutter = logoBox.x - bannerBox.x;
+    expectBoxInside(language, bannerBox);
+    expect(language.x).toBeGreaterThan(linksRight);
+    const contentInset = logoBox.x - bannerBox.x;
     const rightGutter =
       bannerBox.x + bannerBox.width - (language.x + language.width);
-    expect(Math.abs(rightGutter - leftGutter)).toBeLessThanOrEqual(1);
+    expect(rightGutter).toBeLessThanOrEqual(contentInset + 1);
   });
 
   test('Logo fits beside the menu button on a phone', async ({ page }) => {

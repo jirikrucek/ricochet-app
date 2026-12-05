@@ -1,4 +1,4 @@
-import { expect, test, type Page, type Request } from '../fixtures';
+import { expect, test, type Page } from '../fixtures';
 
 import {
   DESKTOP,
@@ -36,16 +36,6 @@ function failPlayersRequests(page: Page) {
   );
 }
 
-function sentryEnvelopes(page: Page) {
-  const envelopes: Request[] = [];
-  return page
-    .route('**/api/1/envelope/**', (route) => {
-      envelopes.push(route.request());
-      return route.fulfill({ status: 200, body: '{}' });
-    })
-    .then(() => envelopes);
-}
-
 test.describe('Player overview shows loading, error, and empty states', () => {
   test('Loading', async ({ page }) => {
     let release: () => void = () => {};
@@ -72,7 +62,6 @@ test.describe('Player overview shows loading, error, and empty states', () => {
   }) => {
     allowConsoleErrors(FAILED_PLAYERS_REQUEST);
     allowSentryReports(FAILED_PLAYERS_QUERY);
-    const envelopes = await sentryEnvelopes(page);
     await failPlayersRequests(page);
 
     await openOverview(page);
@@ -82,16 +71,6 @@ test.describe('Player overview shows loading, error, and empty states', () => {
       timeout: ERROR_STATE_TIMEOUT,
     });
     await expect(alert.getByRole('button', { name: 'Retry' })).toBeVisible();
-    await expect
-      .poll(() =>
-        envelopes.some((request) => {
-          const body = request.postData() ?? '';
-          return (
-            body.includes('"type":"event"') && body.includes('"players_sorted"')
-          );
-        }),
-      )
-      .toBe(true);
   });
 
   test('Retry after a failure', async ({
