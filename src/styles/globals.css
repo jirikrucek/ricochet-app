@@ -2,6 +2,8 @@
 @import '@fontsource-variable/inter/opsz.css';
 @import '@fontsource-variable/inter/opsz-italic.css';
 @import 'tailwindcss';
+/* Enter and exit animation classes (animate-in, fade-in-0, zoom-in-95, slide-in-from-*) that the Shadcn overlays use. */
+@import 'tw-animate-css';
 
 @theme {
   /* Colors */
@@ -201,5 +203,15 @@
 
   #root {
     min-height: 100vh;
+  }
+}
+
+/* ── Reduced motion ── */
+/* Overlays open and close at once, with no fade, zoom or slide, for a visitor who asks for less motion.
+   The class names are matched by substring because Shadcn writes them as variants (data-open:animate-in), and !important beats those variant selectors. */
+@media (prefers-reduced-motion: reduce) {
+  [class*='animate-in'],
+  [class*='animate-out'] {
+    animation: none !important;
   }
 }
