@@ -114,7 +114,7 @@ jobs:
           if [[ "$session_url" =~ $url_pattern ]]; then
             echo "::notice::Started $session_url for #$ISSUE."
             echo "Started [a cloud session]($session_url) for #$ISSUE." >> "$GITHUB_STEP_SUMMARY"
-            update_comment "Started a [Claude Code cloud session]($session_url) for this issue. It posts the workflow checklist, opens the pull request and watches it until it is merged or closed."
+            update_comment "Started a [Claude Code cloud session]($session_url) for this issue. It checks the issue's status first, then posts the workflow checklist, opens the pull request and watches it until it is merged or closed."
           elif [ -n "$session_url" ]; then
             # The log is public: show the URL's shape, with long runs of
             # letters and digits, such as IDs, masked.
