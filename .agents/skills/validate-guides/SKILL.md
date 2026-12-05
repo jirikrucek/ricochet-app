@@ -24,7 +24,7 @@ The guides themselves are what gets validated: each must **work as written**. Th
    - **Source of truth**: a guide points at config or code instead of copying it, because a copy is a cache that goes stale. A copy is justified only when the lookup is expensive or the value is a gotcha no config confesses.
    - **Leftovers**: template text, placeholders, instructions for the guide's own author, and sections that no step or reader uses.
 
-4. Fix what is unambiguous: drift, broken links and paths, leftovers, rules moved out to a standard (with the standard's `AGENTS.md` trigger intact). Ask the user, with a recommendation, about every item that adds, changes or removes a rule, changes a documented workflow, or needs a code or tooling change to make a guide work. Done when the user has decided every open item.
+4. Fix what is unambiguous: drift, broken links and paths, leftovers, rules moved out to a standard (with the standard's `AGENTS.md` trigger intact). Ask the user, with a recommendation, about every item that adds, changes or removes a rule, changes a documented workflow, or needs a code or tooling change to make a guide work. When `docs/guides/skills-guide.md` is in scope, also call the Skill tool with `sync-skills-guide` here: comparing that guide's rows with their skills is its job, on top of step 3's checks. Done when the user has decided every open item.
 
 5. Apply the decisions. Done when re-running step 3 on the changed guides yields no findings.
 

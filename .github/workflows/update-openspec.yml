@@ -135,6 +135,6 @@ jobs:
             - Bumps `@fission-ai/openspec` in `package.json`
             - Refreshes OpenSpec skills via `npx openspec update`
 
-            Review the skill diffs and run the Definition of Done checks before merging.
+            Review the skill diffs first, then run `/sync-skills-guide` on this branch to bring the skills guide in step, and push its changes here: this workflow can't change the guide. Run the Definition of Done checks before merging.
           ALLOWED_PATHS: .agents/skills/ .claude/skills/ package.json package-lock.json
         run: bash .github/scripts/open-update-pr.sh
