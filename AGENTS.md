@@ -51,11 +51,7 @@
 - **list filters**: when adding or changing filters on a list, read `docs/standards/list-filters-standard.md` first
 - **harness**: when adding, editing, renaming, or removing a skill in `.agents/skills/`, read `docs/standards/harness-standard.md` first
 
-## Workflows
-
-Skills marked _(human only)_ start only when a human types the slash command: an agent that reaches one names the command to the user and waits.
-
-### Change Workflow
+## Change Workflow
 
 Every change that resolves an issue follows this path. A bug or performance fix, such as one that comes out of `/diagnosing-bugs` or `/performance-optimization`, follows it too: step 1 finds or creates its issue. The **Taken by** column of the steps table says which issues take each step: `all`, or only issues with one of the type labels it names (see the [Triage Labels Guide](docs/guides/triage-labels-guide.md)).
 

@@ -1,12 +1,18 @@
 # Skills Guide
 
-How to pick a skill for a task beside the [Change Workflow](../../AGENTS.md#change-workflow). What _(human only)_ means is under [Workflows](../../AGENTS.md#workflows).
+How to pick a skill for a task beside the [Change Workflow](../../AGENTS.md#change-workflow). Skills marked _(human only)_ start only when a human types the slash command: an agent that reaches one names the command to the user and waits.
+
+## Development
+
+| Task                     | Skill                                                                      | Reach for it when                                                                                                                                       |
+| ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
+| Check blast radius       | `/blast-radius` _(human only)_                                             | a diff you don't trust, such as a migration, an RLS policy or a shared `src/ui/` component: find what it breaks beyond the diff, proven by running code |
+
 
 ## Maintenance
 
 | Task                     | Skill                                                                      | Reach for it when                                                                                                                                       |
 | ------------------------ | -------------------------------------------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------- |
-| Check blast radius       | `/blast-radius` _(human only)_                                             | a diff you don't trust, such as a migration, an RLS policy or a shared `src/ui/` component: find what it breaks beyond the diff, proven by running code |
 | Diagnose a bug           | `/diagnosing-bugs`                                                         | something is broken, failing, or got slower and the cause is unclear                                                                                    |
 | Optimize performance     | `/performance-optimization`                                                | a page or query misses a performance target (Core Web Vitals, a budget in the spec); measure first                                                      |
 | Improve architecture     | `/improve-codebase-architecture` _(human only)_                            | you want a visual report of which modules are worth deepening first                                                                                     |
