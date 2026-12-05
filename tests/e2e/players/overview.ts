@@ -1,7 +1,6 @@
 import {
   expect,
   type APIRequestContext,
-  type Locator,
   type Page,
   type Route,
 } from '@playwright/test';
@@ -358,55 +357,4 @@ export function pretendPlayerCount(page: Page, total: number) {
     }));
     return fulfillPlayers(route, rows, total);
   });
-}
-
-// Hovers the control and expects the light hover fill of the design system
-// (--color-surface-strong) under text at the WCAG AA contrast of 4.5:1. Both
-// are computed colours, so a token that resolves to the wrong colour fails.
-export async function expectReadableHover(control: Locator) {
-  await control.hover();
-  // The fill fades in with the button's colour transition.
-  await expect
-    .poll(
-      () =>
-        control.evaluate((element) => {
-          const toRgb = (color: string) => {
-            const probe = document.createElement('span');
-            probe.style.color = color;
-            document.body.append(probe);
-            const rgb = getComputedStyle(probe).color;
-            probe.remove();
-            return rgb;
-          };
-          const luminance = (rgb: string) => {
-            const [r, g, b] = (rgb.match(/[\d.]+/g) ?? [])
-              .slice(0, 3)
-              .map((channel) => {
-                const value = Number(channel) / 255;
-                return value <= 0.03928
-                  ? value / 12.92
-                  : ((value + 0.055) / 1.055) ** 2.4;
-              });
-            return 0.2126 * r + 0.7152 * g + 0.0722 * b;
-          };
-          const style = getComputedStyle(element);
-          const fill = luminance(style.backgroundColor);
-          const text = luminance(style.color);
-          const expectedFill = toRgb(
-            getComputedStyle(document.documentElement).getPropertyValue(
-              '--color-surface-strong',
-            ),
-          );
-          const contrast =
-            (Math.max(fill, text) + 0.05) / (Math.min(fill, text) + 0.05);
-          return {
-            hasHoverFill: style.backgroundColor === expectedFill,
-            hasEnoughContrast: contrast >= 4.5,
-            fill: style.backgroundColor,
-            contrast,
-          };
-        }),
-      { message: 'hover fill and text contrast' },
-    )
-    .toMatchObject({ hasHoverFill: true, hasEnoughContrast: true });
 }

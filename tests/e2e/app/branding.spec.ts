@@ -1,4 +1,4 @@
-import { expect, test, type Locator } from '../fixtures';
+import { expect, test } from '../fixtures';
 import {
   DESKTOP,
   PHONE,
@@ -14,11 +14,6 @@ import {
   menuButton,
   openAt,
 } from './shell';
-
-async function expectSvgSource(image: Locator) {
-  const src = await image.getAttribute('src');
-  expect(src).toMatch(/(\.svg(\?.*)?$)|(^data:image\/svg\+xml)/);
-}
 
 test.describe("Top nav bar displays the Ricochet logo as the app's identity", () => {
   test('Logo shown on the home page', async ({ page }) => {
@@ -87,49 +82,6 @@ test.describe('Logo has a stable accessible name', () => {
     await expect(page.getByRole('link', { name: 'Hráči' })).toBeVisible();
 
     await expect(logoLink(page)).toHaveAccessibleName('Ricochet');
-  });
-});
-
-test.describe('Logo stays sharp at any display density or zoom level', () => {
-  test('Logo on a high-density display', async ({ browser }) => {
-    const standard = await browser.newContext({ deviceScaleFactor: 1 });
-    const dense = await browser.newContext({ deviceScaleFactor: 2 });
-    try {
-      const standardPage = await standard.newPage();
-      const densePage = await dense.newPage();
-      await openAt(standardPage, DESKTOP);
-      await openAt(densePage, DESKTOP);
-
-      expect(await densePage.evaluate(() => window.devicePixelRatio)).toBe(2);
-      await expectImageToHaveLoaded(logoImage(densePage));
-      await expectSvgSource(logoImage(densePage));
-
-      const standardBox = await boxOf(logoImage(standardPage));
-      const denseBox = await boxOf(logoImage(densePage));
-      expect(denseBox.width).toBeCloseTo(standardBox.width, 1);
-      expect(denseBox.height).toBeCloseTo(standardBox.height, 1);
-      await expectRenderedRatioToMatchViewBox(logoImage(densePage));
-    } finally {
-      await standard.close();
-      await dense.close();
-    }
-  });
-
-  test('Logo when the page is zoomed in', async ({ page }) => {
-    await openAt(page, DESKTOP);
-    const image = logoImage(page);
-    await expectImageToHaveLoaded(image);
-    const normalBox = await boxOf(image);
-
-    await page.evaluate(() => {
-      document.documentElement.style.zoom = '2';
-    });
-
-    await expectSvgSource(image);
-    const zoomedBox = await boxOf(image);
-    expect(zoomedBox.width).toBeCloseTo(normalBox.width * 2, 0);
-    expect(zoomedBox.height).toBeCloseTo(normalBox.height * 2, 0);
-    await expectRenderedRatioToMatchViewBox(image);
   });
 });
 

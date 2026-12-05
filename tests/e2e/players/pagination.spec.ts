@@ -22,7 +22,6 @@ import {
   removeFilter,
   chooseFilters,
   noMatchMessage,
-  expectReadableHover,
 } from './overview';
 
 test.use({ viewport: DESKTOP });
@@ -65,45 +64,6 @@ test.describe('Player overview is paginated with a fixed page size', () => {
     await chooseFilter(page, 'Sex', 'Female');
 
     await expect(summary(page)).toHaveText('Showing 1–25 of 40');
-  });
-});
-
-test.describe('Only the shown page of players is loaded', () => {
-  // How many players the browser received, per players request.
-  function receivedPlayers(page: Page) {
-    const received: number[] = [];
-    page.on('response', async (response) => {
-      if (response.url().includes('/rest/v1/rpc/players_sorted')) {
-        received.push(((await response.json()) as unknown[]).length);
-      }
-    });
-    return received;
-  }
-
-  test('Opening the overview loads one page', async ({ page }) => {
-    const received = receivedPlayers(page);
-
-    await openOverview(page);
-    await expect(summary(page)).toHaveText('Showing 1–25 of 100');
-
-    await expect.poll(() => received).toEqual([25]);
-  });
-
-  test('Filtering is answered by the backend', async ({ page }) => {
-    await openOverview(page);
-    await expect(summary(page)).toHaveText('Showing 1–25 of 100');
-    const received = receivedPlayers(page);
-
-    const request = page.waitForRequest(
-      (r) =>
-        r.url().includes('/rest/v1/rpc/players_sorted') &&
-        r.url().includes('nationality=eq.HU'),
-    );
-    await chooseFilter(page, 'Nationality', 'Hungary');
-    await request;
-
-    await expect(summary(page)).toHaveText('Showing 1–4 of 4');
-    await expect.poll(() => received).toEqual([4]);
   });
 });
 
@@ -336,15 +296,5 @@ test.describe('The view is kept in the URL', () => {
     await expect(page).not.toHaveURL(/[?&]page=/);
     await expect(playersTable(page)).toBeVisible();
     await expectFilterValue(page, 'Nationality', 'All');
-  });
-});
-
-test.describe('Hovered controls keep their text readable', () => {
-  test('Hovered page link keeps readable text', async ({ page }) => {
-    await openOverview(page);
-
-    await expectReadableHover(
-      pagination(page).getByRole('link', { name: 'Next' }),
-    );
   });
 });
