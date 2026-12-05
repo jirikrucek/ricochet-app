@@ -32,18 +32,19 @@ const viewsSql = `
 // `has_function_privilege('public', ...)` reports whether PUBLIC can execute
 // it, which Postgres grants by default to every new function.
 const functionsSql = `
-  select p.proname as function_name,
+  select p.oid::regprocedure::text as function_name,
     p.prosecdef as security_definer,
     coalesce('search_path=""' = any (p.proconfig), false) as empty_search_path,
     has_function_privilege('public', p.oid, 'EXECUTE') as public_can_execute
   from pg_proc p
   join pg_namespace n on n.oid = p.pronamespace
   where n.nspname = 'public'
-  order by p.proname`;
+  order by 1`;
 
 // Supabase grants `anon` and `authenticated` every privilege on a new table or
 // view in `public`; a migration revokes them, so the browser's roles can never
-// write whatever a policy says. One row per write privilege a role still has.
+// write whatever a policy says. One row per write privilege a role still has,
+// on the whole relation or on any one column (`has_any_column_privilege`).
 const writeGrantsSql = `
   select c.relname as relation_name, r.rolname as role_name, p.privilege
   from pg_class c
@@ -51,12 +52,17 @@ const writeGrantsSql = `
   cross join (values ('anon'), ('authenticated')) as r (rolname)
   cross join (values ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE')) as p (privilege)
   where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm')
-    and has_table_privilege(r.rolname, c.oid, p.privilege)
+    and case
+      when p.privilege in ('INSERT', 'UPDATE')
+        then has_any_column_privilege(r.rolname, c.oid, p.privilege)
+      else has_table_privilege(r.rolname, c.oid, p.privilege)
+    end
   order by c.relname, r.rolname, p.privilege`;
 
-// Functions in `public` that may deviate from the security standard, by name.
-// Empty: every function is `security invoker` with `search_path = ''`. Add a
-// name only with a comment in its migration that says why it must differ.
+// Functions in `public` that may deviate from the function rules, by signature
+// as `regprocedure` prints it. Empty: every function is `security invoker`
+// with `search_path = ''`. Add one only with a comment in its migration that
+// says why it must differ.
 const functionAllowlist: readonly string[] = [];
 
 type TableRow = { table_name: string; rls_enabled: boolean };
