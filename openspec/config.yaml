@@ -17,9 +17,16 @@ rules:
     - Must include an **Out of Scope** section
     - Must include a **Traceability** section with a link to a relevant issue in
       the issue tracker
+    - Must sort each behavior the issue asks for by the three tests in
+      docs/guides/triage-guide.md (Scenario tests), listing behavior that passes
+      all three under Capabilities, and the rest in a **Below the Spec**
+      section, each item naming the test that will prove it, at a level
+      docs/standards/testing-standard.md (Spec scenarios) allows
   specs:
     - Must use /glossary skill
     - Must use /gherkin-authoring skill
+    - Must state as a requirement or scenario only behavior that passes all
+      three tests in docs/guides/triage-guide.md (Scenario tests)
   tasks:
     - Must break the work into tracer bullets, small slices of functionality
       that get built end-to-end; each slice cuts a narrow but complete path
@@ -32,6 +39,8 @@ rules:
       implementation; follow TDD
     - Must cover every spec scenario by an E2E test named as
       docs/standards/testing-standard.md (Spec scenarios) requires
+    - Must cover each **Below the Spec** item of the proposal by the test it
+      names
     - Must end each slice with a task to run /code-health on that slice alone,
       with `HEAD` as the fixed point before the slice is committed, and fix its
       critical findings
