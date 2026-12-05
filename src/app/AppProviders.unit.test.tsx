@@ -1,10 +1,14 @@
-import { createMemoryHistory, createRootRoute } from '@tanstack/react-router';
+import {
+  createMemoryHistory,
+  createRootRoute,
+  createRouter,
+} from '@tanstack/react-router';
 import { cleanup, render, screen } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
 import i18n from '@/lib/i18n';
 import { Sentry } from '@/lib/sentry';
-import { createAppRouter } from '@/lib/createAppRouter';
+import { appRouterOptions } from '@/lib/routerOptions';
 import { AppProviders } from './AppProviders';
 
 function Broken(): never {
@@ -12,9 +16,10 @@ function Broken(): never {
 }
 
 function routerWithBrokenRoute() {
-  return createAppRouter({
+  return createRouter({
     routeTree: createRootRoute({ component: Broken }),
     history: createMemoryHistory({ initialEntries: ['/'] }),
+    ...appRouterOptions,
   });
 }
 
