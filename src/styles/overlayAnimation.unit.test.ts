@@ -12,9 +12,14 @@ const root = path.resolve(import.meta.dirname, '../..');
 const css = readFileSync(path.join(root, 'src/styles/globals.css'), 'utf8');
 const require = createRequire(import.meta.url);
 
+// tw-animate-css exports only a `style` condition, which require.resolve can't
+// follow, so its stylesheet is named by path.
 const stylesheets: Record<string, string> = {
-  tailwindcss: 'tailwindcss/index.css',
-  'tw-animate-css': '../../node_modules/tw-animate-css/dist/tw-animate.css',
+  tailwindcss: require.resolve('tailwindcss/index.css'),
+  'tw-animate-css': path.join(
+    root,
+    'node_modules/tw-animate-css/dist/tw-animate.css',
+  ),
 };
 
 async function build(candidates: string[]) {
@@ -23,11 +28,8 @@ async function build(candidates: string[]) {
     // Only Tailwind and its animation plugin matter here; the font
     // stylesheets are skipped.
     loadStylesheet: async (id, base) => {
-      const specifier = stylesheets[id];
-      if (!specifier) return { path: id, base, content: '' };
-      const file = specifier.startsWith('.')
-        ? path.resolve(import.meta.dirname, specifier)
-        : require.resolve(specifier);
+      const file = stylesheets[id];
+      if (!file) return { path: id, base, content: '' };
       return { path: file, base, content: readFileSync(file, 'utf8') };
     },
   });
@@ -51,10 +53,18 @@ describe('overlay animation classes', () => {
     expect(output).toMatch(rule);
   });
 
-  it('are switched off for a visitor who prefers reduced motion', async () => {
-    const output = await build(['data-open:animate-in']);
-    expect(output).toMatch(
-      /@media \(prefers-reduced-motion: reduce\) \{[^@]*\[class\*=['"]?animate-in['"]?\][^@]*animation: none !important;/,
-    );
-  });
+  it.each([
+    ['data-open:animate-in', 'animate-in'],
+    ['data-closed:animate-out', 'animate-out'],
+  ])(
+    '%s is switched off for a visitor who prefers reduced motion',
+    async (candidate, name) => {
+      const output = await build([candidate]);
+      expect(output).toMatch(
+        new RegExp(
+          `@media \\(prefers-reduced-motion: reduce\\) \\{[^@]*\\[class\\*=['"]?${name}['"]?\\][^@]*animation: none !important;`,
+        ),
+      );
+    },
+  );
 });
