@@ -72,6 +72,7 @@ A new `tests/e2e/internals/menu-button-touch-target.spec.ts` opens the app at th
 
 ## Risks / Trade-offs
 
+- [No test now sees a failed query's report leave the browser] -> the unit test proves the cache handler calls `Sentry.captureException`, and the shared E2E fixture (`tests/e2e/fixtures.ts`) flushes the app's Sentry client after every test, failing when the app didn't start Sentry or the client couldn't send its reports. What stays unproven is that the SDK turns this one error into an event, which is Sentry's own behavior.
 - [The unit test imports `queryClient` at module load, so the mock must be in place first] -> `vi.mock('./sentry', ...)` is hoisted above the import.
 - [The right-alignment check is looser than the mirrored-gutter check it replaces] -> a selector that drifts left by more than 1px still fails, and the inside-the-bar check fails one that spills past the bar's right edge. A selector that drifts right within the bar would only make the bar's padding uneven, which the specs don't state.
 
