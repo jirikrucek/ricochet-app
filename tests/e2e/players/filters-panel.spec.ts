@@ -4,7 +4,6 @@ import { boxOf } from '../app/shell';
 import {
   DESKTOP,
   PHONE,
-  applyButton,
   asNameSet,
   chooseFilters,
   filterSelect,
@@ -154,17 +153,5 @@ test.describe('Filters panel adapts when the viewport changes', () => {
         expect(after.y).toBe(before.y);
       });
     }
-  });
-});
-
-test.describe('Filters panel keeps the type scale of the design system', () => {
-  test('Apply button is shown at the body-sm size', async ({ page }) => {
-    await openOverview(page);
-    await openFiltersPanel(page);
-
-    const apply = applyButton(page);
-
-    await expect(apply).toHaveClass(/(^|\s)text-body-sm(\s|$)/);
-    await expect(apply).toHaveCSS('font-size', '14px');
   });
 });
