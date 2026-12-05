@@ -121,8 +121,8 @@ test.describe('Logo fits within the top nav bar at every viewport width', () => 
       Math.abs(linksCentre - (bannerBox.x + bannerBox.width / 2)),
     ).toBeLessThanOrEqual(2);
 
-    // The language selector sits at the right end of the bar, with no more
-    // space to its right than the logo, the bar's first item, has to its left.
+    // The language selector sits at the right end of the bar. Its right gutter
+    // is no wider than the logo's left gutter, the bar's content inset.
     const language = await boxOf(
       banner(page).getByRole('combobox', { name: 'Language' }),
     );

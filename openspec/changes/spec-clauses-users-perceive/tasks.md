@@ -19,6 +19,6 @@
 
 ## 4. Wrap-up
 
-- [ ] 4.1 Run `openspec validate spec-clauses-users-perceive --type change --strict` and `npm run spec:validate`, and confirm both pass.
-- [ ] 4.2 Confirm no requirement or scenario in the change's deltas mentions error monitoring, a 48×48px touch target, or a layout that stays "as it is today" or "in its usual places".
-- [ ] 4.3 Run the branch check from `AGENTS.md`.
+- [x] 4.1 Run `openspec validate spec-clauses-users-perceive --type change --strict` and `npm run spec:validate`, and confirm both pass.
+- [x] 4.2 Confirm no requirement or scenario in the change's deltas mentions error monitoring, a 48×48px touch target, or a layout that stays "as it is today" or "in its usual places".
+- [x] 4.3 Run the branch check from `AGENTS.md`.

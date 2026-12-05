@@ -36,4 +36,3 @@ The system SHALL show a loading state while **players** are being fetched. If fe
 - **WHEN** the visitor activates Clear all filters
 - **THEN** both filters return to "All"
 - **AND** players of every nationality and sex are listed on page 1
-
