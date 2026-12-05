@@ -94,7 +94,10 @@
         "Supabase.vscode-supabase-extension",
         "redhat.vscode-yaml",
         "github.vscode-github-actions",
-        "anthropic.claude-code"
+        "anthropic.claude-code",
+        "openai.chatgpt",
+        "openai.codex-audio",
+        "GitHub.vscode-pull-request-github"
       ],
       "settings": {
         // vitest.unit.config.ts and vitest.integration.config.ts each declare `projects`, so the
