@@ -3,7 +3,6 @@ import { expect, test } from '../fixtures';
 import {
   DESKTOP,
   bodyRows,
-  expectPlayersListed,
   indexOfPlayer,
   openOverview,
   playersAcrossPages,
@@ -18,11 +17,15 @@ function expectInOrder(indexes: number[]) {
   expect(indexes).toEqual([...indexes].sort((a, b) => a - b));
 }
 
-async function firstSurname(page: import('@playwright/test').Page) {
-  await expectPlayersListed(page);
-  return (
-    await bodyRows(page).first().getByRole('cell').first().innerText()
-  ).trim();
+// Retries until the first row shows the surname: the rows of the previous
+// order stay on screen while the new order loads, so a single read can see them.
+async function expectFirstSurname(
+  page: import('@playwright/test').Page,
+  surname: string,
+) {
+  await expect(bodyRows(page).first().getByRole('cell').first()).toHaveText(
+    surname,
+  );
 }
 
 test.describe('Players are sorted by surname', () => {
@@ -125,7 +128,7 @@ test.describe('Surname column header toggles and announces the sort direction', 
     await expect(
       surnameSortButton(page).locator('[data-sort-indicator="descending"]'),
     ).toBeVisible();
-    expect(await firstSurname(page)).toBe('Zimmermann');
+    await expectFirstSurname(page, 'Zimmermann');
   });
 
   test('Switching back to ascending', async ({ page }) => {
@@ -141,7 +144,7 @@ test.describe('Surname column header toggles and announces the sort direction', 
     await expect(
       surnameSortButton(page).locator('[data-sort-indicator="ascending"]'),
     ).toBeVisible();
-    expect(await firstSurname(page)).toBe('Bakker');
+    await expectFirstSurname(page, 'Bakker');
   });
 });
 
@@ -152,6 +155,6 @@ test.describe('The view is kept in the URL', () => {
     await openOverview(page, 'sort=sideways');
 
     await expect(surnameHeader(page)).toHaveAttribute('aria-sort', 'ascending');
-    expect(await firstSurname(page)).toBe('Bakker');
+    await expectFirstSurname(page, 'Bakker');
   });
 });
