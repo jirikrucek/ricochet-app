@@ -6,8 +6,8 @@ Issues and PRDs for this repo live as GitHub issues. Run every operation with a 
 
 Write an issue's title and body with the `/issue` skill, using this repo's conventions:
 
-- **Kind**: an `enhancement` is a feature, a `bug` is a bug, and an issue with any other type label, `refactor` included, is a chore.
-- **Labels**: the type labels from the **Covers** column of the [Triage Labels Guide](triage-labels-guide.md), plus `needs-triage` on a new issue. Rewriting an issue adds a missing type label and leaves its state label as it is.
+- **Kind**: a `feature` is a feature, a `feature-bug` or `bug` is a bug, and an issue with any other type label, `refactor` included, is a chore.
+- **Labels**: the type labels from the **Covers** column of the [Triage Guide](triage-guide.md), plus `ready-for-human` on a new issue. Rewriting an issue adds a missing type label and leaves its turn label as it is.
 - **Terms**: the terms in [`glossary/`](../../glossary/); a user story's role comes from `glossary/business.md` (a visitor, a player).
 - **Environments**: a bug's steps to reproduce name local, Preview or Production.
 
@@ -15,13 +15,14 @@ Write an issue's title and body with the `/issue` skill, using this repo's conve
 
 `R` stands for `repos/jirikrucek/ricochet-app`: write it out, because a session's git remote may not name the repository the way `{owner}/{repo}` needs. Pass multi-line text as a file with `-F body=@<file>`, and put a title in single quotes, so the shell expands nothing in it, writing an apostrophe in it as `'\''`.
 
-- **Create an issue**: `gh api R/issues -f title='...' -F body=@<file> -f 'labels[]=needs-triage' -f 'labels[]=<type>'`, with one `labels[]` per type label.
+- **Create an issue**: `gh api R/issues -f title='...' -F body=@<file> -f 'labels[]=ready-for-human' -f 'labels[]=<type>'`, with one `labels[]` per type label.
 - **Rewrite an issue**: `gh api -X PATCH R/issues/<number> -f title='...' -F body=@<file>`, then add a missing type label with Add / remove a label.
-- **Read an issue**: `gh api R/issues/<number> --jq '{title, body, state, user: .user.login, author_association, labels: [.labels[].name], pull_request}'`, where `pull_request` is non-null when the number is a PR (GitHub shares one number space across issues and PRs), and its comments with `gh api --paginate R/issues/<number>/comments --jq '.[] | {id, user: .user.login, author_association, html_url, body}'`
-- **List issues**: `gh api --paginate 'R/issues?state=open&labels=<label>' --jq '[.[] | select(.pull_request | not) | {number, title, body, user: .user.login, author_association, labels: [.labels[].name]}]'`, with `state` and `labels` as filters; the endpoint lists PRs too, which the `select` drops. Read each issue's comments with Read an issue.
+- **Read an issue**: `gh api R/issues/<number> --jq '{title, body, state, status: .status.name, user: .user.login, author_association, labels: [.labels[].name], pull_request}'`, where `pull_request` is non-null when the number is a PR (GitHub shares one number space across issues and PRs), and its comments with `gh api --paginate R/issues/<number>/comments --jq '.[] | {id, user: .user.login, author_association, html_url, body}'`
+- **List issues**: `gh api --paginate 'R/issues?state=open&labels=<label>' --jq '[.[] | select(.pull_request | not) | {number, title, body, status: .status.name, user: .user.login, author_association, labels: [.labels[].name]}]'`, with `state` and `labels` as filters; the endpoint lists PRs too, which the `select` drops. Read each issue's comments with Read an issue.
 - **Comment on an issue or PR**: `gh api R/issues/<number>/comments -F body=@<file> --jq '{id, html_url}'`
 - **Tick the workflow checklist**: rewrite its comment by id, `gh api -X PATCH R/issues/comments/<id> -F body=@<file>`, with the whole updated checklist in `<file>`. Find the id with `gh api --paginate R/issues/<number>/comments --jq '.[] | select((.author_association == "OWNER" or .author_association == "COLLABORATOR") and (.body | startswith("## Workflow checklist"))) | .id'`, and take the last id, the newest checklist: anyone can post a comment that looks like the checklist, and a session that starts the checklist again posts a new one. Editing by id keeps later comments untouched.
 - **Tick an acceptance criterion**: save the body with `gh api R/issues/<number> --jq .body > <file>`, change the criterion's `- [ ]` to `- [x]` in `<file>`, then `gh api -X PATCH R/issues/<number> -F body=@<file>`
+- **Set an issue's status**: `gh api -X PATCH R/issues/<number> -f status='<status>'`, with `Todo` (a human only), `In progress` or `In review` as the status, as the [Triage Guide's Status](triage-guide.md#status) says. A closed status comes from Close an issue.
 - **Add / remove a label**: `gh api R/issues/<number>/labels -f 'labels[]=<label>'` / `gh api -X DELETE R/issues/<number>/labels/<label>`
 - **Close an issue**: comment first, then `gh api -X PATCH R/issues/<number> -f state=closed -f state_reason=<reason>`, with `completed`, `not_planned` or `duplicate` as the reason.
 - **Open a PR**: `gh api R/pulls -f title='...' -f head=<branch> -f base=main -F body=@<file> --jq .html_url`
@@ -72,9 +73,10 @@ GitHub threads replies only to review comments, the inline ones on a PR's diff (
 
 ## Ready-for-agent issues
 
-Adding `ready-for-agent` to an issue without `needs-triage` runs `.github/workflows/claude-code-implement.yml`, which starts a Claude Code cloud session for it and comments the session's link on the issue ([ADR 0028](../adr/ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md)). The session follows `.github/claude/implement-prompt.md` up to an open PR and watches the PR until it is merged or closed.
+Adding `ready-for-agent` to an issue runs `.github/workflows/claude-code-implement.yml`, which starts a Claude Code cloud session for it and comments the session's link on the issue ([ADR 0029](../adr/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md)). The session follows `.github/claude/implement-prompt.md` up to an open PR and watches the PR until it is merged or closed.
 
-- **Who can start one**: only an issue opened by the repository's owner or a collaborator starts a session, because its title and body become the agent's specification. To hand someone else's issue to the agent, open a new issue with the content you've checked, and close theirs as a duplicate. Sessions act as the owner, so their issues would pass too: they open issues with `needs-triage` and leave `ready-for-agent` to you.
+- **Who can start one**: only an issue opened by the repository's owner or a collaborator starts a session, because its title and body become the agent's specification. To hand someone else's issue to the agent, open a new issue with the content you've checked, and close theirs as a duplicate. Sessions act as the owner, so their issues would pass too: they open issues with `ready-for-human` and leave `ready-for-agent` to you.
+- **Before labelling**: move the issue to Todo. A session that finds its issue in Backlog says so, swaps `ready-for-agent` for `ready-for-human`, and ends without starting the Change Workflow.
 - **Cost**: every labelled issue starts its own session at once, on the maintainer's Claude plan, and the scheduled task takes at most 30 starts an hour. Label a batch one issue at a time.
 - **Continue or retry**: remove and add `ready-for-agent` again. A new session continues from the issue's workflow checklist.
 - **Edit a running issue**: a session reads the issue again before each step of the Change Workflow, so an edit reaches it at its next step, with no relabelling. To redo work it has already finished, tell the session.

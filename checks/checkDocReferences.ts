@@ -14,6 +14,7 @@ import {
   type ReferenceKinds,
 } from './docReferences.ts';
 import { findRepoRoot } from './repoRoot.ts';
+import { findSkillsGuideProblems } from './skillsGuide.ts';
 
 // Fails when a doc, skill or spec references a file, folder or skill that
 // doesn't exist. Checks the tracked files of the repository at the given
@@ -30,7 +31,8 @@ import { findRepoRoot } from './repoRoot.ts';
 //
 // It also fails when a repo-local skill links or names a path outside its
 // own folder (docs/standards/harness-standard.md), unless the skill is
-// exempt below.
+// exempt below, and when the skills guide leaves out a skill or states a
+// wrong Started by or Origin (see skillsGuide.ts).
 
 const root = path.resolve(process.argv[2] ?? findRepoRoot(import.meta.dirname));
 
@@ -86,6 +88,10 @@ const OUTSIDE_REFERENCES_EXEMPT: ReadonlyMap<string, string> = new Map([
   [
     'standards-and-adrs-audit',
     'audits the code against docs/standards/ and the accepted ADRs, then runs the Definition of Done in AGENTS.md',
+  ],
+  [
+    'sync-skills-guide',
+    'syncs docs/guides/skills-guide.md with the installed skills, by the rule in docs/standards/harness-standard.md',
   ],
   ['validate-adrs', 'validates the ADRs in docs/adr/ against AGENTS.md'],
   ['validate-guides', 'validates the guides in docs/guides/ against AGENTS.md'],
@@ -213,8 +219,9 @@ const found = checked.flatMap((file) => {
   ];
 });
 
-// The names skills-lock.json lists: the vendored skills.
-function vendoredSkills() {
+// The skills skills-lock.json lists, the vendored ones, with their GitHub
+// source, `owner/repo`.
+function vendoredSkillSources() {
   const lock: unknown = JSON.parse(
     readFileSync(path.join(root, 'skills-lock.json'), 'utf8'),
   );
@@ -223,7 +230,17 @@ function vendoredSkills() {
   if (!skills || typeof skills !== 'object') {
     throw new Error('skills-lock.json has no "skills" object');
   }
-  return new Set(Object.keys(skills));
+  const entries = Object.entries(
+    skills as Record<string, { source?: unknown; sourceType?: unknown }>,
+  );
+  return new Map(
+    entries.map(([name, { source, sourceType }]) => {
+      if (typeof source !== 'string' || sourceType !== 'github') {
+        throw new Error(`skills-lock.json: ${name} has no GitHub "source"`);
+      }
+      return [name, source];
+    }),
+  );
 }
 
 const skillTexts = new Map(
@@ -232,7 +249,8 @@ const skillTexts = new Map(
     readFileSync(path.join(root, `.agents/skills/${name}/SKILL.md`), 'utf8'),
   ]),
 );
-const localSkills = repoLocalSkills(skillTexts, vendoredSkills());
+const sources = vendoredSkillSources();
+const localSkills = repoLocalSkills(skillTexts, new Set(sources.keys()));
 const outside = tracked
   .filter((file) => {
     const skill = skillOf(file);
@@ -252,6 +270,12 @@ const staleExempt = staleExemptions(
   OUTSIDE_REFERENCES_EXEMPT.keys(),
   localSkills,
   outside,
+);
+
+const SKILLS_GUIDE = 'docs/guides/skills-guide.md';
+const guideProblems = findSkillsGuideProblems(
+  readFileSync(path.join(root, SKILLS_GUIDE), 'utf8'),
+  { texts: skillTexts, sources, local: localSkills },
 );
 
 const today = new Date().toISOString().slice(0, 10);
@@ -298,8 +322,30 @@ if (staleExempt.length > 0) {
   }
 }
 
+if (guideProblems.length > 0) {
+  if (
+    broken.length +
+      stale.length +
+      outsideViolations.length +
+      staleExempt.length >
+    0
+  ) {
+    console.error('');
+  }
+  console.error(
+    `${guideProblems.length} problem(s) in ${SKILLS_GUIDE} (docs/standards/harness-standard.md). Update the guide:`,
+  );
+  for (const { line, problem } of guideProblems) {
+    console.error(`  ${SKILLS_GUIDE}${line ? `:${line}` : ''}  ${problem}`);
+  }
+}
+
 if (
-  broken.length + stale.length + outsideViolations.length + staleExempt.length >
+  broken.length +
+    stale.length +
+    outsideViolations.length +
+    staleExempt.length +
+    guideProblems.length >
   0
 ) {
   process.exit(1);
@@ -309,5 +355,5 @@ const checkedSkills = [...localSkills].filter(
   (skill) => !OUTSIDE_REFERENCES_EXEMPT.has(skill),
 );
 console.log(
-  `All references in ${checked.length} docs, skills and specs resolve (${EXCEPTIONS.length} allowed by an exception), and ${checkedSkills.length} repo-local skills reference nothing outside their folder (${OUTSIDE_REFERENCES_EXEMPT.size} exempt).`,
+  `All references in ${checked.length} docs, skills and specs resolve (${EXCEPTIONS.length} allowed by an exception), and ${checkedSkills.length} repo-local skills reference nothing outside their folder (${OUTSIDE_REFERENCES_EXEMPT.size} exempt). The skills guide covers all ${skillTexts.size} skills.`,
 );

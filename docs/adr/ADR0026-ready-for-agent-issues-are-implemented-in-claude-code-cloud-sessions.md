@@ -2,11 +2,11 @@
 
 - Status: Superseded by ADR 0027
 - Created: 2026-11-30
-- Updated: 2026-11-30
+- Updated: 2026-12-05
 
 ## Context
 
-The `ready-for-agent` label means an agent acts next and works on the issue unattended (`docs/guides/triage-labels-guide.md`). Nothing picked those issues up: a maintainer had to start an agent session by hand for each one.
+The `ready-for-agent` label means an agent acts next and works on the issue unattended (`docs/guides/triage-guide.md`). Nothing picked those issues up: a maintainer had to start an agent session by hand for each one.
 
 The Change Workflow doesn't end when the PR opens. Its checks have to pass, and review comments have to be addressed (steps 8 and 9 in AGENTS.md). An agent that stops at the open PR leaves both to the maintainer.
 
