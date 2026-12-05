@@ -7,9 +7,9 @@
 
 ## 2. Slice: the menu button's touch target, proven below the spec
 
-- [ ] 2.1 Write `tests/e2e/internals/menu-button-touch-target.spec.ts`: open the app at the `PHONE` viewport and expect the menu button's box to be at least 48px wide and 48px high. Start it with a comment saying why no scenario covers it: a touch target size is a px value, which fails test 2 of the Triage Guide's Scenario tests.
-- [ ] 2.2 Run it and confirm it passes. Change the menu button's `size-xxl` to `size-xl` temporarily, confirm the test fails, and restore it.
-- [ ] 2.3 Run `/code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+- [x] 2.1 Write `tests/e2e/internals/menu-button-touch-target.spec.ts`: open the app at the `PHONE` viewport and expect the menu button's box to be at least 48px wide and 48px high. Start it with a comment saying why no scenario covers it: a touch target size is a px value, which fails test 2 of the Triage Guide's Scenario tests.
+- [x] 2.2 Run it and confirm it passes. Change the menu button's `size-xxl` to `size-xl` temporarily, confirm the test fails, and restore it.
+- [x] 2.3 Run `/code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
 ## 3. Slice: the section links and the language selector sit where a visitor sees them
 
