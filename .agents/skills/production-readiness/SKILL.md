@@ -16,11 +16,11 @@ Assess the diff between `HEAD` and a fixed point through two **lenses**, each a 
 
 The target is the agent session's work: the branch's commits plus the uncommitted working tree. The fixed point is whatever the user supplied (SHA, branch, tag); default to `origin/main`.
 
-Fetch `main` from `origin`, then resolve the fixed point to the **base**, the merge-base SHA, in one call that passes the fixed point only as a single-quoted value. Accept a fixed point made of letters, digits, `.`, `_`, `/`, and `-` that does not start with `-`; ask the user about any other.
+Resolve the fixed point to the **base**, the merge-base SHA, in one call that passes the fixed point only as a single-quoted value. Fetch `main` from `origin` first when the fixed point is `origin/main`. Accept a fixed point made of letters, digits, `.`, `_`, `/`, and `-` that does not start with `-`; ask the user about any other.
 
 ```bash
 fixed_point='origin/main'
-git fetch origin main &&
+( [ "$fixed_point" != 'origin/main' ] || git fetch origin main ) &&
   git rev-parse --verify --quiet --end-of-options "$fixed_point^{commit}" >/dev/null &&
   git merge-base "$fixed_point" HEAD
 ```
