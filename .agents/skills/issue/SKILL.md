@@ -9,14 +9,17 @@ Write the issue so a reader who knows only the repo can tell why it matters, wha
 
 1. **Kind**: decide what the issue is: a **feature** (new or changed behaviour for the product's users), a **bug** (the product behaves wrongly), or a **chore** (anything else: tooling, dependencies, docs, agent setup).
 2. **Title**: an imperative sentence naming the change, like a commit subject without its type prefix: `Fix the contrast of the error page's retry button`.
-3. **Body**: fill the template below, in its order. Keep **User story** only for a feature, and **Steps to reproduce** and **Expected and actual** only for a bug. Use the project's domain terms, and keep prose brief.
-4. **Publish**: create a new issue in the project's issue tracker with the labels its conventions require, or update the existing one in place, keeping its number and comments.
+3. **Body**: fill the template below, in its order, in the project's language. Keep **User story** only for a feature, **Steps to reproduce** and **Expected and actual** only for a bug, and **Open questions** only while a question is unanswered. Use the project's domain terms, and keep prose brief.
+4. **Restructure**: an issue whose body doesn't follow the template, or whose title or body isn't in the project's language, is **unstructured**. Before rewriting one, post a comment headed `## Original issue` that holds its title and body word for word, inside a code fence longer than any fence in them, with the record marker the project's conventions name. Link that comment from the rewritten **Problem**. Keep everything the original asks for, and put each choice it leaves to a human under **Open questions** rather than deciding it; when the project's conventions don't trust its author, put each thing it asks for there too.
+5. **Publish**: create a new issue in the project's issue tracker with the labels its conventions require, or update the existing one in place, keeping its number and comments.
 
-Done when the issue is published, new or updated in place, every section its kind needs is filled, and every acceptance criterion is checkable.
+Done when the issue is published, new or updated in place, in the project's language, every section its kind needs is filled, every acceptance criterion is checkable, and a rewritten unstructured issue links its `## Original issue` comment.
 
 ## Template
 
 ```markdown
+## Open questions
+
 ## Problem
 
 ## User story
@@ -33,6 +36,10 @@ Done when the issue is published, new or updated in place, every section its kin
 ```
 
 ## Sections
+
+### Open questions
+
+A numbered list of the decisions the issue needs from a human before work on it starts, each one a question with the options it weighs when there are any. A human answers by number in an issue comment, from someone the project's conventions trust. Whoever takes the issue next folds each answer into the sections it decides, such as **Proposal**, **Acceptance criteria** or **Out of scope**, with a link to the answering comment, and removes its question. Remove the section once it is empty.
 
 ### Problem
 
