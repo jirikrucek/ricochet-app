@@ -9,7 +9,8 @@ const script = join(import.meta.dirname, 'post-review.sh');
 const headSha = 'a'.repeat(40);
 
 // New-side lines of src/a.ts that this diff shows: 1 and 3 are context, 2 is
-// added. Line 40 and every line of another file are outside it.
+// added, then 11 and 12 are context around a deleted line. Line 13, line 40 and
+// every line of another file, deleted src/gone.ts included, are outside it.
 const diff = [
   'diff --git a/src/a.ts b/src/a.ts',
   'index 1111111..2222222 100644',
@@ -19,6 +20,17 @@ const diff = [
   ' one',
   '+two',
   ' three',
+  '@@ -10,3 +11,2 @@',
+  ' ten',
+  '-eleven',
+  ' twelve',
+  'diff --git a/src/gone.ts b/src/gone.ts',
+  'deleted file mode 100644',
+  '--- a/src/gone.ts',
+  '+++ /dev/null',
+  '@@ -1,2 +0,0 @@',
+  '-x',
+  '-y',
   '',
 ].join('\n');
 
@@ -123,13 +135,16 @@ describe('post-review', () => {
           comments: [
             finding('src/a.ts', 1, 'on a context line'),
             finding('src/a.ts', 2, 'on an added line'),
+            finding('src/a.ts', 12, 'after a deleted line'),
+            finding('src/a.ts', 13, 'just after the second hunk'),
+            finding('src/gone.ts', 1, 'in a deleted file'),
             finding('src/a.ts', 40, 'on a line the diff does not show'),
             finding('src/other.ts', 2, 'in a file the diff does not touch'),
           ],
         }),
       );
       expect(result.status).toBe(0);
-      expect(result.summaryLine).toBe('Review: 2 inline comment(s)');
+      expect(result.summaryLine).toBe('Review: 3 inline comment(s)');
 
       const review = result.review!;
       expect(review.commit_id).toBe(headSha);
@@ -139,6 +154,7 @@ describe('post-review', () => {
       ).toEqual([
         { path: 'src/a.ts', line: 1, side: 'RIGHT' },
         { path: 'src/a.ts', line: 2, side: 'RIGHT' },
+        { path: 'src/a.ts', line: 12, side: 'RIGHT' },
       ]);
       expect(review.comments[1].body).toBe('🟠 **major**\n\non an added line');
 
@@ -146,11 +162,14 @@ describe('post-review', () => {
       expect(outside).toContain(
         '`src/a.ts`:40: on a line the diff does not show',
       );
+      expect(outside).toContain('`src/a.ts`:13: just after the second hunk');
+      expect(outside).toContain('`src/gone.ts`:1: in a deleted file');
       expect(outside).toContain(
         '`src/other.ts`:2: in a file the diff does not touch',
       );
       expect(outside).not.toContain('on an added line');
-      expect(review.body).toContain('4 finding(s), 2 inline');
+      expect(outside).not.toContain('after a deleted line');
+      expect(review.body).toContain('7 finding(s), 3 inline');
     });
 
     it('lists no findings section when every comment is inline', () => {
