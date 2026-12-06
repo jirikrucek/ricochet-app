@@ -66,10 +66,8 @@
 
   // Puts project CLIs (openspec, supabase, ...) on PATH, so agents and terminals can run them
   // bare. The OpenSpec skills call `openspec` directly and pre-approve only `Bash(openspec:*)`.
-  // Keep shell history out of the persisted home volume to reduce secret retention across rebuilds.
   "remoteEnv": {
-    "PATH": "${containerWorkspaceFolder}/node_modules/.bin:${containerEnv:PATH}",
-    "HISTFILE": "/tmp/.bash_history"
+    "PATH": "${containerWorkspaceFolder}/node_modules/.bin:${containerEnv:PATH}"
   },
 
   // Runs once after the container is created. VS Code doesn't wait for it, so it runs in parallel
