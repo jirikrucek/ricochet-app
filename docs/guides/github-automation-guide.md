@@ -1,6 +1,6 @@
 # GitHub Automation Guide
 
-What runs on GitHub, when it runs and how its parts fit together: the workflows in `.github/workflows/`, the scripts in `.github/scripts/`, and the prompts and config of the two agents in `.github/claude/` and `.github/opencode/`. Most workflows carry a header comment that says why they are written the way they are; this guide shows how they relate.
+What runs on GitHub, when it runs and how its parts fit together: the workflows in `.github/workflows/`, the scripts in `.github/scripts/`, and the prompts and config of the two agents in `.github/claude/` and `.github/opencode/`. Most workflows carry a header comment that says why they are written the way they are; this guide shows how they relate. Deploys are not here: Vercel builds the app from the repository, see the [Deployment Guide](deployment-guide.md).
 
 ## Overview
 
@@ -155,7 +155,7 @@ sequenceDiagram
     C->>PR: Watch checks and reviews until merged or closed
 ```
 
-The workflow does no more than start the session. What the session does, and every instruction it follows, is in [`.github/claude/implement-prompt.md`](../../.github/claude/implement-prompt.md). The gate is the issue's author, not who adds the label, and the `claude-code-implement` environment, which only `main` may use, keeps the task's token from every other branch: keep both.
+The workflow does no more than start the session. What the session does, and every instruction it follows, is in [`.github/claude/implement-prompt.md`](../../.github/claude/implement-prompt.md). The ADR explains the two guards on the task's token, the issue's author and the `claude-code-implement` environment: keep both.
 
 Why it is built this way, who can start a session, how to set it up, continue or stop one: [ADR 0029](../adr/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md), and the ADRs it builds on, [ADR 0026](../adr/ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md), [ADR 0027](../adr/ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) and [ADR 0028](../adr/ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md), and the [Issue Tracker Guide's Ready-for-agent issues](issue-tracker-guide.md#ready-for-agent-issues).
 
