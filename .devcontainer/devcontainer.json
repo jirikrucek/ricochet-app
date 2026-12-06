@@ -40,19 +40,23 @@
   // The host folder named by RICOCHET_APP_SUPABASE_DATA (an absolute path) is bind-mounted at
   // supabase/data, read-write, so the gitignored production data scripts can be run from the
   // container (docs/guides/deployment-guide.md). The variable must be in VS Code's own environment
-  // on the host, e.g. exported in ~/.zshrc: VS Code on macOS reads the login shell's environment at
-  // start, even from the Dock. A file in the repo, such as .env.local, can't set it: the config is
-  // resolved on the host before the container exists, and the checkout lives in the container's
-  // volume.
-  // The folder must exist on the host, and the container doesn't start while the variable is
-  // unset. No initializeCommand checks or creates it: a cloned volume runs initializeCommand in
-  // the Dev Containers bootstrap container, which has neither the host's environment nor its files.
+  // on the host, e.g. exported in ~/.zshrc: VS Code on macOS reads the login shell's environment
+  // once, when it starts, so quit it (Cmd+Q) and reopen it after setting the variable. A file in
+  // the repo, such as .env.local, can't set it: the config is resolved before the container exists,
+  // and the checkout lives in the container's volume.
+  // The folder must exist on the host: a bind mount fails without it.
   // Production data is personal data: coding agents in the container can read it, and what they
   // read goes to their model provider. Keep them out of this folder.
   "mounts": [
     "source=ricochet-app-home,target=/home/vscode,type=volume",
     "source=${localEnv:RICOCHET_APP_SUPABASE_DATA},target=${containerWorkspaceFolder}/supabase/data,type=bind"
   ],
+
+  // Runs before the container is created. Unset, RICOCHET_APP_SUPABASE_DATA leaves the bind mount
+  // without a source and Docker fails with "field Source must not be empty", so this stops first
+  // with a message naming the variable. It doesn't create the folder: a cloned volume runs
+  // initializeCommand in the Dev Containers bootstrap container, not on the host.
+  "initializeCommand": "test -n \"$RICOCHET_APP_SUPABASE_DATA\" || { echo 'Set RICOCHET_APP_SUPABASE_DATA in VS Code'\\''s environment on the host to an absolute path, then restart VS Code (see .devcontainer/devcontainer.json).' >&2; exit 1; }",
 
   // Installs the dependencies. VS Code waits for this command (the default "waitFor") before it
   // connects and starts the extensions. Running npm ci in postCreateCommand instead let the Vitest
