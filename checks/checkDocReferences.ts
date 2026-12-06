@@ -15,6 +15,7 @@ import {
 } from './docReferences.ts';
 import { findRepoRoot } from './repoRoot.ts';
 import { findSkillsGuideProblems } from './skillsGuide.ts';
+import { coveringNames, uncoveredFiles } from './triageCovers.ts';
 
 // Fails when a doc, skill or spec references a file, folder or skill that
 // doesn't exist. Checks the tracked files of the repository at the given
@@ -32,7 +33,8 @@ import { findSkillsGuideProblems } from './skillsGuide.ts';
 // It also fails when a repo-local skill links or names a path outside its
 // own folder (docs/standards/harness-standard.md), unless the skill is
 // exempt below, and when the skills guide leaves out a skill or states a
-// wrong Started by or Origin (see skillsGuide.ts).
+// wrong Started by or Origin (see skillsGuide.ts), and when a tracked file
+// matches no Covers cell of the triage guide (see triageCovers.ts).
 
 const root = path.resolve(process.argv[2] ?? findRepoRoot(import.meta.dirname));
 
@@ -278,6 +280,12 @@ const guideProblems = findSkillsGuideProblems(
   { texts: skillTexts, sources, local: localSkills },
 );
 
+const TRIAGE_GUIDE = 'docs/guides/triage-guide.md';
+const uncovered = uncoveredFiles(
+  tracked,
+  coveringNames(readFileSync(path.join(root, TRIAGE_GUIDE), 'utf8')),
+);
+
 const today = new Date().toISOString().slice(0, 10);
 const { broken, stale } = applyExceptions(found, EXCEPTIONS, today);
 
@@ -340,12 +348,30 @@ if (guideProblems.length > 0) {
   }
 }
 
+if (uncovered.length > 0) {
+  if (
+    broken.length +
+      stale.length +
+      outsideViolations.length +
+      staleExempt.length +
+      guideProblems.length >
+    0
+  ) {
+    console.error('');
+  }
+  console.error(
+    `${uncovered.length} tracked file(s) match no Covers cell of the Type table in ${TRIAGE_GUIDE}, so the label check in AGENTS.md would stop on them. Name each in the Covers cell of the label that fits:`,
+  );
+  for (const file of uncovered) console.error(`  ${file}`);
+}
+
 if (
   broken.length +
     stale.length +
     outsideViolations.length +
     staleExempt.length +
-    guideProblems.length >
+    guideProblems.length +
+    uncovered.length >
   0
 ) {
   process.exit(1);
@@ -355,5 +381,5 @@ const checkedSkills = [...localSkills].filter(
   (skill) => !OUTSIDE_REFERENCES_EXEMPT.has(skill),
 );
 console.log(
-  `All references in ${checked.length} docs, skills and specs resolve (${EXCEPTIONS.length} allowed by an exception), and ${checkedSkills.length} repo-local skills reference nothing outside their folder (${OUTSIDE_REFERENCES_EXEMPT.size} exempt). The skills guide covers all ${skillTexts.size} skills.`,
+  `All references in ${checked.length} docs, skills and specs resolve (${EXCEPTIONS.length} allowed by an exception), and ${checkedSkills.length} repo-local skills reference nothing outside their folder (${OUTSIDE_REFERENCES_EXEMPT.size} exempt). The skills guide covers all ${skillTexts.size} skills, and the triage guide's Covers column all ${tracked.length} tracked files.`,
 );

@@ -5,7 +5,7 @@
 
 import { parse } from 'yaml';
 
-import { frontmatterOf, withoutCodeBlocks } from './docReferences.ts';
+import { cellsOf, frontmatterOf, withoutCodeBlocks } from './docReferences.ts';
 
 const HEADER = 'Task | Skill | Reach for it when | Started by | Origin';
 
@@ -25,13 +25,6 @@ export type GuideProblem = {
 };
 
 type Row = { line: number; cells: string[] };
-
-const cellsOf = (line: string) =>
-  line
-    .trim()
-    .replace(/^\||\|$/g, '')
-    .split(/(?<!\\)\|/)
-    .map((cell) => cell.trim());
 
 // The rows of every table with the guide's columns, and a problem for each
 // table with other columns, whose rows can't be read.
