@@ -10,7 +10,7 @@ Every list with at least one **filter** follows this standard. It applies the de
 - **Popover from 744px, sheet below.** The choice is by viewport width, using the `tablet` breakpoint token and not a hard-coded width or the pointer type. The **sheet** opens from the bottom. If the viewport crosses the breakpoint while the panel is open, the panel closes and the draft is discarded.
 - **Applied filters stay visible.** Each **applied filter** is a chip beside the **filters button**, and one Clear all filters action removes all of them. No list adds a second action for clearing, not even in an empty result.
 - **The table never moves** when the panel opens or closes.
-- **A filter change returns to page 1** as one history entry, and keeps the sort direction. The view lives in the URL and the filtering happens in the backend ([ADR 0002](../adr/ADR0002-adopt-type-safe-frontend-architecture.md), [ADR 0020](../adr/ADR0020-lists-are-filtered-sorted-and-paged-in-the-backend.md)).
+- **A filter change returns to page 1** as one history entry, and keeps the sort direction. The view lives in the URL and the filtering happens in the backend ([ADR 0032](../adr/ADR0032-shareable-view-state-lives-in-route-search-params.md), [ADR 0020](../adr/ADR0020-lists-are-filtered-sorted-and-paged-in-the-backend.md)).
 
 ## Build on native semantics
 

@@ -2,7 +2,7 @@ import { z } from 'zod';
 
 import { nationalitySchema, sexSchema } from './player';
 
-// The player overview's view lives in the URL (ADR 0002). Each field falls
+// The player overview's view lives in the URL (ADR 0032). Each field falls
 // back to its default on its own, so one bad param never breaks the others,
 // and the route strips defaults so the default view has a clean URL.
 export const sortDirections = ['asc', 'desc'] as const;

@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-07-21
-- Updated: 2026-07-21
+- Updated: 2026-12-06
 
 ## Context
 
@@ -33,4 +33,4 @@ Adopt the following platform-level stack:
 
 ## Notes
 
-- This ADR defines the baseline platform. Detailed frontend patterns (routing, server/client state boundaries, and forms) are captured in ADR 0002.
+- This ADR defines the baseline platform. Detailed frontend patterns are captured in their own ADRs: routing (ADR 0030), server state (ADR 0031), URL state (ADR 0032), forms (ADR 0033) and the UI system (ADR 0034).

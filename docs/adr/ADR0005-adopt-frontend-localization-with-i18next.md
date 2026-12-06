@@ -42,4 +42,4 @@ Adopt `i18next` with `react-i18next` and browser language detection for frontend
 
 ## Notes
 
-- This ADR extends ADR 0002 by defining how user-facing text is managed in the frontend architecture.
+- This ADR defines how user-facing text is managed in the frontend.

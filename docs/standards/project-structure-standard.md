@@ -91,7 +91,7 @@ A module's layers and their counterparts in `src/shared/` hold the same kind of 
 | `src/styles/` | Tailwind theme tokens and global CSS. No JS/TS other than the unit tests that check the stylesheet. Components use tokens through Tailwind classes. |
 | `src/assets/` | Static files imported by code and processed by the bundler (as opposed to `public/`, which is copied verbatim). |
 
-Server data belongs to TanStack Query, and shareable view state belongs to the URL. Where client UI stores go is decided when the first real use case appears ([ADR 0002](../adr/ADR0002-adopt-type-safe-frontend-architecture.md)).
+Server data belongs to TanStack Query ([ADR 0031](../adr/ADR0031-server-state-lives-in-tanstack-query.md)), and shareable view state belongs to the URL ([ADR 0032](../adr/ADR0032-shareable-view-state-lives-in-route-search-params.md)). Where client UI stores go is decided when the first real use case appears.
 
 ### Choosing between folders
 

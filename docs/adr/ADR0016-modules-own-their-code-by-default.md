@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-11-02
-- Updated: 2026-11-03
+- Updated: 2026-12-06
 - Supersedes: ADR 0012
 
 ## Context
@@ -54,7 +54,7 @@ Organize `src/` by **module**, and keep code in its **module** by default.
 - Negative: **modules** that read the same table each have their own query and mapper, so some mapping is repeated until it becomes **shared code**.
 - Negative: a mutation in one **module** can't invalidate another **module**'s query key. When that's needed, the key becomes **shared code**.
 - Negative: a deeply nested `ui/` component that needs data receives it through props, or the code around it becomes a **feature**.
-- Follow-up: the first real need for client UI state decides where stores go (ADR 0002).
+- Follow-up: the first real need for client UI state decides where stores go.
 
 ## Notes
 

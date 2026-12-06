@@ -26,8 +26,8 @@ Every list with at least one **filter** uses one **filters button** that opens a
 - **Presentation.** At and above the `tablet` breakpoint (744px) the panel is a **popover** anchored to the button. Below it, the panel is a **sheet** that slides up from the bottom. The choice is by viewport width, not pointer type. If the viewport crosses the breakpoint while the panel is open, the panel closes and the draft is discarded.
 - **Applied filters.** Each **applied filter** shows as a removable chip beside the button, and one Clear all filters action removes all of them. It is the only action for clearing everything, so an empty result needs no second one.
 - **Orientation.** After the **visitor** applies filters, removes a chip, or clears all, focus returns to the **filters button** and the result is announced in a polite live region once the new rows are shown.
-- **Existing rules still hold.** The view stays in the URL (ADR 0002), a filter change returns to page 1 as one history entry, and filtering stays in the backend (ADR 0020).
-- **Built on.** Base UI's Popover and the existing `Sheet` (ADR 0015). The **filter draft** is a React Hook Form form validated by Zod (ADR 0002).
+- **Existing rules still hold.** The view stays in the URL (ADR 0032), a filter change returns to page 1 as one history entry, and filtering stays in the backend (ADR 0020).
+- **Built on.** Base UI's Popover and the existing `Sheet` (ADR 0015). The **filter draft** is a React Hook Form form validated by Zod (ADR 0033).
 - **Where the code lives.** A generic, props-driven component starts in the **module** that owns the first list and moves to **shared code** when a second **module** needs it (ADR 0016).
 
 `docs/standards/list-filters-standard.md` holds the rules every list follows.
