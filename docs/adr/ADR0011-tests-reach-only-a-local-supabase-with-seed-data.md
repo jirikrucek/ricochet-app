@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-10-19
-- Updated: 2026-10-28
+- Updated: 2026-12-06
 
 ## Context
 
@@ -37,3 +37,7 @@ Every test that reaches a database gets its URL and publishable key from a singl
 - Negative: Docker and a running `supabase start` are now required for `npm run test:all`, and CI takes about 1–3 minutes longer.
 - Negative: E2E expectations are tied to the **seed data**, so editing the seed can break them. A seed integration test that checks the agreed counts guards against this.
 - Follow-up: every future table that tests depend on needs fictional rows in `supabase/seed.sql`.
+
+## Notes
+
+- ADR 0013 later gave Preview and Production separate Supabase projects; the decision is unchanged, since tests reach neither.

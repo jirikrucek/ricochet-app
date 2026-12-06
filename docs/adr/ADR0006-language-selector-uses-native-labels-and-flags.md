@@ -2,11 +2,11 @@
 
 - Status: Accepted
 - Created: 2026-08-03
-- Updated: 2026-10-28
+- Updated: 2026-12-06
 
 ## Context
 
-The language selector (`apps/web/src/routes/index.tsx`) showed each language's name translated into the *currently active* UI language (e.g. "English" rendered as "Angličtina" when Czech was active). Visitors found this confusing when trying to locate their own language.
+The language selector (now `src/app/layout/LanguageSelect.tsx`) showed each language's name translated into the *currently active* UI language (e.g. "English" rendered as "Angličtina" when Czech was active). Visitors found this confusing when trying to locate their own language.
 
 ## Decision
 

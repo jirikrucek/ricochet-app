@@ -88,7 +88,7 @@ A module's layers and their counterparts in `src/shared/` hold the same kind of 
 | `src/lib/` | Third-party tools configured once at startup (e.g. `sentry.ts`, `i18n.ts`, `queryClient.ts`). A configured REST client belongs in `data-access/api/` instead. |
 | `src/config/` | Static app settings with no better owner, such as the page size every list uses. |
 | `src/locales/` | One translation file per language, `resources.ts`, and `languages.ts` (supported languages and their metadata). |
-| `src/styles/` | Tailwind theme tokens and global CSS. No JS/TS other than the test that checks the tokens. Components use tokens through Tailwind classes. |
+| `src/styles/` | Tailwind theme tokens and global CSS. No JS/TS other than the unit tests that check the stylesheet. Components use tokens through Tailwind classes. |
 | `src/assets/` | Static files imported by code and processed by the bundler (as opposed to `public/`, which is copied verbatim). |
 
 Server data belongs to TanStack Query, and shareable view state belongs to the URL. Where client UI stores go is decided when the first real use case appears ([ADR 0002](../adr/ADR0002-adopt-type-safe-frontend-architecture.md)).
