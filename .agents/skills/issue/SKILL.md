@@ -9,37 +9,14 @@ Write the issue so a reader who knows only the repo can tell why it matters, wha
 
 1. **Kind**: decide what the issue is: a **feature** (new or changed behaviour for the product's users), a **bug** (the product behaves wrongly), or a **chore** (anything else: tooling, dependencies, docs, agent setup).
 2. **Title**: an imperative sentence naming the change, like a commit subject without its type prefix: `Fix the contrast of the error page's retry button`.
-3. **Body**: fill the template below, in its order, in the project's language. Keep **User story** only for a feature, **Steps to reproduce** and **Expected and actual** only for a bug, and **Open questions** only while a question is unanswered. Use the project's domain terms, and keep prose brief.
-4. **Restructure**: an issue whose body doesn't follow the template, or whose title or body isn't in the project's language, is **unstructured**. Before rewriting one, post a comment headed `## Original issue` that holds its title and body word for word, inside a code fence longer than any fence in them, with the record marker the project's conventions name. Link that comment from the rewritten **Problem**. Keep everything the original asks for, and put each choice it leaves to a human under **Open questions** rather than deciding it; when the project's conventions don't trust its author, put each thing it asks for there too. Make the first open question ask the human to confirm that the rewrite keeps it all.
+3. **Body**: fill the kind's template from `templates/` (`feature.md`, `bug.md` or `chore.md`), in its order, in the project's language. Remove the empty **Open questions** heading until the issue has a question. Use the project's domain terms, and keep prose brief.
+4. **Restructure**: an issue whose body doesn't follow its kind's template, or whose title or body isn't in the project's language, is **unstructured**. Before rewriting one, post a comment headed `## Original issue` that holds its title and body word for word, inside a code fence longer than any fence in them, with the record marker the project's conventions name. Link that comment from the rewritten **Problem**. Keep everything the original asks for, and put each choice it leaves to a human under **Open questions** rather than deciding it; when the project's conventions don't trust its author, put each thing it asks for there too. Append an open question that asks the human to confirm that the rewrite keeps it all.
 5. **Publish**: create a new issue in the project's issue tracker with the labels its conventions require, or update the existing one in place, keeping its number and comments.
+6. **Ask**: when **Open questions** holds an unticked question, post one issue comment that asks the human to answer every unticked question, by number, unless the newest comment this step posted already asks exactly those.
 
-Done when the issue is published, new or updated in place, in the project's language, every section its kind needs is filled, every acceptance criterion is checkable, and a rewritten unstructured issue links its `## Original issue` comment and asks first for the human's confirmation.
-
-## Template
-
-```markdown
-## Open questions
-
-## Problem
-
-## User story
-
-## Steps to reproduce
-
-## Expected and actual
-
-## Proposal
-
-## Acceptance criteria
-
-## Out of scope
-```
+Done when the issue is published, new or updated in place, in the project's language, every section its kind needs is filled, every acceptance criterion is checkable, a rewritten unstructured issue links its `## Original issue` comment and asks the human to confirm the rewrite, and, while an open question is unticked, one comment asks them all.
 
 ## Sections
-
-### Open questions
-
-A numbered list of the decisions the issue needs from a human before work on it starts, each one a question with the options it weighs when there are any. A human answers by number in an issue comment, from someone the project's conventions trust. Whoever takes the issue next folds each answer into the sections it decides, such as **Proposal**, **Acceptance criteria** or **Out of scope**, with a link to the answering comment, and removes its question, leaving the other questions' numbers as they are. Remove the section once it is empty.
 
 ### Problem
 
@@ -60,6 +37,10 @@ Two lines: **Expected:** what should happen, and **Actual:** what happens, with 
 ### Proposal
 
 The change at a level a reviewer can size: the behaviour it adds or fixes, and the files or areas it touches when they are known. When a bug's cause is still unknown, write `Cause unknown: diagnose first.`
+
+### Open questions
+
+A numbered checklist (`1. [ ] …`) of the decisions the issue needs from a human before work on it starts, each one a question with the options it weighs when there are any. A human answers by number in an issue comment, from someone the project's conventions trust. Whoever takes the issue next folds each answer into the sections it decides, such as **Proposal**, **Acceptance criteria** or **Out of scope**, and ticks its question, adding the answer and a link to the answering comment after it. A ticked question without that link counts as unanswered. An answered question stays, so a comment that names it by number keeps its target. A question that comes up later, such as while answering another, is appended with the next number.
 
 ### Acceptance criteria
 
