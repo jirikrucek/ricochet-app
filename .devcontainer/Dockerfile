@@ -67,9 +67,8 @@ RUN set -eux; \
     copilot --version
 USER root
 
-# Corepack, which Node.js ships, makes `npm` run the version `packageManager` in package.json names
-# inside a project, so the dev container and CI use one npm (docs/guides/dependencies-guide.md).
-# It comes after the global installs above, which run outside a project, where Corepack's shim
-# would run its own default npm instead of the one Node.js ships.
+# Corepack runs the npm that `packageManager` names inside a project (docs/guides/dependencies-guide.md).
+# It comes after the global installs above, which run outside a project, where its shim would pick
+# a different npm than the one Node.js ships.
 ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
 RUN corepack enable npm
