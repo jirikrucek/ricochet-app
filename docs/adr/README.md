@@ -5,7 +5,7 @@ Every architectural decision record, with its current status. Only `Accepted` AD
 | ADR | Title | Status |
 | --- | --- | --- |
 | 0001 | [Adopt SPA Platform and Core Stack](ADR0001-adopt-spa-platform-and-core-stack.md) | Accepted |
-| 0002 | [Adopt Type-Safe Frontend Architecture](ADR0002-adopt-type-safe-frontend-architecture.md) | Accepted |
+| 0002 | [Adopt Type-Safe Frontend Architecture](ADR0002-adopt-type-safe-frontend-architecture.md) | Superseded by ADR 0030, ADR 0031, ADR 0032, ADR 0033 and ADR 0034 |
 | 0003 | [Establish Domain Boundaries and Repository Seams](ADR0003-establish-domain-boundaries-and-repository-seams.md) | Superseded by ADR 0012 |
 | 0004 | [Adopt Monorepo Layout for App and Shared Contracts](ADR0004-adopt-monorepo-layout-for-app-and-shared-contracts.md) | Superseded by ADR 0007 |
 | 0005 | [Adopt Frontend Localization with i18next](ADR0005-adopt-frontend-localization-with-i18next.md) | Accepted |
@@ -33,3 +33,8 @@ Every architectural decision record, with its current status. Only `Accepted` AD
 | 0027 | [Ready-for-Agent Issues Are Implemented in Claude Code Cloud Sessions Gated by Issue Author](ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) | Superseded by ADR 0028 |
 | 0028 | [Ready-for-Agent Issues Are Implemented in Claude Code Cloud Sessions That Read the Live Issue](ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md) | Superseded by ADR 0029 |
 | 0029 | [Ready-for-Agent Issues Are Implemented in Claude Code Cloud Sessions Started by the Label Alone](ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md) | Accepted |
+| 0030 | [Route with TanStack Router File-Based Routes](ADR0030-route-with-tanstack-router-file-based-routes.md) | Accepted |
+| 0031 | [Server State Lives in TanStack Query](ADR0031-server-state-lives-in-tanstack-query.md) | Accepted |
+| 0032 | [Shareable View State Lives in Route Search Params](ADR0032-shareable-view-state-lives-in-route-search-params.md) | Accepted |
+| 0033 | [Forms Use React Hook Form with Zod Validation](ADR0033-forms-use-react-hook-form-with-zod-validation.md) | Accepted |
+| 0034 | [Build the UI with Shadcn, Tailwind CSS and CSS Design Tokens](ADR0034-build-the-ui-with-shadcn-tailwind-css-and-css-design-tokens.md) | Accepted |

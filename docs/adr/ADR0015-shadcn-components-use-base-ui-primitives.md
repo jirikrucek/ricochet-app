@@ -2,11 +2,11 @@
 
 - Status: Accepted
 - Created: 2026-10-28
-- Updated: 2026-10-28
+- Updated: 2026-12-06
 
 ## Context
 
-ADR 0002 adopts Shadcn UI for the component system. Shadcn generates components on top of a headless primitive library, and its usual default is Radix UI. Shadcn also officially supports Base UI, built by core authors of Radix and more actively maintained.
+ADR 0034 adopts Shadcn UI for the component system. Shadcn generates components on top of a headless primitive library, and its usual default is Radix UI. Shadcn also officially supports Base UI, built by core authors of Radix and more actively maintained.
 
 ## Decision
 

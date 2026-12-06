@@ -1,8 +1,8 @@
 # ADR 0002: Adopt Type-Safe Frontend Architecture
 
-- Status: Accepted
+- Status: Superseded by ADR 0030, ADR 0031, ADR 0032, ADR 0033 and ADR 0034
 - Created: 2026-07-21
-- Updated: 2026-11-03
+- Updated: 2026-12-06
 
 ## Context
 

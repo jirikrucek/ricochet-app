@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-11-03
-- Updated: 2026-11-03
+- Updated: 2026-12-06
 - Supersedes: ADR 0010
 
 ## Context
@@ -11,7 +11,7 @@ The **player overview** is the first table in the app. It has three columns, one
 
 ## Decision
 
-Render tables with Shadcn `table` markup (`src/ui/table`) and no table library. View state (sort, filters, page) lives in route search params, as ADR 0002 requires.
+Render tables with Shadcn `table` markup (`src/ui/table`) and no table library. View state (sort, filters, page) lives in route search params, as ADR 0032 requires.
 
 Generic helpers that carry no business meaning, such as the page-link range, go in the **module**'s `ui/`, and move to `src/shared/ui/` when another **module**'s table needs them.
 

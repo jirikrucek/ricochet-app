@@ -2,13 +2,13 @@
 
 - Status: Accepted
 - Created: 2026-10-28
-- Updated: 2026-11-08
+- Updated: 2026-12-06
 
 ## Context
 
 The app is a client-only SPA with no application server (ADR 0001), so there are no server logs. An error that happens in a **visitor**'s browser goes unseen unless the client reports it somewhere.
 
-The app needs failed queries, render errors and diagnostic logs reported in one place, and traces grouped by route pattern rather than raw URL, which needs integration with TanStack Router (ADR 0002).
+The app needs failed queries, render errors and diagnostic logs reported in one place, and traces grouped by route pattern rather than raw URL, which needs integration with TanStack Router (ADR 0030).
 
 ## Decision
 

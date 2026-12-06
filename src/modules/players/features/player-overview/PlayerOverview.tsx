@@ -81,7 +81,7 @@ function PlayerOverviewContent() {
   );
 }
 
-// The URL is the only view state (ADR 0002): this reads the validated search and
+// The URL is the only view state (ADR 0032): this reads the validated search and
 // turns every view change into one navigation. The rows come from the backend,
 // and until those of a new view arrive, the previous ones stay on screen.
 function PlayerResults({
