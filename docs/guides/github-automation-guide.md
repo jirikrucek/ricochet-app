@@ -1,6 +1,6 @@
 # GitHub Automation Guide
 
-What runs on GitHub, when it runs and how its parts fit together: the workflows in `.github/workflows/`, the scripts in `.github/scripts/`, and the prompts and config of the two agents in `.github/claude/` and `.github/opencode/`. Each workflow's header comment says why it is written the way it is; this guide shows how they relate.
+What runs on GitHub, when it runs and how its parts fit together: the workflows in `.github/workflows/`, the scripts in `.github/scripts/`, and the prompts and config of the two agents in `.github/claude/` and `.github/opencode/`. Most workflows carry a header comment that says why they are written the way they are; this guide shows how they relate.
 
 ## Overview
 
@@ -17,8 +17,6 @@ What runs on GitHub, when it runs and how its parts fit together: the workflows 
 | **Agents**                                                 |                                                                                           |                                                                                  |                                                                       |
 | [opencode-review.yml](../../.github/workflows/opencode-review.yml) | A PR opened, updated, reopened or marked ready for review                         | A read-only AI review, posted as one review comment                              | `.github/opencode/`, `extract-review.mjs`, `post-review.sh`           |
 | [claude-code-implement.yml](../../.github/workflows/claude-code-implement.yml) | `ready-for-agent` added to an issue                                   | Starts a Claude Code cloud session that implements the issue                     | `.github/claude/implement-prompt.md`                                  |
-
-The three `update-*` workflows are staggered over the weekend, and each runs one at a time (`concurrency`, never cancelled midway).
 
 ## What runs on a pull request
 
@@ -45,14 +43,14 @@ flowchart LR
 
 ## Third-party code never shares a job with a write token
 
-Every workflow that runs code it doesn't control, or that opens or posts something, splits the work in two jobs, as the [rules in AGENTS.md](../../AGENTS.md#rules) require:
+A workflow that runs code it doesn't control, and then pushes, opens a PR or posts a review, splits the work in two jobs, as the [rules in AGENTS.md](../../AGENTS.md#rules) require:
 
 - **The first job** runs the third-party code (npm, the skills CLI, OpenSpec, OpenCode and the model behind it) with a read-only token and no persisted credentials. It hands over its result as an artifact that lives one day.
-- **The second job** has the write permission. It downloads the artifact, runs only the repository's own scripts, and treats the artifact as untrusted: it validates names and paths before it uses them.
+- **The second job** has the write permission. It downloads the artifact, runs no third-party code, and treats the artifact as untrusted: it validates names and paths before it uses them. Its scripts are the repository's own: `opencode-review.yml`'s `post` job checks them out at the PR's merge commit, so for a review they are the PR's own copy.
 
-The scripts in `.github/scripts/` are the second job's code: `open-update-pr.sh` and `post-review.sh`. `claude-code-implement.yml` needs no split, because its one job runs only `gh`, `jq` and `curl`.
+The scripts in `.github/scripts/` that run there are `open-update-pr.sh` and `post-review.sh`. `claude-code-implement.yml` needs no split: its one job checks out nothing and runs only `gh`, `jq` and `curl`.
 
-`npm run lint:workflows` (zizmor) checks the pinned actions and the untrusted values in `run:` steps.
+`npm run lint:workflows` (zizmor, needs Docker) checks the pinned actions and the untrusted values in `run:` steps.
 
 ## Scheduled updates
 
@@ -95,7 +93,7 @@ What differs per workflow:
 
 `open-update-pr.sh` refuses to touch a branch that already exists. When it has a PR, both are left as they are and the run succeeds. When it has none, an earlier run failed after its push, so this run fails until a human opens a PR for the branch or deletes it.
 
-`update-dependencies.yml` also writes a run summary that lists the updates it skipped (major versions and releases under 7 days old) and each override it removed with its reason. Read it before merging the PR. The [Dependencies Guide](dependencies-guide.md) covers the install scripts these runs skip.
+`update-dependencies.yml` also writes a run summary that lists the updates it skipped (major versions and releases under 7 days old) and each override it removed with its reason. Read it before merging the PR. The [Dependencies Guide](dependencies-guide.md) covers how a dependency's install script is approved.
 
 ## Agents
 
@@ -126,9 +124,8 @@ sequenceDiagram
 ```
 
 - The agent can only read, glob and grep the checkout. `review-agent.json` is its only config: the checkout's own OpenCode config is ignored, so a PR can't grant itself more.
-- `extract-review.mjs` turns the model's drifting reply into the `{summary, comments}` object `post-review.sh` expects.
-- `post-review.sh` picks the PR, the commit and the review event itself. If GitHub rejects the inline comments, it posts every finding in the review body.
-- The model comes from the `OPENCODE_MODEL` variable, with a default in the workflow. The key is the `OPENCODE_API_KEY` secret.
+- The review job holds the `OPENCODE_API_KEY` secret next to an agent that a PR's text can steer. That is why it deletes every symlink from the checkout first, since the agent could follow one to the process environment, and why it searches the reply for the key before uploading it. The search catches a verbatim copy only, so the secret's first protection is that the agent has no tool but read, glob and grep.
+- The model comes from the `OPENCODE_MODEL` variable, with a default in the workflow.
 - Set `DRY_RUN=true` to make `post-review.sh` print the review instead of posting it.
 
 ### Claude Code implements a ready-for-agent issue
@@ -158,9 +155,9 @@ sequenceDiagram
     C->>PR: Watch checks and reviews until merged or closed
 ```
 
-The workflow does no more than start the session. What the session does, and every instruction it follows, is in [`.github/claude/implement-prompt.md`](../../.github/claude/implement-prompt.md).
+The workflow does no more than start the session. What the session does, and every instruction it follows, is in [`.github/claude/implement-prompt.md`](../../.github/claude/implement-prompt.md). The gate is the issue's author, not who adds the label, and the `claude-code-implement` environment, which only `main` may use, keeps the task's token from every other branch: keep both.
 
-Why it is built this way, who can start a session, how to set it up, continue or stop one: [ADR 0029](../adr/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md), which supersedes [ADR 0026](../adr/ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md), [ADR 0027](../adr/ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) and [ADR 0028](../adr/ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md), and the [Issue Tracker Guide's Ready-for-agent issues](issue-tracker-guide.md#ready-for-agent-issues).
+Why it is built this way, who can start a session, how to set it up, continue or stop one: [ADR 0029](../adr/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md), and the ADRs it builds on, [ADR 0026](../adr/ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md), [ADR 0027](../adr/ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) and [ADR 0028](../adr/ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md), and the [Issue Tracker Guide's Ready-for-agent issues](issue-tracker-guide.md#ready-for-agent-issues).
 
 ## Scripts
 
@@ -171,9 +168,4 @@ Why it is built this way, who can start a session, how to set it up, continue or
 | [extract-review.mjs](../../.github/scripts/extract-review.mjs)       | `opencode-review.yml`                  | `review`  | Turns the agent's events into the review object                                            | [extract-review.unit.test.ts](../../.github/scripts/extract-review.unit.test.ts)   |
 | [post-review.sh](../../.github/scripts/post-review.sh)               | `opencode-review.yml`                  | `post`    | Posts the review on the PR                                                                 |                                                                                   |
 
-The unit tests run with `npm run test:unit`, like every other unit test. Each script's header comment lists its inputs.
-
-## Changing a workflow
-
-- Run a workflow by hand from the Actions tab when it has `workflow_dispatch`: `verification-checks.yml` and the three `update-*` workflows do.
-- `npm run lint:workflows` checks a workflow change, and needs Docker.
+Each script's header comment lists its inputs.
