@@ -18,8 +18,9 @@ concurrency:
 
 env:
   # A model of the Go subscription (`opencode models opencode-go`), with its
-  # reasoning effort after the #.
-  MODEL: opencode-go/gpt-6-luna#high
+  # reasoning effort after the #. The OPENCODE_MODEL repository variable
+  # overrides the default.
+  MODEL: ${{ vars.OPENCODE_MODEL || 'opencode-go/gpt-6-luna#high' }}
 
 jobs:
   review:
