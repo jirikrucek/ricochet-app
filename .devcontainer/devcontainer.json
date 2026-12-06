@@ -35,8 +35,7 @@
   // ~/.copilot) survive a rebuild. Docker fills a new volume from the image's /home/vscode,
   // ownership included, so no chown is needed. It's filled only once: dotfiles the image changes
   // later reach the container only after the volume is deleted.
-  // Every container of this repo shares the one volume, so its logins and shell history carry
-  // over between clones.
+  // Every container of this repo shares the one volume, so its logins carry over between clones.
   // The host folder named by RICOCHET_APP_SUPABASE_DATA (an absolute path) is bind-mounted at
   // supabase/data, read-write, so the gitignored production data scripts can be run from the
   // container (docs/guides/deployment-guide.md). The variable must be in VS Code's own environment
@@ -68,8 +67,10 @@
 
   // Puts project CLIs (openspec, supabase, ...) on PATH, so agents and terminals can run them
   // bare. The OpenSpec skills call `openspec` directly and pre-approve only `Bash(openspec:*)`.
+  // Keep shell history out of the persisted home volume to reduce secret retention across rebuilds.
   "remoteEnv": {
-    "PATH": "${containerWorkspaceFolder}/node_modules/.bin:${containerEnv:PATH}"
+    "PATH": "${containerWorkspaceFolder}/node_modules/.bin:${containerEnv:PATH}",
+    "HISTFILE": "/tmp/.bash_history"
   },
 
   // Runs once after the container is created. VS Code doesn't wait for it, so it runs in parallel
