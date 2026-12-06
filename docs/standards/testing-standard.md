@@ -61,5 +61,5 @@ Rules for what data each test level may use, how tests reach a database, and how
 - A test asserts what the code's users can observe (a role, a size, a returned value), so it goes red when that behaviour breaks and stays green when only the internals change. Before relying on a new guard, break the behaviour it guards and watch it go red. A test that sets up the fix itself proves nothing: the sheet internals test once added the workaround class it was meant to guard, and passed with the bug.
 - Mock external I/O only (a CLI call, `fetch`), never the unit under test.
 - Every test has a non-trivial assertion. No `expect(true).toBe(true)` and no empty test bodies.
-- No skipped tests (`it.skip`, `describe.skip`, `test.skip`) in committed code.
+- No skipped tests in committed code. ESLint's `no-restricted-properties` rule rejects `it.skip`, `describe.skip` and `test.skip`. Its `no-restricted-syntax` rule also rejects Playwright's `test.describe.skip`.
 - E2E tests assert structure (roles, attributes, sizes), never pixels, because screenshots differ per OS ([ADR 0009](../adr/ADR0009-e2e-tests-do-not-use-pixel-snapshots.md)). ESLint rejects `toHaveScreenshot` and `toMatchSnapshot` in `tests/e2e`.

@@ -9,10 +9,12 @@ import {
 import { cn } from './cn';
 import { buttonVariants } from './button';
 
-function Pagination({ className, ...props }: React.ComponentProps<'nav'>) {
+function Pagination({
+  className,
+  ...props
+}: React.ComponentProps<'nav'> & { 'aria-label': string }) {
   return (
     <nav
-      aria-label="pagination"
       data-slot="pagination"
       className={cn('mx-auto flex w-full justify-center', className)}
       {...props}
@@ -90,9 +92,9 @@ function PaginationDisabled({
 
 function PaginationPrevious({
   className,
-  text = 'Previous',
+  text,
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+}: React.ComponentProps<typeof PaginationLink> & { text: string }) {
   return (
     <PaginationLink
       size="default"
@@ -107,9 +109,9 @@ function PaginationPrevious({
 
 function PaginationNext({
   className,
-  text = 'Next',
+  text,
   ...props
-}: React.ComponentProps<typeof PaginationLink> & { text?: string }) {
+}: React.ComponentProps<typeof PaginationLink> & { text: string }) {
   return (
     <PaginationLink
       size="default"
