@@ -40,11 +40,11 @@ The change at a level a reviewer can size: the behaviour it adds or fixes, and t
 
 ### Open questions
 
-A numbered checklist (`1. [ ] …`) of the decisions the issue needs from a human before work on it starts, each one a question with the options it weighs when there are any. A human answers by number in an issue comment, from someone the project's conventions trust. Whoever takes the issue next folds each answer into the sections it decides, such as **Proposal**, **Acceptance criteria** or **Out of scope**, and ticks its question, adding the answer and a link to the answering comment after it. A ticked question without that link counts as unanswered. An answered question stays, so a comment that names it by number keeps its target. A question that comes up later, such as while answering another, is appended with the next number.
+A numbered checklist (`- [ ] 1. …`) of the decisions the issue needs from a human before work on it starts, each one a question with the options it weighs when there are any. The number sits inside the item, since GitHub hides a task list's own numbers. A human answers by number in an issue comment, from someone the project's conventions trust. Whoever takes the issue next folds each answer into the sections it decides, such as **Proposal**, **Acceptance criteria** or **Out of scope**, and ticks its question, adding the answer and a link to the answering comment after it. A ticked question without that link counts as unanswered. An answered question stays, so a comment that names it by number keeps its target. A question that comes up later, such as while answering another, is appended with the next number.
 
 ### Acceptance criteria
 
-A `- [ ]` checklist of observable outcomes, each one checkable by running something or reading a value: a command that passes, a page that shows a value, a file that exists. Write outcomes, the state once the work is done, in plain sentences.
+A numbered checklist (`- [ ] 1. …`, as in **Open questions**) of observable outcomes, each one checkable by running something or reading a value: a command that passes, a page that shows a value, a file that exists. Write outcomes, the state once the work is done, in plain sentences.
 
 ### Out of scope
 
