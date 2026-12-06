@@ -10,7 +10,7 @@ For all UI work:
 
 ## User-facing text
 
-Reference every user-facing string by translation key, with `t(...)` from `useTranslation`, never as a literal in a component. Every key in the English locale file exists in every other locale file in `src/locales/`; an integration test fails on a key missing from one. Literals are caught in review. See [ADR 0005](../adr/ADR0005-adopt-frontend-localization-with-i18next.md).
+Reference every user-facing string by translation key, with `t(...)` from `useTranslation`, never as a literal in a component. ESLint's `no-restricted-syntax` rule checks literal copy in JSX children and text attributes. Every key in the English locale file exists in every other locale file in `src/locales/`; an integration test fails on a key missing from one. See [ADR 0005](../adr/ADR0005-adopt-frontend-localization-with-i18next.md).
 
 ## Vendored artwork
 
@@ -43,7 +43,7 @@ Reusable `type-*` classes (for example `type-body-md`, `type-caption`) are defin
 
 ## Dark mode
 
-Dark mode is **not currently supported**. Do not add `dark:*` classes or dark-theme token overrides until the product explicitly adopts a dark theme.
+Dark mode is **not currently supported**. Do not add `dark:*` classes or dark-theme token overrides until the product explicitly adopts a dark theme. ESLint's `no-restricted-syntax` rule rejects `dark:` class modifiers in TypeScript source strings.
 
 ## DESIGN.md
 

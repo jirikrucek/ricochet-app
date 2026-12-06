@@ -159,6 +159,39 @@ const dependencyRule = (policies) => [
   },
 ];
 
+const darkModifier = String.raw`/(^|\s|:)dark:\S/`;
+const noDarkClasses = {
+  selector: [
+    `Literal[value=${darkModifier}]`,
+    `TemplateElement[value.cooked=${darkModifier}]`,
+    String.raw`TemplateElement[tail=false][value.cooked=/(^|\s|:)dark:$/]`,
+  ].join(', '),
+  message: 'Dark mode is not supported. Remove the dark: class modifier.',
+};
+
+const textAttribute =
+  'JSXAttribute[name.name=/^(alt|aria-description|aria-label|aria-placeholder|aria-roledescription|aria-valuetext|description|label|message|placeholder|text|title)$/]';
+
+const jsxTextRule = (attribute) => {
+  // Match letters and numbers so punctuation-only separators need no key.
+  const copy = String.raw`/[\p{L}\p{N}]/u`;
+  const literal = `:matches(Literal[value=${copy}], TemplateLiteral:has(TemplateElement[value.cooked=${copy}]))`;
+  const expression = `:matches(JSXElement, JSXFragment, ${attribute}) > JSXExpressionContainer`;
+  const selectors = [
+    `JSXText[value=${copy}]`,
+    `${attribute} > Literal[value=${copy}]`,
+    `${expression} > ${literal}`,
+    `${expression} > ConditionalExpression > ${literal}:matches(.consequent, .alternate)`,
+    `${expression} > LogicalExpression > ${literal}.right`,
+    `${expression} > LogicalExpression:not([operator="&&"]) > ${literal}.left`,
+  ];
+
+  return {
+    selector: selectors.join(', '),
+    message: 'Use a translation key with t(...) for user-facing text.',
+  };
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -217,6 +250,35 @@ export default tseslint.config(
     // in every E2E test (docs/standards/testing-standard.md).
     files: ['src/**/*.tsx'],
     ...jsxA11y.configs.recommended,
+  },
+  {
+    files: ['src/**/*.{ts,tsx}'],
+    rules: { 'no-restricted-syntax': ['error', noDarkClasses] },
+  },
+  {
+    files: ['src/**/*.tsx'],
+    ignores: ['src/**/*.test.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        noDarkClasses,
+        jsxTextRule(textAttribute),
+      ],
+    },
+  },
+  {
+    // Both player pagination layouts supply a translated aria-label. Allow
+    // the existing Shadcn fallback in this file.
+    files: ['src/ui/pagination.tsx'],
+    rules: {
+      'no-restricted-syntax': [
+        'error',
+        noDarkClasses,
+        jsxTextRule(
+          `${textAttribute}:not([name.name="aria-label"][value.value="pagination"])`,
+        ),
+      ],
+    },
   },
   {
     // route files export `Route` next to a local page component by design
@@ -384,12 +446,30 @@ export default tseslint.config(
     },
   },
   {
+    files: ['**/*.test.{ts,tsx}', 'tests/e2e/**/*.ts'],
+    rules: {
+      'no-restricted-properties': [
+        'error',
+        ...['it', 'describe', 'test'].map((object) => ({
+          object,
+          property: 'skip',
+          message: 'Do not commit skipped tests.',
+        })),
+      ],
+    },
+  },
+  {
     // Pixel baselines are OS- and renderer-specific, so e2e tests must not
     // use them (ADR 0009).
     files: ['tests/e2e/**/*.ts'],
     rules: {
       'no-restricted-syntax': [
         'error',
+        {
+          selector:
+            'MemberExpression[object.object.name="test"][object.property.name="describe"]:matches([property.name="skip"], [property.value="skip"])',
+          message: 'Do not commit skipped tests.',
+        },
         {
           selector:
             'CallExpression[callee.property.name=/^(toHaveScreenshot|toMatchSnapshot)$/]',
