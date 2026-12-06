@@ -37,27 +37,17 @@
   // later reach the container only after the volume is deleted.
   // Every container of this repo shares the one volume, so its logins and shell history carry
   // over between clones.
+  // The host's ~/.ricochet-app/data is bind-mounted at the same path in the container, read-write,
+  // so files kept there on the host (e.g. the production data scripts) are on hand in every
+  // container. It sits on top of the home volume, so its contents stay on the host.
   "mounts": [
-    "source=ricochet-app-home,target=/home/vscode,type=volume"
+    "source=ricochet-app-home,target=/home/vscode,type=volume",
+    "source=${localEnv:HOME}/.ricochet-app/data,target=/home/vscode/.ricochet-app/data,type=bind"
   ],
 
-  // Mounts the host folder named by RICOCHET_APP_SUPABASE_DATA (an absolute path, e.g. a host
-  // checkout's supabase/data) at supabase/data, read-write, so the gitignored production data
-  // scripts can be run from the container (docs/guides/deployment-guide.md). The variable must be
-  // in VS Code's own environment on the host, e.g. exported in ~/.zshrc: VS Code on macOS reads
-  // the login shell's environment at start, even from the Dock. A file in the repo, such as
-  // .env.local, can't set it: the config is resolved on the host before the container exists,
-  // and the checkout lives in the container's volume.
-  // Unset, the folder is an empty named volume instead, so the container still starts. It's a
-  // --volume run arg, not a mount: --volume reads a path as a bind mount and a name as a volume,
-  // while a mount's type is fixed, and a localEnv default can't hold another variable such as
-  // ${localEnv:HOME}, so a per-user fallback folder isn't possible.
-  // Production data is personal data: coding agents in the container can read it, and what they
-  // read goes to their model provider. Keep them out of this folder.
-  "runArgs": [
-    "--volume",
-    "${localEnv:RICOCHET_APP_SUPABASE_DATA:ricochet-app-supabase-data}:${containerWorkspaceFolder}/supabase/data"
-  ],
+  // Runs on the host before the container is created. A bind mount fails when its host folder is
+  // missing, so this creates it first.
+  "initializeCommand": "mkdir -p \"$HOME/.ricochet-app/data\"",
 
   // Installs the dependencies. VS Code waits for this command (the default "waitFor") before it
   // connects and starts the extensions. Running npm ci in postCreateCommand instead let the Vitest
