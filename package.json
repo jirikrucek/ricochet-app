@@ -96,5 +96,8 @@
   },
   "allowScripts": {
     "unrs-resolver@1.12.2": true
+  },
+  "engines": {
+    "npm": ">=11.18.0"
   }
 }
