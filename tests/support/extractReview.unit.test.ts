@@ -77,6 +77,16 @@ describe('extract-review', () => {
     expect(extract(reply).review).toEqual(review);
   });
 
+  it('extracts the fenced review whose comment quotes a fence after prose holding a brace', () => {
+    const quoting = {
+      summary: 'ok',
+      comments: [{ body: `see\n${fence}js\nx\n${fence}\nend` }],
+    };
+    const json = JSON.stringify(quoting).replaceAll('\\n', '\n');
+    const reply = `Quoting \`{{ x }}\`:\n${fence}json\n  ${json}\n${fence}\n`;
+    expect(extract(reply).review).toEqual(quoting);
+  });
+
   it('skips a fenced block that is not the review', () => {
     const reply = `${fence}json\n${reviewJson}\n${fence}\nThe diff had:\n${fence}json\n{"a": 1}\n${fence}\n`;
     expect(extract(reply).review).toEqual(review);
