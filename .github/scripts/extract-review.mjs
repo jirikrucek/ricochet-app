@@ -35,21 +35,35 @@ const reply = texts
   .join('');
 if (reply.trim() === '') fail('OpenCode returned no reply');
 
-// The texts that may hold the review, most likely first: the contents of each
-// fenced json block, last block first, up to its first closing fence and then
-// up to the last closing fence (a fence quoted inside a comment's string would
-// end the block early), then the first { to the last }.
+// The texts that may hold the review, most likely first, each with a label for
+// the error: the contents of each fenced json block, last block first, up to
+// its first closing fence and then up to the last closing fence (a fence quoted
+// inside a comment's string would end the block early), then the first { to the
+// last }.
 function* candidates(text) {
-  const openings = [...text.matchAll(/^```json[ \t]*\r?\n/gim)].reverse();
-  for (const opening of openings) {
+  const openings = [...text.matchAll(/^```json[ \t]*\r?\n/gim)];
+  for (const [index, opening] of openings.entries().toArray().reverse()) {
     const body = text.slice(opening.index + opening[0].length);
     const closings = [...body.matchAll(/^```[ \t]*$/gm)];
-    const ends = new Set([closings.at(0)?.index, closings.at(-1)?.index]);
-    for (const end of ends) yield body.slice(0, end).trim();
+    const label = `fenced json block ${index + 1}`;
+    const first = closings.at(0)?.index;
+    const last = closings.at(-1)?.index;
+    yield [label, body.slice(0, first).trim()];
+    if (last !== first) {
+      yield [
+        `${label} up to its last closing fence`,
+        body.slice(0, last).trim(),
+      ];
+    }
   }
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
-  if (start !== -1 && end > start) yield text.slice(start, end + 1);
+  if (start !== -1 && end > start) {
+    yield [
+      'the text from the first { to the last }',
+      text.slice(start, end + 1),
+    ];
+  }
 }
 
 function escapeControlCharactersInStrings(text) {
@@ -78,33 +92,35 @@ const isReview = (value) =>
   typeof value?.summary === 'string' && Array.isArray(value.comments);
 
 // The first candidate that parses, as it is or repaired, and is a review. When
-// none does, the first candidate's problem is the one reported.
+// none does, the error says what was wrong with each.
 let review;
-let problem = 'The reply holds no JSON object';
-let reported = false;
-for (const candidate of candidates(reply)) {
+const problems = [];
+for (const [label, candidate] of candidates(reply)) {
   let parsed;
-  let error;
   try {
     parsed = JSON.parse(candidate);
   } catch {
     try {
       parsed = JSON.parse(escapeControlCharactersInStrings(candidate));
-    } catch (parseError) {
-      error = `The reply is not valid JSON: ${parseError.message}`;
+    } catch (error) {
+      problems.push(`${label} is not valid JSON: ${error.message}`);
+      continue;
     }
   }
   if (isReview(parsed)) {
     review = parsed;
     break;
   }
-  if (!reported) {
-    problem =
-      error ?? 'The reply is not a review: it needs a summary and comments';
-    reported = true;
-  }
+  problems.push(`${label} is not a review: it needs a summary and comments`);
 }
-if (review === undefined) fail(problem, reply);
+if (review === undefined) {
+  fail(
+    problems.length === 0
+      ? 'The reply holds no JSON object'
+      : `The reply holds no review: ${problems.join('; ')}`,
+    reply,
+  );
+}
 
 writeFileSync(outputPath, JSON.stringify(review));
 console.log(reply);

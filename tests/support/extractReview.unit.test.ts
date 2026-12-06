@@ -31,11 +31,12 @@ function extract(reply: string) {
     events,
     JSON.stringify({ type: 'text', part: { messageID: 'm', text: reply } }),
   );
-  const { status } = spawnSync('node', [script, events, output], {
+  const { status, stdout } = spawnSync('node', [script, events, output], {
     encoding: 'utf8',
   });
   return {
     status,
+    stdout,
     review: status === 0 ? JSON.parse(readFileSync(output, 'utf8')) : undefined,
   };
 }
@@ -47,7 +48,9 @@ describe('extract-review', () => {
 
   it('extracts the fenced review after prose that holds a brace', () => {
     const reply = `I checked \`\${{ vars.X || y }}\` and found:\n\n${fence}json\n${reviewJson}\n${fence}\n`;
-    expect(extract(reply)).toEqual({ status: 0, review });
+    const result = extract(reply);
+    expect(result.status).toBe(0);
+    expect(result.review).toEqual(review);
   });
 
   it('extracts a fenced review whose comment quotes a fence', () => {
@@ -69,8 +72,18 @@ describe('extract-review', () => {
     expect(extract(reply).review).toEqual(review);
   });
 
-  it('fails when the reply holds no review', () => {
-    expect(extract('Looks good to me {{x}}').status).toBe(1);
-    expect(extract('{"summary": "no comments"}').status).toBe(1);
+  it('fails when the reply holds no JSON object', () => {
+    const { status, stdout } = extract('Looks good to me');
+    expect(status).toBe(1);
+    expect(stdout).toContain('::error::The reply holds no JSON object');
+  });
+
+  it('names the problem of each candidate when none is a review', () => {
+    const reply = `${fence}json\n{"summary": "x", "comments": [\n${fence}\n${fence}json\n{"a": 1}\n${fence}\n`;
+    const { status, stdout } = extract(reply);
+    expect(status).toBe(1);
+    expect(stdout).toContain('::error::The reply holds no review:');
+    expect(stdout).toContain('fenced json block 2 is not a review');
+    expect(stdout).toContain('fenced json block 1 is not valid JSON');
   });
 });
