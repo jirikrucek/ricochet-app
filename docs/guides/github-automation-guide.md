@@ -123,8 +123,8 @@ sequenceDiagram
     S->>GH: One review, event COMMENT
 ```
 
-- The agent can only read, glob and grep the checkout. `review-agent.json` is its only config: the checkout's own OpenCode config is ignored, so a PR can't grant itself more.
-- The review job holds the `OPENCODE_API_KEY` secret next to an agent that a PR's text can steer. That is why it deletes every symlink from the checkout first, since the agent could follow one to the process environment, and why it searches the reply for the key before uploading it. The search catches a verbatim copy only, so the secret's first protection is that the agent has no tool but read, glob and grep.
+- The agent is given read, glob and grep only, by `review-agent.json`. That file, the prompt, `extract-review.mjs`, the OpenCode lockfile and this workflow file all come from the PR's head commit, next to the `OPENCODE_API_KEY` secret. What keeps the key from outsiders is that only PRs from branches of this repository run the review, and those need write access ([#229](https://github.com/jirikrucek/ricochet-app/issues/229) records why running these files from the base commit was not planned).
+- The review job deletes every symlink from the checkout before the agent runs, because the agent could follow one to the process environment, and it searches the reply for the key before uploading it. The search catches a verbatim copy only.
 - The model comes from the `OPENCODE_MODEL` variable, with a default in the workflow.
 - Set `DRY_RUN=true` to make `post-review.sh` print the review instead of posting it.
 
