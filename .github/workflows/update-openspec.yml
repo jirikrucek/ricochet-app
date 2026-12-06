@@ -32,6 +32,7 @@ jobs:
           node-version: 24
           # No npm cache: this job runs updated, unreviewed packages, and
           # the cache it saved would be restored by other workflows.
+          package-manager-cache: false
 
       - name: Detect new OpenSpec release
         id: detect

@@ -31,6 +31,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          package-manager-cache: false
 
       # No npm ci: the check needs only Node and git. The checkout of a pull
       # request is its merge commit, so BRANCH names the branch. Dependabot

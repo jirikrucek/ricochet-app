@@ -18,5 +18,5 @@ The approval names the exact version (`unrs-resolver@1.12.2`), so a version bump
 Known gaps, each on purpose:
 
 - The repo sets no `engine-strict`: the Claude Code cloud sessions run Node 22 with npm 10, and a failed `npm ci` there ends the session (`.github/claude/implement-prompt.md`). Those sessions install without the check.
-- The repo sets no `packageManager`, so nothing pins the npm that `actions/setup-node` and the dev container use.
+- `packageManager` in `package.json` names the npm version the repo is built with, but npm doesn't enforce it, and neither do `actions/setup-node` and the dev container: they install whichever npm their Node ships. `actions/setup-node` reads the field only to turn on npm caching, so every step that must not cache sets `package-manager-cache: false`, and a new step does the same.
 - The Node version of the Vercel build is a project setting, not a file in the repo. `npm ci` there enforces the check only on npm 11.18 or newer (Node 24); confirm the setting when you change it.

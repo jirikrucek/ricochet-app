@@ -99,6 +99,7 @@
     "unrs-resolver@1.12.2": true,
     "fsevents": false
   },
+  "packageManager": "npm@11.21.3",
   "engines": {
     "npm": ">=11.18.0"
   }
