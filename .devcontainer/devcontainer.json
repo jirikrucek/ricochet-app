@@ -35,7 +35,8 @@
   // ~/.copilot) survive a rebuild. Docker fills a new volume from the image's /home/vscode,
   // ownership included, so no chown is needed. It's filled only once: dotfiles the image changes
   // later reach the container only after the volume is deleted.
-  // ${devcontainerId} is stable across rebuilds and unique per workspace.
+  // ${devcontainerId} is stable across rebuilds and unique per workspace, so clones don't share a
+  // home: code run in one clone can't read or change the logins of another.
   "mounts": [
     "source=ricochet-app-home-${devcontainerId},target=/home/vscode,type=volume"
   ],
@@ -44,15 +45,18 @@
   // checkout's supabase/data) at supabase/data, read-write, so the gitignored production data
   // scripts can be run from the container (docs/guides/deployment-guide.md). The variable must be
   // in VS Code's own environment on the host, e.g. exported in ~/.zshrc: VS Code on macOS reads
-  // the login shell's environment at start, even from the Dock. A file in the repo, such as
-  // .env.local, can't set it: the config is resolved on the host before the container exists,
-  // and the checkout lives in the container's volume.
-  // Unset, the folder is an empty named volume instead, so the container still starts. It's a
-  // --volume run arg, not a mount: --volume reads a path as a bind mount and a name as a volume,
-  // while a mount's type is fixed, and a localEnv default can't hold another variable such as
-  // ${localEnv:HOME}, so a per-user fallback folder isn't possible.
+  // the login shell's environment once, when it starts, so quit it (Cmd+Q) and reopen it after
+  // setting the variable. A file in the repo, such as .env.local, can't set it: the config is
+  // resolved before the container exists, and the checkout lives in the container's volume.
+  // ${localEnv:...} is filled in from the host even in a cloned volume, though Dev Containers runs
+  // there in a bootstrap container whose shell lacks the host's variables.
+  // Unset, the folder is an empty named volume instead, so the container still starts: mounting
+  // production data stays opt-in. It's a --volume run arg, not a mount: --volume reads a path as a
+  // bind mount and a name as a volume, while a mount's type is fixed, and a localEnv default can't
+  // hold another variable such as ${localEnv:HOME}, so a per-user fallback folder isn't possible.
   // Production data is personal data: coding agents in the container can read it, and what they
-  // read goes to their model provider. Keep them out of this folder.
+  // read goes to their model provider. Keep them out of this folder, and leave the variable unset
+  // when the data isn't needed.
   "runArgs": [
     "--volume",
     "${localEnv:RICOCHET_APP_SUPABASE_DATA:ricochet-app-supabase-data}:${containerWorkspaceFolder}/supabase/data"
@@ -92,7 +96,11 @@
   // at once.
   // Node.js isn't upgraded here: a new node swapped in while npm ci or Playwright runs could
   // break them, so it moves to the latest 24.x only when the image is rebuilt.
+  // installPlaywrightBrowsers repeats postCreateCommand's browser download: Dev Containers marks
+  // postCreateCommand done before it runs, so a download cut off by a window reload is never
+  // retried there. Playwright skips browsers already installed, so most starts it's a quick no-op.
   "postStartCommand": {
+    "installPlaywrightBrowsers": "npm run test:e2e:setup",
     "updateGhAndClaude": "sudo timeout 120 apt-get update -qq --error-on=any || echo \"apt update failed or timed out (exit $?); GitHub CLI and Claude Code may be out of date\"; sudo timeout 300 apt-get install -y -qq --only-upgrade gh claude-code || echo \"apt upgrade failed or timed out (exit $?)\"; gh --version | head -1; claude --version || true",
     "updateNpmClis": "timeout 300 npm install -g --no-fund --no-audit --loglevel=error @openai/codex@latest @opencode/cli@latest @github/copilot@latest || echo \"npm install failed or timed out (exit $?); Codex, OpenCode and Copilot CLI may be out of date\"; codex --version || true; opencode --version || true; copilot --version || true"
   },
