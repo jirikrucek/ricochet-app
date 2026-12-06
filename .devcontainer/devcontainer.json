@@ -35,9 +35,10 @@
   // ~/.copilot) survive a rebuild. Docker fills a new volume from the image's /home/vscode,
   // ownership included, so no chown is needed. It's filled only once: dotfiles the image changes
   // later reach the container only after the volume is deleted.
-  // ${devcontainerId} is stable across rebuilds and unique per workspace.
+  // Every container of this repo shares the one volume, so its logins and shell history carry
+  // over between clones.
   "mounts": [
-    "source=ricochet-app-home-${devcontainerId},target=/home/vscode,type=volume"
+    "source=ricochet-app-home,target=/home/vscode,type=volume"
   ],
 
   // Mounts the host folder named by RICOCHET_APP_SUPABASE_DATA (an absolute path, e.g. a host
