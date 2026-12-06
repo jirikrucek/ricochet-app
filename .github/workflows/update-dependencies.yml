@@ -34,6 +34,9 @@ jobs:
           # the cache it saved would be restored by other workflows.
           package-manager-cache: false
 
+      - name: Pin npm to packageManager
+        run: corepack enable npm
+
       - name: Install dependencies
         run: npm ci
 

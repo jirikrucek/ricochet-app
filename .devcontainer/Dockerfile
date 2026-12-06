@@ -66,3 +66,10 @@ RUN set -eux; \
     opencode --version; \
     copilot --version
 USER root
+
+# Corepack, which Node.js ships, makes `npm` run the version `packageManager` in package.json names
+# inside a project, so the dev container and CI use one npm (docs/guides/dependencies-guide.md).
+# It comes after the global installs above, which run outside a project, where Corepack's shim
+# would run its own default npm instead of the one Node.js ships.
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable npm
