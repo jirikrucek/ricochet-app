@@ -10,3 +10,4 @@ package-lock.json
 docs/
 skills-lock.json
 openspec/
+supabase/data/
