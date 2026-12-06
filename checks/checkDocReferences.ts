@@ -7,6 +7,7 @@ import {
   findBrokenReferences,
   findOutsideReferences,
   headingAnchors,
+  isAdr,
   repoLocalSkills,
   skillOf,
   staleExemptions,
@@ -27,8 +28,8 @@ import { coveringNames, uncoveredFiles } from './triageCovers.ts';
 // checked); skills in the harness (AGENTS.md, skills, guides,
 // standards, OpenSpec config), not in specs and ADRs, which name app routes
 // as /players; backticked paths in the docs that describe the repository as
-// it is now, and only file paths in skills, which name example folders, not
-// in ADRs, which name old paths on purpose.
+// it is now; only file paths in skills and ADRs, which name example or
+// historical folders. Retired roots are checked regardless of extension.
 //
 // It also fails when a repo-local skill links or names a path outside its
 // own folder (docs/standards/harness-standard.md), unless the skill is
@@ -50,7 +51,9 @@ function kindsOf(file: string): ReferenceKinds {
   return {
     links: LINKS.test(file),
     skills: SKILLS.test(file),
-    paths: ALL_PATHS.test(file) ? 'all' : FILE_PATHS.test(file) && 'files',
+    paths: ALL_PATHS.test(file)
+      ? 'all'
+      : (FILE_PATHS.test(file) || isAdr(file)) && 'files',
   };
 }
 

@@ -56,13 +56,12 @@ export type Exception = {
   approvedBy: string;
 };
 
-// Top-level folders whose paths a doc names; a backticked path counts only
-// when it starts with one of them, or with ../ or references/, which resolve
-// from the document's folder.
+// Current root folders whose paths a doc can name from the repository root.
 const REPOSITORY_FOLDERS = [
   '.agents/',
   '.claude/',
   '.github/',
+  'checks/',
   'docs/',
   'glossary/',
   'openspec/',
@@ -71,6 +70,17 @@ const REPOSITORY_FOLDERS = [
   'supabase/',
   'tests/',
 ];
+
+const RETIRED_ROOTS = [
+  { folder: 'apps/', reason: 'the SPA moved to src/ in ADR 0007' },
+  {
+    folder: 'packages/',
+    reason: 'ADR 0007 consolidated the npm workspaces into one package',
+  },
+];
+
+export const isAdr = (file: string) =>
+  /^docs\/adr\/ADR\d{4}-[^/]+\.md$/.test(file);
 
 // Words written as `/word` that name no skill, with the reason.
 export const NOT_SKILLS: ReadonlyMap<string, string> = new Map([
@@ -180,17 +190,25 @@ const isRelativePath = (target: string) =>
 function pathTargets(text: string, file: string, scope: 'all' | 'files') {
   return backtickedTargets(text).flatMap(({ index, reference, target }) => {
     const relative = isRelativePath(target);
-    if (!relative && !REPOSITORY_FOLDERS.some((f) => target.startsWith(f))) {
-      return [];
-    }
-    // A file has an extension, a folder a trailing /; anything else, such
-    // as the GitHub Action `supabase/setup-cli`, is no path.
-    const isFile = /\.[a-z0-9]+$/i.test(target);
-    if (!isFile && !(scope === 'all' && target.endsWith('/'))) return [];
     const resolved = relative
       ? path.posix.join(path.posix.dirname(file), target)
-      : target;
-    return [{ index, reference, resolved }];
+      : target.replace(/^\//, '');
+    const retired = RETIRED_ROOTS.find(({ folder }) =>
+      resolved.startsWith(folder),
+    );
+    if (!retired) {
+      if (
+        !relative &&
+        !REPOSITORY_FOLDERS.some((f) => resolved.startsWith(f))
+      ) {
+        return [];
+      }
+      // A file has an extension, a folder a trailing /; anything else, such
+      // as the GitHub Action `supabase/setup-cli`, is no path.
+      const isFile = /\.[a-z0-9]+$/i.test(target);
+      if (!isFile && !(scope === 'all' && target.endsWith('/'))) return [];
+    }
+    return [{ index, reference, resolved, retired }];
   });
 }
 
@@ -296,13 +314,23 @@ export function findBrokenReferences(
     }
   }
 
-  if (kinds.paths) {
-    for (const { index, reference, resolved } of pathTargets(
+  const supersededAdr =
+    isAdr(file) &&
+    /^# ADR [^\r\n]+\r?\n\r?\n- Status: Superseded by \S/.test(text);
+  if (kinds.paths && !supersededAdr) {
+    for (const { index, reference, resolved, retired } of pathTargets(
       text,
       file,
       kinds.paths,
     )) {
-      if (!repository.exists(resolved)) {
+      if (retired) {
+        report(
+          index,
+          reference,
+          `retired root ${retired.folder}: ${retired.reason}`,
+          resolved,
+        );
+      } else if (!repository.exists(resolved)) {
         report(index, reference, `no file or folder at ${resolved}`, resolved);
       }
     }

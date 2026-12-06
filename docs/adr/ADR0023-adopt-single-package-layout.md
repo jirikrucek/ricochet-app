@@ -2,14 +2,14 @@
 
 - Status: Accepted
 - Created: 2026-11-08
-- Updated: 2026-11-08
+- Updated: 2026-12-06
 - Supersedes: ADR 0007
 
 ## Context
 
-ADR 0004 split the repository into two npm workspaces: `apps/web` for the SPA and `packages/shared` for contracts shared across packages. ADR 0007 collapsed them into a single package, because:
+ADR 0004 split the repository into two npm workspaces: apps/web for the SPA and packages/shared for contracts shared across packages. ADR 0007 collapsed them into a single package, because:
 
-- `packages/shared` never grew beyond a placeholder (`export {}`), and nothing outside `apps/web` used it.
+- The shared workspace never grew beyond a placeholder (`export {}`), and nothing outside the SPA used it.
 - The product has one frontend surface, so the workspace boundary added npm workspace, `tsc -b` and duplicate-config overhead without isolating anything that needed it.
 
 ADR 0007 also bundled two other decisions, folder boundaries enforced by ESLint and the TypeScript config layout. The second of these changed, so ADR 0007 is superseded and each of its decisions now has its own ADR. This ADR restates the package layout, which is unchanged.
@@ -24,7 +24,7 @@ The repository is a single npm package:
 
 ## Alternatives Considered
 
-- Keep the two-workspace layout and start using `packages/shared`. Rejected: the workspace overhead stays whether or not `packages/shared` has content, and nothing needs shared contracts to be physically out of the app's reach.
+- Keep the two-workspace layout and start using the shared workspace. Rejected: the workspace overhead stays whether or not the shared workspace has content, and nothing needs shared contracts to be physically out of the app's reach.
 
 ## Consequences
 

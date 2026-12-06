@@ -16,6 +16,7 @@ const repository = {
   exists: (relativePath: string) =>
     [
       'AGENTS.md',
+      'checks/docReferences.ts',
       'docs/',
       'docs/guides/',
       'docs/guides/testing-guide.md',
@@ -195,6 +196,47 @@ describe('findBrokenReferences', () => {
       '2: docs/references/definition-of-done.md',
       '2: src/client-api/',
     ]);
+  });
+
+  it('reports a missing file under checks/', () => {
+    expect(
+      brokenIn(
+        'See `checks/docReferences.ts`, `checks/removed.ts`, and `/checks/removed.ts`.',
+      ),
+    ).toEqual(['1: checks/removed.ts', '1: /checks/removed.ts']);
+  });
+
+  it('reports paths under retired workspace roots in a guide', () => {
+    expect(
+      brokenIn(
+        'Use `apps/web/x.ts`, `packages/shared/x.ts`, or `/apps/web`. The old apps/web path was removed.',
+        { file: 'docs/guides/x.md' },
+      ),
+    ).toEqual(['1: apps/web/x.ts', '1: packages/shared/x.ts', '1: /apps/web']);
+  });
+
+  it('checks backticked paths in an accepted ADR', () => {
+    expect(
+      brokenIn(
+        '# ADR 0100: Example\n\n- Status: Accepted\n\nUse `apps/web/x.ts` and `checks/removed.ts`.',
+        {
+          file: 'docs/adr/ADR0100-example.md',
+          kinds: { ...all, paths: 'files' },
+        },
+      ),
+    ).toEqual(['5: apps/web/x.ts', '5: checks/removed.ts']);
+  });
+
+  it('allows historical backticked paths in a superseded ADR and checks links', () => {
+    expect(
+      brokenIn(
+        '# ADR 0100: Example\n\n- Status: Superseded by ADR 0101\n\nUse `apps/web/x.ts` and `checks/removed.ts`. See [the decision](gone.md).',
+        {
+          file: 'docs/adr/ADR0100-example.md',
+          kinds: { ...all, paths: 'files' },
+        },
+      ),
+    ).toEqual(['5: gone.md']);
   });
 
   it('checks only files when the paths kind is files, resolving ../ from the document', () => {
