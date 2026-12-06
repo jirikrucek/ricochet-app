@@ -83,7 +83,7 @@ The issue's **workflow checklist** is the record of where the change stands. At 
 
 The **label check** keeps the issue's type labels in step with the files the change touches:
 
-1. Run `git fetch origin main`. After it succeeds, check the issue's type labels against the files in `git diff origin/main...HEAD`, as the [Triage Guide](docs/guides/triage-guide.md) says. When a file matches no label's **Covers** column, stop and ask the human.
+1. Run `git fetch origin main`. If it fails, stop and report the fetch error. After it succeeds, check the issue's type labels against the files in `git diff origin/main...HEAD`, as the [Triage Guide](docs/guides/triage-guide.md) says. When a file matches no label's **Covers** column, stop and ask the human.
 2. When the issue is labeled `refactor` and the diff changes app behavior, such as a test's expected value, a change under `supabase/migrations/`, an `openspec/changes/` file, or an `openspec/specs/` change other than a removal the [Triage Guide's Scenario tests](docs/guides/triage-guide.md#scenario-tests) allows, stop and ask the human whether to swap `refactor` for `feature`, `improvement`, `feature-bug` or `bug`.
 3. When the issue is labeled `improvement` or `bug` and the diff changes a file under `openspec/specs/` or `openspec/changes/`, or adds an E2E test outside `tests/e2e/internals/`, stop and ask the human whether to swap `improvement` for `feature`, or `bug` for `feature-bug`, as the [Triage Guide's Scenario tests](docs/guides/triage-guide.md#scenario-tests) says.
 4. For each label the issue still lacks:
