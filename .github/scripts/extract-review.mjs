@@ -42,7 +42,8 @@ if (reply.trim() === '') fail('OpenCode returned no reply');
 // last block first, up to its first closing fence and then up to the last
 // closing fence (a fence quoted inside a comment's string would end the block
 // early). A json fence quoted inside a comment's string opens a block of its
-// own, which is why the slice comes first. Last, the review without a fence
+// own, which is why the slice comes first (it is the review when it parses as
+// one). Last, the review without a fence
 // after prose that holds a brace: it starts at a { that begins a line.
 function* candidates(text) {
   const start = text.indexOf('{');
@@ -51,6 +52,7 @@ function* candidates(text) {
     yield [
       'the text from the first { to the last }',
       text.slice(start, end + 1),
+      true,
     ];
   }
   const openings = [...text.matchAll(/^```json[ \t]*\r?\n/gim)];
@@ -104,11 +106,14 @@ function escapeControlCharactersInStrings(text) {
 const isReview = (value) =>
   typeof value?.summary === 'string' && Array.isArray(value.comments);
 
-// The first candidate that parses, as it is or repaired, and is a review. When
-// none does, the error says what was wrong with each.
-let review;
+// The review is the whole-reply slice when that parses as one. Otherwise it is
+// the one review the other candidates hold: two different reviews (a review
+// quoted inside another, or an example after the real one) fail the run,
+// since picking one would post the wrong review without a word. When no
+// candidate is a review, the error says what was wrong with each.
+const reviews = new Map();
 const problems = [];
-for (const [label, candidate] of candidates(reply)) {
+for (const [label, candidate, isWholeReply] of candidates(reply)) {
   let parsed;
   try {
     parsed = JSON.parse(candidate);
@@ -120,13 +125,20 @@ for (const [label, candidate] of candidates(reply)) {
       continue;
     }
   }
-  if (isReview(parsed)) {
-    review = parsed;
-    break;
+  if (!isReview(parsed)) {
+    problems.push(`${label} is not a review: it needs a summary and comments`);
+    continue;
   }
-  problems.push(`${label} is not a review: it needs a summary and comments`);
+  reviews.set(JSON.stringify(parsed), [label, parsed]);
+  if (isWholeReply) break;
 }
-if (review === undefined) {
+if (reviews.size > 1) {
+  fail(
+    `The reply holds ${reviews.size} different reviews, so it is unclear which to post: ${[...reviews.values()].map(([label]) => label).join('; ')}`,
+    reply,
+  );
+}
+if (reviews.size === 0) {
   fail(
     problems.length === 0
       ? 'The reply holds no JSON object'
@@ -134,6 +146,7 @@ if (review === undefined) {
     reply,
   );
 }
+const [[, review]] = reviews.values();
 
 writeFileSync(outputPath, JSON.stringify(review));
 console.log(reply);
