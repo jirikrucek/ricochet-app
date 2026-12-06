@@ -80,6 +80,14 @@ export const NOT_SKILLS: ReadonlyMap<string, string> = new Map([
   ['compact', 'a built-in agent command'],
 ]);
 
+/** The cells of a Markdown table row, trimmed; an escaped `\\|` stays. */
+export const cellsOf = (line: string) =>
+  line
+    .trim()
+    .replace(/^\||\|$/g, '')
+    .split(/(?<!\\)\|/)
+    .map((cell) => cell.trim());
+
 /** The text with fenced code blocks blanked out, keeping the line numbers. */
 export function withoutCodeBlocks(text: string) {
   // A fence may be indented (inside a list item) and longer than three
