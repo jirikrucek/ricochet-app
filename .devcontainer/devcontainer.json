@@ -44,17 +44,15 @@
   // start, even from the Dock. A file in the repo, such as .env.local, can't set it: the config is
   // resolved on the host before the container exists, and the checkout lives in the container's
   // volume.
+  // The folder must exist on the host, and the container doesn't start while the variable is
+  // unset. No initializeCommand checks or creates it: a cloned volume runs initializeCommand in
+  // the Dev Containers bootstrap container, which has neither the host's environment nor its files.
   // Production data is personal data: coding agents in the container can read it, and what they
   // read goes to their model provider. Keep them out of this folder.
   "mounts": [
     "source=ricochet-app-home,target=/home/vscode,type=volume",
     "source=${localEnv:RICOCHET_APP_SUPABASE_DATA},target=${containerWorkspaceFolder}/supabase/data,type=bind"
   ],
-
-  // Runs on the host before the container is created. Unset, RICOCHET_APP_SUPABASE_DATA would
-  // leave the bind mount without a source, so this stops with a message naming the variable. A
-  // bind mount also fails when its host folder is missing, so this creates it first.
-  "initializeCommand": "test -n \"$RICOCHET_APP_SUPABASE_DATA\" || { echo 'Set RICOCHET_APP_SUPABASE_DATA on the host to an absolute path (see .devcontainer/devcontainer.json).' >&2; exit 1; }; mkdir -p \"$RICOCHET_APP_SUPABASE_DATA\"",
 
   // Installs the dependencies. VS Code waits for this command (the default "waitFor") before it
   // connects and starts the extensions. Running npm ci in postCreateCommand instead let the Vitest
