@@ -62,6 +62,13 @@ jobs:
         run: |
           corepack enable npm
           npm -v
+          # A pull request sets packageManager, and an npm older than 11.18
+          # ignores strict-allow-scripts without a word (dependencies guide).
+          floor=11.18.0
+          if [ "$(printf '%s\n' "$floor" "$(npm -v)" | sort -V | head -n 1)" != "$floor" ]; then
+            echo "::error::npm $(npm -v) is older than $floor, which strict-allow-scripts needs"
+            exit 1
+          fi
 
       - name: Install dependencies
         id: install
@@ -127,6 +134,13 @@ jobs:
         run: |
           corepack enable npm
           npm -v
+          # A pull request sets packageManager, and an npm older than 11.18
+          # ignores strict-allow-scripts without a word (dependencies guide).
+          floor=11.18.0
+          if [ "$(printf '%s\n' "$floor" "$(npm -v)" | sort -V | head -n 1)" != "$floor" ]; then
+            echo "::error::npm $(npm -v) is older than $floor, which strict-allow-scripts needs"
+            exit 1
+          fi
 
       # The Supabase CLI binary comes from its own action, at the version the
       # lockfile resolves (the one `npx supabase` runs in the tests), so the
