@@ -172,24 +172,20 @@ const noDarkClasses = {
 const textAttribute =
   'JSXAttribute[name.name=/^(alt|aria-description|aria-label|aria-placeholder|aria-roledescription|aria-valuetext|description|label|message|placeholder|text|title)$/]';
 
-const jsxTextRule = (attribute) => {
-  // Match letters and numbers so punctuation-only separators need no key.
-  const copy = String.raw`/[\p{L}\p{N}]/u`;
-  const literal = `:matches(Literal[value=${copy}], TemplateLiteral:has(TemplateElement[value.cooked=${copy}]))`;
-  const expression = `:matches(JSXElement, JSXFragment, ${attribute}) > JSXExpressionContainer`;
-  const selectors = [
+// Match letters and numbers so punctuation-only separators need no key.
+const copy = String.raw`/[\p{L}\p{N}]/u`;
+const literalCopy = `:matches(Literal[value=${copy}], TemplateLiteral:has(TemplateElement[value.cooked=${copy}]))`;
+const jsxTextExpression = `:matches(JSXElement, JSXFragment, ${textAttribute}) > JSXExpressionContainer`;
+const noUntranslatedJsx = {
+  selector: [
     `JSXText[value=${copy}]`,
-    `${attribute} > Literal[value=${copy}]`,
-    `${expression} > ${literal}`,
-    `${expression} > ConditionalExpression > ${literal}:matches(.consequent, .alternate)`,
-    `${expression} > LogicalExpression > ${literal}.right`,
-    `${expression} > LogicalExpression:not([operator="&&"]) > ${literal}.left`,
-  ];
-
-  return {
-    selector: selectors.join(', '),
-    message: 'Use a translation key with t(...) for user-facing text.',
-  };
+    `${textAttribute} > Literal[value=${copy}]`,
+    `${jsxTextExpression} > ${literalCopy}`,
+    `${jsxTextExpression} > ConditionalExpression > ${literalCopy}:matches(.consequent, .alternate)`,
+    `${jsxTextExpression} > LogicalExpression > ${literalCopy}.right`,
+    `${jsxTextExpression} > LogicalExpression:not([operator="&&"]) > ${literalCopy}.left`,
+  ].join(', '),
+  message: 'Use a translation key with t(...) for user-facing text.',
 };
 
 export default tseslint.config(
@@ -259,25 +255,7 @@ export default tseslint.config(
     files: ['src/**/*.tsx'],
     ignores: ['src/**/*.test.tsx'],
     rules: {
-      'no-restricted-syntax': [
-        'error',
-        noDarkClasses,
-        jsxTextRule(textAttribute),
-      ],
-    },
-  },
-  {
-    // Both player pagination layouts supply a translated aria-label. Allow
-    // the existing Shadcn fallback in this file.
-    files: ['src/ui/pagination.tsx'],
-    rules: {
-      'no-restricted-syntax': [
-        'error',
-        noDarkClasses,
-        jsxTextRule(
-          `${textAttribute}:not([name.name="aria-label"][value.value="pagination"])`,
-        ),
-      ],
+      'no-restricted-syntax': ['error', noDarkClasses, noUntranslatedJsx],
     },
   },
   {
