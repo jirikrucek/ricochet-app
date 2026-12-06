@@ -93,5 +93,8 @@
     "@google/design.md": {
       "zod": "$zod"
     }
+  },
+  "allowScripts": {
+    "unrs-resolver@1.12.2": true
   }
 }
