@@ -78,6 +78,30 @@ jobs:
             echo '```'
           } >> "$GITHUB_STEP_SUMMARY"
 
+      # The update above can tighten a dependent's range until an override
+      # no longer changes anything. Such an override is removed, and the
+      # lockfile follows. Informational, like the step above, so a failure
+      # here doesn't block the update: it restores both files first, so the
+      # pull request never carries a half-applied removal.
+      - name: Remove overrides that are no longer needed
+        continue-on-error: true
+        run: |
+          backup="$RUNNER_TEMP/overrides-backup"
+          mkdir -p "$backup"
+          cp package.json package-lock.json "$backup"
+          # Capture first, so a failure leaves no half-written summary.
+          if overrides=$(node .github/scripts/check-overrides.mjs --fix) &&
+            { cmp -s package.json "$backup/package.json" || npm install --ignore-scripts --min-release-age=7; }; then
+            echo "$overrides" >> "$GITHUB_STEP_SUMMARY"
+          else
+            cp "$backup/package.json" "$backup/package-lock.json" .
+            # What the script classified before the failure, for the log.
+            printf '%s\n' "$overrides"
+            echo "::warning title=Overrides::Could not check or remove the overrides: package.json and package-lock.json are restored, so no override is removed. See the step log."
+            echo "Could not check or remove the overrides. package.json and package-lock.json are restored, so no override is removed, see the step log." >> "$GITHUB_STEP_SUMMARY"
+            exit 1
+          fi
+
       - name: Package the update
         id: package
         run: |
@@ -124,6 +148,6 @@ jobs:
           BRANCH: ${{ needs.update.outputs.branch }}
           PATCH: ${{ runner.temp }}/update/update.patch
           TITLE: 'chore(deps): update dependencies'
-          BODY: Automated dependency update (major version bumps and releases less than 7 days old are skipped, what is skipped is listed in the summary of run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Typecheck, Lint, Build and Tests run in the Verification checks workflow.
+          BODY: Automated dependency update (major version bumps and releases less than 7 days old are skipped, what is skipped is listed in the summary of run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Overrides in package.json that no dependency needs any more are removed, and the same run summary lists each one with its reason, so check every removal before merging. Typecheck, Lint, Build and Tests run in the Verification checks workflow.
           ALLOWED_PATHS: package.json package-lock.json
         run: bash .github/scripts/open-update-pr.sh
