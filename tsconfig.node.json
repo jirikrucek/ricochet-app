@@ -7,6 +7,7 @@
     "*.config.ts",
     "tests",
     "checks",
+    ".github/scripts",
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
     // Global declarations that tests reach only through the app code they
