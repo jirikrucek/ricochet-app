@@ -5,10 +5,10 @@
 // The model is asked for one JSON object and nothing else, but replies drift:
 // a code fence around it, a sentence before it (which may hold a { of its own,
 // such as a quoted `${{ vars.X }}`), or a raw line break inside a string
-// (common when a comment quotes code). This takes the contents of the last
-// fenced json block, or without one the text from the first { to the last },
-// and escapes raw control characters inside strings when the text doesn't
-// parse as it is.
+// (common when a comment quotes code). This tries the contents of each fenced
+// json block, last first, then the text from the first { to the last }, and
+// takes the first that is a review, escaping raw control characters inside
+// strings when a text doesn't parse as it is.
 //
 // Usage: node extract-review.mjs <events.jsonl> <review.json>
 
@@ -35,26 +35,21 @@ const reply = texts
   .join('');
 if (reply.trim() === '') fail('OpenCode returned no reply');
 
-// The contents of the last fenced json block: from the line after its opening
-// fence to the last closing fence line after it, so a fence quoted inside a
-// comment's string doesn't end it early.
-function lastFencedJson(text) {
-  const openings = [...text.matchAll(/^```json[ \t]*\r?\n/gm)];
-  const opening = openings.at(-1);
-  if (!opening) return undefined;
-  const from = opening.index + opening[0].length;
-  const closings = [...text.slice(from).matchAll(/^```[ \t]*$/gm)];
-  const closing = closings.at(-1);
-  return text.slice(from, closing ? from + closing.index : undefined).trim();
-}
-
-let candidate = lastFencedJson(reply);
-if (candidate === undefined) {
-  const start = reply.indexOf('{');
-  const end = reply.lastIndexOf('}');
-  if (start === -1 || end < start)
-    fail('The reply holds no JSON object', reply);
-  candidate = reply.slice(start, end + 1);
+// The texts that may hold the review, most likely first: the contents of each
+// fenced json block, last block first, up to its first closing fence and then
+// up to the last closing fence (a fence quoted inside a comment's string would
+// end the block early), then the first { to the last }.
+function* candidates(text) {
+  const openings = [...text.matchAll(/^```json[ \t]*\r?\n/gim)].reverse();
+  for (const opening of openings) {
+    const body = text.slice(opening.index + opening[0].length);
+    const closings = [...body.matchAll(/^```[ \t]*$/gm)];
+    const ends = new Set([closings.at(0)?.index, closings.at(-1)?.index]);
+    for (const end of ends) yield body.slice(0, end).trim();
+  }
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start !== -1 && end > start) yield text.slice(start, end + 1);
 }
 
 function escapeControlCharactersInStrings(text) {
@@ -79,20 +74,37 @@ function escapeControlCharactersInStrings(text) {
   return result;
 }
 
+const isReview = (value) =>
+  typeof value?.summary === 'string' && Array.isArray(value.comments);
+
+// The first candidate that parses, as it is or repaired, and is a review. When
+// none does, the first candidate's problem is the one reported.
 let review;
-try {
-  review = JSON.parse(candidate);
-} catch {
+let problem = 'The reply holds no JSON object';
+let reported = false;
+for (const candidate of candidates(reply)) {
+  let parsed;
+  let error;
   try {
-    review = JSON.parse(escapeControlCharactersInStrings(candidate));
-  } catch (error) {
-    fail(`The reply is not valid JSON: ${error.message}`, reply);
+    parsed = JSON.parse(candidate);
+  } catch {
+    try {
+      parsed = JSON.parse(escapeControlCharactersInStrings(candidate));
+    } catch (parseError) {
+      error = `The reply is not valid JSON: ${parseError.message}`;
+    }
+  }
+  if (isReview(parsed)) {
+    review = parsed;
+    break;
+  }
+  if (!reported) {
+    problem =
+      error ?? 'The reply is not a review: it needs a summary and comments';
+    reported = true;
   }
 }
-
-if (typeof review?.summary !== 'string' || !Array.isArray(review.comments)) {
-  fail('The reply is not a review: it needs a summary and comments', reply);
-}
+if (review === undefined) fail(problem, reply);
 
 writeFileSync(outputPath, JSON.stringify(review));
 console.log(reply);
