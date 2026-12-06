@@ -33,9 +33,11 @@ Capture the commands once, with the base's literal SHA in place of `<base>`, so 
 
 A fixed point that fails to resolve, or an empty diff with an empty new-file list, ends the run here, before any sub-agent starts.
 
-### 2. Dispatch three sub-agents in one turn
+List the changed files with `git diff --name-only <base>`, and add the new files. The diff has **no code** when the project's agent instructions name every one of them as prose; when they name no files as prose, every file is code. A diff with no code gets only the quality lens: the simplicity and security lenses have nothing to assess in prose.
 
-Send all three Agent calls in a single message so they run in parallel. Each prompt carries:
+### 2. Dispatch the sub-agents in one turn
+
+Dispatch one sub-agent per lens that step 1 didn't skip. Send the Agent calls in a single message so they run in parallel. Each prompt carries:
 
 - The diff command, new-file list, and commit list, each in its own fenced block.
 - The lens skill to invoke by name, applied to the diff.
@@ -43,6 +45,6 @@ Send all three Agent calls in a single message so they run in parallel. Each pro
 
 ### 3. Aggregate
 
-Done when all three lenses have reported, or a failed lens is named as failed. Present one `## <Lens>` section per lens, in table order, verbatim or lightly cleaned. The lenses stay separate: merging or reranking across them would let a loud lens mask a quiet one.
+Done when every dispatched lens has reported, or a failed lens is named as failed. Present one `## <Lens>` section per lens, in table order, verbatim or lightly cleaned. On a diff with no code, the simplicity and security sections each say in one line that the lens was skipped because the diff has no code. The lenses stay separate: merging or reranking across them would let a loud lens mask a quiet one.
 
-End with a per-lens count of critical findings and the single worst finding _within each lens_.
+End with a count of critical findings for each dispatched lens and the single worst finding _within each lens_.
