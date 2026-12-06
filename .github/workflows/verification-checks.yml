@@ -59,7 +59,9 @@ jobs:
           cache: npm
 
       - name: Pin npm to packageManager
-        run: corepack enable npm
+        run: |
+          corepack enable npm
+          npm -v
 
       - name: Install dependencies
         id: install
@@ -122,7 +124,9 @@ jobs:
           cache: npm
 
       - name: Pin npm to packageManager
-        run: corepack enable npm
+        run: |
+          corepack enable npm
+          npm -v
 
       # The Supabase CLI binary comes from its own action, at the version the
       # lockfile resolves (the one `npx supabase` runs in the tests), so the

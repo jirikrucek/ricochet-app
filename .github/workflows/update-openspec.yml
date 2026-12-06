@@ -35,7 +35,9 @@ jobs:
           package-manager-cache: false
 
       - name: Pin npm to packageManager
-        run: corepack enable npm
+        run: |
+          corepack enable npm
+          npm -v
 
       - name: Detect new OpenSpec release
         id: detect

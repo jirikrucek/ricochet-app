@@ -22,5 +22,6 @@ The approval names the exact version (`unrs-resolver@1.12.2`), so a version bump
 Known gaps, each on purpose:
 
 - The repo sets no `engine-strict`: the Claude Code cloud sessions run Node 22 with npm 10, and a failed `npm ci` there ends the session (`.github/claude/implement-prompt.md`). Those sessions install without the check.
+- The Vercel build doesn't use the pinned npm: it ignores `packageManager` unless Corepack is switched on there, and the repo doesn't switch it on. It runs the npm its Node ships.
 - The Node version of the Vercel build is a project setting, not a file in the repo. `npm ci` there enforces the check only on npm 11.18 or newer (Node 24); confirm the setting when you change it.
 - The `opencode-review` job doesn't enable Corepack: it holds a secret and checks out the pull request's head, so it keeps the npm its Node ships.
