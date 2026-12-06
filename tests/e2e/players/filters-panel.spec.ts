@@ -107,6 +107,15 @@ test.describe('Filters panel is a popover on wide screens', () => {
     await openOverview(page);
 
     await openFiltersPanel(page);
+    // The panel slides in from 8px above its place during its 100ms opening
+    // animation, and a box measured mid-slide sits above the button's bottom
+    // edge. Measure where it settles.
+    await expect(filtersPanel(page)).toBeVisible();
+    await filtersPanel(page).evaluate((element) =>
+      Promise.allSettled(
+        element.getAnimations().map(({ finished }) => finished),
+      ),
+    );
 
     const button = await boxOf(filtersButton(page));
     const panel = await boxOf(filtersPanel(page));
