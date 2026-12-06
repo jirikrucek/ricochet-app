@@ -36,11 +36,21 @@ const reply = texts
 if (reply.trim() === '') fail('OpenCode returned no reply');
 
 // The texts that may hold the review, most likely first, each with a label for
-// the error: the contents of each fenced json block, last block first, up to
-// its first closing fence and then up to the last closing fence (a fence quoted
-// inside a comment's string would end the block early), then the first { to the
-// last }.
+// the error: the first { to the last } (the whole reply is the review, or the
+// prose around it holds no brace), then the contents of each fenced json block,
+// last block first, up to its first closing fence and then up to the last
+// closing fence (a fence quoted inside a comment's string would end the block
+// early). A json fence quoted inside a comment's string opens a block of its
+// own, which is why the slice comes first.
 function* candidates(text) {
+  const start = text.indexOf('{');
+  const end = text.lastIndexOf('}');
+  if (start !== -1 && end > start) {
+    yield [
+      'the text from the first { to the last }',
+      text.slice(start, end + 1),
+    ];
+  }
   const openings = [...text.matchAll(/^```json[ \t]*\r?\n/gim)];
   for (const [index, opening] of openings.entries().toArray().reverse()) {
     const body = text.slice(opening.index + opening[0].length);
@@ -55,14 +65,6 @@ function* candidates(text) {
         body.slice(0, last).trim(),
       ];
     }
-  }
-  const start = text.indexOf('{');
-  const end = text.lastIndexOf('}');
-  if (start !== -1 && end > start) {
-    yield [
-      'the text from the first { to the last }',
-      text.slice(start, end + 1),
-    ];
   }
 }
 

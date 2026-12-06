@@ -62,6 +62,16 @@ describe('extract-review', () => {
     expect(extract(reply).review).toEqual(quoting);
   });
 
+  it('extracts the review whose comment quotes a review-shaped fenced block', () => {
+    const example = JSON.stringify({ summary: 'x', comments: [] });
+    const real = {
+      summary: 'real',
+      comments: [{ body: `example:\n${fence}json\n${example}\n${fence}\nend` }],
+    };
+    const reply = `${fence}json\n${JSON.stringify(real).replaceAll('\\n', '\n')}\n${fence}`;
+    expect(extract(reply).review).toEqual(real);
+  });
+
   it('skips a fenced block that is not the review', () => {
     const reply = `${fence}json\n${reviewJson}\n${fence}\nThe diff had:\n${fence}json\n{"a": 1}\n${fence}\n`;
     expect(extract(reply).review).toEqual(review);
