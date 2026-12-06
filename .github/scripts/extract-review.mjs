@@ -6,10 +6,10 @@
 // a code fence around it, a sentence before it (which may hold a { of its own,
 // such as a quoted `${{ vars.X }}`), or a raw line break inside a string
 // (common when a comment quotes code). This tries the text from the first { to
-// the last }, then the contents of each fenced json block, last first, then the
-// text from each { that starts a line, last first, to the last }. It takes the
-// first that is a review, escaping raw control characters inside strings when
-// a text doesn't parse as it is.
+// the last }, then the contents of each fenced json block, last first, then
+// each balanced {...} object in the reply. It takes the review they hold,
+// escaping raw control characters inside strings when a text doesn't parse as
+// it is.
 //
 // Usage: node extract-review.mjs <events.jsonl> <review.json>
 
@@ -41,19 +41,19 @@ if (reply.trim() === '') fail('OpenCode returned no reply');
 // prose around it holds no brace), then the contents of each fenced json block,
 // last block first, up to its first closing fence and then up to the last
 // closing fence (a fence quoted inside a comment's string would end the block
-// early). A json fence quoted inside a comment's string opens a block of its
-// own, which is why the slice comes first (it is the review when it parses as
-// one). Last, the review without a fence
-// after prose that holds a brace: it starts at a { that begins a line.
+// early), then each balanced {...} object (the review without a fence, after
+// prose that holds a brace). A json fence quoted inside a comment's string
+// opens a block of its own, which is why the slice comes first (it is the
+// review when it parses as one). Objects that aren't a review are not reported.
 function* candidates(text) {
   const start = text.indexOf('{');
   const end = text.lastIndexOf('}');
   if (start !== -1 && end > start) {
-    yield [
-      'the text from the first { to the last }',
-      text.slice(start, end + 1),
-      true,
-    ];
+    yield {
+      label: 'the text from the first { to the last }',
+      text: text.slice(start, end + 1),
+      isWholeReply: true,
+    };
   }
   const openings = [...text.matchAll(/^```json[ \t]*\r?\n/gim)];
   for (const [index, opening] of openings.entries().toArray().reverse()) {
@@ -62,22 +62,40 @@ function* candidates(text) {
     const label = `fenced json block ${index + 1}`;
     const first = closings.at(0)?.index;
     const last = closings.at(-1)?.index;
-    yield [label, body.slice(0, first).trim()];
+    yield { label, text: body.slice(0, first).trim() };
     if (last !== first) {
-      yield [
-        `${label} up to its last closing fence`,
-        body.slice(0, last).trim(),
-      ];
+      yield {
+        label: `${label} up to its last closing fence`,
+        text: body.slice(0, last).trim(),
+      };
     }
   }
-  const lineStarts = [...text.matchAll(/^\{/gm)].map((match) => match.index);
-  for (const lineStart of lineStarts.reverse()) {
-    if (lineStart > start && end > lineStart) {
-      yield [
-        `the text from the { at offset ${lineStart} to the last }`,
-        text.slice(lineStart, end + 1),
-      ];
+  for (const object of balancedObjects(text)) yield { ...object, quiet: true };
+}
+
+// Each {...} in the text whose braces balance outside strings, from each {.
+function* balancedObjects(text) {
+  for (let start = text.indexOf('{'); start !== -1;) {
+    let depth = 0;
+    let inString = false;
+    let escaped = false;
+    for (let index = start; index < text.length; index++) {
+      const char = text[index];
+      if (inString) {
+        if (escaped) escaped = false;
+        else if (char === '\\') escaped = true;
+        else if (char === '"') inString = false;
+      } else if (char === '"') inString = true;
+      else if (char === '{') depth++;
+      else if (char === '}' && --depth === 0) {
+        yield {
+          label: `the { object at offset ${start}`,
+          text: text.slice(start, index + 1),
+        };
+        break;
+      }
     }
+    start = text.indexOf('{', start + 1);
   }
 }
 
@@ -113,20 +131,24 @@ const isReview = (value) =>
 // candidate is a review, the error says what was wrong with each.
 const reviews = new Map();
 const problems = [];
-for (const [label, candidate, isWholeReply] of candidates(reply)) {
+for (const { label, text, isWholeReply, quiet } of candidates(reply)) {
   let parsed;
   try {
-    parsed = JSON.parse(candidate);
+    parsed = JSON.parse(text);
   } catch {
     try {
-      parsed = JSON.parse(escapeControlCharactersInStrings(candidate));
+      parsed = JSON.parse(escapeControlCharactersInStrings(text));
     } catch (error) {
-      problems.push(`${label} is not valid JSON: ${error.message}`);
+      if (!quiet) problems.push(`${label} is not valid JSON: ${error.message}`);
       continue;
     }
   }
   if (!isReview(parsed)) {
-    problems.push(`${label} is not a review: it needs a summary and comments`);
+    if (!quiet) {
+      problems.push(
+        `${label} is not a review: it needs a summary and comments`,
+      );
+    }
     continue;
   }
   reviews.set(JSON.stringify(parsed), [label, parsed]);

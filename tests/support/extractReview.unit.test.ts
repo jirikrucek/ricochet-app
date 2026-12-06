@@ -106,6 +106,14 @@ describe('extract-review', () => {
     expect(stdout).toContain('different reviews');
   });
 
+  it('fails when an unfenced example review follows the review', () => {
+    const example = JSON.stringify({ summary: 'x', comments: [] });
+    const reply = `${reviewJson}\n\nThe format:\n${example}\n`;
+    const { status, stdout } = extract(reply);
+    expect(status).toBe(1);
+    expect(stdout).toContain('different reviews');
+  });
+
   it('skips a fenced block that is not the review', () => {
     const reply = `${fence}json\n${reviewJson}\n${fence}\nThe diff had:\n${fence}json\n{"a": 1}\n${fence}\n`;
     expect(extract(reply).review).toEqual(review);
