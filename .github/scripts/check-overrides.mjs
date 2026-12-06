@@ -4,24 +4,21 @@
 //
 // An override replaces the range a dependent declares for a package. It is
 // still needed while some dependent's own range admits a version the override
-// range does not: removing it would let npm pick that version. Per override,
-// `npm explain <package> --json` lists the dependents with the range they
-// declare (rawSpec) and whether it was overridden, and this classifies it:
+// range does not: removing it would let npm pick that version. package-lock.json
+// records each package's own declared ranges, for every platform, so this reads
+// them from there and classifies each override:
 //
-//   unused     no dependency range in the tree is overridden by it
-//   redundant  every overridden range lies inside the override's range
-//   needed     some overridden range reaches outside the override's range
+//   unused     no package declares a dependency on it
+//   redundant  every declared range lies inside the override's range
+//   needed     some declared range reaches outside the override's range
 //
 // An unused or redundant override is removed from package.json by --fix, which
 // leaves package-lock.json to the caller: run `npm install` after it. A nested
-// override ({"a": {"b": "1"}}) applies to the dependents named a.
-//
-// It reads the installed tree, so run it on one that matches package.json
-// (after `npm install`), from the folder of package.json.
+// override ({"a": {"b": "1"}}) applies to the dependents named a. The lockfile
+// should match package.json, as it does after `npm install`.
 //
 // Usage: node check-overrides.mjs [--fix] [package.json]
 
-import { execFileSync } from 'node:child_process';
 import { readFileSync, writeFileSync } from 'node:fs';
 import { dirname, join } from 'node:path';
 import semver from 'semver';
@@ -32,16 +29,25 @@ const unknown = args.find((arg) => arg.startsWith('--') && arg !== '--fix');
 if (unknown) throw new Error(`Unknown option ${unknown}`);
 const packagePath = args.find((arg) => !arg.startsWith('--')) ?? 'package.json';
 const packageJson = JSON.parse(readFileSync(packagePath, 'utf8'));
-// What the lockfile resolves, installed on this platform or not: npm explain
-// only sees what is installed here, and an optional dependency of another
-// platform is not.
-const locked = new Set(
-  Object.keys(
-    JSON.parse(
-      readFileSync(join(dirname(packagePath), 'package-lock.json'), 'utf8'),
-    ).packages,
-  ).map((location) => location.split('node_modules/').at(-1)),
+
+// Every range the packages in the lockfile declare, as {dependent, name, spec}.
+// The root's own ranges are not overridden.
+const lockfile = JSON.parse(
+  readFileSync(join(dirname(packagePath), 'package-lock.json'), 'utf8'),
 );
+const declared = Object.entries(lockfile.packages)
+  .filter(([location]) => location !== '')
+  .flatMap(([location, pkg]) => {
+    const dependent = pkg.name ?? location.split('node_modules/').at(-1);
+    return ['dependencies', 'optionalDependencies', 'peerDependencies'].flatMap(
+      (field) =>
+        Object.entries(pkg[field] ?? {}).map(([name, spec]) => ({
+          dependent,
+          name,
+          spec,
+        })),
+    );
+  });
 
 // Flattens the overrides into {path, key, name, parent, spec}, path being the
 // keys that lead to the spec in package.json's "overrides". A key may carry a
@@ -73,36 +79,6 @@ function resolveSpec(spec) {
   );
 }
 
-// Every dependent edge to `name`, at any depth: null when it isn't installed.
-function explain(name) {
-  let output;
-  try {
-    output = execFileSync('npm', ['explain', '--json', '--', name], {
-      encoding: 'utf8',
-      stdio: ['ignore', 'pipe', 'pipe'],
-    });
-  } catch (error) {
-    // npm exits 1 with {"error":{"summary":"No dependencies found ..."}}.
-    let summary = '';
-    try {
-      summary = JSON.parse(error.stdout).error.summary;
-    } catch {
-      // not npm's JSON error: fall through and fail
-    }
-    if (summary.startsWith('No dependencies found')) return null;
-    throw error;
-  }
-  const edges = [];
-  const visit = (dependents) => {
-    for (const edge of dependents ?? []) {
-      edges.push(edge);
-      visit(edge.from.dependents);
-    }
-  };
-  for (const found of JSON.parse(output)) visit(found.dependents);
-  return edges.filter((edge) => edge.name === name);
-}
-
 function isSubrange(inside, outside) {
   try {
     return semver.subset(inside, outside);
@@ -114,25 +90,17 @@ function isSubrange(inside, outside) {
 
 function classify({ name, parent, spec }) {
   const range = resolveSpec(spec);
-  const edges = explain(name);
-  if (edges === null && locked.has(name))
-    return {
-      range,
-      verdict: 'needed',
-      why: 'Not installed here, but package-lock.json holds it: kept.',
-    };
-  const overridden = (edges ?? []).filter(
-    (edge) => edge.overridden && (parent === null || edge.from.name === parent),
+  const overridden = declared.filter(
+    (edge) =>
+      edge.name === name && (parent === null || edge.dependent === parent),
   );
   if (overridden.length === 0)
     return {
       range,
       verdict: 'unused',
-      why: 'No dependency range is overridden.',
+      why: 'No package declares a dependency on it.',
     };
-  const reaching = overridden.filter(
-    (edge) => !isSubrange(edge.rawSpec, range),
-  );
+  const reaching = overridden.filter((edge) => !isSubrange(edge.spec, range));
   if (reaching.length === 0)
     return {
       range,
@@ -141,9 +109,7 @@ function classify({ name, parent, spec }) {
     };
   const wider = [
     ...new Set(
-      reaching.map(
-        (edge) => `${cell(edge.from.name)} \`${cell(edge.rawSpec)}\``,
-      ),
+      reaching.map((edge) => `${cell(edge.dependent)} \`${cell(edge.spec)}\``),
     ),
   ].join(', ');
   return {
@@ -157,7 +123,7 @@ function classify({ name, parent, spec }) {
 // them from breaking out of their code span or the table row.
 function cell(text) {
   return String(text)
-    .replace(/[`\r\n]/g, ' ')
+    .replace(/[`\\\r\n]/g, ' ')
     .replace(/\|/g, '\\|');
 }
 
@@ -193,7 +159,7 @@ console.log();
 if (rows.length === 0) {
   console.log('package.json has no overrides.');
 } else {
-  const names = removable.map(({ label }) => `\`${label}\``).join(', ');
+  const names = removable.map(({ label }) => `\`${cell(label)}\``).join(', ');
   const outcome = fix ? 'removed' : 'can be removed';
   console.log(
     removable.length === 0
