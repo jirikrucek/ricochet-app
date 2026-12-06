@@ -35,7 +35,8 @@
   // ~/.copilot) survive a rebuild. Docker fills a new volume from the image's /home/vscode,
   // ownership included, so no chown is needed. It's filled only once: dotfiles the image changes
   // later reach the container only after the volume is deleted.
-  // Every container of this repo shares the one volume, so its logins carry over between clones.
+  // ${devcontainerId} is stable across rebuilds and unique per workspace, so clones don't share a
+  // home: code run in one clone can't read or change the logins of another.
   // The host folder named by RICOCHET_APP_SUPABASE_DATA (an absolute path) is bind-mounted at
   // supabase/data, read-write, so the gitignored production data scripts can be run from the
   // container (docs/guides/deployment-guide.md). The variable must be in VS Code's own environment
@@ -47,7 +48,7 @@
   // Production data is personal data: coding agents in the container can read it, and what they
   // read goes to their model provider. Keep them out of this folder.
   "mounts": [
-    "source=ricochet-app-home,target=/home/vscode,type=volume",
+    "source=ricochet-app-home-${devcontainerId},target=/home/vscode,type=volume",
     "source=${localEnv:RICOCHET_APP_SUPABASE_DATA},target=${containerWorkspaceFolder}/supabase/data,type=bind"
   ],
 
