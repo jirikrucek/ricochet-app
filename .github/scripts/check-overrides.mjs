@@ -123,8 +123,8 @@ function classify({ name, parent, spec }) {
 // them from breaking out of their code span or the table row.
 function cell(text) {
   return String(text)
-    .replace(/[`\\\r\n]/g, ' ')
-    .replace(/\|/g, '\\|');
+    .replace(/[`\r\n]/g, ' ')
+    .replace(/[\\|]/g, '\\$&');
 }
 
 // Deletes the spec at `path`, then each object it leaves empty.
