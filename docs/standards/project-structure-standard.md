@@ -63,9 +63,9 @@ ricochet-app/
 └── openspec/
 ```
 
-Config files (TypeScript, ESLint, Vite, Vitest, Playwright, Tailwind, `components.json`, `vercel.json`) sit at the repository root. `tsconfig.app.json` covers the app; `tsconfig.node.json` covers what runs in Node: tests, `tests/support/`, `checks/` and the `*.config.ts` files. `tsconfig.json` references the two and repeats the `@/` path for the shadcn CLI ([ADR 0025](../adr/ADR0025-type-check-app-and-node-code-with-separate-configs.md)).
+Config files (TypeScript, ESLint, Vite, Vitest, Playwright, Tailwind, `components.json`, `vercel.json`) sit at the repository root. `tsconfig.app.json` covers the app; `tsconfig.node.json` covers what runs in Node: tests, `tests/support/`, `checks/`, `.github/scripts/` and the `*.config.ts` files. `tsconfig.json` references the two and repeats the `@/` path for the shadcn CLI ([ADR 0025](../adr/ADR0025-type-check-app-and-node-code-with-separate-configs.md)).
 
-Unit and integration tests stay colocated with the source they test (`*.unit.test.ts`, `*.integration.test.ts`). Only Playwright e2e specs live under a separate `tests/e2e/` folder. A check that enforces a repository rule, rather than testing app code, goes in `checks/`, even when it is written as a unit test.
+Unit and integration tests stay colocated with the source they test (`*.unit.test.ts`, `*.integration.test.ts`), the unit test of a workflow script beside it in `.github/scripts/`. Only Playwright e2e specs live under a separate `tests/e2e/` folder. A check that enforces a repository rule, rather than testing app code, goes in `checks/`, even when it is written as a unit test.
 
 Any layer can have subfolders to organize its code, such as `domain/types/` or `domain/utils/`. They carry no import rules of their own: lint checks the layer as a whole. Add them when a folder grows, not before. The exception is `data-access/api/`, which is a layer of its own.
 

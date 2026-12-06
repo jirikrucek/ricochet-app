@@ -5,10 +5,7 @@ import { join } from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-const script = join(
-  import.meta.dirname,
-  '../../.github/scripts/extract-review.mjs',
-);
+const script = join(import.meta.dirname, 'extract-review.mjs');
 const fence = '```';
 const review = { summary: 'Looks fine', comments: [{ path: 'a.ts', line: 1 }] };
 const reviewJson = JSON.stringify(review, null, 2);
