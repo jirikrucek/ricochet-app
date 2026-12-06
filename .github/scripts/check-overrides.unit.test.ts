@@ -31,19 +31,22 @@ afterEach(() => {
 // package.json it left behind. `packages` maps a lockfile location to the
 // package installed there.
 function check(
-  packageJson: Record<string, unknown>,
+  packageJson: Record<string, unknown> | string,
   packages: Record<string, LockPackage>,
   ...flags: string[]
 ) {
   const packagePath = join(directory, 'package.json');
-  const original = `${JSON.stringify(packageJson, null, 2)}\n`;
+  const original =
+    typeof packageJson === 'string'
+      ? packageJson
+      : `${JSON.stringify(packageJson, null, 2)}\n`;
   writeFileSync(packagePath, original);
   writeFileSync(
     join(directory, 'package-lock.json'),
     JSON.stringify({ lockfileVersion: 3, packages: { '': {}, ...packages } }),
   );
   const { status, stdout, stderr } = spawnSync(
-    'node',
+    process.execPath,
     [script, ...flags, packagePath],
     { encoding: 'utf8' },
   );
@@ -111,7 +114,7 @@ describe('check-overrides', () => {
     expect(report.after).toBe(report.original);
   });
 
-  it('keeps an override when the only wider range comes from a package another OS installs', () => {
+  it('counts the range of a package only another OS installs', () => {
     const packageJson = { overrides: { foo: '^2.0.0' } };
     const packages = {
       'node_modules/a': { dependencies: { foo: '^2.1.0' } },
@@ -212,6 +215,7 @@ describe('check-overrides', () => {
         },
         '--fix',
       );
+      expect(fixed.stdout).toContain('2 of 2 removed: `a`, `a > b`.');
       expect(fixed.packageJson).not.toHaveProperty('overrides');
     });
   });
@@ -243,23 +247,14 @@ describe('check-overrides', () => {
   });
 
   it('leaves package.json byte for byte unchanged when nothing is removable', () => {
-    // Odd spacing a rewrite through JSON.stringify would normalise.
-    const original =
-      '{\n    "name": "x",\n  "overrides": {"foo": "^2.0.0"}\n}\n\n';
-    const packagePath = join(directory, 'package.json');
-    writeFileSync(packagePath, original);
-    writeFileSync(
-      join(directory, 'package-lock.json'),
-      JSON.stringify({
-        packages: { '': {}, a: { dependencies: { foo: '*' } } },
-      }),
+    // Odd spacing that a rewrite through JSON.stringify would normalise.
+    const report = check(
+      '{\n    "name": "x",\n  "overrides": {"foo": "^2.0.0"}\n}\n\n',
+      { a: { dependencies: { foo: '*' } } },
+      '--fix',
     );
-
-    const { status } = spawnSync('node', [script, '--fix', packagePath], {
-      encoding: 'utf8',
-    });
-    expect(status).toBe(0);
-    expect(readFileSync(packagePath, 'utf8')).toBe(original);
+    expect(report.status).toBe(0);
+    expect(report.after).toBe(report.original);
   });
 
   it('reports a package.json without overrides', () => {
