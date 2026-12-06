@@ -37,28 +37,30 @@
   // later reach the container only after the volume is deleted.
   // ${devcontainerId} is stable across rebuilds and unique per workspace, so clones don't share a
   // home: code run in one clone can't read or change the logins of another.
-  // The host folder named by RICOCHET_APP_SUPABASE_DATA (an absolute path) is bind-mounted at
-  // supabase/data, read-write, so the gitignored production data scripts can be run from the
-  // container (docs/guides/deployment-guide.md). The variable must be in VS Code's own environment
-  // on the host, e.g. exported in ~/.zshrc: VS Code on macOS reads the login shell's environment
-  // once, when it starts, so quit it (Cmd+Q) and reopen it after setting the variable. A file in
-  // the repo, such as .env.local, can't set it: the config is resolved before the container exists,
-  // and the checkout lives in the container's volume.
-  // The folder must exist on the host: a bind mount fails without it.
-  // Production data is personal data: coding agents in the container can read it, and what they
-  // read goes to their model provider. Keep them out of this folder.
   "mounts": [
-    "source=ricochet-app-home-${devcontainerId},target=/home/vscode,type=volume",
-    "source=${localEnv:RICOCHET_APP_SUPABASE_DATA},target=${containerWorkspaceFolder}/supabase/data,type=bind"
+    "source=ricochet-app-home-${devcontainerId},target=/home/vscode,type=volume"
   ],
 
-  // Runs before the container is created. Unset, RICOCHET_APP_SUPABASE_DATA leaves the bind mount
-  // without a source and Docker fails with "field Source must not be empty", so this stops first
-  // with a message naming the variable. A cloned volume runs initializeCommand in the Dev
-  // Containers bootstrap container, not on the host, so the shell there lacks the variable: the
-  // command tests ${localEnv:...}, which Dev Containers fills in from the host as it does in
-  // mounts. For the same reason it doesn't create the folder.
-  "initializeCommand": "test -n '${localEnv:RICOCHET_APP_SUPABASE_DATA}' || { echo 'Set RICOCHET_APP_SUPABASE_DATA in VS Code'\\''s environment on the host to an absolute path, then restart VS Code (see .devcontainer/devcontainer.json).' >&2; exit 1; }",
+  // Mounts the host folder named by RICOCHET_APP_SUPABASE_DATA (an absolute path, e.g. a host
+  // checkout's supabase/data) at supabase/data, read-write, so the gitignored production data
+  // scripts can be run from the container (docs/guides/deployment-guide.md). The variable must be
+  // in VS Code's own environment on the host, e.g. exported in ~/.zshrc: VS Code on macOS reads
+  // the login shell's environment once, when it starts, so quit it (Cmd+Q) and reopen it after
+  // setting the variable. A file in the repo, such as .env.local, can't set it: the config is
+  // resolved before the container exists, and the checkout lives in the container's volume.
+  // ${localEnv:...} is filled in from the host even in a cloned volume, though Dev Containers runs
+  // there in a bootstrap container whose shell lacks the host's variables.
+  // Unset, the folder is an empty named volume instead, so the container still starts: mounting
+  // production data stays opt-in. It's a --volume run arg, not a mount: --volume reads a path as a
+  // bind mount and a name as a volume, while a mount's type is fixed, and a localEnv default can't
+  // hold another variable such as ${localEnv:HOME}, so a per-user fallback folder isn't possible.
+  // Production data is personal data: coding agents in the container can read it, and what they
+  // read goes to their model provider. Keep them out of this folder, and leave the variable unset
+  // when the data isn't needed.
+  "runArgs": [
+    "--volume",
+    "${localEnv:RICOCHET_APP_SUPABASE_DATA:ricochet-app-supabase-data}:${containerWorkspaceFolder}/supabase/data"
+  ],
 
   // Installs the dependencies. VS Code waits for this command (the default "waitFor") before it
   // connects and starts the extensions. Running npm ci in postCreateCommand instead let the Vitest
