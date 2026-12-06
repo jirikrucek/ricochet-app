@@ -96,7 +96,8 @@
     }
   },
   "allowScripts": {
-    "unrs-resolver@1.12.2": true
+    "unrs-resolver@1.12.2": true,
+    "fsevents": false
   },
   "engines": {
     "npm": ">=11.18.0"
