@@ -46,7 +46,7 @@ flowchart LR
 A workflow that runs code it doesn't control, and then pushes, opens a PR or posts a review, splits the work in two jobs, as the [rules in AGENTS.md](../../AGENTS.md#rules) require:
 
 - **The first job** runs the third-party code (npm, the skills CLI, OpenSpec, OpenCode and the model behind it) with a read-only token and no persisted credentials. It hands over its result as an artifact that lives one day.
-- **The second job** has the write permission. It downloads the artifact, runs no third-party code, and treats the artifact as untrusted: it validates names and paths before it uses them. Its scripts are the repository's own: `opencode-review.yml`'s `post` job checks them out at the PR's merge commit, so for a review they are the PR's own copy.
+- **The second job** has the write permission. It downloads the artifact, runs no third-party code, and treats the artifact as untrusted: it validates names and paths before it uses them. Its scripts are the repository's own, from the default branch: `opencode-review.yml`'s `post` job checks them out there, not at the PR's merge commit, so a PR that edits `post-review.sh` is reviewed with the old script until it merges.
 
 The scripts in `.github/scripts/` that run there are `open-update-pr.sh` and `post-review.sh`. `claude-code-implement.yml` needs no split: its one job checks out nothing and runs only `gh`, `jq` and `curl`.
 
