@@ -67,6 +67,8 @@ npm run test:e2e
 
 If `.playwright-browsers` was filled by an older dev container (Linux build), delete it first. Playwright treats it as already installed and skips the macOS download.
 
+If `npm ci` fails with `ESTRICTALLOWSCRIPTS`, see the install-script gaps in the [Dependencies Guide](dependencies-guide.md#install-scripts).
+
 ## Dev container (Ubuntu)
 
 Open the repo with **Dev Containers: Clone Repository in Container Volume**, so the checkout (with `node_modules` and `.playwright-browsers`) lives in a Docker volume and the host and the container never share binaries. Don't use **Reopen in Container** on a host checkout. The container setup runs in two steps: `updateContentCommand` runs `npm ci` (VS Code waits for it before starting the extensions), and `postCreateCommand` installs the system libraries Chromium needs and runs `npm run test:e2e:setup` (VS Code does not wait for it, so Playwright tests can fail with a missing-browser error until it finishes). If `npm ci` fails, the container opens in recovery mode: read the creation log, fix the cause, and rebuild. `/home/vscode` is a named volume, so the Claude Code and GitHub CLI logins survive a rebuild. The container runs its own Docker engine (the `docker-in-docker` feature), so after a rebuild it has no Supabase containers; `npm run test:e2e` (or `test:integration`, `test:all`) starts them on its first run.
