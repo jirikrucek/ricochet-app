@@ -72,6 +72,11 @@ describe('extract-review', () => {
     expect(extract(reply).review).toEqual(real);
   });
 
+  it('extracts an unfenced review that follows prose holding a brace', () => {
+    const reply = `The \`{...}\` slice fails.\n\n${JSON.stringify(review)}\n`;
+    expect(extract(reply).review).toEqual(review);
+  });
+
   it('skips a fenced block that is not the review', () => {
     const reply = `${fence}json\n${reviewJson}\n${fence}\nThe diff had:\n${fence}json\n{"a": 1}\n${fence}\n`;
     expect(extract(reply).review).toEqual(review);
