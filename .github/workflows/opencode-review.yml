@@ -119,8 +119,13 @@ jobs:
       contents: read
       pull-requests: write
     steps:
+      # post-review.sh holds the write token, so it comes from the default
+      # branch: a change to it alone takes effect once merged. This workflow
+      # and extract-review.mjs still come from the pull request, so a change
+      # to the review format needs two merges, the script first.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
+          ref: ${{ github.event.repository.default_branch }}
           sparse-checkout: .github/scripts
           persist-credentials: false
 
