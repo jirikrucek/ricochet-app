@@ -15,8 +15,13 @@ The approval names the exact version (`unrs-resolver@1.12.2`), so a version bump
 
 **npm version**: `strict-allow-scripts` needs npm 11.18 or newer; an older npm ignores it without a message, and its install runs every script. `engines.npm` in `package.json` says `>=11.18.0`, so an older npm prints an `EBADENGINE` warning. Node 24.21 and newer, which CI and the dev container install, ship npm 11.19 or newer. Before you rely on the check in a new environment, run `npm -v`.
 
+**npm pin**: `packageManager` in `package.json` names the npm version the repo is built with, and `corepack enable npm` makes `npm` run it, in the dev container image and in each job that installs the repo's dependencies. A new job that installs them does the same. The value has no `+sha512` hash, so Corepack trusts the registry's signature for that version; a hash would need a new value on every npm bump.
+
+`actions/setup-node` reads the field to turn on npm caching, so every step that must not cache sets `package-manager-cache: false`, and a new step does the same.
+
 Known gaps, each on purpose:
 
 - The repo sets no `engine-strict`: the Claude Code cloud sessions run Node 22 with npm 10, and a failed `npm ci` there ends the session (`.github/claude/implement-prompt.md`). Those sessions install without the check.
-- The repo sets no `packageManager`, so nothing pins the npm that `actions/setup-node` and the dev container use.
+- The Vercel build doesn't use the pinned npm: it ignores `packageManager` unless Corepack is switched on there, and the repo doesn't switch it on. It runs the npm its Node ships.
 - The Node version of the Vercel build is a project setting, not a file in the repo. `npm ci` there enforces the check only on npm 11.18 or newer (Node 24); confirm the setting when you change it.
+- The `opencode-review` job doesn't enable Corepack: it holds a secret and checks out the pull request's head, so it keeps the npm its Node ships.

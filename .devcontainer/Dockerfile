@@ -66,3 +66,9 @@ RUN set -eux; \
     opencode --version; \
     copilot --version
 USER root
+
+# Corepack runs the npm that `packageManager` names inside a project (docs/guides/dependencies-guide.md).
+# It comes after the global installs above, which run outside a project, where its shim would pick
+# a different npm than the one Node.js ships.
+ENV COREPACK_ENABLE_DOWNLOAD_PROMPT=0
+RUN corepack enable npm

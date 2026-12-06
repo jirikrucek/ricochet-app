@@ -32,6 +32,12 @@ jobs:
           node-version: 24
           # No npm cache: this job runs updated, unreviewed packages, and
           # the cache it saved would be restored by other workflows.
+          package-manager-cache: false
+
+      - name: Pin npm to packageManager
+        run: |
+          corepack enable npm
+          npm -v
 
       - name: Detect new OpenSpec release
         id: detect

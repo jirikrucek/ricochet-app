@@ -31,6 +31,7 @@ jobs:
       - uses: actions/setup-node@949feb2413d6458794dcd2491c4babbbce0c15c1 # v7.1.0
         with:
           node-version: 24
+          package-manager-cache: false
 
       # No npm ci: the check needs only Node and git. The checkout of a pull
       # request is its merge commit, so BRANCH names the branch. Dependabot
@@ -56,6 +57,18 @@ jobs:
         with:
           node-version: 24
           cache: npm
+
+      - name: Pin npm to packageManager
+        run: |
+          corepack enable npm
+          npm -v
+          # A pull request sets packageManager, and an npm older than 11.18
+          # ignores strict-allow-scripts without a word (dependencies guide).
+          floor=11.18.0
+          if [ "$(printf '%s\n' "$floor" "$(npm -v)" | sort -V | head -n 1)" != "$floor" ]; then
+            echo "::error::npm $(npm -v) is older than $floor, which strict-allow-scripts needs"
+            exit 1
+          fi
 
       - name: Install dependencies
         id: install
@@ -116,6 +129,18 @@ jobs:
         with:
           node-version: 24
           cache: npm
+
+      - name: Pin npm to packageManager
+        run: |
+          corepack enable npm
+          npm -v
+          # A pull request sets packageManager, and an npm older than 11.18
+          # ignores strict-allow-scripts without a word (dependencies guide).
+          floor=11.18.0
+          if [ "$(printf '%s\n' "$floor" "$(npm -v)" | sort -V | head -n 1)" != "$floor" ]; then
+            echo "::error::npm $(npm -v) is older than $floor, which strict-allow-scripts needs"
+            exit 1
+          fi
 
       # The Supabase CLI binary comes from its own action, at the version the
       # lockfile resolves (the one `npx supabase` runs in the tests), so the
