@@ -54,9 +54,11 @@
 
   // Runs before the container is created. Unset, RICOCHET_APP_SUPABASE_DATA leaves the bind mount
   // without a source and Docker fails with "field Source must not be empty", so this stops first
-  // with a message naming the variable. It doesn't create the folder: a cloned volume runs
-  // initializeCommand in the Dev Containers bootstrap container, not on the host.
-  "initializeCommand": "test -n \"$RICOCHET_APP_SUPABASE_DATA\" || { echo 'Set RICOCHET_APP_SUPABASE_DATA in VS Code'\\''s environment on the host to an absolute path, then restart VS Code (see .devcontainer/devcontainer.json).' >&2; exit 1; }",
+  // with a message naming the variable. A cloned volume runs initializeCommand in the Dev
+  // Containers bootstrap container, not on the host, so the shell there lacks the variable: the
+  // command tests ${localEnv:...}, which Dev Containers fills in from the host as it does in
+  // mounts. For the same reason it doesn't create the folder.
+  "initializeCommand": "test -n '${localEnv:RICOCHET_APP_SUPABASE_DATA}' || { echo 'Set RICOCHET_APP_SUPABASE_DATA in VS Code'\\''s environment on the host to an absolute path, then restart VS Code (see .devcontainer/devcontainer.json).' >&2; exit 1; }",
 
   // Installs the dependencies. VS Code waits for this command (the default "waitFor") before it
   // connects and starts the extensions. Running npm ci in postCreateCommand instead let the Vitest
