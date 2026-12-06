@@ -10,10 +10,10 @@ What runs on GitHub, when it runs and how its parts fit together: the workflows 
 | [verification-checks.yml](../../.github/workflows/verification-checks.yml) | A PR opened, updated or reopened; by hand (`workflow_dispatch`) on any branch | The Definition of Done's automated checks, in three jobs that run side by side   | `npm run` scripts, `checks/`                                          |
 | [pr-title.yml](../../.github/workflows/pr-title.yml)       | A PR opened, reopened, updated or its title edited                                        | The PR title follows Conventional Commits                                        | `checks/checkPrTitle.ts`                                              |
 | **Scheduled updates**                                      |                                                                                           |                                                                                  |                                                                       |
-| [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Sundays 03:43 UTC; by hand                                      | Minor and patch npm updates, after a 7-day cooldown, and removal of overrides nothing needs | `check-overrides.mjs`, `open-update-pr.sh`                  |
-| [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Saturdays 03:17 UTC; by hand                                                      | Moves `@fission-ai/openspec` to a new release and refreshes its skills           | `open-update-pr.sh`                                                   |
-| [update-skills.yml](../../.github/workflows/update-skills.yml) | Saturdays 04:29 UTC; by hand                                                          | Updates the agent skills in `skills-lock.json` from their upstream repositories  | `open-update-pr.sh`                                                   |
-| [dependabot.yml](../../.github/dependabot.yml)             | Saturdays 05:13 UTC                                                                       | Updates the GitHub Actions the workflows pin to a commit, and nothing else       | npm dependencies are `update-dependencies.yml`'s                      |
+| [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Weekly, on Sunday; by hand                                      | Minor and patch npm updates, after a release-age cooldown, and removal of overrides nothing needs | `check-overrides.mjs`, `open-update-pr.sh`                  |
+| [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand                                                      | Moves `@fission-ai/openspec` to a new release and refreshes its skills           | `open-update-pr.sh`                                                   |
+| [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand                                                          | Updates the agent skills in `skills-lock.json` from their upstream repositories  | `open-update-pr.sh`                                                   |
+| [dependabot.yml](../../.github/dependabot.yml)             | Weekly, on Saturday                                                                       | Updates the GitHub Actions the workflows pin to a commit, and nothing else       | npm dependencies are `update-dependencies.yml`'s                      |
 | **Agents**                                                 |                                                                                           |                                                                                  |                                                                       |
 | [opencode-review.yml](../../.github/workflows/opencode-review.yml) | A PR opened, updated, reopened or marked ready for review                         | A read-only AI review, posted as one review comment                              | `.github/opencode/`, `extract-review.mjs`, `post-review.sh`           |
 | [claude-code-implement.yml](../../.github/workflows/claude-code-implement.yml) | `ready-for-agent` added to an issue                                   | Starts a Claude Code cloud session that implements the issue                     | `.github/claude/implement-prompt.md`                                  |
@@ -45,7 +45,7 @@ flowchart LR
 
 A workflow that runs code it doesn't control, and then pushes, opens a PR or posts a review, splits the work in two jobs, as the [rules in AGENTS.md](../../AGENTS.md#rules) require:
 
-- **The first job** runs the third-party code (npm, the skills CLI, OpenSpec, OpenCode and the model behind it) with a read-only token and no persisted credentials. It hands over its result as an artifact that lives one day.
+- **The first job** runs the third-party code (npm, the skills CLI, OpenSpec, OpenCode and the model behind it) with a read-only token and no persisted credentials. It hands over its result as a short-lived artifact.
 - **The second job** has the write permission. It downloads the artifact, runs no third-party code, and treats the artifact as untrusted: it validates names and paths before it uses them. Its scripts are the repository's own, from the default branch: `opencode-review.yml`'s `post` job checks `post-review.sh` out there, not at the PR's merge commit, which guards against a PR that changes the script alone. A `pull_request` run still uses the PR's own workflow file, so a change under `.github/workflows/` needs review, and the comment in that job says what the split means for a change to the review format.
 
 The scripts in `.github/scripts/` that run there are `open-update-pr.sh` and `post-review.sh`. `claude-code-implement.yml` needs no split: its one job checks out nothing and runs only `gh`, `jq` and `curl`.
@@ -68,7 +68,7 @@ flowchart TB
     end
 
     U4 -- "no" --> S["Run summary says it is up to date<br/>and the run ends"]
-    U4 -- "yes" --> A[("artifact update-patch<br/>update.patch, kept 1 day")]
+    U4 -- "yes" --> A[("artifact update-patch<br/>update.patch, short-lived")]
 
     A --> P
 
@@ -85,15 +85,17 @@ flowchart TB
 
 What differs per workflow:
 
-| Workflow              | Update step                                                                                                                     | Branch                              | `ALLOWED_PATHS`                                                  |
-| --------------------- | ------------------------------------------------------------------------------------------------------------------------------- | ----------------------------------- | ---------------------------------------------------------------- |
-| `update-dependencies` | `ncu` for minor and patch versions with a 7-day cooldown, `npm install --ignore-scripts`, then `check-overrides.mjs --fix`     | `chore/update-dependencies-<date>`  | `package.json`, `package-lock.json`                              |
-| `update-openspec`     | Reads the latest OpenSpec release, bumps the dependency when it is newer, runs `openspec update`                                | `chore/update-openspec-<version>`   | `.agents/skills/`, `.claude/skills/`, `package.json`, `package-lock.json` |
-| `update-skills`       | `skills update --project --yes`                                                                                                 | `chore/update-skills-<date>`        | `.agents/skills/`, `.claude/skills/`, `skills-lock.json`         |
+| Workflow              | Update step                                                                                                                 |
+| --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| `update-dependencies` | `ncu` for minor and patch versions after a release-age cooldown, `npm install --ignore-scripts`, then `check-overrides.mjs --fix` |
+| `update-openspec`     | Reads the latest OpenSpec release, bumps the dependency when it is newer, runs `openspec update`                            |
+| `update-skills`       | `skills update --project --yes`                                                                                             |
+
+Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the paths its patch may change (`BRANCH`, `ALLOWED_PATHS`).
 
 `open-update-pr.sh` refuses to touch a branch that already exists. When it has a PR, both are left as they are and the run succeeds. When it has none, an earlier run failed after its push, so this run fails until a human opens a PR for the branch or deletes it.
 
-`update-dependencies.yml` also writes a run summary that lists the updates it skipped (major versions and releases under 7 days old) and each override it removed with its reason. Read it before merging the PR. The [Dependencies Guide](dependencies-guide.md) covers how a dependency's install script is approved.
+`update-dependencies.yml` also writes a run summary that lists the updates it skipped (major versions and releases still in the cooldown) and each override it removed with its reason. Read it before merging the PR. The [Dependencies Guide](dependencies-guide.md) covers how a dependency's install script is approved.
 
 ## Agents
 
