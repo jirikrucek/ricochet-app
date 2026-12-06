@@ -71,9 +71,12 @@ jobs:
           git diff --no-color "$BASE_SHA...$HEAD_SHA" -- . ':(exclude)package-lock.json' > "$RUNNER_TEMP/pr.diff"
           git diff --stat "$BASE_SHA...$HEAD_SHA"
 
-      # The agent's tools and permissions come from review-agent.json alone:
-      # the checkout's own OpenCode config (opencode.json, .opencode/) is
-      # ignored, so the pull request can't grant itself more.
+      # The checkout's own OpenCode config (opencode.json, .opencode/) is
+      # ignored: review-agent.json is the agent's only config. That file comes
+      # from the pull request's head, like this workflow, extract-review.mjs
+      # and OpenCode's lockfile, so a pull request can change what the agent
+      # may do. What protects OPENCODE_API_KEY is the same-repository condition
+      # on this job: only people with write access can push such a branch.
       - name: Review
         env:
           OPENCODE_API_KEY: ${{ secrets.OPENCODE_API_KEY }}
