@@ -39,6 +39,7 @@
 - **testing**: when writing, running, or debugging tests, or driving Playwright outside a test (screenshots, checking a page), read `docs/guides/testing-guide.md` first
 - **observability**: when verifying instrumentation or setting up Sentry alerts, read `docs/guides/observability-guide.md` first
 - **deployment**: when touching `vercel.json`, build/deploy config, or debugging a deploy, read `docs/guides/deployment-guide.md` first
+- **dependencies**: when adding or updating a dependency, or when an install fails on an install script, read `docs/guides/dependencies-guide.md` first
 - **skills**: when the human asks which skill fits a task, or before suggesting one to them, read `docs/guides/skills-guide.md` first
 
 ### Standards
