@@ -92,7 +92,11 @@
   // at once.
   // Node.js isn't upgraded here: a new node swapped in while npm ci or Playwright runs could
   // break them, so it moves to the latest 24.x only when the image is rebuilt.
+  // installPlaywrightBrowsers repeats postCreateCommand's browser download: Dev Containers marks
+  // postCreateCommand done before it runs, so a download cut off by a window reload is never
+  // retried there. Playwright skips browsers already installed, so most starts it's a quick no-op.
   "postStartCommand": {
+    "installPlaywrightBrowsers": "npm run test:e2e:setup",
     "updateGhAndClaude": "sudo timeout 120 apt-get update -qq --error-on=any || echo \"apt update failed or timed out (exit $?); GitHub CLI and Claude Code may be out of date\"; sudo timeout 300 apt-get install -y -qq --only-upgrade gh claude-code || echo \"apt upgrade failed or timed out (exit $?)\"; gh --version | head -1; claude --version || true",
     "updateNpmClis": "timeout 300 npm install -g --no-fund --no-audit --loglevel=error @openai/codex@latest @opencode/cli@latest @github/copilot@latest || echo \"npm install failed or timed out (exit $?); Codex, OpenCode and Copilot CLI may be out of date\"; codex --version || true; opencode --version || true; copilot --version || true"
   },
