@@ -74,6 +74,9 @@ jq -n \
   def clean($max): tostring | gsub("(?<p>^|[^A-Za-z0-9_.])@(?<w>[A-Za-z0-9])"; "\(.p)@​\(.w)") | .[0:$max];
   def icon: {critical: "🔴", major: "🟠", minor: "🟡"}[.] // "⚪";
   $replies[0] as $reply
+  # The footer names the model from the workflow config, never from the
+  # reply: "opencode-go/glm-5.3#high" becomes "glm-5.3 high".
+  | ($model | sub("^.*/"; "") | split("#") | map(select(. != "")) | join(" ") | clean(100)) as $model_label
   | ($lines | split("\n") | map(select(. != "")) | map({(.): true}) | add // {}) as $ok
   | [$reply.comments[:30][]
       | select(type == "object" and (.path | type == "string") and (.body | type == "string"))
@@ -94,7 +97,8 @@ jq -n \
              "### Findings outside the diff\n\n"
              + ($other | map("- \(.severity | icon) **\(.severity)** `\(.path | clean(300))`\(if .line then ":\(.line)" else "" end): \(.body)") | join("\n"))
            else empty end),
-          "<sub>\(($found | length)) finding(s), \(($found | map(select(.inline)) | length)) inline · `\($model)` on \($sha[0:7]) · [run](\($run)) · automated review: it can be wrong</sub>"
+          "<sub>\(($found | length)) finding(s), \(($found | map(select(.inline)) | length)) inline · on \($sha[0:7]) · [run](\($run)) · automated review: it can be wrong</sub>",
+          "Generated with OpenCode, \($model_label)"
         ] | join("\n\n")),
       comments: ($found | map(select(.inline) | {path, line, side: "RIGHT", body: "\(.severity | icon) **\(.severity)**\n\n\(.body)"}))
     }
@@ -113,7 +117,11 @@ fi
 endpoint="repos/$GITHUB_REPOSITORY/pulls/$PR_NUMBER/reviews"
 if ! gh api --method POST "$endpoint" --input "$work/review.json" >/dev/null; then
   echo "::warning::GitHub rejected the inline comments; posting every finding in the review body"
-  jq '.body += "\n\n### Inline findings\n\n" + (.comments | map("- `\(.path)`:\(.line): \(.body | gsub("\n\n"; " "))") | join("\n"))
+  # Before the closing <sub> and Generated with lines, which stay last.
+  jq '(.body | rindex("\n\n<sub>") // length) as $end
+      | .body = .body[:$end] + "\n\n### Inline findings\n\n"
+          + (.comments | map("- `\(.path)`:\(.line): \(.body | gsub("\n\n"; " "))") | join("\n"))
+          + .body[$end:]
       | .comments = []' "$work/review.json" >"$work/fallback.json"
   gh api --method POST "$endpoint" --input "$work/fallback.json" >/dev/null
 fi
