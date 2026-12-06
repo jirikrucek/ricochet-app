@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-07-22
-- Updated: 2026-11-02
+- Updated: 2026-12-06
 
 ## Context
 
@@ -25,7 +25,7 @@ Adopt `i18next` with `react-i18next` and browser language detection for frontend
   - `src/lib/i18n.ts`
   - `src/locales/resources.ts`
   - `src/locales/languages.ts`
-- Require user-facing text to be referenced by translation key (`t(...)`) instead of hardcoded strings.
+- Require user-facing text to be referenced by translation key (`t(...)`) instead of hardcoded strings. `docs/standards/design-system-standard.md` holds the rule.
 
 ## Alternatives Considered
 

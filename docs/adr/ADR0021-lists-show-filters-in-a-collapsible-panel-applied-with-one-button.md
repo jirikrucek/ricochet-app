@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-11-07
-- Updated: 2026-11-07
+- Updated: 2026-12-06
 
 ## Context
 
@@ -38,7 +38,7 @@ Every list with at least one **filter** uses one **filters button** that opens a
 - A panel that opens inline and pushes the table down. Rejected: opening and closing it moves the table, which the **popover** and the **sheet** avoid.
 - A **popover** on every screen size. Rejected: on a phone it covers the table and is awkward to reach.
 - A **sheet** on every screen size. Rejected: on a desktop it is a modal for two selects, and it hides the table that is being filtered.
-- A side drawer on narrow screens. Rejected: Apply sits further from the thumb than in a bottom sheet, and the existing `Sheet` is capped at 8px wide on its sides until #92 is fixed.
+- A side drawer on narrow screens. Rejected: Apply sits further from the thumb than in a bottom sheet, and the existing `Sheet` was capped at 8px wide on its sides until #92 was fixed.
 - Choosing the **sheet** by pointer type instead of viewport width. Rejected: a touch tablet at 744px or wider gets the **popover**, which works with touch, and width is predictable and testable.
 
 ## Consequences

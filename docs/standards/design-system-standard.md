@@ -8,6 +8,10 @@ For all UI work:
 - Use the spacing scale for margins, padding, and gaps. Use the named tokens (`p-base`, `gap-sm`), not numeric utilities (`p-4`, `gap-2`) or arbitrary values.
 - Do not introduce new design decisions without a reason
 
+## User-facing text
+
+Reference every user-facing string by translation key, with `t(...)` from `useTranslation`, never as a literal in a component. Every key in the English locale file exists in every other locale file in `src/locales/`; an integration test fails on a key missing from one. Literals are caught in review. See [ADR 0005](../adr/ADR0005-adopt-frontend-localization-with-i18next.md).
+
 ## Vendored artwork
 
 The "no custom hex values" rule governs UI styling. Vendored artwork rendered as an image keeps its intrinsic colours inside the asset file: the brand logo (`src/assets/brand/`), the favicon (`public/favicon.svg`) and the flag SVGs (`src/assets/flags/`). Don't map those fills to tokens, and don't reuse their hex values in component styles. See [ADR 0008](../adr/ADR0008-vendored-brand-artwork-keeps-its-own-colours.md).
