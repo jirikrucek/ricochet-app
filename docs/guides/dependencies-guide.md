@@ -20,3 +20,4 @@ Known gaps, each on purpose:
 - The repo sets no `engine-strict`: the Claude Code cloud sessions run Node 22 with npm 10, and a failed `npm ci` there ends the session (`.github/claude/implement-prompt.md`). Those sessions install without the check.
 - The repo sets no `packageManager`, so nothing pins the npm that `actions/setup-node` and the dev container use.
 - The Node version of the Vercel build is a project setting, not a file in the repo. `npm ci` there enforces the check only on npm 11.18 or newer (Node 24); confirm the setting when you change it.
+- `allowScripts` covers only `unrs-resolver`. `fsevents` (a macOS-only optional dependency of `vite`) also has an install script and is not reviewed yet, so on macOS `npm ci` may fail with `ESTRICTALLOWSCRIPTS` until someone reviews it and runs `npm install-scripts approve fsevents` or `deny fsevents`. Linux skips it, so CI, the dev container and Vercel are not affected.
