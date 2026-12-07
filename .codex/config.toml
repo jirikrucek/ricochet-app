@@ -1,0 +1,4 @@
+tool_output_token_limit = 4000
+
+[apps._default]
+enabled = false
