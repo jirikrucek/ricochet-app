@@ -6,10 +6,10 @@ An issue carries [labels](#labels) and a [status](#status), and the two are inde
 
 Labels fall into two groups. The tables below are the source of truth for the repo's GitHub labels: name, meaning (the GitHub description) and color.
 
-| Group | Question it answers         | Labels per issue                                      |
-| ----- | --------------------------- | ----------------------------------------------------- |
-| Type  | What does the change do?    | Exactly one, which decides the issue's workflow steps |
-| Turn  | Whose turn is it?           | Exactly one on an open issue                          |
+| Group | Question it answers | Labels per issue |
+| --- | --- | --- |
+| Type | What does the change do? | Exactly one, which decides the issue's workflow steps |
+| Turn | Whose turn is it? | Exactly one on an open issue |
 
 ### Type
 
@@ -21,27 +21,27 @@ An issue takes exactly one type label, and that type alone decides which steps o
 
 `npm run docs:check` fails when a tracked file matches no name in the **Covers** column: a folder ending in `/`, a file, or a tool name such as `vite` for `vite.config.ts`.
 
-| Label         | Meaning                                                                                        | Covers                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    | Color    |
-| ------------- | ---------------------------------------------------------------------------------------------- | ----------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------------- | -------- |
-| `feature`     | New or changed behavior that adds or changes a spec scenario; made through an OpenSpec change  | App behavior changes, and the change adds or changes a scenario: app files, `openspec/specs/`, `openspec/changes/`                                                                                                                                                                                                                                                                                                                                                                        | `a2eeef` |
-| `improvement` | New or changed behavior that adds or changes no spec scenario; made without an OpenSpec change | App behavior changes, and the change adds or changes no scenario: app files                                                                                                                                                                                                                                                                                                                                                                                                               | `bfe9ef` |
-| `feature-bug` | Bug whose fix adds or changes a spec scenario; fixed through an OpenSpec change                | App behaves wrongly, and the fix adds or changes a scenario: app files, `openspec/specs/`, `openspec/changes/`                                                                                                                                                                                                                                                                                                                                                                            | `b60205` |
-| `bug`         | Bug whose fix changes no spec scenario; fixed without an OpenSpec change                       | App behaves wrongly, and the fix changes no scenario: app files                                                                                                                                                                                                                                                                                                                                                                                                                           | `d73a4a` |
-| `refactor`    | Restructuring of app code, tests or specs that keeps the app's behavior                        | App code, tests or specs change, behavior unchanged: app files, removals from `openspec/specs/`                                                                                                                                                                                                                                                                                                                                                                                           | `d4c5f9` |
-| `docs`        | Documentation only: docs/, glossary/, README and DESIGN.md                                     | `docs/` (guides, standards, ADRs, references, audit), `glossary/`, `README.md`, `DESIGN.md`                                                                                                                                                                                                                                                                                                                                                                                               | `0075ca` |
-| `chore`       | Dependencies, tooling, CI, build, dev container, deployment or agent setup                     | `package.json`, `package-lock.json`, tool configs (`vite`, `vitest`, `playwright`, `eslint`, `prettier` with `.prettierrc.json`, `tailwind`, `tsconfig`, `components.json`, `.lintstagedrc.json`, `openspec/config.yaml`, `openspec/schemas/`), root dotfiles (`.gitignore`, `.prettierignore`, `.env.example`, `.npmrc`), `CODEOWNERS`, `.husky/`, `checks/`, `.github/`, `.devcontainer/`, `vercel.json`, `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `skills-lock.json` | `c5def5` |
+| Label | Meaning | Covers | Color |
+| --- | --- | --- | --- |
+| `feature` | New or changed behavior that adds or changes a spec scenario; made through an OpenSpec change | App behavior changes, and the change adds or changes a scenario: app files, `openspec/specs/`, `openspec/changes/` | `a2eeef` |
+| `improvement` | New or changed behavior that adds or changes no spec scenario; made without an OpenSpec change | App behavior changes, and the change adds or changes no scenario: app files | `bfe9ef` |
+| `feature-bug` | Bug whose fix adds or changes a spec scenario; fixed through an OpenSpec change | App behaves wrongly, and the fix adds or changes a scenario: app files, `openspec/specs/`, `openspec/changes/` | `b60205` |
+| `bug` | Bug whose fix changes no spec scenario; fixed without an OpenSpec change | App behaves wrongly, and the fix changes no scenario: app files | `d73a4a` |
+| `refactor` | Restructuring of app code, tests or specs that keeps the app's behavior | App code, tests or specs change, behavior unchanged: app files, removals from `openspec/specs/` | `d4c5f9` |
+| `docs` | Documentation only: docs/, glossary/, README and DESIGN.md | `docs/` (guides, standards, ADRs, references, audit), `glossary/`, `README.md`, `DESIGN.md` | `0075ca` |
+| `chore` | Dependencies, tooling, CI, build, dev container, deployment or agent setup | `package.json`, `package-lock.json`, tool configs (`vite`, `vitest`, `playwright`, `eslint`, `prettier` with `.prettierrc.json`, `tailwind`, `tsconfig`, `components.json`, `.lintstagedrc.json`, `openspec/config.yaml`, `openspec/schemas/`), root dotfiles (`.gitignore`, `.prettierignore`, `.env.example`, `.npmrc`), `CODEOWNERS`, `.husky/`, `checks/`, `.github/`, `.devcontainer/`, `vercel.json`, `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `skills-lock.json` | `c5def5` |
 
 A type maps to the branch type of its [Change Workflow](../../AGENTS.md#change-workflow) branch, and to the commit type its PR title usually takes; a PR title may take another commit type that fits its change better:
 
-| Type          | Branch type | Commit type                                   |
-| ------------- | ----------- | --------------------------------------------- |
-| `feature`     | `feature`   | `feat`                                        |
-| `improvement` | `feature`   | `feat`, or `perf` for a performance change    |
-| `feature-bug` | `bugfix`    | `fix`                                         |
-| `bug`         | `bugfix`    | `fix`                                         |
-| `refactor`    | `chore`     | `refactor`                                    |
-| `docs`        | `chore`     | `docs`                                        |
-| `chore`       | `chore`     | `chore`, `build`, `ci` or `test`              |
+| Type | Branch type | Commit type |
+| --- | --- | --- |
+| `feature` | `feature` | `feat` |
+| `improvement` | `feature` | `feat`, or `perf` for a performance change |
+| `feature-bug` | `bugfix` | `fix` |
+| `bug` | `bugfix` | `fix` |
+| `refactor` | `chore` | `refactor` |
+| `docs` | `chore` | `docs` |
+| `chore` | `chore` | `chore`, `build`, `ci` or `test` |
 
 #### Scenario tests
 
@@ -74,10 +74,10 @@ Done when the issue has exactly one type label, and the diff fits it by the numb
 
 The turn names who acts next on an open issue.
 
-| Label             | Meaning                                                                | Color    |
-| ----------------- | ---------------------------------------------------------------------- | -------- |
+| Label | Meaning | Color |
+| --- | --- | --- |
 | `ready-for-human` | A human acts next (HITL, human in the loop): implement, give information, decide or review | `006b75` |
-| `ready-for-agent` | An agent acts next (AFK, away from keyboard): work on it unattended    | `0e8a16` |
+| `ready-for-agent` | An agent acts next (AFK, away from keyboard): work on it unattended | `0e8a16` |
 
 A new issue opens with `ready-for-human`, since the maintainer triages it next. Adding `ready-for-agent` to an issue opened by the repository's owner or a collaborator starts a Claude Code cloud session that implements it, at once and on the maintainer's Claude plan: see [Ready-for-agent issues](issue-tracker-guide.md#ready-for-agent-issues).
 
@@ -94,14 +94,14 @@ When the repository's labels differ from the tables above, change GitHub to matc
 
 GitHub's issue status says how far an issue has come. Statuses are in public preview, so GitHub may still change them ([About issue statuses](https://docs.github.com/en/issues/tracking-your-work-with-issues/learning-about-issues/about-issue-statuses)). Read and set an issue's status with the [Issue Tracker Guide's Commands](issue-tracker-guide.md#commands).
 
-| Status                 | Means                                   | Moved there by                                                                                                                                                           |
-| ---------------------- | --------------------------------------- | ------------------------------------------------------------------------------------------------------------------------------------------------------------------------ |
-| Backlog                | Waiting for a human to choose it        | GitHub, when the issue is opened                                                                                                                                         |
-| Todo                   | Chosen for implementation, not started  | A human, on choosing the issue and checking its type label ([Scenario tests](#scenario-tests)); GitHub, when a human assigns a person                                                       |
-| In progress            | Someone works on it                     | Whoever starts the work, at step 2 of the [Change Workflow](../../AGENTS.md#change-workflow); GitHub, when a linked PR is a draft, goes back to draft or closes unmerged |
-| In review              | Its PR is ready for review              | GitHub, when a linked PR is ready for review                                                                                                                             |
-| Done                   | Closed as completed                     | GitHub, when a linked PR merges, or closing the issue as [completed](#closing)                                                                                           |
-| Not planned, Duplicate | Closed for the reason the status names  | The maintainer, on [closing](#closing) the issue                                                                                                                         |
+| Status | Means | Moved there by |
+| --- | --- | --- |
+| Backlog | Waiting for a human to choose it | GitHub, when the issue is opened |
+| Todo | Chosen for implementation, not started | A human, on choosing the issue and checking its type label ([Scenario tests](#scenario-tests)); GitHub, when a human assigns a person |
+| In progress | Someone works on it | Whoever starts the work, at step 2 of the [Change Workflow](../../AGENTS.md#change-workflow); GitHub, when a linked PR is a draft, goes back to draft or closes unmerged |
+| In review | Its PR is ready for review | GitHub, when a linked PR is ready for review |
+| Done | Closed as completed | GitHub, when a linked PR merges, or closing the issue as [completed](#closing) |
+| Not planned, Duplicate | Closed for the reason the status names | The maintainer, on [closing](#closing) the issue |
 
 Only a human moves an issue out of Backlog, one an agent opened included, because moving it to Todo is the choice to implement it. An agent never sets Todo.
 
