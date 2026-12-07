@@ -11,18 +11,11 @@ description: "Find scope creep in a branch: classify every change in its diff as
 
 The **plan** is one OpenSpec change: the name the user gave, or the only active change in `openspec list --json`; ask when there are several. Read every artifact the change has, from the `contextFiles` of `openspec instructions apply --change "<name>" --json`: its tasks, its delta specs' requirements and scenarios, and its design decisions. Those are the **plan items**.
 
-The **fixed point** is what the user supplied (SHA, branch, tag); default to `origin/main`. Resolve it to the **base**, the merge-base SHA, in one call that passes the fixed point only as a single-quoted value. Fetch `main` from `origin` first when the fixed point is `origin/main`. Accept a fixed point made of letters, digits, `.`, `_`, `/` and `-` that does not start with `-`; ask the user about any other.
-
-```bash
-fixed_point='origin/main'
-( [ "$fixed_point" != 'origin/main' ] || git fetch origin main ) &&
-  git rev-parse --verify --quiet --end-of-options "$fixed_point^{commit}" >/dev/null &&
-  git merge-base "$fixed_point" HEAD
-```
+Resolve the fixed point the user supplied (default `origin/main`) to the **base** with `/pin-fixed-point`.
 
 The **diff** is `git diff --stat <base>` and `git diff <base>` (base to working tree, so commits and uncommitted edits all appear), plus the untracked files of `git ls-files --others --exclude-standard`.
 
-Done when the plan items are listed and every changed file is listed. A failed fetch, an unresolved fixed point, or no change to read ends the run with that reason.
+Done when the plan items are listed and every changed file is listed. No change to read ends the run with that reason.
 
 ### 2. Classify every change
 
