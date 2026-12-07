@@ -1,9 +1,6 @@
 import { describe, expect, it } from 'vitest';
 
-import {
-  previewHeaders,
-  type VercelConfig,
-} from '../tools/vite/previewHeaders';
+import { previewHeaders, type VercelConfig } from './previewHeaders';
 
 const vercelConfig: VercelConfig = {
   headers: [
