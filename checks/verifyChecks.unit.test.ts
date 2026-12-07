@@ -11,11 +11,11 @@ const root = findRepoRoot(import.meta.dirname);
 describe('runChecks', () => {
   it('runs every check after one fails and reports each failure', () => {
     const ran: string[] = [];
-    const exitCodes: Record<string, number | undefined> = {
+    const exitCodes: Record<string, number | string> = {
       a: 0,
       b: 1,
       c: 0,
-      d: undefined,
+      d: 'did not start',
     };
     const results = runChecks(['a', 'b', 'c', 'd'], (name) => {
       ran.push(name);
@@ -65,6 +65,10 @@ describe('npm run verify and verification-checks.yml', () => {
 
   it('lists only npm scripts that exist', () => {
     expect(verifyChecks.filter((name) => !(name in scripts))).toEqual([]);
+  });
+
+  it('starts with build, which generates what typecheck needs', () => {
+    expect(verifyChecks[0]).toBe('build');
   });
 
   it('lists no check twice', () => {

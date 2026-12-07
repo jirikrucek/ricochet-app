@@ -139,7 +139,7 @@ Run the phases in order before concluding any change to the repository's files, 
 
 ### Phase 4: Automated verification
 
-- **Do**: Run `npm run verify`, which needs Docker. Start any service the tests need and stop what you started afterwards. It runs every check even after one fails, then prints an `OK` or `NOK` line per check, so one run shows every failure; `checks/verifyChecks.ts` lists them, `build` first because the build generates the gitignored `src/routeTree.gen.ts` that typecheck needs. On a `NOK`, find its cause in that check's output, fix it, and run it again.
+- **Do**: Run `npm run verify`, which needs Docker. Start any service the tests need and stop what you started afterwards. It runs every check even after one fails, then prints an `OK` or `NOK` line per check, so one run shows every failure; `checks/verifyChecks.ts` lists them, `build` first because the build generates the gitignored `src/routeTree.gen.ts` that typecheck needs, so a `typecheck` `NOK` after a `build` `NOK` may follow from it. On a `NOK`, find its cause in that check's output, fix it, and run it again.
 - **Done when**: `npm run verify` exits 0.
 
 ### Phase 5: Final report

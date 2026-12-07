@@ -23,21 +23,21 @@ export type CheckResult = { name: string; ok: boolean; detail: string };
 
 /**
  * Runs every check, one after the other, even after one fails, so a single
- * run shows every failure. `run` returns the check's exit code, or
- * undefined when it could not start.
+ * run shows every failure. `run` returns the check's exit code, or the
+ * reason it has none, such as that it did not start.
  */
 export function runChecks(
   names: readonly string[],
-  run: (name: string) => number | undefined,
+  run: (name: string) => number | string,
 ): CheckResult[] {
   return names.map((name) => {
-    const code = run(name);
-    return code === 0
+    const outcome = run(name);
+    return outcome === 0
       ? { name, ok: true, detail: '' }
       : {
           name,
           ok: false,
-          detail: code === undefined ? 'did not start' : `exit ${code}`,
+          detail: typeof outcome === 'number' ? `exit ${outcome}` : outcome,
         };
   });
 }

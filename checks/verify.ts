@@ -9,9 +9,11 @@ import { reportLines, runChecks, verifyChecks } from './verifyChecks.ts';
 
 const results = runChecks(verifyChecks, (name) => {
   console.log(`\n=== npm run ${name} ===`);
-  return (
-    spawnSync('npm', ['run', name], { stdio: 'inherit' }).status ?? undefined
-  );
+  const { error, signal, status } = spawnSync('npm', ['run', name], {
+    stdio: 'inherit',
+  });
+  if (error) return 'did not start';
+  return status ?? `killed by ${signal}`;
 });
 
 console.log('\n=== npm run verify ===');
