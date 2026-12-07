@@ -22,6 +22,10 @@ export async function fetchPlayersPage(
 ): Promise<PlayerOverviewPage> {
   const { client = supabase, signal } = options;
   const from = (view.page - 1) * itemsPerPage;
+  const endExclusive = from + itemsPerPage;
+  if (!Number.isSafeInteger(endExclusive) || from < 0) {
+    return fetchPlayersPage({ ...view, page: 1 }, language, options);
+  }
 
   let query = client
     .rpc(
@@ -42,7 +46,7 @@ export async function fetchPlayersPage(
 
   const { data, count, error, status } = await query
     .order('sort_position', { ascending: view.sort === 'asc' })
-    .range(from, from + itemsPerPage - 1);
+    .range(from, endExclusive - 1);
 
   // A page beyond the last only shows up here, once the total is known. An offset
   // past the total is an error, but one exactly at the total is an empty answer.

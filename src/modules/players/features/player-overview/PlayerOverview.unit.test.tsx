@@ -182,6 +182,37 @@ describe('PlayerOverview states', () => {
       ).toBeNull();
     },
   );
+
+  it('replaces an out-of-range empty view and keeps its filters removable', async () => {
+    fetchPlayersPage.mockResolvedValue(emptyPage);
+    fetchPlayerNationalities.mockResolvedValue([]);
+
+    const { router } = renderPlayerOverview('/players?nationality=CZ&page=2');
+
+    const chip = await screen.findByRole('link', {
+      name: 'Remove filter: Czechia',
+    });
+    await vi.waitFor(() =>
+      expect(router.state.location.search).toEqual({ nationality: 'CZ' }),
+    );
+    expect(router.history.canGoBack()).toBe(false);
+    expect(chip.getAttribute('href')).toBe('/players');
+    expect(screen.getByText('No players yet')).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('link', { name: 'Clear all filters' }));
+    });
+
+    expect(router.state.location.search).toEqual({});
+    expect(
+      screen.queryByRole('link', { name: 'Clear all filters' }),
+    ).toBeNull();
+    expect(screen.getByRole('button', { name: 'Filters' })).toBe(
+      document.activeElement,
+    );
+    expect(screen.getByText('No players yet')).toBeTruthy();
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
 });
 
 describe('PlayerOverview requests', () => {

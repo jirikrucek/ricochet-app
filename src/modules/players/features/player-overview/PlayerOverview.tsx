@@ -65,12 +65,6 @@ function PlayerOverviewContent() {
     );
   }
 
-  // Every player has a nationality, so none means no players at all, whatever
-  // the filters say.
-  if (nationalities.data.length === 0) {
-    return <p className="type-body-md m-0 text-muted">{t('players.empty')}</p>;
-  }
-
   return (
     <PlayerResults
       nationalities={nationalities.data}
@@ -107,9 +101,13 @@ function PlayerResults({
       search: (prev) => ({ ...prev, ...change, page: undefined }),
     });
 
+  // Every player has a nationality, regardless of the applied filters.
+  const isEmpty = nationalities.length === 0;
+  const emptyMessage = t(isEmpty ? 'players.empty' : 'players.noMatch.message');
+  const hasRows = !isEmpty && total > 0;
+
   // The one place the "Showing X–Y of Z" text is built: the pagination shows
   // it and the page-change orientation announces it.
-  const noMatchMessage = t('players.noMatch.message');
   const summary = t('players.pagination.summary', {
     ...pageBounds(page, itemsPerPage, total),
     total,
@@ -132,12 +130,10 @@ function PlayerResults({
         locale={locale}
         values={{ nationality: search.nationality, sex: search.sex }}
         onApply={changeView}
-        resultText={total === 0 ? noMatchMessage : summary}
+        resultText={hasRows ? summary : emptyMessage}
         isShowingPreviousPage={isShowingPreviousPage}
       />
-      {total === 0 ? (
-        <NoMatch message={noMatchMessage} />
-      ) : (
+      {hasRows ? (
         <>
           <PlayerTable
             tableRef={tableRef}
@@ -154,16 +150,12 @@ function PlayerResults({
             summary={summary}
           />
         </>
+      ) : (
+        <p className="type-body-md m-0 text-muted">{emptyMessage}</p>
       )}
       <div aria-live="polite" className="sr-only">
         {announcement}
       </div>
     </div>
   );
-}
-
-// The applied filters and Clear all filters stay shown beside the Filters
-// button, so the message needs no button of its own.
-function NoMatch({ message }: { message: string }) {
-  return <p className="type-body-md m-0 text-muted">{message}</p>;
 }
