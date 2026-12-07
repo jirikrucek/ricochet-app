@@ -15,6 +15,7 @@ export const unitProjects: TestProjectInlineConfiguration[] = [
         'src/**/*.unit.test.ts',
         'tests/support/**/*.unit.test.ts',
         'checks/**/*.unit.test.ts',
+        'tools/**/*.unit.test.ts',
         '.github/scripts/**/*.unit.test.ts',
       ],
       environment: 'node',

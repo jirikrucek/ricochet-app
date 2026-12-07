@@ -1,6 +1,4 @@
 import js from '@eslint/js';
-import { dirname, relative, resolve, sep } from 'node:path';
-import { fileURLToPath } from 'node:url';
 import prettierConfig from 'eslint-config-prettier/flat';
 import globals from 'globals';
 import boundaries from 'eslint-plugin-boundaries';
@@ -11,66 +9,18 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import tseslint from 'typescript-eslint';
 
+import {
+  parentImportsMessage,
+  sourceImports,
+  uiAndDataPackages,
+} from './tools/eslint/sourceImports.mjs';
+
 const parentImportsPattern = {
   group: ['..', '../**'],
-  message:
-    "Import files outside this folder with the '@/' alias instead of '../'.",
+  message: parentImportsMessage,
 };
 
-const uiAndDataPackages =
-  /^(?:@tanstack\/|(?:react|react-dom|i18next|react-i18next)(?:\/|$))/;
 const uiAndDataPackagesPattern = { regex: uiAndDataPackages.source };
-const srcDirectory = fileURLToPath(new URL('./src', import.meta.url));
-
-const sourceImports = {
-  meta: {
-    schema: [{ type: 'string' }],
-  },
-  create(context) {
-    const directory = dirname(context.filename);
-    const [restrictedPackagesMessage] = context.options;
-
-    function checkImport(node) {
-      const { source } = node;
-      const specifier =
-        source?.type === 'Literal'
-          ? source.value
-          : source?.type === 'TemplateLiteral'
-            ? source.quasis[0].value.cooked
-            : null;
-      if (typeof specifier !== 'string') return;
-
-      if (specifier.startsWith('@/')) {
-        const path = relative(
-          directory,
-          resolve(srcDirectory, specifier.slice(2)),
-        );
-        if (path !== '..' && !path.startsWith(`..${sep}`)) {
-          context.report({
-            node: source,
-            message:
-              "Import siblings and children with './' instead of the '@/' alias.",
-          });
-        }
-      }
-
-      if (node.type !== 'ImportExpression') return;
-      if (specifier === '..' || specifier.startsWith('../')) {
-        context.report({ node: source, message: parentImportsPattern.message });
-      }
-      if (restrictedPackagesMessage && uiAndDataPackages.test(specifier)) {
-        context.report({ node: source, message: restrictedPackagesMessage });
-      }
-    }
-
-    return {
-      ImportDeclaration: checkImport,
-      ExportNamedDeclaration: checkImport,
-      ExportAllDeclaration: checkImport,
-      ImportExpression: checkImport,
-    };
-  },
-};
 
 const apiPackagesMessage =
   'api talks to the backend: no React, TanStack or i18next. Hooks wrap it.';

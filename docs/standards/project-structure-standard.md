@@ -56,19 +56,27 @@ ricochet-app/
 ├── tests/
 │   ├── e2e/                    # Playwright specs and their shared fixture (fixtures.ts)
 │   │   └── internals/          # Internals tests: how the app or its test setup is built, covered by no spec scenario
-│   └── support/                # Test tooling that tests, test configs and test scripts use: local Supabase env helpers for Vitest and Playwright, the start step the test scripts run, the preview server's headers, the Sentry envelope reader
+│   └── support/                # Test tooling that tests, test configs and test scripts use: local Supabase env helpers for Vitest and Playwright, the start step the test scripts run, the Sentry envelope reader
 ├── checks/                     # Repository checks that enforce the rules in AGENTS.md, run by npm scripts or CI, with their unit tests: the spec scenario coverage check, the doc reference check, the skills guide check, the triage covers check, the branch, commit and pull request title conventions checks, the dev container lockfile check
-├── tools/                      # Customizations of the repository's tools, one folder per tool, such as the Prettier plugin for Markdown
+├── tools/                      # Code that extends a tool, one folder per tool: the ESLint rule behind `project/source-imports`, the Prettier plugin for Markdown, the headers `vite preview` serves
 ├── glossary/                   # Domain and technical terms
 ├── docs/
 └── openspec/
 ```
 
-Config files (TypeScript, ESLint, Vite, Vitest, Playwright, Tailwind, `components.json`, `vercel.json`) sit at the repository root. `tsconfig.app.json` covers the app; `tsconfig.node.json` covers what runs in Node: tests, `tests/support/`, `checks/`, `.github/scripts/` and the `*.config.ts` files. `tsconfig.json` references the two and repeats the `@/` path for the shadcn CLI ([ADR 0025](../adr/ADR0025-type-check-app-and-node-code-with-separate-configs.md)).
+Config files (TypeScript, ESLint, Vite, Vitest, Playwright, Tailwind, `components.json`, `vercel.json`) sit at the repository root. `tsconfig.app.json` covers the app; `tsconfig.node.json` covers what runs in Node: tests, `tests/support/`, `checks/`, `tools/`, `.github/scripts/` and the `*.config.ts` files. `tsconfig.json` references the two and repeats the `@/` path for the shadcn CLI ([ADR 0025](../adr/ADR0025-type-check-app-and-node-code-with-separate-configs.md)).
 
-Unit and integration tests stay colocated with the source they test (`*.unit.test.ts`, `*.integration.test.ts`), the unit test of a workflow script beside it in `.github/scripts/`. Only Playwright e2e specs live under a separate `tests/e2e/` folder. A check that enforces a repository rule, rather than testing app code, goes in `checks/`, even when it is written as a unit test.
+Unit and integration tests stay colocated with the source they test (`*.unit.test.ts`, `*.integration.test.ts`), the unit test of a workflow script beside it in `.github/scripts/`. Only Playwright e2e specs live under a separate `tests/e2e/` folder. A check that enforces a repository rule, rather than testing app code, goes in `checks/`, even when it is written as a unit test. The unit test of a customization in `tools/` sits beside it in `tools/<tool>/`.
 
 Any layer can have subfolders to organize its code, such as `domain/types/` or `domain/utils/`. They carry no import rules of their own: lint checks the layer as a whole. Add them when a folder grows, not before. The exception is `data-access/api/`, which is a layer of its own.
+
+## What belongs in `tools/`
+
+`tools/<tool>/` holds code that extends or replaces what a tool does, such as a plugin, a custom rule or a function the tool's config calls to compute a setting, with its unit test beside it. The tool's config file imports it.
+
+- **Plain configuration stays in the config file**: rule options, selectors, policies such as `boundaries/dependencies`, and inline callbacks such as Vite's `manualChunks`.
+- **A file whose location its tool or an accepted ADR dictates stays**: `.husky/`, `openspec/schemas/` and `tests/support/localSupabaseEnv.ts` ([ADR 0011](../adr/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md)).
+- **Setup and helpers for tests stay in `tests/support/`**, such as the Vitest and Playwright global setups. **Scripts that run in a workflow stay in `.github/scripts/`**, and repository checks in `checks/`.
 
 ## Folder responsibilities
 

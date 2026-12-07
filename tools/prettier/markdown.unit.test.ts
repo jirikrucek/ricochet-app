@@ -5,7 +5,7 @@
 import { format, resolveConfig } from 'prettier';
 import { describe, expect, it } from 'vitest';
 
-import { findRepoRoot } from './repoRoot.ts';
+import { findRepoRoot } from '../../checks/repoRoot.ts';
 
 async function formatMarkdown(lines: string[]) {
   const filepath = `${findRepoRoot(import.meta.dirname)}/docs/example.md`;

@@ -57,11 +57,11 @@ const config: UserConfig = {
 };
 
 // The headers Vercel serves, so the E2E suite runs under the production
-// Content Security Policy (tests/support/previewHeaders.ts). Loaded only for
-// `vite preview`, so a build never depends on them or on tests/.
+// Content Security Policy (tools/vite/previewHeaders.ts). Loaded only for
+// `vite preview`, so a build never depends on them or on tools/.
 async function vercelHeaders(mode: string) {
   const { previewHeaders, readVercelConfig } =
-    await import('./tests/support/previewHeaders');
+    await import('./tools/vite/previewHeaders');
   return previewHeaders(
     readVercelConfig(),
     loadEnv(mode, import.meta.dirname, 'VITE_').VITE_SUPABASE_URL,

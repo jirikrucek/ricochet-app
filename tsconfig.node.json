@@ -7,6 +7,7 @@
     "*.config.ts",
     "tests",
     "checks",
+    "tools",
     ".github/scripts",
     "src/**/*.test.ts",
     "src/**/*.test.tsx",
