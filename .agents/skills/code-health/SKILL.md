@@ -1,6 +1,7 @@
 ---
 name: code-health
-description: "Assess the code health of the work so far through three lenses (quality, simplicity, security), run in parallel sub-agents. Use at the end of each slice while implementing a change."
+description: "Assess the code health of the work so far through three lenses (quality, simplicity, security), run in parallel sub-agents. Use at the end of each slice while implementing a change, and on the whole branch before concluding it."
+argument-hint: "[fixed point] [Focus: <what to look for>]"
 ---
 
 Assess the diff between `HEAD` and a fixed point through three **lenses**, each a separate skill run by its own sub-agent so no lens pollutes another's context. This skill dispatches and aggregates; the lens skills hold the criteria.
@@ -15,7 +16,7 @@ Assess the diff between `HEAD` and a fixed point through three **lenses**, each 
 
 ### 1. Pin the fixed point
 
-The target is the agent session's work: the branch's commits plus the uncommitted working tree. Resolve the fixed point the user supplied (default `origin/main`) to the **base** with `/pin-fixed-point`.
+The target is the agent session's work: the branch's commits plus the uncommitted working tree. The user's arguments are an optional fixed point, then an optional `Focus:` followed by the **focus**: everything after `Focus:` is the focus, never part of the fixed point. Resolve the fixed point (default `origin/main`) to the **base** with `/pin-fixed-point`.
 
 Capture the commands once, with the base's literal SHA in place of `<base>`, so the sub-agents' commands carry nothing the user typed:
 

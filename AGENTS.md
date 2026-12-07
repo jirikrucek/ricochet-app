@@ -81,7 +81,7 @@ Run `/openspec-continue-change` once per planning artifact, or `/openspec-ff-cha
 
 With an OpenSpec change, run `/openspec-apply-change`. Otherwise, make the edits. Handle each difference between the plan and what the code needs as [Plan Deviations](#plan-deviations) says. Then run the [Definition of Done](#definition-of-done).
 
-**Done when**: the Definition of Done is done, and with an OpenSpec change every task in `tasks.md` is checked.
+**Done when**: the Definition of Done's final report shows every line `OK`, and with an OpenSpec change every task in `tasks.md` is checked.
 
 ### 6. Production readiness
 
@@ -146,7 +146,7 @@ Run the phases in order before concluding any change to the repository's files, 
 
 ### Phase 1: Code health
 
-Run `/code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, except `DESIGN.md`, which the design tokens are checked against, and every other file is code. For an OpenSpec change, pass it the focus "Each slice was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together." Done when no critical findings remain.
+Run `/code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, except `DESIGN.md`, which the design tokens are checked against, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.` Done when no critical findings remain.
 
 ### Phase 2: Standards
 
@@ -154,7 +154,7 @@ Check every changed file against each standard whose trigger in the Standards li
 
 ### Phase 3: ADRs
 
-Check every changed file against the accepted ADRs that touch its area (their status is in `docs/adr/README.md`), and fix every violation. Done when the change follows each of them. If the change needs to depart from an accepted ADR, stop and ask the user: the departure is a new ADR that supersedes it.
+Check every changed file against the accepted ADRs that touch its area, as the [ADR rule](#rules) says, and fix every violation. Done when the change follows each of them. If the change needs to depart from an accepted ADR, stop and ask the user: the departure is a new ADR that supersedes it.
 
 ### Phase 4: Automated verification
 
@@ -173,7 +173,7 @@ Each rule names what enforces it. A rule enforced by nothing holds only if you f
 - Must use Conventional Branch when creating branches. Enforced by `npm run conventions:check`, except on Dependabot's branches.
 - Must rewrite the issue body with /issue before changing code when the human changes the issue's scope in the session: move the item between **Proposal** and **Out of scope**, and add or remove its acceptance criteria. Enforced by nothing.
 - Must name the command of a _(human only)_ skill to the user and wait when you reach one: it starts only when a human types it. Enforced by `disable-model-invocation`, which blocks the invocation; nothing enforces the rest.
-- Must read the accepted ADRs that touch the area you're about to work in before exploring the codebase for a task. Enforced by nothing.
+- Must read the accepted ADRs (see `docs/adr/README.md`) that touch the area you're about to work in before exploring the codebase for a task. Enforced by nothing.
 - Must state each fact in one place and point to it from elsewhere, as `/writing-for-agents` says. Enforced by nothing.
 - Must keep each change to the smallest diff that resolves its issue; record anything else you spot (refactors, renames, cleanups) as a follow-up issue. Enforced by nothing.
 - Must fix a bug at its root cause: before editing code, name the condition that causes it and how you confirmed it; when you can't, run `/diagnosing-bugs` first. Enforced by nothing.
