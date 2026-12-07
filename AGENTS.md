@@ -8,7 +8,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **standards** (`docs/standards/`): codebase rules every change must follow
 - **glossary** (`glossary/`): business and technical terms (created or updated using /glossary skill)
 - **specifications** (`openspec/`): required product behavior in `specs/` and proposed changes in `changes/` (created or updated using /openspec-* skills)
-- **ADRs** (`docs/adr/`): architecture and design decisions, indexed with their status in `docs/adr/README.md`
+- **ADRs** (`docs/adr/`): architecture and design decisions, indexed with their status and decision in `docs/adr/README.md`
 - **audit** (`docs/audit/`): `/codebase-audit`'s memory across runs, the findings it rejected, in `docs/audit/rejected-findings.md`
 
 ### Guides

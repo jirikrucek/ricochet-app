@@ -4,7 +4,7 @@ Every architectural decision record, with its current status and, if `Accepted`,
 
 | ADR | Title | Status | Decision |
 | --- | --- | --- | --- |
-| 0001 | [Adopt SPA Platform and Core Stack](ADR0001-adopt-spa-platform-and-core-stack.md) | Accepted | The app is a React and TypeScript SPA built with Vite, on Supabase (including Auth and Row-Level Security) and Vercel, tested with Vitest and Playwright. |
+| 0001 | [Adopt SPA Platform and Core Stack](ADR0001-adopt-spa-platform-and-core-stack.md) | Accepted | The app is a React and TypeScript SPA built with Vite, on Supabase (including Auth, Realtime and Row-Level Security) and Vercel, tested with Vitest and Playwright. |
 | 0002 | [Adopt Type-Safe Frontend Architecture](ADR0002-adopt-type-safe-frontend-architecture.md) | Superseded by ADR 0030, ADR 0031, ADR 0032, ADR 0033 and ADR 0034 | |
 | 0003 | [Establish Domain Boundaries and Repository Seams](ADR0003-establish-domain-boundaries-and-repository-seams.md) | Superseded by ADR 0012 | |
 | 0004 | [Adopt Monorepo Layout for App and Shared Contracts](ADR0004-adopt-monorepo-layout-for-app-and-shared-contracts.md) | Superseded by ADR 0007 | |
