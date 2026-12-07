@@ -1,6 +1,8 @@
 // Prettier pads each Markdown table cell to its column's width and rewrites
 // `*emphasis*` as `_emphasis_`, and has no option to turn either off (#390).
 // This plugin prints both itself, and leaves everything else to Prettier.
+// .prettierrc.json also keeps code blocks in Markdown as written, so that
+// formatting a doc never rewrites its examples.
 
 import { doc } from 'prettier';
 import {
@@ -14,14 +16,10 @@ const delimiters = { left: ':---', center: ':---:', right: '---:' };
 
 function printTable(path, print) {
   const { align } = path.node;
-  const [header, ...rows] = path.map(
-    () =>
-      path.map(
-        ({ node }) => (node.children.length > 0 ? [' ', print(), ' |'] : ' |'),
-        'children',
-      ),
-    'children',
-  );
+  const printCell = ({ node }) =>
+    node.children.length > 0 ? [' ', print(), ' |'] : ' |';
+  const printRow = () => path.map(printCell, 'children');
+  const [header, ...rows] = path.map(printRow, 'children');
   const delimiter = header.map(
     (_, column) => ` ${delimiters[align[column]] ?? '---'} |`,
   );
