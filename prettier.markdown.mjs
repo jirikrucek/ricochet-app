@@ -1,6 +1,6 @@
 // Prettier pads each Markdown table cell to its column's width and rewrites
-// `*emphasis*` as `_emphasis_`, with an option for neither (#390). This plugin
-// prints both itself, and leaves everything else to Prettier's printer.
+// `*emphasis*` as `_emphasis_`, and has no option to turn either off (#390).
+// This plugin prints both itself, and leaves everything else to Prettier.
 
 import { doc } from 'prettier';
 import {
@@ -9,30 +9,25 @@ import {
 } from 'prettier/plugins/markdown';
 
 const { hardline, join } = doc.builders;
-const markdown = prettierPrinters.mdast;
+const markdownPrinter = prettierPrinters.mdast;
 const delimiters = { left: ':---', center: ':---:', right: '---:' };
 
 function printTable(path, print) {
   const { align } = path.node;
-  // Each cell with the space before it, which an empty cell goes without.
   const [header, ...rows] = path.map(
     () =>
       path.map(
-        ({ node }) => (node.children.length > 0 ? [' ', print()] : ''),
+        ({ node }) => (node.children.length > 0 ? [' ', print(), ' |'] : ' |'),
         'children',
       ),
     'children',
   );
-  const delimiter = header.map((_, column) => [
-    ' ',
-    delimiters[align[column]] ?? '---',
-  ]);
+  const delimiter = header.map(
+    (_, column) => ` ${delimiters[align[column]] ?? '---'} |`,
+  );
   return join(
     hardline,
-    [header, delimiter, ...rows].map((cells) => [
-      cells.map((cell) => ['|', cell, ' ']),
-      '|',
-    ]),
+    [header, delimiter, ...rows].map((cells) => ['|', cells]),
   );
 }
 
@@ -44,7 +39,7 @@ export const parsers = {
 
 export const printers = {
   'mdast-compact': {
-    ...markdown,
+    ...markdownPrinter,
     print(path, options, print, args) {
       const { node } = path;
       if (node.type === 'table') return printTable(path, print);
@@ -52,7 +47,7 @@ export const printers = {
         const marker = options.originalText[node.position.start.offset];
         return [marker, path.map(print, 'children'), marker];
       }
-      return markdown.print(path, options, print, args);
+      return markdownPrinter.print(path, options, print, args);
     },
   },
 };
