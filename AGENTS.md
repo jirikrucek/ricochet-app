@@ -146,7 +146,7 @@ Run the phases in order before concluding any change to the repository's files, 
 
 ### Phase 1: Code health
 
-Run `/code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, except `DESIGN.md`, which the design tokens are checked against, and every other file is code. Done when no critical findings remain.
+Run `/code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, except `DESIGN.md`, which the design tokens are checked against, and every other file is code. For an OpenSpec change, pass it the focus "Each slice was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together." Done when no critical findings remain.
 
 ### Phase 2: Standards
 
@@ -154,7 +154,7 @@ Check every changed file against each standard whose trigger in the Standards li
 
 ### Phase 3: ADRs
 
-Check every changed file against the accepted ADRs that touch its area, as the [ADR rule](#rules) reads them, and fix every violation. Done when the change follows each of them. If the change needs to depart from an accepted ADR, stop and ask the user: the departure is a new ADR that supersedes it.
+Check every changed file against the accepted ADRs that touch its area (their status is in `docs/adr/README.md`), and fix every violation. Done when the change follows each of them. If the change needs to depart from an accepted ADR, stop and ask the user: the departure is a new ADR that supersedes it.
 
 ### Phase 4: Automated verification
 
