@@ -14,7 +14,7 @@
     "test:e2e:serve": "vite build --outDir dist-e2e --emptyOutDir && vite preview --outDir dist-e2e",
     "test:e2e:setup": "PLAYWRIGHT_BROWSERS_PATH=\"$PWD/.playwright-browsers\" playwright install chromium",
     "test:all": "npm run test:unit && npm run test:integration && npm run test:e2e",
-    "verify": "npm run build && npm run typecheck && npm run lint && npm run format:check && npm run lint:workflows && npm run spec:validate && npm run design:lint && npm run docs:check && npm run conventions:check && npm run test:all",
+    "verify": "node checks/verify.ts",
     "prepare": "is-ci || husky",
     "supabase:start": "supabase start",
     "supabase:stop": "supabase stop",
