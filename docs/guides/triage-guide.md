@@ -1,6 +1,6 @@
 # Triage Guide
 
-An issue carries labels and a [status](#status), and the two are independent: an issue In progress with `ready-for-agent` has a cloud session working on it, and one In progress with `ready-for-human` has a human working on it, or an agent waiting for the human's answer.
+An issue carries [labels](#labels) and a [status](#status), and the two are independent: an issue In progress with `ready-for-agent` has a cloud session working on it, and one In progress with `ready-for-human` has a human working on it, or an agent waiting for the human's answer.
 
 ## Labels
 
