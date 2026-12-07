@@ -8,11 +8,14 @@ import { cellsOf, withoutCodeBlocks } from './docReferences.ts';
 const backticked = (text: string) =>
   [...text.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
 
-// The text of the `## Type` section, up to the next heading of any level,
+// The heading of the section that holds the Type table.
+const TYPE_HEADING = '### Type';
+
+// The text of the TYPE_HEADING section, up to the next heading of any level,
 // so a table in a subsection doesn't count.
 function typeSection(guide: string) {
   const lines = withoutCodeBlocks(guide).split('\n');
-  const start = lines.findIndex((line) => /^## Type\s*$/.test(line));
+  const start = lines.findIndex((line) => line.trimEnd() === TYPE_HEADING);
   if (start === -1) return undefined;
   const end = lines.findIndex(
     (line, index) => index > start && /^#{1,6} /.test(line),
@@ -29,7 +32,8 @@ function typeSection(guide: string) {
  */
 export function coveringNames(guide: string): string[] {
   const section = typeSection(guide);
-  if (!section) throw new Error('the triage guide has no "## Type" section');
+  if (!section)
+    throw new Error(`the triage guide has no "${TYPE_HEADING}" section`);
   const text = section.join('\n');
   const appFiles = backticked(
     text.match(/\*\*app files\*\* \(([^)]*)\)/)?.[1] ?? '',
@@ -63,7 +67,7 @@ export function coveringNames(guide: string): string[] {
   }
   if (names.length === 0) {
     throw new Error(
-      'the "## Type" section of the triage guide has no table with a Covers column that names a path',
+      `the "${TYPE_HEADING}" section of the triage guide has no table with a Covers column that names a path`,
     );
   }
   return [...new Set(names)];

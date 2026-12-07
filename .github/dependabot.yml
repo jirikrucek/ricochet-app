@@ -22,4 +22,4 @@ updates:
       include: scope
     # Replaces Dependabot's default labels, which include ones that
     # docs/guides/triage-guide.md does not list.
-    labels: [dependencies, config]
+    labels: [chore]

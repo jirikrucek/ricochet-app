@@ -6,8 +6,8 @@ Issues and PRDs for this repo live as GitHub issues. Run every operation with a 
 
 Write an issue's title and body with the `/issue` skill, using this repo's conventions:
 
-- **Kind**: a `feature` or `improvement` is a feature, a `feature-bug` or `bug` is a bug, and an issue with any other type label, `refactor` included, is a chore.
-- **Labels**: the type labels from the **Covers** column of the [Triage Guide](triage-guide.md), plus `ready-for-human` on a new issue. Rewriting an issue adds a missing type label and leaves its turn label as it is.
+- **Kind**: a `feature` or `improvement` is a feature, a `feature-bug` or `bug` is a bug, and an issue of any other type, `refactor` included, is a chore.
+- **Labels**: exactly one type label, picked as the [Triage Guide](triage-guide.md#type) says, plus `ready-for-human` on a new issue. Rewriting an issue gives it one type label when it has none or more than one, and leaves its turn label as it is.
 - **Terms**: the terms in [`glossary/`](../../glossary/); a user story's role comes from `glossary/business.md` (a visitor, a player).
 - **Environments**: a bug's steps to reproduce name local, Preview or Production.
 - **Language**: English, for the title and the body.
@@ -18,8 +18,8 @@ Write an issue's title and body with the `/issue` skill, using this repo's conve
 
 `R` stands for `repos/jirikrucek/ricochet-app`: write it out, because a session's git remote may not name the repository the way `{owner}/{repo}` needs. Pass multi-line text as a file with `-F body=@<file>`, and put a title in single quotes, so the shell expands nothing in it, writing an apostrophe in it as `'\''`.
 
-- **Create an issue**: `gh api R/issues -f title='...' -F body=@<file> -f 'labels[]=ready-for-human' -f 'labels[]=<type>'`, with one `labels[]` per type label.
-- **Rewrite an issue**: `gh api -X PATCH R/issues/<number> -f title='...' -F body=@<file>`, then add a missing type label with Add / remove a label.
+- **Create an issue**: `gh api R/issues -f title='...' -F body=@<file> -f 'labels[]=ready-for-human' -f 'labels[]=<type>'`, with the issue's one type label as `<type>`.
+- **Rewrite an issue**: `gh api -X PATCH R/issues/<number> -f title='...' -F body=@<file>`, then fix its type label with Add / remove a label.
 - **Read an issue**: `gh api R/issues/<number> --jq '{title, body, state, status: .status.name, user: .user.login, author_association, labels: [.labels[].name], pull_request}'`, where `pull_request` is non-null when the number is a PR (GitHub shares one number space across issues and PRs), and its comments with `gh api --paginate R/issues/<number>/comments --jq '.[] | {id, user: .user.login, author_association, html_url, body}'`
 - **List issues**: `gh api --paginate 'R/issues?state=open&labels=<label>' --jq '[.[] | select(.pull_request | not) | {number, title, body, status: .status.name, user: .user.login, author_association, labels: [.labels[].name]}]'`, with `state` and `labels` as filters; the endpoint lists PRs too, which the `select` drops. Read each issue's comments with Read an issue.
 - **Comment on an issue or PR**: `gh api R/issues/<number>/comments -F body=@<file> --jq '{id, html_url}'`
