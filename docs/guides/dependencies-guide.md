@@ -1,5 +1,40 @@
 # Dependencies Guide
 
+## Stack
+
+Choose a library or tool from this stack first.
+
+### Tech stack
+
+What the app is written in and runs on.
+
+- **Programming language**: TypeScript
+- **Frontend framework**: React (SPA/CSR)
+- **Localization**: i18next + react-i18next
+- **Routing**: TanStack Router (type-safe, file-based)
+- **Server state**: TanStack Query
+- **Form state management and validation**: React Hook Form + Zod
+- **Design system and styling**: Shadcn UI + Tailwind CSS + CSS design tokens
+- **Backend platform**: Supabase (PostgreSQL, Auth, Realtime, RLS)
+- **Hosting**: Vercel
+
+### Tool stack
+
+What helps engineer the app, never shipped with it.
+
+- **Package manager**: npm
+- **Build tool**: Vite
+- **Unit and integration testing**: Vitest
+- **E2E testing**: Playwright
+- **Static analysis**: ESLint
+- **Code formatting**: Prettier
+- **Workflow security linting**: zizmor
+- **Spec-driven development**: OpenSpec
+
+## Lockfile
+
+Keep `package-lock.json` in sync with `package.json`: change dependencies with `npm install`, `npm uninstall` or `npm update`, and commit both files together. `npm ci` in the verification checks fails when they differ.
+
 ## Install scripts
 
 A dependency's install script runs on `npm ci` and `npm install` only when `allowScripts` in `package.json` approves it. `.npmrc` sets `strict-allow-scripts=true`, so an install that finds a script `allowScripts` doesn't cover fails with `ESTRICTALLOWSCRIPTS` before it runs the script.

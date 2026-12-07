@@ -28,6 +28,4 @@ The guides themselves are what gets validated: each must **work as written**. Th
 
 5. Apply the decisions. Done when re-running step 3 on the changed guides yields no findings.
 
-6. Run the Definition of Done in `AGENTS.md`. Start any service the tests need and stop what you started afterwards. Done when every phase passes.
-
-7. Report what changed and what was decided. Commit only after the user approves, in logical groups (docs, code), using Conventional Commits.
+6. Report what changed and what was decided. Commit only after the user approves, in logical groups (docs, code), using Conventional Commits.

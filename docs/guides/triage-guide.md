@@ -55,9 +55,20 @@ A bug that breaks a scenario already in the spec is a `bug`: the spec is right, 
 
 A `feature` or `feature-bug` takes the OpenSpec steps, and the E2E tests of its scenarios prove it. Its parts that fail the three tests get no scenario: its proposal lists them under **Below the Spec** ([`openspec/config.yaml`](../../openspec/config.yaml)), and the tests below prove them. An `improvement` or `bug` takes only the steps the [Change Workflow](../../AGENTS.md#change-workflow) gives to `all` and to `all but docs`. An `improvement`, or a `bug` that breaks no scenario, is proven by a unit or integration test that fails before the change and passes after it, or by an internals test in `tests/e2e/internals/` only when nothing below a browser reproduces the behavior ([Testing Standard](../standards/testing-standard.md#spec-scenarios)).
 
-Whoever labels the issue applies the three tests. The human checks the label on moving the issue out of Backlog, and swaps it when it is wrong. The [label check](../../AGENTS.md#label-check) catches a wrong label later, from the diff.
+Whoever labels the issue applies the three tests. The human checks the label on moving the issue out of Backlog, and swaps it when it is wrong. The [label check](#label-check) catches a wrong label later, from the diff.
 
 A requirement in `openspec/specs/` that fails the three tests may be removed in a `refactor`, together with its E2E test, once a unit, integration or internals test, named in the PR's **Evidence**, proves the behavior it stated: undo that behavior and the test goes red.
+
+#### Label check
+
+The **label check** keeps the issue's one type label in step with the files the change touches. Step 8 of the [Change Workflow](../../AGENTS.md#change-workflow) runs it, and step 9 runs it again after any code change.
+
+1. Run `git fetch origin main`. If it fails, stop and report the fetch error. After it succeeds, when the issue has no type label or more than one, stop and ask the human which one it takes. Check the type against the files in `git diff origin/main...HEAD`, as [Type](#type) says. When a file matches no type's **Covers** column, stop and ask the human.
+2. When the issue is labeled `refactor` and the diff changes app behavior, such as a test's expected value, a change under `supabase/migrations/`, an `openspec/changes/` file, or an `openspec/specs/` change other than a removal [Scenario tests](#scenario-tests) allows, stop and ask the human whether to swap `refactor` for `feature`, `improvement`, `feature-bug` or `bug`.
+3. When the issue is labeled `improvement` or `bug` and the diff changes a file under `openspec/specs/` or `openspec/changes/`, or adds an E2E test outside `tests/e2e/internals/`, stop and ask the human whether to swap `improvement` for `feature`, or `bug` for `feature-bug`, as [Scenario tests](#scenario-tests) says.
+4. When the diff calls for another type, such as a `docs` issue whose diff now touches a file only `chore` covers, stop and ask the human before swapping it. Once the human approves, swap the label, update the [workflow checklist](issue-tracker-guide.md#workflow-checklist) to the new type's steps, and take the added ones before the current step before going on.
+
+Done when the issue has exactly one type label, and the diff fits it by the numbered rules in [Type](#type): one of the rule 1 types when the diff touches its files, `docs` when the diff touches only files `docs` covers, and `chore` otherwise.
 
 ### Turn
 

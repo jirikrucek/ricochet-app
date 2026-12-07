@@ -4,7 +4,7 @@ description: "Validate that the standards in docs/standards are sound."
 disable-model-invocation: true
 ---
 
-The user has asked you to validate the **standards** in `docs/standards/`. A standard is a rule every change must follow. `AGENTS.md` makes checking changes against the standards part of the Definition of Done, so one wrong standard misleads every later change.
+The user has asked you to validate the **standards** in `docs/standards/`. A standard is a rule every change must follow. `AGENTS.md` has every change checked against the standards, so one wrong standard misleads every later change.
 
 The standards themselves are what gets validated: each must be **sound**. The code is evidence about whether a standard is sound, not the subject of the audit. If the user names a standard or an area, validate only that scope.
 
@@ -27,6 +27,4 @@ The standards themselves are what gets validated: each must be **sound**. The co
 
 5. Apply the decisions. Done when re-running step 3 on the changed standards yields no findings.
 
-6. Run the Definition of Done in `AGENTS.md`. Start any service the tests need and stop what you started afterwards. Done when every phase passes.
-
-7. Report what changed and what was decided. Commit only after the user approves, in logical groups (docs, code), using Conventional Commits.
+6. Report what changed and what was decided. Commit only after the user approves, in logical groups (docs, code), using Conventional Commits.

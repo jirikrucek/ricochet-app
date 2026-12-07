@@ -1,6 +1,6 @@
 // The pure core of the triage covers check: every tracked file matches a
 // name in the Covers column of the Type table in
-// docs/guides/triage-guide.md, so the label check in AGENTS.md never stops
+// docs/guides/triage-guide.md, so the label check in the same guide never stops
 // on a file no label covers (#365). checkDocReferences.ts feeds it.
 
 import { cellsOf, withoutCodeBlocks } from './docReferences.ts';
