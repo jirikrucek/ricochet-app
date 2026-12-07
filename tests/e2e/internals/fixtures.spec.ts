@@ -6,7 +6,7 @@
 import {
   productionHeaders,
   readVercelConfig,
-} from '../../support/previewHeaders';
+} from '../../../tools/vite/previewHeaders';
 import {
   expect,
   expectNoPageErrors,
