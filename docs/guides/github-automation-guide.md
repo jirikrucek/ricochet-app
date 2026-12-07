@@ -4,19 +4,19 @@ What runs on GitHub, when it runs and how its parts fit together: the workflows 
 
 ## Overview
 
-| Workflow                                                   | Runs on                                                                                   | Purpose                                                                          | Uses                                                                  |
-| ---------------------------------------------------------- | ----------------------------------------------------------------------------------------- | -------------------------------------------------------------------------------- | --------------------------------------------------------------------- |
-| **Pull request checks**                                    |                                                                                           |                                                                                  |                                                                       |
-| [verification-checks.yml](../../.github/workflows/verification-checks.yml) | A PR opened, updated or reopened; by hand (`workflow_dispatch`) on any branch | The Definition of Done's automated checks, in three jobs that run side by side   | `npm run` scripts, `checks/`                                          |
-| [pr-title.yml](../../.github/workflows/pr-title.yml)       | A PR opened, reopened, updated or its title edited                                        | The PR title follows Conventional Commits                                        | `checks/checkPrTitle.ts`                                              |
-| **Scheduled updates**                                      |                                                                                           |                                                                                  |                                                                       |
-| [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Weekly, on Sunday; by hand                                      | Minor and patch npm updates, after a release-age cooldown, and removal of overrides nothing needs | `check-overrides.mjs`, `open-update-pr.sh`                  |
-| [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand                                                      | Moves `@fission-ai/openspec` to a new release and refreshes its skills           | `open-update-pr.sh`                                                   |
-| [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand                                                          | Updates the agent skills in `skills-lock.json` from their upstream repositories  | `open-update-pr.sh`                                                   |
-| [dependabot.yml](../../.github/dependabot.yml)             | Weekly, on Saturday                                                                       | Updates the GitHub Actions the workflows pin to a commit, and nothing else       | npm dependencies are `update-dependencies.yml`'s                      |
-| **Agents**                                                 |                                                                                           |                                                                                  |                                                                       |
-| [opencode-review.yml](../../.github/workflows/opencode-review.yml) | A PR opened, updated, reopened or marked ready for review                         | A read-only AI review, posted as one review comment                              | `.github/opencode/`, `extract-review.mjs`, `post-review.sh`           |
-| [claude-code-implement.yml](../../.github/workflows/claude-code-implement.yml) | `ready-for-agent` added to an issue                                   | Starts a Claude Code cloud session that implements the issue                     | `.github/claude/implement-prompt.md`                                  |
+| Workflow | Runs on | Purpose | Uses |
+| --- | --- | --- | --- |
+| **Pull request checks** | | | |
+| [verification-checks.yml](../../.github/workflows/verification-checks.yml) | A PR opened, updated or reopened; by hand (`workflow_dispatch`) on any branch | The Definition of Done's automated checks, in three jobs that run side by side | `npm run` scripts, `checks/` |
+| [pr-title.yml](../../.github/workflows/pr-title.yml) | A PR opened, reopened, updated or its title edited | The PR title follows Conventional Commits | `checks/checkPrTitle.ts` |
+| **Scheduled updates** | | | |
+| [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Weekly, on Sunday; by hand | Minor and patch npm updates, after a release-age cooldown, and removal of overrides nothing needs | `check-overrides.mjs`, `open-update-pr.sh` |
+| [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand | Moves `@fission-ai/openspec` to a new release and refreshes its skills | `open-update-pr.sh` |
+| [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand | Updates the agent skills in `skills-lock.json` from their upstream repositories | `open-update-pr.sh` |
+| [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday | Updates the GitHub Actions the workflows pin to a commit, and nothing else | npm dependencies are `update-dependencies.yml`'s |
+| **Agents** | | | |
+| [opencode-review.yml](../../.github/workflows/opencode-review.yml) | A PR opened, updated, reopened or marked ready for review | A read-only AI review, posted as one review comment | `.github/opencode/`, `extract-review.mjs`, `post-review.sh` |
+| [claude-code-implement.yml](../../.github/workflows/claude-code-implement.yml) | `ready-for-agent` added to an issue | Starts a Claude Code cloud session that implements the issue | `.github/claude/implement-prompt.md` |
 
 ## What runs on a pull request
 
@@ -87,11 +87,11 @@ flowchart TB
 
 What differs per workflow:
 
-| Workflow              | Update step                                                                                                                 |
-| --------------------- | --------------------------------------------------------------------------------------------------------------------------- |
+| Workflow | Update step |
+| --- | --- |
 | `update-dependencies` | `ncu` for minor and patch versions after a release-age cooldown, `npm install --ignore-scripts`, then `check-overrides.mjs --fix` |
-| `update-openspec`     | Reads the latest OpenSpec release, bumps the dependency when it is newer, runs `openspec update`                            |
-| `update-skills`       | `skills update --project --yes`                                                                                             |
+| `update-openspec` | Reads the latest OpenSpec release, bumps the dependency when it is newer, runs `openspec update` |
+| `update-skills` | `skills update --project --yes` |
 
 Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the paths its patch may change (`BRANCH`, `ALLOWED_PATHS`).
 
@@ -165,11 +165,11 @@ Why it is built this way, who can start a session, how to set it up, continue or
 
 ## Scripts
 
-| File                                                                  | Called by                              | Job       | Does                                                                                       | Unit test                                                                         |
-| --------------------------------------------------------------------- | -------------------------------------- | --------- | ------------------------------------------------------------------------------------------ | --------------------------------------------------------------------------------- |
-| [open-update-pr.sh](../../.github/scripts/open-update-pr.sh)         | The three `update-*` workflows         | `open-pr` | Applies the update's patch on a new branch, pushes it and opens the PR                     |                                                                                   |
-| [check-overrides.mjs](../../.github/scripts/check-overrides.mjs)     | `update-dependencies.yml`              | `update`  | Reports which `overrides` in `package.json` are still needed, and with `--fix` removes the rest | [check-overrides.unit.test.ts](../../.github/scripts/check-overrides.unit.test.ts) |
-| [extract-review.mjs](../../.github/scripts/extract-review.mjs)       | `opencode-review.yml`                  | `review`  | Turns the agent's events into the review object                                            | [extract-review.unit.test.ts](../../.github/scripts/extract-review.unit.test.ts)   |
-| [post-review.sh](../../.github/scripts/post-review.sh)               | `opencode-review.yml`                  | `post`    | Posts the review on the PR                                                                 | [post-review.unit.test.ts](../../.github/scripts/post-review.unit.test.ts)         |
+| File | Called by | Job | Does | Unit test |
+| --- | --- | --- | --- | --- |
+| [open-update-pr.sh](../../.github/scripts/open-update-pr.sh) | The three `update-*` workflows | `open-pr` | Applies the update's patch on a new branch, pushes it and opens the PR | |
+| [check-overrides.mjs](../../.github/scripts/check-overrides.mjs) | `update-dependencies.yml` | `update` | Reports which `overrides` in `package.json` are still needed, and with `--fix` removes the rest | [check-overrides.unit.test.ts](../../.github/scripts/check-overrides.unit.test.ts) |
+| [extract-review.mjs](../../.github/scripts/extract-review.mjs) | `opencode-review.yml` | `review` | Turns the agent's events into the review object | [extract-review.unit.test.ts](../../.github/scripts/extract-review.unit.test.ts) |
+| [post-review.sh](../../.github/scripts/post-review.sh) | `opencode-review.yml` | `post` | Posts the review on the PR | [post-review.unit.test.ts](../../.github/scripts/post-review.unit.test.ts) |
 
 Each script's header comment lists its inputs.

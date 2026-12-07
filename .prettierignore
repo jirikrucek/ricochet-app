@@ -7,7 +7,6 @@ package-lock.json
 .agents/
 .claude/
 .github/prompts/
-docs/
 skills-lock.json
 openspec/
 supabase/data/

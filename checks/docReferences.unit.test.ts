@@ -17,6 +17,7 @@ const repository = {
     [
       'AGENTS.md',
       'checks/docReferences.ts',
+      'tools/prettier/markdown.mjs',
       'docs/',
       'docs/guides/',
       'docs/guides/testing-guide.md',
@@ -204,6 +205,12 @@ describe('findBrokenReferences', () => {
         'See `checks/docReferences.ts`, `checks/removed.ts`, and `/checks/removed.ts`.',
       ),
     ).toEqual(['1: checks/removed.ts', '1: /checks/removed.ts']);
+  });
+
+  it('reports a missing file under tools/', () => {
+    expect(
+      brokenIn('See `tools/prettier/markdown.mjs` and `tools/removed.mjs`.'),
+    ).toEqual(['1: tools/removed.mjs']);
   });
 
   it('reports paths under retired workspace roots in a guide', () => {

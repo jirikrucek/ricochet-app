@@ -3,6 +3,7 @@
 This project uses a design system defined in DESIGN.md.
 
 For all UI work:
+
 - Use the color tokens exactly as specified in DESIGN.md. No custom hex values.
 - Apply the type scale to all text elements
 - Use the spacing scale for margins, padding, and gaps. Use the named tokens (`p-base`, `gap-sm`), not numeric utilities (`p-4`, `gap-2`) or arbitrary values.
@@ -25,7 +26,7 @@ The "no custom hex values" rule governs UI styling. Vendored artwork rendered as
 ## Token naming convention
 
 | DESIGN.md reference | CSS custom property |
-|---|---|
+| --- | --- |
 | `{colors.primary}` | `var(--color-primary)` / `text-primary` / `bg-primary` |
 | `{spacing.base}` | `var(--spacing-base)` / `px-base` / `gap-base` |
 | `{rounded.sm}` | `var(--radius-sm)` / `rounded-sm` |

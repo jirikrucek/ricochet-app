@@ -13,4 +13,4 @@ One row per rejected finding:
 - **Judged at**: the short commit the finding was vetted at. When the cited code changes after that commit, the next run vets the finding again.
 
 | Finding | Evidence | Kind | Reason | Judged at |
-| ------- | -------- | ---- | ------ | --------- |
+| --- | --- | --- | --- | --- |
