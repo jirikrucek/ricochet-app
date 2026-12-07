@@ -1,4 +1,4 @@
-// The Markdown format of prettier.markdown.mjs, formatted through the
+// The Markdown format of tools/prettier/markdown.mjs, formatted through the
 // repository's own Prettier config. The plugin builds on Prettier's Markdown
 // printer, so an upgrade can break it (#390).
 

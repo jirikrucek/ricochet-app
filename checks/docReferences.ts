@@ -69,6 +69,7 @@ const REPOSITORY_FOLDERS = [
   'src/',
   'supabase/',
   'tests/',
+  'tools/',
 ];
 
 const RETIRED_ROOTS = [

@@ -1,7 +1,6 @@
 {
   "package.json": ["prettier --write"],
   "eslint.config.mjs": ["prettier --write"],
-  "prettier.markdown.mjs": ["prettier --write"],
   ".prettierrc.json": ["prettier --write"],
   ".lintstagedrc.json": ["prettier --write"],
   "tsconfig*.json": ["prettier --write"],
@@ -10,7 +9,7 @@
     "prettier --write",
     "eslint --fix"
   ],
-  "{tests,checks}/**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,json,css,html}": [
+  "{tests,checks,tools}/**/*.{js,mjs,cjs,ts,mts,cts,jsx,tsx,json,css,html}": [
     "prettier --write",
     "eslint --fix"
   ]
