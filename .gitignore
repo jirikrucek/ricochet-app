@@ -22,3 +22,4 @@ pnpm-debug.log*
 .vscode/
 **/routeTree.gen.ts
 **/routeTree.gen.d.ts
+.claude/settings.local.json
