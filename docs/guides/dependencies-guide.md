@@ -28,7 +28,7 @@ What helps engineer the app, never shipped with it.
 - **E2E testing**: Playwright
 - **Static analysis**: ESLint
 - **Code formatting**: Prettier
-- **Workflow security linting**: zizmor, run in Docker by `npm run lint:workflows`
+- **Workflow security linting**: zizmor
 - **Spec-driven development**: OpenSpec
 
 ## Lockfile
