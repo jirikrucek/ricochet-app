@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-10-28
-- Updated: 2026-12-06
+- Updated: 2026-12-07
 
 ## Context
 
@@ -17,7 +17,7 @@ Report client errors, traces and structured logs to Sentry through `@sentry/reac
 - One Sentry client, initialised once before render (`src/lib/sentry.ts`) with the TanStack Router tracing integration.
 - Failed queries and mutations reach Sentry through the shared TanStack Query cache handlers, and render errors through `AppErrorBoundary`.
 - Code logs with `Sentry.logger` instead of `console`.
-- Reporting is enabled only where `VITE_SENTRY_DSN` is set. Preview and Production deployments report to separate Sentry projects. Local development and unit and integration tests leave it unset. E2E tests point it at the local test server, which answers every report itself, so the tests can check what the app reports and nothing reaches a Sentry project.
+- Reporting is enabled where `VITE_SENTRY_DSN` is set. Preview and Production use separate Sentry projects. Local development leaves it blank by default. The [instrumentation smoke test](../guides/observability-guide.md#verify-instrumentation) sets it temporarily. Vitest clears the inherited value for unit and integration tests. For E2E, the DSN points at the preview server's origin and the Playwright fixture fulfills and inspects the envelopes locally.
 
 `docs/standards/observability-standard.md` holds the rules every change follows. This ADR records the choice of tool and why.
 

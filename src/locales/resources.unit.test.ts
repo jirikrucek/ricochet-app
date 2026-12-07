@@ -23,6 +23,13 @@ function collectLeafKeys(node: TranslationNode, prefix = ''): string[] {
 }
 
 describe('localization resource coverage', () => {
+  it.each(supportedLanguages)(
+    'uses the Ricochet brand name for the home link in %s',
+    (language) => {
+      expect(resources[language].translation.nav.home).toBe('Ricochet');
+    },
+  );
+
   it('includes every default-language key in all supported locales', () => {
     const baseline = resources[defaultLanguage].translation as TranslationNode;
     const baselineKeys = collectLeafKeys(baseline);

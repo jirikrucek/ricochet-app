@@ -1,6 +1,6 @@
 # Project Structure Standard
 
-This project is a single npm package (see [ADR 0023](../adr/ADR0023-adopt-single-package-layout.md)). There is one `package.json`, one `src/`, at the repository root — no `apps/*` or `packages/*` workspaces.
+The app is one npm package with its `package.json` and `src/` at the repository root. CI tooling may use isolated manifests and lockfiles under [ADR 0035](../adr/ADR0035-keep-one-app-package-and-isolate-ci-tools.md).
 
 Place every file in the folder its scope below allows, and respect the import rules. They are enforced by `eslint-plugin-boundaries` (see [Enforcement](#enforcement)) — a violation fails `npm run lint`.
 
@@ -12,7 +12,7 @@ This standard uses the terms domain, module, feature and shared code as defined 
 - **Module first.** Code starts in its module. It moves to `src/shared/` only when a second module, or `app`, needs it ([ADR 0016](../adr/ADR0016-modules-own-their-code-by-default.md)).
 - **One term, many representations.** A glossary term means the same in every module, but each module defines its own type with the data it needs. If a module adds real meaning to a term, that meaning gets its own glossary term.
 - **Lists page in the backend.** Filtering, sorting and paging a list happen in Supabase, and the browser receives one page and the total. The page size is one constant for the whole app (`itemsPerPage` in `src/config/pagination.ts`), never view state ([ADR 0020](../adr/ADR0020-lists-are-filtered-sorted-and-paged-in-the-backend.md)).
-- **Thin routes.** A route maps a URL to a feature and validates its search params. The logic belongs to the feature.
+- **Thin routes.** A route maps a URL to a feature and validates its search params. The logic belongs to the feature. A minimal static placeholder, such as a section heading, may render in the route until the section has a feature.
 - **Folders on demand.** A folder is created with its first file. The layout below lists folders that don't exist yet because their rules are already defined.
 
 ## Folder layout
@@ -148,5 +148,5 @@ The import rules are enforced by [`eslint-plugin-boundaries`](https://github.com
 - Each module layer is its own element (`module-features`, `module-ui`, ...), captured per module, so another module's files match no policy. `module-features` is also captured per feature.
 - `boundaries/no-unknown-files` rejects a TypeScript file outside every element, so a new top-level folder, a new folder in a module or in `src/shared/`, or a loose file in a module root fails until it is added to this standard and the policy. Only `src/main.tsx`, `src/router.tsx`, `src/routeTree.gen.ts` and `src/vite-env.d.ts` are exempt.
 - `assets/` has no element, because unclassified imports aren't checked. This is what lets every layer use it.
-- Parent-relative imports (`../`) and `console.*` are rejected in `src/` by separate ESLint rules; see [Imports](#imports).
-- `domain/` and `data-access/api/` reject imports of React, TanStack and i18next through ESLint overrides, and `domain/` also rejects the `fetch` global.
+- ESLint rejects aliases for sibling and child imports, parent-relative imports (including dynamic imports), and `console.*` in `src/`. See [Imports](#imports).
+- `domain/` and `data-access/api/` reject static and dynamic imports of React, TanStack and i18next. ESLint also rejects the `fetch` global and property access to `fetch` in `domain/`.

@@ -5,6 +5,7 @@ const nl = {
     languageLabel: 'Taal',
   },
   nav: {
+    home: 'Ricochet',
     players: 'Spelers',
     tournaments: 'Toernooien',
     openMenu: 'Menu openen',

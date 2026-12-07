@@ -32,6 +32,22 @@ type Internal = {
 // How Chromium words a Content Security Policy violation in the console.
 const CSP_VIOLATION = /Content Security Policy/;
 
+export function expectNoPageErrors(
+  consoleErrors: string[],
+  allowedConsoleErrors: RegExp[],
+  otherErrors: string[] = [],
+) {
+  const unexpectedErrors = consoleErrors.filter(
+    (error) =>
+      CSP_VIOLATION.test(error) ||
+      !allowedConsoleErrors.some((allowed) => allowed.test(error)),
+  );
+  expect(
+    [...unexpectedErrors, ...otherErrors],
+    'The page logged or reported errors',
+  ).toEqual([]);
+}
+
 // How long teardown waits for the Sentry SDK to send what it buffered.
 const SENTRY_FLUSH_TIMEOUT = 2_000;
 
@@ -274,19 +290,14 @@ export const test = base.extend<Fixtures & Internal>({
           problems.push(problem);
         }
       }
-      const unexpectedErrors = errors.filter(
-        (error) =>
-          CSP_VIOLATION.test(error) ||
-          !allowedConsoleErrors.some((allowed) => allowed.test(error)),
-      );
       const unexpectedReports = unexpectedSentryReports(
         envelopes,
         allowedSentryReports,
       );
-      expect(
-        [...problems, ...unexpectedErrors, ...unexpectedReports],
-        'The page logged or reported errors',
-      ).toEqual([]);
+      expectNoPageErrors(errors, allowedConsoleErrors, [
+        ...problems,
+        ...unexpectedReports,
+      ]);
     },
     { auto: true },
   ],

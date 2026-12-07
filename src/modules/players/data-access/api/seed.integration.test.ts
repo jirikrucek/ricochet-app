@@ -29,6 +29,21 @@ async function allPlayers() {
 }
 
 describe('seed data', () => {
+  it.each([
+    ['asc', 'Bakker'],
+    ['desc', 'Zimmermann'],
+  ] as const)('starts the English %s order with %s', async (sort, surname) => {
+    const { data, error } = await supabase
+      .rpc('players_sorted', { ui_language: 'en' }, { get: true })
+      .select('surname, sort_position')
+      .order('sort_position', { ascending: sort === 'asc' })
+      .limit(1)
+      .single();
+
+    if (error) throw error;
+    expect(data.surname).toBe(surname);
+  });
+
   it('holds exactly 100 players', async () => {
     expect(await countPlayers()).toBe(100);
   });

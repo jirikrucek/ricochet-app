@@ -2,12 +2,12 @@
 
 - Status: Accepted
 - Created: 2026-12-06
-- Updated: 2026-12-06
+- Updated: 2026-12-07
 - Supersedes: ADR 0002
 
 ## Context
 
-The app shows data that lives in Supabase (ADR 0001), such as players and tournaments. Fetching it brings loading and error states, caching, refetching after a change, and optimistic updates, which would otherwise be written by hand in each screen.
+The app fetches players from Supabase (ADR 0001). Tournament fetching will need the same server-state handling when it is implemented. TanStack Query handles loading and error states, caching, refetching and optimistic updates.
 
 ADR 0002 bundled this decision with six others. One of them, the seam between the UI and the backend, changed (ADR 0017), so ADR 0002 is superseded and each of its decisions that still needs an ADR has its own. This ADR restates the server-state decision, which is unchanged.
 

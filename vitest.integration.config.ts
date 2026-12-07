@@ -3,7 +3,7 @@ import {
   type TestProjectInlineConfiguration,
 } from 'vitest/config';
 
-import { resolve } from './vitest.unit.config.ts';
+import { resolve, testEnv } from './vitest.unit.config.ts';
 
 // The global setup finds the local Supabase when this project runs, so
 // selecting only the unit projects never needs it.
@@ -21,5 +21,5 @@ export function integrationProject(): TestProjectInlineConfiguration {
 
 export default defineConfig({
   resolve,
-  test: { projects: [integrationProject()] },
+  test: { env: testEnv, projects: [integrationProject()] },
 });

@@ -14,11 +14,12 @@ async function loadI18n(browserLanguage: string) {
   return (await import('./i18n')).default;
 }
 
-describe('i18n document language', () => {
+describe('i18n document language and title', () => {
   beforeEach(() => {
     window.localStorage.clear();
     // Not `en`, so a test can't pass on the value `index.html` starts with.
     document.documentElement.lang = '';
+    document.title = '';
   });
 
   afterEach(() => {
@@ -29,12 +30,14 @@ describe('i18n document language', () => {
     await loadI18n('cs-CZ');
 
     expect(document.documentElement.lang).toBe('cs');
+    expect(document.title).toBe('Aplikace Ricochet');
   });
 
   it('is en when the detected language is not supported', async () => {
     await loadI18n('fr-FR');
 
     expect(document.documentElement.lang).toBe('en');
+    expect(document.title).toBe('Ricochet App');
   });
 
   it('follows every language change', async () => {
@@ -45,5 +48,6 @@ describe('i18n document language', () => {
 
     await i18n.changeLanguage('hu');
     expect(document.documentElement.lang).toBe('hu');
+    expect(document.title).toBe('Ricochet alkalmazás');
   });
 });

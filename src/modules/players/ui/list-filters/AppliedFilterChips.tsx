@@ -27,10 +27,10 @@ function isPlainClick(event: MouseEvent) {
 }
 
 const chipClassName =
-  'inline-flex items-center gap-sm rounded-full border border-hairline bg-surface-soft py-sm pr-md pl-base text-body-sm text-foreground no-underline hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
+  'inline-flex items-center gap-sm rounded-full border border-hairline bg-surface-soft type-button-sm px-base py-sm text-foreground no-underline hover:bg-accent focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 const clearAllClassName =
-  'inline-flex items-center px-sm py-sm text-body-sm text-muted underline underline-offset-4 hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
+  'inline-flex items-center px-sm py-sm type-body-sm text-muted underline underline-offset-4 hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50 focus-visible:outline-none';
 
 // One chip for each applied filter, and Clear all filters beside them. Each is
 // a link to the same view without those filters.
@@ -44,13 +44,14 @@ export function AppliedFilterChips<TValues extends Record<string, string>>({
   applied: AppliedFilter[];
   FilterLink: ComponentType<FilterLinkProps<TValues>>;
   // Called when a chip or Clear all filters is used to change the view here.
-  onUse: () => void;
+  onUse: (href: string) => void;
 }) {
   const { t } = useTranslation();
   if (applied.length === 0) return null;
 
   const onPlainClick = (event: MouseEvent<HTMLAnchorElement>) => {
-    if (isPlainClick(event)) onUse();
+    const href = event.currentTarget.getAttribute('href');
+    if (href && isPlainClick(event)) onUse(href);
   };
 
   const clearAll = Object.fromEntries(

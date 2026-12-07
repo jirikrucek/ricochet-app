@@ -1,4 +1,6 @@
 import js from '@eslint/js';
+import { dirname, relative, resolve, sep } from 'node:path';
+import { fileURLToPath } from 'node:url';
 import prettierConfig from 'eslint-config-prettier/flat';
 import globals from 'globals';
 import boundaries from 'eslint-plugin-boundaries';
@@ -15,17 +17,67 @@ const parentImportsPattern = {
     "Import files outside this folder with the '@/' alias instead of '../'.",
 };
 
-const uiAndDataPackagesPatterns = {
-  group: [
-    'react',
-    'react/*',
-    'react-dom',
-    'react-dom/*',
-    '@tanstack/*',
-    'i18next',
-    'react-i18next',
-  ],
+const uiAndDataPackages =
+  /^(?:@tanstack\/|(?:react|react-dom|i18next|react-i18next)(?:\/|$))/;
+const uiAndDataPackagesPattern = { regex: uiAndDataPackages.source };
+const srcDirectory = fileURLToPath(new URL('./src', import.meta.url));
+
+const sourceImports = {
+  meta: {
+    schema: [{ type: 'string' }],
+  },
+  create(context) {
+    const directory = dirname(context.filename);
+    const [restrictedPackagesMessage] = context.options;
+
+    function checkImport(node) {
+      const { source } = node;
+      const specifier =
+        source?.type === 'Literal'
+          ? source.value
+          : source?.type === 'TemplateLiteral'
+            ? source.quasis[0].value.cooked
+            : null;
+      if (typeof specifier !== 'string') return;
+
+      if (specifier.startsWith('@/')) {
+        const path = relative(
+          directory,
+          resolve(srcDirectory, specifier.slice(2)),
+        );
+        if (path !== '..' && !path.startsWith(`..${sep}`)) {
+          context.report({
+            node: source,
+            message:
+              "Import siblings and children with './' instead of the '@/' alias.",
+          });
+        }
+      }
+
+      if (node.type !== 'ImportExpression') return;
+      if (specifier === '..' || specifier.startsWith('../')) {
+        context.report({ node: source, message: parentImportsPattern.message });
+      }
+      if (restrictedPackagesMessage && uiAndDataPackages.test(specifier)) {
+        context.report({ node: source, message: restrictedPackagesMessage });
+      }
+    }
+
+    return {
+      ImportDeclaration: checkImport,
+      ExportNamedDeclaration: checkImport,
+      ExportAllDeclaration: checkImport,
+      ImportExpression: checkImport,
+    };
+  },
 };
+
+const apiPackagesMessage =
+  'api talks to the backend: no React, TanStack or i18next. Hooks wrap it.';
+const domainPackagesMessage =
+  'domain folders are pure: no React, TanStack or i18next.';
+const domainFetchMessage =
+  'domain folders do not fetch; the data-access folders do.';
 
 // A layer of the same module as the importing file. Other modules match no
 // policy, so they stay disallowed.
@@ -356,8 +408,10 @@ export default tseslint.config(
     // './', everything else under src/ with '@/'. Use Sentry.logger, not
     // console (docs/standards/observability-standard.md).
     files: ['src/**/*.{ts,tsx}'],
+    plugins: { project: { rules: { 'source-imports': sourceImports } } },
     rules: {
       'no-console': 'error',
+      'project/source-imports': 'error',
       'no-restricted-imports': [
         'error',
         {
@@ -376,15 +430,15 @@ export default tseslint.config(
       'src/modules/*/data-access/api/**/*.{ts,tsx}',
     ],
     rules: {
+      'project/source-imports': ['error', apiPackagesMessage],
       'no-restricted-imports': [
         'error',
         {
           patterns: [
             parentImportsPattern,
             {
-              ...uiAndDataPackagesPatterns,
-              message:
-                'api talks to the backend: no React, TanStack or i18next. Hooks wrap it.',
+              ...uiAndDataPackagesPattern,
+              message: apiPackagesMessage,
             },
           ],
         },
@@ -401,12 +455,14 @@ export default tseslint.config(
       'src/modules/*/domain/**/*.{ts,tsx}',
     ],
     rules: {
+      'project/source-imports': ['error', domainPackagesMessage],
+      'no-restricted-properties': [
+        'error',
+        { property: 'fetch', message: domainFetchMessage },
+      ],
       'no-restricted-globals': [
         'error',
-        {
-          name: 'fetch',
-          message: 'domain folders do not fetch; the data-access folders do.',
-        },
+        { name: 'fetch', message: domainFetchMessage },
       ],
       'no-restricted-imports': [
         'error',
@@ -414,9 +470,8 @@ export default tseslint.config(
           patterns: [
             parentImportsPattern,
             {
-              ...uiAndDataPackagesPatterns,
-              message:
-                'domain folders are pure: no React, TanStack or i18next.',
+              ...uiAndDataPackagesPattern,
+              message: domainPackagesMessage,
             },
           ],
         },

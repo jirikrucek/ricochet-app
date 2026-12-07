@@ -1,8 +1,8 @@
 # ADR 0023: Adopt Single-Package Layout
 
-- Status: Accepted
+- Status: Superseded by ADR 0035
 - Created: 2026-11-08
-- Updated: 2026-12-06
+- Updated: 2026-12-07
 - Supersedes: ADR 0007
 
 ## Context

@@ -45,4 +45,9 @@ export const themeNames = {
   container: ['app-shell', 'form-field'],
 };
 
-export const cn = createCn({ extend: { theme: themeNames } });
+export const cn = createCn<'typography'>({
+  extend: {
+    theme: themeNames,
+    classGroups: { typography: [{ type: themeNames.text }] },
+  },
+});

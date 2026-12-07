@@ -7,7 +7,13 @@ import {
   productionHeaders,
   readVercelConfig,
 } from '../../support/previewHeaders';
-import { expect, test, type Page, type SentryCarrier } from '../fixtures';
+import {
+  expect,
+  expectNoPageErrors,
+  test,
+  type Page,
+  type SentryCarrier,
+} from '../fixtures';
 
 type Directives = Map<string, string[]>;
 
@@ -82,20 +88,34 @@ test.describe('The page error fixture', () => {
     );
   });
 
-  test('fails a test on a Content Security Policy violation, even when every error is allowed', async ({
-    page,
-    allowConsoleErrors,
+  test('fails on the expected Content Security Policy violation even when an allow pattern matches it', async ({
+    browser,
+    baseURL,
   }) => {
-    test.fail();
-    // Without the policy, the request would still fail, on CORS or on the
-    // network. Allowing every error leaves the violation as the only one
-    // that can fail this test.
-    allowConsoleErrors(/.*/);
-    await page.goto('/');
-
-    // The policy blocks the request before it leaves the browser, so the
-    // test needs no internet.
-    await page.evaluate(() => fetch('https://example.com/').catch(() => {}));
+    // Use a separate context so the fixture can assert its failure here.
+    const page = await browser.newPage({ baseURL });
+    try {
+      await page.goto('/');
+      const requestUrl = 'https://example.com/csp-fixture';
+      const matchRequest = /example\.com\/csp-fixture/;
+      await page.route(requestUrl, (route) => route.abort());
+      const [violation] = await Promise.all([
+        page.waitForEvent('console', {
+          predicate: (message) =>
+            message.type() === 'error' &&
+            matchRequest.test(message.text()) &&
+            message.text().includes('Content Security Policy'),
+        }),
+        page.evaluate((url) => fetch(url).catch(() => {}), requestUrl),
+      ]);
+      const error = violation.text();
+      expect(error).toMatch(matchRequest);
+      expect(() => expectNoPageErrors([error], [matchRequest])).toThrow(
+        matchRequest,
+      );
+    } finally {
+      await page.close();
+    }
   });
 
   test('fails a test on an error reported only to Sentry', async ({ page }) => {

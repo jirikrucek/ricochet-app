@@ -145,8 +145,8 @@ sequenceDiagram
     M->>I: Add ready-for-agent
     I->>W: labeled event
     W->>W: Run only for an open issue by the owner or a collaborator
-    W->>I: Read its comments, stop when one with the marker is newer than the label
-    W->>I: Comment "Starting a cloud session"
+    W->>I: Resolve the label-add event and look for a claim with its ID
+    W->>I: Claim the unclaimed event in a comment
     W->>T: POST to the fire endpoint, once
     T->>C: Start the session
     W->>I: Update the comment with the session link

@@ -1,5 +1,4 @@
-import { Link } from '@tanstack/react-router';
-import { useMemo } from 'react';
+import { useMemo, type ComponentType } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { sexes, type Nationality } from '@/modules/players/domain/types/player';
@@ -21,27 +20,10 @@ type PlayerFiltersProps = {
   // The applied filters.
   values: PlayerFilterValues;
   onApply: (values: PlayerFilterValues) => void;
-  // What to announce about the list after a filter change.
-  resultText: string;
-  isShowingPreviousPage: boolean;
+  FilterLink: ComponentType<FilterLinkProps<PlayerFilterValues>>;
+  onUseFilterLink: (href: string) => void;
+  announcement: string;
 };
-
-// A link to the player overview with some filters changed. It keeps every other
-// search param, such as the sort direction, and drops the page: a changed
-// filter starts again at page 1. The route strips default values from the URL.
-function PlayerFilterLink({
-  change,
-  ...props
-}: FilterLinkProps<PlayerFilterValues>) {
-  return (
-    <Link
-      from="/players/"
-      to="."
-      search={(prev) => ({ ...prev, ...change, page: undefined })}
-      {...props}
-    />
-  );
-}
 
 // The player overview's filters, declared for the generic filters panel.
 export function PlayerFilters({
@@ -49,8 +31,9 @@ export function PlayerFilters({
   locale,
   values,
   onApply,
-  resultText,
-  isShowingPreviousPage,
+  FilterLink,
+  onUseFilterLink,
+  announcement,
 }: PlayerFiltersProps) {
   const { t } = useTranslation();
 
@@ -119,9 +102,9 @@ export function PlayerFilters({
       schema={playerFiltersSchema}
       action="/players"
       onApply={onApply}
-      FilterLink={PlayerFilterLink}
-      resultText={resultText}
-      isShowingPreviousPage={isShowingPreviousPage}
+      FilterLink={FilterLink}
+      onUseFilterLink={onUseFilterLink}
+      announcement={announcement}
     />
   );
 }

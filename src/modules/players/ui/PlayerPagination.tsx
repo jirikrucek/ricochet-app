@@ -1,5 +1,4 @@
-import type { ComponentProps } from 'react';
-import { Link } from '@tanstack/react-router';
+import type { ReactElement } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { pageRange } from './pageRange';
@@ -18,35 +17,32 @@ type PlayerPaginationProps = {
   page: number;
   pageCount: number;
   summary: string;
+  renderPageLink: (page: number) => ReactElement<Record<string, unknown>>;
 };
 
-type PageLinkProps = Omit<ComponentProps<'a'>, 'href'>;
-
-// A page link keeps every other search param. Page 1 is dropped from the URL
-// by the route's stripSearchParams.
-function PageLink({ page, ...props }: { page: number } & PageLinkProps) {
-  return (
-    <Link
-      from="/players/"
-      to="."
-      search={(prev) => ({ ...prev, page })}
-      {...props}
-    />
-  );
-}
+type PageLinksProps = Omit<PlayerPaginationProps, 'summary'>;
 
 export function PlayerPagination({
   page,
   pageCount,
   summary,
+  renderPageLink,
 }: PlayerPaginationProps) {
   return (
     <div className="flex flex-col gap-base">
       <p className="type-body-md m-0 text-muted">{summary}</p>
       {pageCount > 1 && (
         <>
-          <PageLinks page={page} pageCount={pageCount} />
-          <CompactPageLinks page={page} pageCount={pageCount} />
+          <PageLinks
+            page={page}
+            pageCount={pageCount}
+            renderPageLink={renderPageLink}
+          />
+          <CompactPageLinks
+            page={page}
+            pageCount={pageCount}
+            renderPageLink={renderPageLink}
+          />
         </>
       )}
     </div>
@@ -54,14 +50,17 @@ export function PlayerPagination({
 }
 
 // Previous and Next render as a disabled link at either end.
-function PreviousItem({ page }: { page: number }) {
+function PreviousItem({
+  page,
+  renderPageLink,
+}: Pick<PageLinksProps, 'page' | 'renderPageLink'>) {
   const { t } = useTranslation();
   const text = t('players.pagination.previous');
 
   return (
     <PaginationItem>
       {page > 1 ? (
-        <PaginationPrevious text={text} render={<PageLink page={page - 1} />} />
+        <PaginationPrevious text={text} render={renderPageLink(page - 1)} />
       ) : (
         <PaginationDisabled>{text}</PaginationDisabled>
       )}
@@ -69,14 +68,14 @@ function PreviousItem({ page }: { page: number }) {
   );
 }
 
-function NextItem({ page, pageCount }: { page: number; pageCount: number }) {
+function NextItem({ page, pageCount, renderPageLink }: PageLinksProps) {
   const { t } = useTranslation();
   const text = t('players.pagination.next');
 
   return (
     <PaginationItem>
       {page < pageCount ? (
-        <PaginationNext text={text} render={<PageLink page={page + 1} />} />
+        <PaginationNext text={text} render={renderPageLink(page + 1)} />
       ) : (
         <PaginationDisabled>{text}</PaginationDisabled>
       )}
@@ -84,7 +83,7 @@ function NextItem({ page, pageCount }: { page: number; pageCount: number }) {
   );
 }
 
-function PageLinks({ page, pageCount }: { page: number; pageCount: number }) {
+function PageLinks({ page, pageCount, renderPageLink }: PageLinksProps) {
   const { t } = useTranslation();
   return (
     <Pagination
@@ -92,7 +91,7 @@ function PageLinks({ page, pageCount }: { page: number; pageCount: number }) {
       className="hidden tablet:flex"
     >
       <PaginationContent>
-        <PreviousItem page={page} />
+        <PreviousItem page={page} renderPageLink={renderPageLink} />
         {pageRange(page, pageCount).map((item, index) => (
           <PaginationItem
             key={item === 'ellipsis' ? `ellipsis-${index}` : item}
@@ -102,14 +101,18 @@ function PageLinks({ page, pageCount }: { page: number; pageCount: number }) {
             ) : (
               <PaginationLink
                 isActive={item === page}
-                render={<PageLink page={item} />}
+                render={renderPageLink(item)}
               >
                 {item}
               </PaginationLink>
             )}
           </PaginationItem>
         ))}
-        <NextItem page={page} pageCount={pageCount} />
+        <NextItem
+          page={page}
+          pageCount={pageCount}
+          renderPageLink={renderPageLink}
+        />
       </PaginationContent>
     </Pagination>
   );
@@ -117,13 +120,7 @@ function PageLinks({ page, pageCount }: { page: number; pageCount: number }) {
 
 // Below 744px: "Previous · Page N of M · Next". Both variants are rendered and
 // switched in CSS, so the hidden one is display:none and out of the a11y tree.
-function CompactPageLinks({
-  page,
-  pageCount,
-}: {
-  page: number;
-  pageCount: number;
-}) {
+function CompactPageLinks({ page, pageCount, renderPageLink }: PageLinksProps) {
   const { t } = useTranslation();
   return (
     <Pagination
@@ -131,7 +128,7 @@ function CompactPageLinks({
       className="flex tablet:hidden"
     >
       <PaginationContent className="w-full justify-between gap-xs">
-        <PreviousItem page={page} />
+        <PreviousItem page={page} renderPageLink={renderPageLink} />
         <PaginationItem aria-hidden="true" className="text-muted">
           ·
         </PaginationItem>
@@ -141,7 +138,11 @@ function CompactPageLinks({
         <PaginationItem aria-hidden="true" className="text-muted">
           ·
         </PaginationItem>
-        <NextItem page={page} pageCount={pageCount} />
+        <NextItem
+          page={page}
+          pageCount={pageCount}
+          renderPageLink={renderPageLink}
+        />
       </PaginationContent>
     </Pagination>
   );

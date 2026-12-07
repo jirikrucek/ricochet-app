@@ -1,24 +1,65 @@
-import { getRouteApi } from '@tanstack/react-router';
+import {
+  getRouteApi,
+  Link,
+  useLocation,
+  useRouter,
+} from '@tanstack/react-router';
 import { useTranslation } from 'react-i18next';
 
 import { itemsPerPage } from '@/config/pagination';
 import type { Nationality } from '@/modules/players/domain/types/player';
 import type { PlayerOverviewPage } from '@/modules/players/domain/types/playerOverviewPage';
-import type { PlayerOverviewView } from '@/modules/players/domain/types/playerOverviewSearch';
+import type {
+  PlayerFilters as PlayerFilterValues,
+  PlayerOverviewView,
+} from '@/modules/players/domain/types/playerOverviewSearch';
 import { pageBounds } from '@/modules/players/ui/pageRange';
 import { Button } from '@/ui/button';
 import { usePlayerNationalities } from '@/modules/players/data-access/usePlayerNationalities';
 import { usePlayersPage } from '@/modules/players/data-access/usePlayersPage';
 import { PlayerFilters } from '@/modules/players/ui/PlayerFilters';
 import { PlayerPagination } from '@/modules/players/ui/PlayerPagination';
+import type { FilterLinkProps } from '@/modules/players/ui/list-filters/ListFilters';
 import {
   PlayerTable,
   PlayerTableSkeleton,
 } from '@/modules/players/ui/PlayerTable';
 import { useCanonicalPage } from './useCanonicalPage';
+import { useFilterAnnouncement } from './useFilterAnnouncement';
 import { usePageChangeOrientation } from './usePageChangeOrientation';
 
 const routeApi = getRouteApi('/players/');
+
+// Each view change keeps the other search params and returns to page 1 in the
+// same history entry. The route strips default values from the URL.
+function viewChange(change: Partial<PlayerOverviewView>) {
+  return {
+    from: '/players/',
+    to: '.',
+    search: (previous: PlayerOverviewView) => ({
+      ...previous,
+      ...change,
+      page: undefined,
+    }),
+  } as const;
+}
+
+function PlayerFilterLink({
+  change,
+  ...props
+}: FilterLinkProps<PlayerFilterValues>) {
+  return <Link {...viewChange(change)} {...props} />;
+}
+
+function renderPageLink(page: number) {
+  return (
+    <Link
+      from="/players/"
+      to="."
+      search={(previous) => ({ ...previous, page })}
+    />
+  );
+}
 
 export function PlayerOverview() {
   const { t } = useTranslation();
@@ -91,15 +132,9 @@ function PlayerResults({
 }) {
   const { t } = useTranslation();
   const search = routeApi.useSearch();
-  const navigate = routeApi.useNavigate();
+  const router = useRouter();
+  const href = useLocation({ select: (location) => location.href });
   const { rows, total, page, pageCount } = playersPage;
-
-  // Every view change returns to page 1 in the same navigation, so each
-  // change is one history entry.
-  const changeView = (change: Partial<PlayerOverviewView>) =>
-    void navigate({
-      search: (prev) => ({ ...prev, ...change, page: undefined }),
-    });
 
   // Every player has a nationality, regardless of the applied filters.
   const isEmpty = nationalities.length === 0;
@@ -113,6 +148,20 @@ function PlayerResults({
     total,
   });
 
+  const filterResult = useFilterAnnouncement({
+    history: router.history,
+    href,
+    resultText: hasRows ? summary : emptyMessage,
+    isShowingPreviousPage,
+  });
+
+  function applyFilters(values: PlayerFilterValues) {
+    const navigation = viewChange(values);
+    const destination = router.buildLocation(navigation).href;
+    filterResult.announceDestination(destination);
+    if (destination !== href) void router.navigate(navigation);
+  }
+
   // The page on screen says nothing yet about the page in the URL while it is
   // only the previous view's.
   useCanonicalPage(search.page, isShowingPreviousPage ? search.page : page);
@@ -121,6 +170,7 @@ function PlayerResults({
     page,
     summary,
     isShowingPreviousPage,
+    filterResult.isFilterDestination,
   );
 
   return (
@@ -129,9 +179,10 @@ function PlayerResults({
         nationalities={nationalities}
         locale={locale}
         values={{ nationality: search.nationality, sex: search.sex }}
-        onApply={changeView}
-        resultText={hasRows ? summary : emptyMessage}
-        isShowingPreviousPage={isShowingPreviousPage}
+        onApply={applyFilters}
+        FilterLink={PlayerFilterLink}
+        onUseFilterLink={filterResult.announceDestination}
+        announcement={filterResult.announcement}
       />
       {hasRows ? (
         <>
@@ -141,13 +192,16 @@ function PlayerResults({
             rows={rows}
             sort={search.sort}
             onToggleSort={() =>
-              changeView({ sort: search.sort === 'desc' ? 'asc' : 'desc' })
+              void router.navigate(
+                viewChange({ sort: search.sort === 'desc' ? 'asc' : 'desc' }),
+              )
             }
           />
           <PlayerPagination
             page={page}
             pageCount={pageCount}
             summary={summary}
+            renderPageLink={renderPageLink}
           />
         </>
       ) : (

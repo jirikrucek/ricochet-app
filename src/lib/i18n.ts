@@ -11,12 +11,13 @@ import { resources } from '@/locales/resources';
 
 // The page language names the language the interface is shown in, so screen
 // readers, browser translation and `:lang()` rules treat the text as it is.
-// i18next emits `languageChanged` for the detected language inside `init()` and
-// for every `changeLanguage`, so registering this first covers both.
+// The tab title follows the same language. Register before init so the handler
+// runs for the detected language as well as later changes.
 i18n.on('languageChanged', () => {
   document.documentElement.lang = resolveSupportedLanguage(
     i18n.resolvedLanguage,
   );
+  document.title = i18n.t('app.title');
 });
 
 void i18n

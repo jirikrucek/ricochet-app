@@ -64,16 +64,13 @@ function FilterLink({
   );
 }
 
-const resultOf = (resultText: string, isShowingPreviousPage = false) => ({
-  resultText,
-  isShowingPreviousPage,
-});
+const onUseFilterLink = vi.fn();
 
-function listFilters(
-  values: Record<string, string>,
-  result = resultOf('Showing 1–25 of 100'),
+function renderFilters(
+  values: Record<string, string> = none,
+  announcement = '',
 ) {
-  return (
+  return render(
     <ListFilters
       filters={filters}
       values={values}
@@ -81,21 +78,10 @@ function listFilters(
       action="/players"
       onApply={onApply}
       FilterLink={FilterLink}
-      {...result}
-    />
+      onUseFilterLink={onUseFilterLink}
+      announcement={announcement}
+    />,
   );
-}
-
-function renderFilters(
-  values: Record<string, string> = none,
-  result = resultOf('Showing 1–25 of 100'),
-) {
-  const view = render(listFilters(values, result));
-  return {
-    // The same filters after the view changed, as the page re-renders them.
-    showView: (nextValues: Record<string, string>, nextResult = result) =>
-      view.rerender(listFilters(nextValues, nextResult)),
-  };
 }
 
 function openPanel() {
@@ -119,6 +105,7 @@ beforeEach(async () => {
   // A tablet-width viewport, unless a test says otherwise.
   viewport = mockMatchMedia(true);
   onApply.mockReset();
+  onUseFilterLink.mockReset();
   await i18n.changeLanguage('en');
 });
 
@@ -291,7 +278,7 @@ describe('ListFilters applied filters', () => {
 describe('ListFilters focus and announcement', () => {
   const button = () => screen.getByRole('button', { name: /^Filters/ });
 
-  it('returns focus to the Filters button and says the current result when Apply changes nothing', async () => {
+  it('returns focus to the Filters button when Apply changes nothing', async () => {
     renderFilters({ nationality: 'PL', sex: 'all' });
     openPanel();
 
@@ -299,11 +286,6 @@ describe('ListFilters focus and announcement', () => {
 
     await waitFor(() => expect(screen.queryByRole('dialog')).toBeNull());
     await waitFor(() => expect(document.activeElement).toBe(button()));
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toBe(
-        'Showing 1–25 of 100',
-      ),
-    );
   });
 
   it('moves focus to the Filters button when a chip is used, since the chip goes away', () => {
@@ -314,6 +296,7 @@ describe('ListFilters focus and announcement', () => {
     );
 
     expect(document.activeElement).toBe(button());
+    expect(onUseFilterLink).toHaveBeenCalledWith('/?nationality=all');
   });
 
   it('leaves focus alone when a chip is opened in a new tab', () => {
@@ -324,47 +307,13 @@ describe('ListFilters focus and announcement', () => {
     fireEvent.click(chip, { ctrlKey: true });
 
     expect(document.activeElement).toBe(chip);
+    expect(onUseFilterLink).not.toHaveBeenCalled();
   });
 
-  it('says the new result once the rows of the applied view are shown, not before', async () => {
-    const view = renderFilters(none, resultOf('Showing 1–25 of 100'));
-    openPanel();
-    choose('Sex', 'Female');
+  it('shows the result message in a status region', () => {
+    renderFilters(none, 'Showing 1–25 of 100');
 
-    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
-    await waitFor(() => expect(onApply).toHaveBeenCalled());
-    // The search changed; the old rows are still on screen.
-    view.showView(
-      { nationality: 'all', sex: 'female' },
-      resultOf('Showing 1–25 of 100', true),
-    );
-    expect(screen.getByRole('status').textContent).toBe('');
-
-    view.showView(
-      { nationality: 'all', sex: 'female' },
-      resultOf('Showing 1–25 of 40'),
-    );
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toBe('Showing 1–25 of 40'),
-    );
-  });
-
-  it('says the new result after a chip is used, once the rows are shown', async () => {
-    const view = renderFilters(
-      { nationality: 'PL', sex: 'all' },
-      resultOf('Showing 1–10 of 10'),
-    );
-
-    fireEvent.click(
-      screen.getByRole('link', { name: 'Remove filter: Poland' }),
-    );
-    view.showView(none, resultOf('Showing 1–25 of 100'));
-
-    await waitFor(() =>
-      expect(screen.getByRole('status').textContent).toBe(
-        'Showing 1–25 of 100',
-      ),
-    );
+    expect(screen.getByRole('status').textContent).toBe('Showing 1–25 of 100');
   });
 });
 

@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Ricochet App Design System
-description: A warm, generous app anchored on a clean white canvas and the brand primary (#ff385c), the single color voltage that carries every primary CTA, search-button orb, and rating dot. Type runs Inter at modest weights — display sits at 22–28px in weight 500/600 rather than the heavy 700+ that fintech and enterprise systems use; the brand trusts generous whitespace over typographic muscle. Two product sections (Players, Tournaments) sit in the top nav. Pill-shaped search bars (`{rounded.full}`), softly rounded cards (`{rounded.lg}` ~14px), and 32px button radii read as friendly and human — there is no hard corner anywhere except the body grid.
+description: A warm, generous app anchored on a clean white canvas and the brand primary (#ff385c), the single color voltage that carries every primary CTA, search-button orb, and rating dot. Inter display headings use weights 500, 600, and 700 at 20–28px. Generous whitespace supports the type hierarchy. Two product sections (Players, Tournaments) sit in the top nav. Pill-shaped search bars (`{rounded.full}`), softly rounded cards (`{rounded.lg}` ~14px), and 32px button radii read as friendly and human — there is no hard corner anywhere except the body grid.
 
 colors:
   primary: '#ff385c'
@@ -385,7 +385,7 @@ components:
 
 The Ricochet App design system is a clean, human-scaled interface built on a white canvas. The base is **pure white** (`{colors.canvas}` — #ffffff) with deep near-black ink (`{colors.ink}` — #222222) for headlines and body, and a single voltage of **Crimson** (`{colors.primary}` — #ff385c) carrying every primary CTA, the search-button orb, the heart save state, and inline brand links. There is no secondary brand color in mainline views — the **Luxe purple** (`{colors.luxe}` — #460479) and **Plus magenta** (`{colors.plus}` — #92174d) tokens are sub-brand accents that only appear inside the Luxe / Plus sub-brand contexts.
 
-Type runs **Inter**, a variable font loaded from Google Fonts, with a system stack underneath. Inter sits at modest weights — display headlines render at 22–28px in weight 500–600, not the heavy 700+ weights that financial or enterprise systems lean on. The hero h1 at 28px / 700 works because generous whitespace and content cards carry visual weight rather than typographic muscle.
+Type runs **Inter**, a variable font loaded from Google Fonts, with a system stack underneath. The display scale includes the 700-weight homepage and section headings shown in the type-scale table. Generous whitespace supports these headings.
 
 The shape language is **soft**. Buttons are 8px radius (`{rounded.sm}`), property cards are ~14px (`{rounded.md}`), the search bar is fully pill-shaped (`{rounded.full}`), wishlist hearts and search orbs are circles (`{rounded.full}`), and category strip rounded corners run at 32px (`{rounded.xl}`). There is essentially no hard corner anywhere except the body grid itself — every interactive element is rounded.
 

@@ -12,7 +12,7 @@ function ErrorFallback() {
       <button
         type="button"
         onClick={() => window.location.reload()}
-        className="rounded-sm bg-primary-aa px-base py-sm text-button-md text-primary-foreground"
+        className="type-button-md rounded-sm bg-primary-aa px-base py-sm text-primary-foreground"
       >
         {t('errors.reload')}
       </button>

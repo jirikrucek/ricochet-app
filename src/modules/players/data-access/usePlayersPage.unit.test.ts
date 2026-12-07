@@ -15,7 +15,9 @@ vi.mock('./api/fetchPlayersPage', () => ({
 
 describe('usePlayersPage', () => {
   it('aborts the request of a page the visitor has left', async () => {
-    const queryClient = new QueryClient();
+    const queryClient = new QueryClient({
+      defaultOptions: { queries: { retry: false } },
+    });
     const wrapper = ({ children }: { children: ReactNode }) =>
       createElement(QueryClientProvider, { client: queryClient }, children);
     const { rerender } = renderHook(
