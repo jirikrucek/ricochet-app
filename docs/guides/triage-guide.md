@@ -2,6 +2,8 @@
 
 An issue carries labels and a [status](#status), and the two are independent: an issue In progress with `ready-for-agent` has a cloud session working on it, and one In progress with `ready-for-human` has a human working on it, or an agent waiting for the human's answer.
 
+## Labels
+
 Labels fall into two groups. The tables below are the source of truth for the repo's GitHub labels: name, meaning (the GitHub description) and color.
 
 | Group | Question it answers         | Labels per issue                                      |
@@ -9,7 +11,7 @@ Labels fall into two groups. The tables below are the source of truth for the re
 | Type  | What does the change do?    | Exactly one, which decides the issue's workflow steps |
 | Turn  | Whose turn is it?           | Exactly one on an open issue                          |
 
-## Type
+### Type
 
 An issue takes exactly one type label, and that type alone decides which steps of the [Change Workflow](../../AGENTS.md#change-workflow) it takes. Pick it from the files the change touches, in this order:
 
@@ -41,7 +43,7 @@ A type maps to the branch type of its [Change Workflow](../../AGENTS.md#change-w
 | `docs`        | `chore`     | `docs`                                        |
 | `chore`       | `chore`     | `chore`, `build`, `ci` or `test`              |
 
-### Scenario tests
+#### Scenario tests
 
 A new or changed behavior takes `feature` when the change adds or changes a scenario that passes all three tests below, and `improvement` otherwise. A bug likewise takes `feature-bug` when its fix does, and `bug` otherwise:
 
@@ -57,7 +59,7 @@ Whoever labels the issue applies the three tests. The human checks the label on 
 
 A requirement in `openspec/specs/` that fails the three tests may be removed in a `refactor`, together with its E2E test, once a unit, integration or internals test, named in the PR's **Evidence**, proves the behavior it stated: undo that behavior and the test goes red.
 
-## Turn
+### Turn
 
 The turn names who acts next on an open issue.
 
@@ -67,6 +69,15 @@ The turn names who acts next on an open issue.
 | `ready-for-agent` | An agent acts next (AFK, away from keyboard): work on it unattended    | `0e8a16` |
 
 A new issue opens with `ready-for-human`, since the maintainer triages it next. Adding `ready-for-agent` to an issue opened by the repository's owner or a collaborator starts a Claude Code cloud session that implements it, at once and on the maintainer's Claude plan: see [Ready-for-agent issues](issue-tracker-guide.md#ready-for-agent-issues).
+
+### Keeping GitHub in sync
+
+When the repository's labels differ from the tables above, change GitHub to match them. `R` and the `gh api` conventions are those of the [Issue Tracker Guide's Commands](issue-tracker-guide.md#commands); put a label's name in a URL percent-encoded.
+
+- List the labels: `gh api --paginate R/labels --jq '.[] | {name, description, color}'`.
+- Add a label: `gh api R/labels -f name='<name>' -f description='<meaning>' -f color='<color>'`.
+- Change a label: `gh api -X PATCH R/labels/<name> -f description='<meaning>' -f color='<color>'`, and add `-f new_name='<new name>'` to rename it.
+- Remove a label: `gh api -X DELETE R/labels/<name>`.
 
 ## Status
 
@@ -85,19 +96,10 @@ Only a human moves an issue out of Backlog, one an agent opened included, becaus
 
 A **linked** PR is one in this repository whose body closes the issue (`Closes #<number>`), or one added in the issue's **Development** section. GitHub moves only open issues this way.
 
-## Closing
+### Closing
 
 GitHub's close reason records how an issue ended, and sets the matching status, so no label does. Close with the reason that fits:
 
 - **Completed** (status Done): the work is done. A merged PR with `Closes #<number>` does this.
 - **Not planned**: the issue will not be worked on. Comment the reason.
 - **Duplicate**: the issue already exists. Comment a link to the original.
-
-## Keeping GitHub in sync
-
-When the repository's labels differ from the tables above, change GitHub to match them. `R` and the `gh api` conventions are those of the [Issue Tracker Guide's Commands](issue-tracker-guide.md#commands); put a label's name in a URL percent-encoded.
-
-- List the labels: `gh api --paginate R/labels --jq '.[] | {name, description, color}'`.
-- Add a label: `gh api R/labels -f name='<name>' -f description='<meaning>' -f color='<color>'`.
-- Change a label: `gh api -X PATCH R/labels/<name> -f description='<meaning>' -f color='<color>'`, and add `-f new_name='<new name>'` to rename it.
-- Remove a label: `gh api -X DELETE R/labels/<name>`.

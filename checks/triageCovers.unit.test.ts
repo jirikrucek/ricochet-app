@@ -10,11 +10,13 @@ const guide = (...typeSection: string[]) =>
     '| ----- | ------ |',
     '| `outside` | `not-a-cover` |',
     '',
-    '## Type',
+    '## Labels',
+    '',
+    '### Type',
     '',
     ...typeSection,
     '',
-    '## Turn',
+    '### Turn',
     '',
     '| Label | Covers |',
     '| ----- | ------ |',
@@ -74,7 +76,7 @@ describe('coveringNames', () => {
         guide(
           ...table,
           '',
-          '### Sub',
+          '#### Sub',
           '',
           '| Label | Covers |',
           '| - | - |',
@@ -85,7 +87,13 @@ describe('coveringNames', () => {
   });
 
   it('throws when the guide has no Type section', () => {
-    expect(() => coveringNames('# Triage Guide\n')).toThrow(/"## Type"/);
+    expect(() => coveringNames('# Triage Guide\n')).toThrow(/"### Type"/);
+  });
+
+  it('throws when the Type section sits at another heading level', () => {
+    expect(() =>
+      coveringNames(guide(...table).replace('### Type', '## Type')),
+    ).toThrow(/"### Type"/);
   });
 
   it('throws when the Type section has no Covers column', () => {
