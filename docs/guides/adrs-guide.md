@@ -56,4 +56,6 @@ Statuses:
 
 ## ADR index
 
-[`docs/adr/README.md`](../adr/README.md) lists every ADR with its status. Update it in the same change whenever you add an ADR or change an ADR's status.
+[`docs/adr/README.md`](../adr/README.md) lists every ADR with its status and decision. Update it in the same change whenever you add an ADR, change an ADR's decision or status, or edit something its **Decision** cell states, such as a renamed path.
+
+The **Decision** column is what a reader picks ADRs by. For an `Accepted` ADR, write one sentence of under 30 words that states what the ADR decides and the area it governs. Leave the cell empty for every other status.
