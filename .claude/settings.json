@@ -1,0 +1,11 @@
+{
+  "enableArtifact": false,
+  "enabledPlugins": {
+    "cc-plugin-easel@builtin": false
+  },
+  "skillOverrides": {
+    "dataviz": "off",
+    "plugin-authoring": "off",
+    "claude-api": "user-invocable-only"
+  }
+}
