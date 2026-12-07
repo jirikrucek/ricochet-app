@@ -31,6 +31,7 @@ Every skill in `.agents/skills/`, by kind of task, to help pick one. The [Change
 | Implement a change      | `/openspec-apply-change`    | a change's plan is ready and you want its tasks implemented                                                               | human, agent | OpenSpec |
 | Revise a plan           | `/openspec-update-change`   | a change's plan turned out wrong, or a new decision has to go into it; it never edits code                                | human, agent | OpenSpec |
 | Verify a change         | `/openspec-verify-change`   | you want the implementation checked against the change's artifacts                                                        | human, agent | OpenSpec |
+| Find scope creep        | `/scope-creep`              | you verify a change and want every change in the branch's diff that no task, requirement or design decision asks for      | human, agent | repo-local |
 | Sync specs              | `/openspec-sync-specs`      | you want a change's delta specs in the main specs while the change stays open                                             | human, agent | OpenSpec |
 | Archive a change        | `/openspec-archive-change`  | an implemented change is finished: merge its delta specs and move it to the archive                                       | human, agent | OpenSpec |
 
