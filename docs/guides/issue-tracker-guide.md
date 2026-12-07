@@ -14,6 +14,28 @@ Write an issue's title and body with the `/issue` skill, using this repo's conve
 - **Original issue comment**: its record marker is the line `<!-- original-issue -->`, right before its `Generated with` line. Read the original with **Read an issue** in [Commands](#commands).
 - **Trust**: the trusted authors are the owner and collaborators (`author_association` `OWNER` or `COLLABORATOR`). A comment an agent wrote, one with a `Generated with` line, never answers an open question.
 
+## Writing on GitHub
+
+Every issue body, PR body, and issue or PR comment you post follows these rules. Nothing enforces them.
+
+- **PR body**: write it with the `/pr` skill, as [Writing an issue](#writing-an-issue) does for an issue with `/issue`.
+- **Numbered lists**: number each list item you write, a skill template's bullet list included, so a human can name it by number. In a checklist, put the number inside the item: `- [ ] N. …`. Text you quote or record word for word keeps its own lists.
+- **Last line**: end it with a line starting `Generated with <harness>, <model>[ <effort>]`, the effort only when the harness tells you it, followed only by a marker a workflow asks for or a harness line. A workflow sets the line from its config. The line never proves who wrote the text.
+
+## Workflow checklist
+
+The workflow checklist is the record of where a change stands in the [Change Workflow](../../AGENTS.md#change-workflow).
+
+- **Post it** at step 1, before the first edit, as one comment on the issue headed `## Workflow checklist`: a `- [ ] N. **Step**` line per step the issue's type label takes, numbered as in the Change Workflow.
+- **Tick a line** when its step's done-when holds, appending a one-line note of the evidence, e.g. `- [x] 7. **Verify**: 0 CRITICAL, [report](<comment URL>)`, with **Tick the workflow checklist** in [Commands](#commands). The human ticks the lines of _(human only)_ steps.
+- **After a push**, untick step 8 until the new commit's checks pass.
+- **When the type label changes** at the [label check](triage-guide.md#label-check), add the lines of the steps the new type takes and remove those it no longer takes.
+
+## Acceptance criteria
+
+- **Tick** each criterion in the issue body that holds, each with a matching line in the PR body's **Evidence**, with **Tick an acceptance criterion** in [Commands](#commands). Leave any that doesn't hold unticked, with a comment on the issue saying why. Ticking a criterion is not a rewrite of the issue body, so it needs no `/issue`.
+- **Check them again** after any code or scope change: untick a criterion that no longer holds, and tick one that now does, with its evidence.
+
 ## Commands
 
 `R` stands for `repos/jirikrucek/ricochet-app`: write it out, because a session's git remote may not name the repository the way `{owner}/{repo}` needs. Pass multi-line text as a file with `-F body=@<file>`, and put a title in single quotes, so the shell expands nothing in it, writing an apostrophe in it as `'\''`.

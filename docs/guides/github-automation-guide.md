@@ -41,16 +41,18 @@ flowchart LR
 - `opencode-review.yml` only comments. It never approves or requests changes.
 - Which checks `main` requires is read as the [Issue Tracker Guide](issue-tracker-guide.md#commands) says.
 
+## Pin actions and pass untrusted values safely
+
+Pin each workflow action to a commit, pass untrusted values to `run:` scripts through `env:`, and check out without persisting credentials. `npm run lint:workflows` (zizmor, needs Docker) fails on a workflow that doesn't.
+
 ## Third-party code never shares a job with a write token
 
-A workflow that runs code it doesn't control, and then pushes, opens a PR or posts a review, splits the work in two jobs, as the [rules in AGENTS.md](../../AGENTS.md#rules) require:
+A workflow that runs code it doesn't control, and then pushes, opens a PR or posts a review, splits the work in two jobs. Nothing enforces the split, so review each workflow change for it:
 
 - **The first job** runs the third-party code (npm, the skills CLI, OpenSpec, OpenCode and the model behind it) with a read-only token and no persisted credentials. It hands over its result as a short-lived artifact.
 - **The second job** has the write permission. It downloads the artifact, runs no third-party code, and treats the artifact as untrusted: it validates names and paths before it uses them. Its scripts are the repository's own, from the default branch: `opencode-review.yml`'s `post` job checks `post-review.sh` out there, not at the PR's merge commit, which guards against a PR that changes the script alone. A `pull_request` run still uses the PR's own workflow file, so a change under `.github/workflows/` needs review, and the comment in that job says what the split means for a change to the review format.
 
 The scripts in `.github/scripts/` that run there are `open-update-pr.sh` and `post-review.sh`. `claude-code-implement.yml` needs no split: its one job checks out nothing and runs only `gh`, `jq` and `curl`.
-
-`npm run lint:workflows` (zizmor, needs Docker) checks the pinned actions and the untrusted values in `run:` steps.
 
 ## Scheduled updates
 

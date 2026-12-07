@@ -363,7 +363,7 @@ if (uncovered.length > 0) {
     console.error('');
   }
   console.error(
-    `${uncovered.length} tracked file(s) match no Covers cell of the Type table in ${TRIAGE_GUIDE}, so the label check in AGENTS.md would stop on them. Name each in the Covers cell of the label that fits:`,
+    `${uncovered.length} tracked file(s) match no Covers cell of the Type table in ${TRIAGE_GUIDE}, so the label check in ${TRIAGE_GUIDE} would stop on them. Name each in the Covers cell of the label that fits:`,
   );
   for (const file of uncovered) console.error(`  ${file}`);
 }
