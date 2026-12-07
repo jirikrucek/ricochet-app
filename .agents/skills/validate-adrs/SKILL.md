@@ -4,7 +4,7 @@ description: "Validate that the ADRs in docs/adr are sound."
 disable-model-invocation: true
 ---
 
-The user has asked you to validate the **ADRs** in `docs/adr/`. An ADR records an architectural decision and why it was made. `AGENTS.md` makes checking changes against the accepted ADRs part of the Definition of Done, so one wrong ADR misleads every later change.
+The user has asked you to validate the **ADRs** in `docs/adr/`. An ADR records an architectural decision and why it was made. `AGENTS.md` has every change checked against the accepted ADRs, so one wrong ADR misleads every later change.
 
 The ADRs themselves are what gets validated: each must be **sound**. The code is evidence about whether an ADR is sound, not the subject of the audit. If the user names an ADR or an area, validate only that scope.
 
@@ -31,6 +31,4 @@ An ADR is a **record**: `docs/guides/adrs-guide.md` allows only an in-place edit
 
 5. Apply the decisions. Write a new or superseding ADR with the `architectural-decision-records` skill, and update the index in the same change. Done when re-running step 3 on the changed ADRs yields no findings.
 
-6. Run the Definition of Done in `AGENTS.md`. Start any service the tests need and stop what you started afterwards. Done when every phase passes.
-
-7. Report what changed and what was decided. Commit only after the user approves, in logical groups (docs, code), using Conventional Commits.
+6. Report what changed and what was decided. Commit only after the user approves, in logical groups (docs, code), using Conventional Commits.

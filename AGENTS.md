@@ -41,9 +41,7 @@ A PR with no issue, opened by Dependabot, an `update-*` workflow or a `/codebase
 
 Each step ends on its **done when**; finish it before moving on. A human or an agent may do any step, as the human prefers, except those marked _(human only)_.
 
-The issue's **workflow checklist** records where the change stands. Before each step, read it and take its first unticked line. When a step's done-when holds, tick its line with a one-line note of the evidence, linking any report or comment the step posts. The [Issue Tracker Guide](docs/guides/issue-tracker-guide.md#workflow-checklist) says how to post and tick it.
-
-The **branch check** checks the whole branch after a round of edits: run `/code-health` with `origin/main` as the fixed point and fix its critical findings, then run the [Definition of Done](#definition-of-done). For `/code-health`, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, except `DESIGN.md`, which the design tokens are checked against, and every other file is code. The branch check is done when no critical findings remain and the Definition of Done is done.
+The issue's **workflow checklist** records where the change stands. Before each step, read it and take its first unticked line. When a step's done-when holds, tick its line. The [Issue Tracker Guide](docs/guides/issue-tracker-guide.md#workflow-checklist) says how to post and tick it.
 
 ### 1. Issue
 
@@ -81,15 +79,15 @@ Run `/openspec-continue-change` once per planning artifact, or `/openspec-ff-cha
 
 **Taken by**: all
 
-With an OpenSpec change, run `/openspec-apply-change`. Otherwise, make the edits. Handle each difference between the plan and what the code needs as [Plan Deviations](#plan-deviations) says. Then run the branch check.
+With an OpenSpec change, run `/openspec-apply-change`. Otherwise, make the edits. Handle each difference between the plan and what the code needs as [Plan Deviations](#plan-deviations) says. Then run the [Definition of Done](#definition-of-done).
 
-**Done when**: the branch check is done, and with an OpenSpec change every task in `tasks.md` is checked.
+**Done when**: the Definition of Done is done, and with an OpenSpec change every task in `tasks.md` is checked.
 
 ### 6. Production readiness
 
 **Taken by**: all but `docs`
 
-Run `/production-readiness` with `origin/main` as the fixed point, and fix its critical findings. After any code change it leads to, run the branch check again.
+Run `/production-readiness` with `origin/main` as the fixed point, and fix its critical findings. After any code change it leads to, run the Definition of Done again.
 
 **Done when**: no critical findings remain.
 
@@ -97,7 +95,7 @@ Run `/production-readiness` with `origin/main` as the fixed point, and fix its c
 
 **Taken by**: `feature`, `feature-bug`
 
-Run `/openspec-verify-change`, then `/scope-creep`. After any code change they lead to, run the branch check again. Post both final reports on the issue as one comment. An unplanned change in the scope-creep report waits for the human at Review (step 9).
+Run `/openspec-verify-change`, then `/scope-creep`. After any code change they lead to, run the Definition of Done again. Post both final reports on the issue as one comment. An unplanned change in the scope-creep report waits for the human at Review (step 9).
 
 **Done when**: the verify report shows no CRITICAL issues, the scope-creep report lists the unplanned changes or says there are none, and both are on the issue.
 
@@ -113,7 +111,7 @@ Run the [label check](docs/guides/triage-guide.md#label-check). Commit, then wri
 
 **Taken by**: all
 
-Review the PR, check each ticked acceptance criterion against its line in **Evidence**, decide each unplanned change in the step 7 scope-creep report, and request changes. Address each one. After any code change, run the label check and the branch check, then re-run Production readiness (step 6) when the issue takes it and, for an OpenSpec change, Verify (step 7) with fresh verify and scope-creep reports on the issue. After any code or scope change, check the acceptance criteria again.
+Review the PR, check each ticked acceptance criterion against its line in **Evidence**, decide each unplanned change in the step 7 scope-creep report, and request changes. Address each one. After any code change, run the label check and the Definition of Done, then re-run Production readiness (step 6) when the issue takes it and, for an OpenSpec change, Verify (step 7) with fresh verify and scope-creep reports on the issue. After any code or scope change, check the acceptance criteria again.
 
 **Done when**: the PR is approved.
 
@@ -140,27 +138,31 @@ A **plan deviation** is a difference, found during Implement (step 5), between t
 1. **Faithful adaptation**: the plan's behavior, scope, interfaces and acceptance criteria stay as they are, and only their local form differs, such as a helper in another file than the plan names, or a library API that differs in the installed version. Make it, and list it in the PR body.
 2. **Material decision**: it changes scope, user-facing behavior, a spec scenario, an interface, data handling or a migration, the security posture, a dependency, or a tradeoff the user sees, such as a package the plan doesn't name, or an acceptance criterion the planned approach can't meet. Stop and ask the human: in the session chat when a human is present, and in an issue comment in a cloud session, as `.github/claude/implement-prompt.md` says. Write the question as a numbered list of **Expected**, **Found**, **Impact**, **Evidence** and **Options**, with files, lines and commands as evidence and output described in your own words, never pasted. Resume only on an answer from the owner or a collaborator, read as [Whose comments to act on](docs/guides/issue-tracker-guide.md#whose-comments-to-act-on) says, never from a session's record; then, before changing code, revise the plan with `/openspec-update-change`, or, without an OpenSpec change, rewrite the issue with `/issue`.
 
-A build, test or lint failure the step's own edits cause, such as a type error in a caller of a renamed function, is part of the work: fix it. A fix that weakens a check, such as a disabled lint rule, a skipped test or a relaxed policy, is a material decision.
+A build, test or lint failure the step's own edits cause, such as a type error in a caller of a renamed function, is part of the work, not a deviation: fix it. A fix that weakens a check, such as a disabled lint rule, a skipped test or a relaxed policy, is a material decision.
 
 ## Definition of Done
 
-Run the phases in order before concluding any change to the codebase (feature, bug fix, or refactor). A vendored skill or reference that names a Definition of Done, such as `.agents/skills/shipping-and-launch/references/shared/definition-of-done.md`, means this one.
+Run the phases in order before concluding any change to the repository's files, whatever started it: a workflow step, a skill or a direct request. A vendored skill or reference that names a Definition of Done, such as `.agents/skills/shipping-and-launch/references/shared/definition-of-done.md`, means this one.
 
-### Phase 1: Standards
+### Phase 1: Code health
+
+Run `/code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, except `DESIGN.md`, which the design tokens are checked against, and every other file is code. Done when no critical findings remain.
+
+### Phase 2: Standards
 
 Check every changed file against each standard whose trigger in the Standards list above matches the change, and fix every violation. Done when every rule of those standards holds for the change.
 
-### Phase 2: ADRs
+### Phase 3: ADRs
 
-Check every changed file against the accepted ADRs that touch its area, and fix every violation. Done when the change follows each of them. If the change needs to depart from an accepted ADR, stop and ask the user: the departure is a new ADR that supersedes it.
+Check every changed file against the accepted ADRs that touch its area, as the [ADR rule](#rules) reads them, and fix every violation. Done when the change follows each of them. If the change needs to depart from an accepted ADR, stop and ask the user: the departure is a new ADR that supersedes it.
 
-### Phase 3: Automated verification
+### Phase 4: Automated verification
 
-Run `npm run verify`, which needs Docker. It runs `npm run build` first because the build generates the gitignored `src/routeTree.gen.ts` that typecheck needs. On a failure, find its cause in the output, fix it, and run it again. Done when it exits 0.
+Run `npm run verify`, which needs Docker. Start any service the tests need and stop what you started afterwards. It runs `npm run build` first because the build generates the gitignored `src/routeTree.gen.ts` that typecheck needs. On a failure, find its cause in the output, fix it, and run it again. Done when it exits 0.
 
-### Phase 4: Final report
+### Phase 5: Final report
 
-Output one line per phase, each `OK` or `NOK`: Standards, ADRs, Verify, naming the failing script on a `NOK` Verify line. The Definition of Done is done when every line is `OK`.
+Output one line per phase, each `OK` or `NOK`: Code health, Standards, ADRs, Verify, naming the failing script on a `NOK` Verify line. The Definition of Done is done when every line is `OK`.
 
 ## Rules
 

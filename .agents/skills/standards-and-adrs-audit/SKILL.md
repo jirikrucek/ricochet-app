@@ -23,8 +23,6 @@ The default scope is the whole codebase: every file `git ls-files` lists, except
 
 4. Fix the approved violations. If the branch is `main`, first create a branch with Conventional Branch naming. Done when every approved violation is fixed and a re-run of its lens on the changed files reports it gone.
 
-5. Work through every phase of the Definition of Done in `AGENTS.md`. Start any service the tests need and stop what you started afterwards. Done when every phase passes.
+5. Hand over for review: the `git diff --stat`, and each violation next to the change that fixed it. Done when the user approves the diff. Apply what they ask for in review, then repeat this step.
 
-6. Hand over for review: the Definition of Done report, the `git diff --stat`, and each violation next to the change that fixed it. Done when the user approves the diff. Apply what they ask for in review, then repeat steps 5 and 6.
-
-7. Commit in logical groups (one per lens is the default), using Conventional Commits. Done when `git status` is clean.
+6. Commit in logical groups (one per lens is the default), using Conventional Commits. Done when `git status` is clean.

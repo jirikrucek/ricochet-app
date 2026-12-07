@@ -92,7 +92,7 @@ const EXCEPTIONS: Exception[] = [
 const OUTSIDE_REFERENCES_EXEMPT: ReadonlyMap<string, string> = new Map([
   [
     'standards-and-adrs-audit',
-    'audits the code against docs/standards/ and the accepted ADRs, then runs the Definition of Done in AGENTS.md',
+    'audits the code against docs/standards/ and the accepted ADRs',
   ],
   [
     'sync-skills-guide',
@@ -363,7 +363,7 @@ if (uncovered.length > 0) {
     console.error('');
   }
   console.error(
-    `${uncovered.length} tracked file(s) match no Covers cell of the Type table in ${TRIAGE_GUIDE}, so the label check in ${TRIAGE_GUIDE} would stop on them. Name each in the Covers cell of the label that fits:`,
+    `${uncovered.length} tracked file(s) match no Covers cell of the Type table in ${TRIAGE_GUIDE}, so its label check would stop on them. Name each in the Covers cell of the label that fits:`,
   );
   for (const file of uncovered) console.error(`  ${file}`);
 }
