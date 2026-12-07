@@ -38,7 +38,7 @@ Once the pull request is open:
 
 1. Swap `ready-for-agent` for `ready-for-human` on the issue.
 2. Subscribe to the pull request's activity with a `subscribe_pr_activity` tool, if you have one. The task's Auto-fix behavior watches the pull request too. Say on the issue whether your own subscription watches it as well.
-3. While step 8 of the checklist is unticked, read the pull request's checks now and on every event. Once [they pass](../../docs/guides/issue-tracker-guide.md#when-a-prs-checks-pass), tick the acceptance criteria and step 8, as the Change Workflow says.
+3. While step 8 of the checklist is unticked, read the pull request's checks now and on every event. Once [they pass](../../docs/guides/issue-tracker-guide.md#when-a-prs-checks-pass), finish step 8 as the Change Workflow says: answer the reviews, then tick the acceptance criteria and step 8.
    - No event may report the last check finishing, so while a check is unfinished or a required one is missing, also read them every 5 minutes: use a wake-up tool if you have one, otherwise run `sleep 300` as a background command, which wakes you when it ends.
    - After 30 minutes of that on one head commit, stop the timed reads and name the checks still outstanding in one comment on the issue. A new push starts the 30 minutes again.
 4. Until the pull request is merged or closed, handle each event as step 9 of the Change Workflow says:

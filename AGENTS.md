@@ -45,91 +45,69 @@ The issue's **workflow checklist** records where the change stands. Before each 
 
 ### 1. Issue
 
-**Taken by**: all
-
-Find the issue the change resolves, or create one with `/issue`. Read its status: the Change Workflow starts only on an issue in Todo or later, and only a human moves an issue out of Backlog ([Triage Guide](docs/guides/triage-guide.md#status)), so when it is in Backlog, ask the human to move it and wait before going on. When it is unstructured, as `/issue` defines it, rewrite it with `/issue`. While its **Open questions** has an unticked question, fold each answer the [Issue Tracker Guide](docs/guides/issue-tracker-guide.md#writing-an-issue) trusts into it with `/issue`, which asks the human to answer the rest in one comment, and wait before going on. When it has no type label or more than one, give it one as the [Triage Guide](docs/guides/triage-guide.md) says, removing any other. Post the [workflow checklist](docs/guides/issue-tracker-guide.md#workflow-checklist) before the first edit.
-
-**Done when**: the issue has exactly one type label, its status is Todo or later, it is not unstructured and every question under its **Open questions** is ticked with a link to an answer the Issue Tracker Guide trusts, and the workflow checklist comment is on it.
+- **Taken by**: all
+- **Do**: Find the issue the change resolves, or create one with `/issue`. Read its status: the Change Workflow starts only on an issue in Todo or later, and only a human moves an issue out of Backlog ([Triage Guide](docs/guides/triage-guide.md#status)), so when it is in Backlog, ask the human to move it and wait before going on. When it is unstructured, as `/issue` defines it, rewrite it with `/issue`. While its **Open questions** has an unticked question, fold each answer the [Issue Tracker Guide](docs/guides/issue-tracker-guide.md#writing-an-issue) trusts into it with `/issue`, which asks the human to answer the rest in one comment, and wait before going on. When it has no type label or more than one, give it one as the [Triage Guide](docs/guides/triage-guide.md) says, removing any other. Post the [workflow checklist](docs/guides/issue-tracker-guide.md#workflow-checklist) before the first edit.
+- **Done when**: the issue has exactly one type label, its status is Todo or later, it is not unstructured and every question under its **Open questions** is ticked with a link to an answer the Issue Tracker Guide trusts, and the workflow checklist comment is on it.
 
 ### 2. Branch
 
-**Taken by**: all
-
-Create a Conventional Branch off `main`, named `<type>/<issue number>-<short-description>`, e.g. `chore/276-push-workflow-branch`, with the `<type>` the [Triage Guide](docs/guides/triage-guide.md#type) maps the issue's type label to (a cloud session keeps the branch it was given), push it with `git push -u origin <branch>`, and link it in the workflow checklist. Set the issue's status to In progress.
-
-**Done when**: `HEAD` is on the new branch, it exists on `origin`, the workflow checklist links it, and the issue's status is In progress or later.
+- **Taken by**: all
+- **Do**: Create a Conventional Branch off `main`, named `<type>/<issue number>-<short-description>`, e.g. `chore/276-push-workflow-branch`, with the `<type>` the [Triage Guide](docs/guides/triage-guide.md#type) maps the issue's type label to (a cloud session keeps the branch it was given), push it with `git push -u origin <branch>`, and link it in the workflow checklist. Set the issue's status to In progress.
+- **Done when**: `HEAD` is on the new branch, it exists on `origin`, the workflow checklist links it, and the issue's status is In progress or later.
 
 ### 3. OpenSpec change
 
-**Taken by**: `feature`, `feature-bug`
-
-Run `/openspec-new-change`.
-
-**Done when**: `openspec/changes/<name>/` exists.
+- **Taken by**: `feature`, `feature-bug`
+- **Do**: Run `/openspec-new-change`.
+- **Done when**: `openspec/changes/<name>/` exists.
 
 ### 4. Plan
 
-**Taken by**: `feature`, `feature-bug`
-
-Run `/openspec-continue-change` once per planning artifact, or `/openspec-ff-change` to create them all in one pass.
-
-**Done when**: `openspec status --change <name>` shows every artifact complete.
+- **Taken by**: `feature`, `feature-bug`
+- **Do**: Run `/openspec-continue-change` once per planning artifact, or `/openspec-ff-change` to create them all in one pass.
+- **Done when**: `openspec status --change <name>` shows every artifact complete.
 
 ### 5. Implement
 
-**Taken by**: all
-
-With an OpenSpec change, run `/openspec-apply-change`. Otherwise, make the edits. Handle each difference between the plan and what the code needs as [Plan Deviations](#plan-deviations) says. Then run the [Definition of Done](#definition-of-done).
-
-**Done when**: the Definition of Done's final report shows every line `OK`, and with an OpenSpec change every task in `tasks.md` is checked.
+- **Taken by**: all
+- **Do**: With an OpenSpec change, run `/openspec-apply-change`. Otherwise, make the edits. Handle each difference between the plan and what the code needs as [Plan Deviations](#plan-deviations) says. Then run the [Definition of Done](#definition-of-done).
+- **Done when**: the Definition of Done's final report shows every line `OK`, and with an OpenSpec change every task in `tasks.md` is checked.
 
 ### 6. Production readiness
 
-**Taken by**: all but `docs`
-
-Run `/production-readiness` with `origin/main` as the fixed point, and fix its critical findings. After any code change it leads to, run the Definition of Done again.
-
-**Done when**: no critical findings remain.
+- **Taken by**: all but `docs`
+- **Do**: Run `/production-readiness` with `origin/main` as the fixed point, and fix its critical findings. After any code change it leads to, run the Definition of Done again.
+- **Done when**: no critical findings remain.
 
 ### 7. Verify
 
-**Taken by**: `feature`, `feature-bug`
-
-Run `/openspec-verify-change`, then `/scope-creep`. After any code change they lead to, run the Definition of Done again. Post both final reports on the issue as one comment. An unplanned change in the scope-creep report waits for the human at Review (step 9).
-
-**Done when**: the verify report shows no CRITICAL issues, the scope-creep report lists the unplanned changes or says there are none, and both are on the issue.
+- **Taken by**: `feature`, `feature-bug`
+- **Do**: Run `/openspec-verify-change`, then `/scope-creep`. After any code change they lead to, run the Definition of Done again. Post both final reports on the issue as one comment. An unplanned change in the scope-creep report waits for the human at Review (step 9).
+- **Done when**: the verify report shows no CRITICAL issues, the scope-creep report lists the unplanned changes or says there are none, and both are on the issue.
 
 ### 8. Pull request
 
-**Taken by**: all
-
-Run the [label check](docs/guides/triage-guide.md#label-check). Commit, then write the body with `/pr`, closing the issue with `Closes #<number>`, which lets GitHub move its status. Check every factual claim in it against its source (the code, `git diff origin/main...HEAD`, or, once the PR is open, its comments and reviews, read with **Read a PR** and **Read a PR's reviews** in the [Issue Tracker Guide](docs/guides/issue-tracker-guide.md#commands)) and fix any that don't hold. Once its checks pass, tick the [acceptance criteria](docs/guides/issue-tracker-guide.md#acceptance-criteria).
-
-**Done when**: the label check is done, the PR against `main` is open or merged, every claim in its body holds, its checks pass, every acceptance criterion is ticked with its evidence or explained in a comment, and the issue's status is In review, or Done once the PR is merged.
+- **Taken by**: all
+- **Do**: Run the [label check](docs/guides/triage-guide.md#label-check). Commit, then write the body with `/pr`, closing the issue with `Closes #<number>`, which lets GitHub move its status. Check every factual claim in it against its source (the code, `git diff origin/main...HEAD`, or, once the PR is open, its comments and reviews, read with **Read a PR** and **Read a PR's reviews** in the [Issue Tracker Guide](docs/guides/issue-tracker-guide.md#commands)) and fix any that don't hold. Once its checks pass, answer every review comment and review body from a trusted author or trusted review bot as [Whose comments to act on](docs/guides/issue-tracker-guide.md#whose-comments-to-act-on) and [Answering a comment](docs/guides/issue-tracker-guide.md#answering-a-comment) say: fix it and name the commit, or reject it with a reason, and leave resolving its thread to the human at Review (step 9). Then tick the [acceptance criteria](docs/guides/issue-tracker-guide.md#acceptance-criteria).
+- **Done when**: the label check is done, the PR against `main` is open or merged, every claim in its body holds, its checks pass, every review comment and review body from a trusted author or trusted review bot is answered, every acceptance criterion is ticked with its evidence or explained in a comment, and the issue's status is In review, or Done once the PR is merged.
 
 ### 9. Review _(human only)_
 
-**Taken by**: all
-
-Review the PR, check each ticked acceptance criterion against its line in **Evidence**, decide each unplanned change in the step 7 scope-creep report, and request changes. Address each one. After any code change, run the label check and the Definition of Done, then re-run Production readiness (step 6) when the issue takes it and, for an OpenSpec change, Verify (step 7) with fresh verify and scope-creep reports on the issue. After any code or scope change, check the acceptance criteria again.
-
-**Done when**: the PR is approved.
+- **Taken by**: all
+- **Do**: Review the PR, check each ticked acceptance criterion against its line in **Evidence**, decide each unplanned change in the step 7 scope-creep report, and request changes. Address each one. After any code change, run the label check and the Definition of Done, then re-run Production readiness (step 6) when the issue takes it and, for an OpenSpec change, Verify (step 7) with fresh verify and scope-creep reports on the issue. After any code or scope change, check the acceptance criteria again.
+- **Done when**: the PR is approved.
 
 ### 10. Archive
 
-**Taken by**: `feature`, `feature-bug`
-
-Run `/openspec-archive-change`, then commit and push to the PR branch. Post its final report on the issue as a comment.
-
-**Done when**: the change sits under `openspec/changes/archive/`, its delta specs are merged into `openspec/specs/`, `npm run spec:validate` passes on the merged specs, the PR checks pass again, and the report is on the issue.
+- **Taken by**: `feature`, `feature-bug`
+- **Do**: Run `/openspec-archive-change`, then commit and push to the PR branch. Post its final report on the issue as a comment.
+- **Done when**: the change sits under `openspec/changes/archive/`, its delta specs are merged into `openspec/specs/`, `npm run spec:validate` passes on the merged specs, the PR checks pass again, and the report is on the issue.
 
 ### 11. Merge _(human only)_
 
-**Taken by**: all
-
-Merge the PR into `main`.
-
-**Done when**: the PR shows as merged and the issue's status is Done.
+- **Taken by**: all
+- **Do**: Merge the PR into `main`.
+- **Done when**: the PR shows as merged and the issue's status is Done.
 
 ### Plan Deviations
 
@@ -146,23 +124,28 @@ Run the phases in order before concluding any change to the repository's files, 
 
 ### Phase 1: Code health
 
-Run `/code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, except `DESIGN.md`, which the design tokens are checked against, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.` Done when no critical findings remain.
+- **Do**: Run `/code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, except `DESIGN.md`, which the design tokens are checked against, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.`
+- **Done when**: no critical findings remain.
 
 ### Phase 2: Standards
 
-Check every changed file against each standard whose trigger in the Standards list above matches the change, and fix every violation. Done when every rule of those standards holds for the change.
+- **Do**: Check every changed file against each standard whose trigger in the Standards list above matches the change, and fix every violation.
+- **Done when**: every rule of those standards holds for the change.
 
 ### Phase 3: ADRs
 
-Check every changed file against the accepted ADRs that touch its area, as the [ADR rule](#rules) says, and fix every violation. Done when the change follows each of them. If the change needs to depart from an accepted ADR, stop and ask the user: the departure is a new ADR that supersedes it.
+- **Do**: Check every changed file against the accepted ADRs that touch its area, as the [ADR rule](#rules) says, and fix every violation. If the change needs to depart from an accepted ADR, stop and ask the user: the departure is a new ADR that supersedes it.
+- **Done when**: the change follows each accepted ADR that touches its area.
 
 ### Phase 4: Automated verification
 
-Run `npm run verify`, which needs Docker. Start any service the tests need and stop what you started afterwards. It runs `npm run build` first because the build generates the gitignored `src/routeTree.gen.ts` that typecheck needs. On a failure, find its cause in the output, fix it, and run it again. Done when it exits 0.
+- **Do**: Run `npm run verify`, which needs Docker. Start any service the tests need and stop what you started afterwards. It runs `npm run build` first because the build generates the gitignored `src/routeTree.gen.ts` that typecheck needs. On a failure, find its cause in the output, fix it, and run it again.
+- **Done when**: `npm run verify` exits 0.
 
 ### Phase 5: Final report
 
-Output one line per phase, each `OK` or `NOK`: Code health, Standards, ADRs, Verify, naming the failing script on a `NOK` Verify line. The Definition of Done is done when every line is `OK`.
+- **Do**: Output one line per phase, each `OK` or `NOK`: Code health, Standards, ADRs, Verify, naming the failing script on a `NOK` Verify line.
+- **Done when**: every line is `OK`.
 
 ## Rules
 

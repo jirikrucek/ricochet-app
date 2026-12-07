@@ -4,8 +4,12 @@
 
 Choose a library or tool from this stack first.
 
-- **Frontend framework**: React (SPA/CSR)
+### Tech stack
+
+What the app is written in and runs on.
+
 - **Programming language**: TypeScript
+- **Frontend framework**: React (SPA/CSR)
 - **Localization**: i18next + react-i18next
 - **Routing**: TanStack Router (type-safe, file-based)
 - **Server state**: TanStack Query
@@ -13,12 +17,18 @@ Choose a library or tool from this stack first.
 - **Design system and styling**: Shadcn UI + Tailwind CSS + CSS design tokens
 - **Backend platform**: Supabase (PostgreSQL, Auth, Realtime, RLS)
 - **Hosting**: Vercel
+
+### Tool stack
+
+What helps engineer the app, never shipped with it.
+
 - **Package manager**: npm
 - **Build tool**: Vite
 - **Unit and integration testing**: Vitest
 - **E2E testing**: Playwright
 - **Static analysis**: ESLint
 - **Code formatting**: Prettier
+- **Workflow security linting**: zizmor, run in Docker by `npm run lint:workflows`
 - **Spec-driven development**: OpenSpec
 
 ## Lockfile
