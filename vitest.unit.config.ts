@@ -34,7 +34,9 @@ export const resolve = {
   alias: { '@': path.resolve(import.meta.dirname, './src') },
 };
 
+export const testEnv = { VITE_SENTRY_DSN: '' };
+
 export default defineConfig({
   resolve,
-  test: { projects: unitProjects },
+  test: { env: testEnv, projects: unitProjects },
 });

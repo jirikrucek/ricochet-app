@@ -10,7 +10,7 @@ For all UI work:
 
 ## User-facing text
 
-Reference every user-facing string by translation key, with `t(...)` from `useTranslation`, never as a literal in a component. ESLint's `no-restricted-syntax` rule checks literal copy in JSX children and text attributes. Every key in the English locale file exists in every other locale file in `src/locales/`; an integration test fails on a key missing from one. See [ADR 0005](../adr/ADR0005-adopt-frontend-localization-with-i18next.md).
+Reference user-facing copy in components by translation key with `t(...)` from `useTranslation`. The language selector uses the locale-invariant native names defined by [ADR 0006](../adr/ADR0006-language-selector-uses-native-labels-and-flags.md). ESLint checks literal copy in JSX children and text attributes. A unit test checks that every locale in `src/locales/` has the same keys as English. See [ADR 0005](../adr/ADR0005-adopt-frontend-localization-with-i18next.md).
 
 ## Vendored artwork
 

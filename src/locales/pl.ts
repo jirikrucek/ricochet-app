@@ -5,6 +5,7 @@ const pl = {
     languageLabel: 'Język',
   },
   nav: {
+    home: 'Ricochet',
     players: 'Gracze',
     tournaments: 'Turnieje',
     openMenu: 'Otwórz menu',

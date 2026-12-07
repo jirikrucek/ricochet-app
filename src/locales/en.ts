@@ -5,6 +5,7 @@ const en = {
     languageLabel: 'Language',
   },
   nav: {
+    home: 'Ricochet',
     players: 'Players',
     tournaments: 'Tournaments',
     openMenu: 'Open menu',

@@ -5,8 +5,8 @@ import { isSameViewIgnoringPage } from '@/modules/players/domain/utils/isSameVie
 
 // After the visitor changes the page (a page link, Previous/Next, back or
 // forward), scroll to the top of the table, focus its caption, and announce
-// the new summary. A view change also returns to page 1, but it isn't a page
-// change, so it neither moves focus nor announces. Skipped on first render.
+// the new summary. Filter actions handle their own focus and announcement,
+// including Apply when only the page changed. Skipped on first render.
 //
 // `isShowingPreviousPage` holds this back while the rows of the last view stay on
 // screen, so what it compares is always a view with its own rows: the search changes
@@ -16,6 +16,7 @@ export function usePageChangeOrientation(
   page: number,
   summary: string,
   isShowingPreviousPage: boolean,
+  isFilterDestination: boolean,
 ) {
   const tableRef = useRef<HTMLTableElement>(null);
   const captionRef = useRef<HTMLTableCaptionElement>(null);
@@ -27,13 +28,16 @@ export function usePageChangeOrientation(
 
     const before = previous.current;
     previous.current = { search, page };
-    if (before.page === page || !isSameViewIgnoringPage(before.search, search))
+    if (isFilterDestination || !isSameViewIgnoringPage(before.search, search)) {
+      setAnnouncement('');
       return;
+    }
+    if (before.page === page) return;
 
     tableRef.current?.scrollIntoView({ block: 'start' });
     captionRef.current?.focus({ preventScroll: true });
     setAnnouncement(summary);
-  }, [search, page, summary, isShowingPreviousPage]);
+  }, [search, page, summary, isShowingPreviousPage, isFilterDestination]);
 
   return { tableRef, captionRef, announcement };
 }

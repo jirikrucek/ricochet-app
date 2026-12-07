@@ -149,10 +149,24 @@
     letter-spacing: -0.18px;
   }
 
+  .type-title-sm {
+    font-size: var(--text-title-sm);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
   .type-body-md {
     font-size: var(--text-body-md);
     font-weight: 400;
     line-height: 1.5;
+    letter-spacing: 0;
+  }
+
+  .type-body-sm {
+    font-size: var(--text-body-sm);
+    font-weight: 400;
+    line-height: 1.43;
     letter-spacing: 0;
   }
 
@@ -167,6 +181,34 @@
     font-size: var(--text-caption-sm);
     font-weight: 400;
     line-height: 1.23;
+    letter-spacing: 0;
+  }
+
+  .type-badge {
+    font-size: var(--text-badge);
+    font-weight: 600;
+    line-height: 1.18;
+    letter-spacing: 0;
+  }
+
+  .type-micro-label {
+    font-size: var(--text-micro-label);
+    font-weight: 700;
+    line-height: 1.33;
+    letter-spacing: 0;
+  }
+
+  .type-button-md {
+    font-size: var(--text-button-md);
+    font-weight: 500;
+    line-height: 1.25;
+    letter-spacing: 0;
+  }
+
+  .type-button-sm {
+    font-size: var(--text-button-sm);
+    font-weight: 500;
+    line-height: 1.29;
     letter-spacing: 0;
   }
 

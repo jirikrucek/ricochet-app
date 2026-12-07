@@ -5,6 +5,7 @@ const cs = {
     languageLabel: 'Jazyk',
   },
   nav: {
+    home: 'Ricochet',
     players: 'Hráči',
     tournaments: 'Turnaje',
     openMenu: 'Otevřít menu',

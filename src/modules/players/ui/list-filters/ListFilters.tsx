@@ -21,7 +21,6 @@ import {
 } from '@/ui/sheet';
 import { AppliedFilterChips, type FilterLinkProps } from './AppliedFilterChips';
 import { appliedFilters } from './appliedFilters';
-import { useFilterAnnouncement } from './useFilterAnnouncement';
 import { FiltersForm } from './FiltersForm';
 import type { FilterDefinition } from './FilterField';
 
@@ -38,14 +37,12 @@ type ListFiltersProps<TValues extends Record<string, string>> = {
   onApply: (values: TValues) => void;
   // Renders a link to the list with some filters changed, for the chips.
   FilterLink: ComponentType<FilterLinkProps<TValues>>;
-  // What to announce about the list after a filter change.
-  resultText: string;
-  // True while the rows of the previous view are still on screen.
-  isShowingPreviousPage: boolean;
+  onUseFilterLink: (href: string) => void;
+  announcement: string;
 };
 
 const buttonClassName =
-  'group/filters inline-flex h-control-lg w-fit cursor-pointer items-center gap-sm rounded-full border border-input bg-background px-lg text-body-md text-foreground outline-none select-none hover:bg-accent focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50';
+  'group/filters inline-flex h-control-lg w-fit cursor-pointer items-center gap-sm rounded-full border border-input bg-background px-lg type-body-md text-foreground outline-none select-none hover:bg-accent focus-visible:border-ring focus-visible:ring-3 focus-visible:ring-ring/50';
 
 // The Filters button and the panel it opens. The panel is a popover from the
 // tablet breakpoint upward and a sheet from the bottom edge below it. The caller
@@ -72,6 +69,13 @@ function FiltersOverlay<TValues extends Record<string, string>>({
 }) {
   const { t } = useTranslation();
   const [open, setOpen] = useState(false);
+  const submitted = useRef(false);
+
+  function finalFocus() {
+    const focus = submitted.current ? triggerRef.current : true;
+    submitted.current = false;
+    return focus;
+  }
 
   const buttonContent = (
     <>
@@ -102,6 +106,7 @@ function FiltersOverlay<TValues extends Record<string, string>>({
       action={action}
       className={className}
       onApply={(newValues) => {
+        submitted.current = true;
         onApply(newValues);
         setOpen(false);
       }}
@@ -114,7 +119,11 @@ function FiltersOverlay<TValues extends Record<string, string>>({
         <PopoverTrigger ref={triggerRef} className={buttonClassName}>
           {buttonContent}
         </PopoverTrigger>
-        <PopoverContent align="start" className="p-base">
+        <PopoverContent
+          align="start"
+          finalFocus={finalFocus}
+          className="p-base"
+        >
           <PopoverTitle className="sr-only">
             {t('listFilters.title')}
           </PopoverTitle>
@@ -132,6 +141,7 @@ function FiltersOverlay<TValues extends Record<string, string>>({
       <SheetContent
         side="bottom"
         closeLabel={t('listFilters.close')}
+        finalFocus={finalFocus}
         className="max-h-svh overflow-y-auto"
       >
         <SheetHeader>
@@ -154,17 +164,12 @@ export function ListFilters<TValues extends Record<string, string>>({
   action,
   onApply,
   FilterLink,
-  resultText,
-  isShowingPreviousPage,
+  onUseFilterLink,
+  announcement,
 }: ListFiltersProps<TValues>) {
   const isTablet = useIsTablet();
   const applied = appliedFilters(filters, values);
   const triggerRef = useRef<HTMLButtonElement>(null);
-  const { announcement, announceResult } = useFilterAnnouncement({
-    resultText,
-    isShowingPreviousPage,
-    viewKey: JSON.stringify(values),
-  });
 
   return (
     <div className="flex flex-wrap items-center gap-sm">
@@ -177,22 +182,16 @@ export function ListFilters<TValues extends Record<string, string>>({
         values={values}
         schema={schema}
         action={action}
-        onApply={(newValues) => {
-          const viewWillChange = filters.some(
-            (filter) => newValues[filter.name] !== values[filter.name],
-          );
-          onApply(newValues);
-          announceResult(viewWillChange);
-        }}
+        onApply={onApply}
       />
       <AppliedFilterChips
         filters={filters}
         applied={applied}
         FilterLink={FilterLink}
-        onUse={() => {
+        onUse={(href) => {
           // The chip goes away with the change, so focus would be lost.
           triggerRef.current?.focus();
-          announceResult(true);
+          onUseFilterLink(href);
         }}
       />
       <div role="status" className="sr-only">

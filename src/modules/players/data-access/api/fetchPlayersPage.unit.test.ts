@@ -129,6 +129,20 @@ describe('fetchPlayersPage', () => {
     expect(calls.range).toHaveBeenLastCalledWith(0, 24);
   });
 
+  it('fetches page 1 directly when the requested range cannot be represented exactly', async () => {
+    const { client, calls } = clientAnswering(answer);
+
+    const result = await fetchPlayersPage(
+      view({ page: Number.MAX_SAFE_INTEGER, nationality: 'CZ' }),
+      'en',
+      { client },
+    );
+
+    expect(calls.range.mock.calls).toEqual([[0, 24]]);
+    expect(calls.eq).toHaveBeenCalledWith('nationality', 'CZ');
+    expect(result).toMatchObject({ page: 1, total: 60 });
+  });
+
   it('falls back to page 1 when the range starts exactly at the total', async () => {
     const { client } = clientAnswering(
       { data: [], count: 50, error: null },

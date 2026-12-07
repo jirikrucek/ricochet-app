@@ -3,9 +3,8 @@ import { describe, expect, it } from 'vitest';
 // eslint-disable-next-line no-restricted-imports -- `@/` maps to src/ only, and tests/support/ sits outside it
 import { localSupabaseDbUrl } from '../../tests/support/localSupabaseEnv';
 
-// Row-Level Security is the only access boundary for the browser's
-// publishable key (docs/standards/security-standard.md), so every table in
-// `public` must have it enabled. The publishable key can't read the catalog,
+// PostgreSQL grants and row-level security constrain the browser's publishable
+// key (docs/standards/security-standard.md). The key can't read the catalog,
 // so this asks the local database through the Supabase CLI. The target is the
 // `DB_URL` that `localSupabaseDbUrl` reads from `supabase status` and checks
 // for a local host, passed as `--remote=<url>` (ADR 0011). Never pass a bare
@@ -59,10 +58,9 @@ const writeGrantsSql = `
     end
   order by c.relname, r.rolname, p.privilege`;
 
-// Functions in `public` that may deviate from the function rules, by signature
-// as `regprocedure` prints it. Empty: every function is `security invoker`
-// with `search_path = ''`. Add one only with a comment in its migration that
-// says why it must differ.
+// Exceptions to invoker and search-path rules by exact regprocedure signature.
+// The Security Standard requires maintainer approval in an accepted ADR and
+// a reason in the migration. The separate PUBLIC grant check covers all functions.
 const functionAllowlist: readonly string[] = [];
 
 type TableRow = { table_name: string; rls_enabled: boolean };
@@ -78,12 +76,6 @@ type WriteGrantRow = {
   role_name: string;
   privilege: string;
 };
-
-function publicFunctions(): FunctionRow[] {
-  return queryLocal<FunctionRow>(functionsSql).filter(
-    (fn) => !functionAllowlist.includes(fn.function_name),
-  );
-}
 
 // `supabase db query -o json` prints a bare array of rows, but wraps them as
 // `{ boundary, rows, warning }` when it detects an AI agent (AI_AGENT,
@@ -135,18 +127,22 @@ describe('row-level security', () => {
   }, 30_000);
 
   it('runs every function in the public schema as its caller with an empty search path', () => {
-    const functions = publicFunctions();
+    const functions = queryLocal<FunctionRow>(functionsSql);
 
     expect(functions.length).toBeGreaterThan(0);
     expect(
       functions
-        .filter((fn) => fn.security_definer || !fn.empty_search_path)
+        .filter(
+          (fn) =>
+            !functionAllowlist.includes(fn.function_name) &&
+            (fn.security_definer || !fn.empty_search_path),
+        )
         .map((fn) => fn.function_name),
     ).toEqual([]);
   }, 30_000);
 
   it('does not let PUBLIC execute any function in the public schema', () => {
-    const functions = publicFunctions();
+    const functions = queryLocal<FunctionRow>(functionsSql);
 
     expect(functions.length).toBeGreaterThan(0);
     expect(

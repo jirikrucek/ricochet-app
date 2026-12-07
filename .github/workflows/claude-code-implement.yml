@@ -45,6 +45,7 @@ jobs:
           REPO: ${{ github.repository }}
           ISSUE: ${{ github.event.issue.number }}
           LABEL_ADDED_AT: ${{ github.event.issue.updated_at }}
+          LABEL_ACTOR_ID: ${{ github.event.sender.id }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           ROUTINE_ID: ${{ vars.CLAUDE_IMPLEMENT_ROUTINE_ID }}
           ROUTINE_TOKEN: ${{ secrets.CLAUDE_IMPLEMENT_ROUTINE_TOKEN }}
@@ -56,17 +57,27 @@ jobs:
           [[ "$ROUTINE_ID" =~ ^trig_[A-Za-z0-9]+$ ]] || { echo "::error::CLAUDE_IMPLEMENT_ROUTINE_ID must be the scheduled task's trig_ ID"; exit 1; }
           [[ -n "$ROUTINE_TOKEN" ]] || { echo "::error::Add the scheduled task's API trigger token as the CLAUDE_IMPLEMENT_ROUTINE_TOKEN secret of the claude-code-implement environment"; exit 1; }
 
-          # A re-run or a repeated delivery of one labeled event can pass the
-          # condition above again. Start one session per time ready-for-agent
-          # is added: skip when this workflow already commented since then.
-          # The event has just added ready-for-agent, at the issue's
-          # updated_at.
-          [[ -n "$LABEL_ADDED_AT" ]] || { echo "::error::The labeled event for #$ISSUE carries no updated_at."; exit 1; }
-          markers=$(gh api --paginate "repos/$REPO/issues/$ISSUE/comments" \
-            --jq '.[] | select(.user.login == "github-actions[bot]" and (.body | startswith("<!-- claude-code-implement -->"))) | .created_at')
-          started_at=$(tail -n 1 <<< "$markers")
-          if [[ -n "$started_at" && ! "$started_at" < "$LABEL_ADDED_AT" ]]; then
-            echo "::notice::A session already started for #$ISSUE at $started_at, not before ready-for-agent was added at $LABEL_ADDED_AT."
+          # The webhook has an issue timestamp and sender rather than a label
+          # occurrence ID. Resolve the matching timeline event, using the
+          # latest event ID when the same actor added it twice within a second.
+          # If both events are already visible, GitHub's indistinguishable
+          # payloads coalesce to the latest addition.
+          [[ -n "$LABEL_ADDED_AT" && "$LABEL_ACTOR_ID" =~ ^[0-9]+$ ]] || { echo "::error::The labeled event for #$ISSUE lacks its timestamp or sender."; exit 1; }
+          label_event_id=$(gh api --paginate --slurp "repos/$REPO/issues/$ISSUE/events?per_page=100" |
+            jq -r --arg added "$LABEL_ADDED_AT" --arg actor "$LABEL_ACTOR_ID" '
+              [ .[][] | select(.event == "labeled" and .label.name == "ready-for-agent"
+                and .created_at == $added and (.actor.id | tostring) == $actor) ]
+              | max_by(.id) | .id // empty')
+          [[ "$label_event_id" =~ ^[0-9]+$ ]] || { echo "::error::Could not identify the ready-for-agent addition for #$ISSUE."; exit 1; }
+          marker="<!-- claude-code-implement -->"
+          claim="$marker"$'\n'"<!-- label-event: $label_event_id -->"
+          claimed=$(gh api --paginate --slurp "repos/$REPO/issues/$ISSUE/comments?per_page=100" |
+            jq -r --arg marker "$marker" --arg claim "$claim" --arg run "$RUN_URL" '
+              any(.[][]; .user.login == "github-actions[bot]" and
+                (.body | startswith($claim + "\n") or
+                  (startswith($marker + "\n") and contains("([workflow run](" + $run + "))"))))')
+          if [[ "$claimed" == true ]]; then
+            echo "::notice::The ready-for-agent addition $label_event_id for #$ISSUE was already claimed."
             exit 0
           fi
 
@@ -75,7 +86,7 @@ jobs:
           # Its marker line is what later runs look for; the rest tells the
           # maintainer what happened.
           write_comment_body() {
-            printf '<!-- claude-code-implement -->\n%s ([workflow run](%s))\n' "$1" "$RUN_URL" > "$RUNNER_TEMP/comment.md"
+            printf '%s\n%s ([workflow run](%s))\n' "$claim" "$1" "$RUN_URL" > "$RUNNER_TEMP/comment.md"
           }
           write_comment_body "Starting a Claude Code cloud session for this issue."
           comment_id=$(gh api "repos/$REPO/issues/$ISSUE/comments" -F "body=@$RUNNER_TEMP/comment.md" --jq .id)

@@ -26,6 +26,10 @@ describe('cn keeps the design system classes of different groups', () => {
 describe('cn merges the design system classes of one group', () => {
   it.each([
     ['text-body-sm text-caption', 'text-caption'],
+    [
+      'type-title-sm type-display-sm text-foreground',
+      'type-display-sm text-foreground',
+    ],
     ['px-md px-base', 'px-base'],
     ['h-9 h-control-lg', 'h-control-lg'],
     ['mt-section mt-lg', 'mt-lg'],

@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-11-02
-- Updated: 2026-12-06
+- Updated: 2026-12-07
 - Supersedes: ADR 0012
 
 ## Context
@@ -32,7 +32,7 @@ Organize `src/` by **module**, and keep code in its **module** by default.
 - **Modules** don't import each other, and **features** don't import each other. Only `routes` and `app` work across **modules**.
 - Code moves to `src/shared/`, which has its own `ui/`, `data-access/` and `domain/`, only when a second **module** or `app` needs it. That makes it **shared code**.
 - There is no shared domain model. Each **module** defines its own type with the data it needs. If a **module** adds real meaning to a term, that meaning gets its own glossary term, such as a tournament participant with a seed.
-- `src/ui/` holds only Shadcn primitives (ADR 0015), so it stays free of app knowledge.
+- `src/ui/` holds Shadcn primitives (ADR 0015) and their domain-agnostic `cn` helper.
 
 `docs/standards/project-structure-standard.md` holds the full layout and import rules, and `eslint.config.mjs` enforces them.
 

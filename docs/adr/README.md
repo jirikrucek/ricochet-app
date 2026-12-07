@@ -26,7 +26,7 @@ Every architectural decision record, with its current status. Only `Accepted` AD
 | 0020 | [Lists Are Filtered, Sorted and Paged in the Backend](ADR0020-lists-are-filtered-sorted-and-paged-in-the-backend.md) | Accepted |
 | 0021 | [Lists Show Filters in a Collapsible Panel Applied with One Button](ADR0021-lists-show-filters-in-a-collapsible-panel-applied-with-one-button.md) | Accepted |
 | 0022 | [List Filters Use Native Semantics First](ADR0022-list-filters-use-native-semantics-first.md) | Accepted |
-| 0023 | [Adopt Single-Package Layout](ADR0023-adopt-single-package-layout.md) | Accepted |
+| 0023 | [Adopt Single-Package Layout](ADR0023-adopt-single-package-layout.md) | Superseded by ADR 0035 |
 | 0024 | [Folder Boundaries Are Enforced by ESLint](ADR0024-folder-boundaries-are-enforced-by-eslint.md) | Accepted |
 | 0025 | [Type-Check App and Node Code with Separate Configs](ADR0025-type-check-app-and-node-code-with-separate-configs.md) | Accepted |
 | 0026 | [Ready-for-Agent Issues Are Implemented in Claude Code Cloud Sessions](ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md) | Superseded by ADR 0027 |
@@ -38,3 +38,4 @@ Every architectural decision record, with its current status. Only `Accepted` AD
 | 0032 | [Shareable View State Lives in Route Search Params](ADR0032-shareable-view-state-lives-in-route-search-params.md) | Accepted |
 | 0033 | [Forms Use React Hook Form with Zod Validation](ADR0033-forms-use-react-hook-form-with-zod-validation.md) | Accepted |
 | 0034 | [Build the UI with Shadcn, Tailwind CSS and CSS Design Tokens](ADR0034-build-the-ui-with-shadcn-tailwind-css-and-css-design-tokens.md) | Accepted |
+| 0035 | [Keep One App Package and Isolate CI Tools](ADR0035-keep-one-app-package-and-isolate-ci-tools.md) | Accepted |

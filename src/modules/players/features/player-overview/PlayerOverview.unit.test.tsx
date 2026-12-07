@@ -14,6 +14,7 @@ import {
   fireEvent,
   render,
   screen,
+  waitFor,
   within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
@@ -182,6 +183,37 @@ describe('PlayerOverview states', () => {
       ).toBeNull();
     },
   );
+
+  it('replaces an out-of-range empty view and keeps its filters removable', async () => {
+    fetchPlayersPage.mockResolvedValue(emptyPage);
+    fetchPlayerNationalities.mockResolvedValue([]);
+
+    const { router } = renderPlayerOverview('/players?nationality=CZ&page=2');
+
+    const chip = await screen.findByRole('link', {
+      name: 'Remove filter: Czechia',
+    });
+    await vi.waitFor(() =>
+      expect(router.state.location.search).toEqual({ nationality: 'CZ' }),
+    );
+    expect(router.history.canGoBack()).toBe(false);
+    expect(chip.getAttribute('href')).toBe('/players');
+    expect(screen.getByText('No players yet')).toBeTruthy();
+
+    await act(async () => {
+      fireEvent.click(screen.getByRole('link', { name: 'Clear all filters' }));
+    });
+
+    expect(router.state.location.search).toEqual({});
+    expect(
+      screen.queryByRole('link', { name: 'Clear all filters' }),
+    ).toBeNull();
+    expect(screen.getByRole('button', { name: 'Filters' })).toBe(
+      document.activeElement,
+    );
+    expect(screen.getByText('No players yet')).toBeTruthy();
+    expect(screen.queryByRole('navigation')).toBeNull();
+  });
 });
 
 describe('PlayerOverview requests', () => {
@@ -453,5 +485,75 @@ describe('PlayerOverview while another page loads', () => {
       '',
     );
     expect(document.activeElement?.tagName).not.toBe('CAPTION');
+  });
+
+  it('announces page 1 after applying unchanged filters on page 2 without moving focus to the table', async () => {
+    const held = deferred<PlayerOverviewPage>();
+    fetchPlayersPage.mockResolvedValueOnce(
+      pageOf([buildPlayer({ surname: 'ThirdPage' })], {
+        total: 60,
+        page: 3,
+        pageCount: 3,
+      }),
+    );
+    fetchPlayersPage.mockResolvedValueOnce(secondPage);
+    fetchPlayersPage.mockReturnValueOnce(held.promise);
+    const { router } = renderPlayerOverview('/players?page=3');
+    await screen.findByText('ThirdPage');
+    await act(() => router.navigate({ to: '/players', search: { page: 2 } }));
+    await screen.findByText('SecondPage');
+
+    const pageStatus = document.querySelector('[aria-live="polite"]');
+    expect(pageStatus?.textContent).toBe('Showing 26–50 of 60');
+    const filters = screen.getByRole('button', { name: 'Filters' });
+    fireEvent.click(filters);
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+
+    await waitFor(() => expect(fetchPlayersPage).toHaveBeenCalledTimes(3));
+    expect(screen.getByText('SecondPage')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('');
+
+    await act(async () => held.resolve(firstPage));
+
+    await screen.findByText('FirstPage');
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toBe('Showing 1–25 of 60'),
+    );
+    expect(document.activeElement).toBe(filters);
+    expect(pageStatus?.textContent).toBe('');
+
+    await act(() => router.navigate({ to: '/players', search: { page: 2 } }));
+    await screen.findByText('SecondPage');
+    expect(pageStatus?.textContent).toBe('Showing 26–50 of 60');
+  });
+
+  it('cancels the filter announcement when Back abandons the request', async () => {
+    const held = deferred<PlayerOverviewPage>();
+    fetchPlayersPage.mockResolvedValueOnce(firstPage);
+    fetchPlayersPage.mockReturnValueOnce(held.promise);
+    const { router } = renderPlayerOverview();
+    await screen.findByText('FirstPage');
+
+    fireEvent.click(screen.getByRole('button', { name: 'Filters' }));
+    fireEvent.click(screen.getByRole('combobox', { name: 'Sex' }));
+    const female = screen.getByRole('option', { name: 'Female' });
+    fireEvent.mouseMove(female);
+    fireEvent.click(female);
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+    await waitFor(() =>
+      expect(router.state.location.search).toEqual({ sex: 'female' }),
+    );
+    expect(screen.getByRole('status').textContent).toBe('');
+
+    await act(async () => router.history.back());
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
+    await act(async () =>
+      held.resolve(pageOf([buildPlayer({ surname: 'Abandoned' })])),
+    );
+
+    // Let the clear-and-announce timers run after going back.
+    await act(async () => new Promise((resolve) => setTimeout(resolve, 100)));
+    expect(screen.getByText('FirstPage')).toBeTruthy();
+    expect(screen.getByRole('status').textContent).toBe('');
   });
 });

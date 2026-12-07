@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-10-05
-- Updated: 2026-10-05
+- Updated: 2026-12-07
 
 ## Context
 
@@ -12,7 +12,7 @@ The E2E suite has to pass unchanged on a macOS host, in the Ubuntu dev container
 
 E2E tests do not compare pixels. `toHaveScreenshot` and `toMatchSnapshot` are banned in `tests/e2e` by an ESLint `no-restricted-syntax` rule in `eslint.config.mjs`. Tests assert structure instead: roles, attributes, element sizes and positions, and the source of vector artwork.
 
-For the requirement "Logo stays sharp at any display density or zoom level" that means checking the logo is served as an SVG, keeps its size at 2x density and doubles at 200% zoom.
+For example, the home-page logo test in [`tests/e2e/app/branding.spec.ts`](../../tests/e2e/app/branding.spec.ts) checks that the visible home link contains one loaded image and no inline SVG.
 
 ## Alternatives Considered
 

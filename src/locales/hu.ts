@@ -5,6 +5,7 @@ const hu = {
     languageLabel: 'Nyelv',
   },
   nav: {
+    home: 'Ricochet',
     players: 'Játékosok',
     tournaments: 'Tornák',
     openMenu: 'Menü megnyitása',

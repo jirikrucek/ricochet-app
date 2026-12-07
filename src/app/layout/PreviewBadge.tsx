@@ -12,7 +12,7 @@ export function PreviewBadge() {
   return (
     <span
       data-testid="preview-badge"
-      className="type-caption-sm ml-sm shrink-0 rounded-full bg-primary-aa px-sm py-xxs font-semibold text-on-primary"
+      className="type-badge ml-sm shrink-0 rounded-full bg-primary-aa px-sm py-xxs text-on-primary"
     >
       {t('nav.previewBadge')}
     </span>

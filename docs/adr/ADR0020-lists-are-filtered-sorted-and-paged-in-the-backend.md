@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-11-03
-- Updated: 2026-11-03
+- Updated: 2026-12-07
 - Supersedes: ADR 0010
 
 ## Context
@@ -17,7 +17,7 @@ A list of any length that can grow is filtered, sorted and paged in the backend.
 
 - **Paging and filtering use PostgREST's own operators** (`.eq()`, `.range()`, `count: 'exact'`) in `data-access/api/` (ADR 0017), not hand-written parameters on a function.
 - **The page size is a constant, not view state.** A **visitor** can't choose it and it isn't in the URL. Every list in the app uses the same one, `itemsPerPage` in `src/config/pagination.ts`, so it has no owning **module**.
-- **A sort that PostgREST can't express lives in a function**, which returns every row with a position to order by, for example `players_sorted(ui_language)`. The position is unique, so a row can't move between pages from one request to the next, and reversing it reverses every sort key.
+- **A sort that PostgREST can't express lives in a function**, which returns every row with a unique position to order by, for example `players_sorted(ui_language)`. The same rows and query settings give the same page boundaries. Reversing the position reverses every sort key.
 - **Language-aware sorting uses one ICU collation per UI language.** Adding a UI language needs a migration that adds its collation.
 - **Facts about the whole list get their own query**, for example the `player_nationalities` view behind the **nationality** filter.
 - **A page beyond the last falls back to page 1** in the `data-access/api/` function, which returns the page it actually served.

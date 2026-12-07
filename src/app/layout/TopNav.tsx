@@ -1,5 +1,9 @@
 import { useEffect, useState, type ReactNode } from 'react';
-import { Link } from '@tanstack/react-router';
+import {
+  Link,
+  type AbsoluteToPath,
+  type RegisteredRouter,
+} from '@tanstack/react-router';
 import { MenuIcon, XIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 import logo from '@/assets/brand/ricochet-logo.svg';
@@ -13,9 +17,6 @@ import {
   SheetTitle,
   SheetTrigger,
 } from '@/ui/sheet';
-
-// A brand name, identical in every UI language, so not a translation key.
-const BRAND_NAME = 'Ricochet';
 
 const iconButtonClassName =
   'inline-flex size-xxl shrink-0 items-center justify-center rounded-full text-ink outline-none transition-colors hover:bg-surface-strong focus-visible:ring-3 focus-visible:ring-ring/50';
@@ -44,7 +45,7 @@ export function TopNav() {
         <div className="flex min-w-0 items-center justify-self-start">
           <Link
             to="/"
-            aria-label={BRAND_NAME}
+            aria-label={t('nav.home')}
             className="flex min-w-0 items-center no-underline"
           >
             <img
@@ -117,7 +118,7 @@ function NavLink({
   onClick,
   children,
 }: {
-  to: string;
+  to: AbsoluteToPath<RegisteredRouter, '/'>;
   onClick?: () => void;
   children: ReactNode;
 }) {
