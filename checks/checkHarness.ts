@@ -58,6 +58,10 @@ const EXCEPTIONS: Exception[] = [
 // name them: the harness standard's exemption.
 const OUTSIDE_REFERENCES_EXEMPT: ReadonlyMap<string, string> = new Map([
   [
+    'harness-audit',
+    'audits AGENTS.md, CLAUDE.md, the skills and .claude/settings.json for token cost and structure',
+  ],
+  [
     'standards-and-adrs-audit',
     'audits the code against docs/standards/ and the accepted ADRs',
   ],
