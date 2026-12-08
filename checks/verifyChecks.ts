@@ -16,8 +16,9 @@ export const verifyChecks = [
   'lint',
   // Files are formatted as Prettier writes them. `npm run format` fixes it.
   'format:check',
-  // No unsafe patterns, such as template injection, in the GitHub Actions
-  // setup under .github/ (zizmor, needs Docker).
+  // No job that holds a write permission runs third-party code, and no unsafe
+  // patterns, such as template injection, in the GitHub Actions setup under
+  // .github/ (zizmor, needs Docker).
   'lint:workflows',
   // OpenSpec specs and changes are valid in strict mode, every spec scenario
   // has an E2E test, and every E2E test outside tests/e2e/internals/ covers a

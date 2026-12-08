@@ -90,8 +90,10 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run lint
 
-      # zizmor, through Docker: template injection, persisted credentials and
-      # other unsafe patterns in these workflows.
+      # checks/checkWorkflowSplit.ts fails a job that holds a write permission
+      # and runs third-party code. Then zizmor, through Docker: template
+      # injection, persisted credentials and other unsafe patterns in these
+      # workflows.
       - name: Workflow lint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run lint:workflows
