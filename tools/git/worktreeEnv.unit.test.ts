@@ -1,17 +1,29 @@
-import { mkdtempSync, mkdirSync, readFileSync, writeFileSync } from 'node:fs';
+import {
+  mkdirSync,
+  mkdtempSync,
+  readFileSync,
+  rmSync,
+  writeFileSync,
+} from 'node:fs';
 import { tmpdir } from 'node:os';
 import path from 'node:path';
-import { describe, expect, it } from 'vitest';
+import { afterEach, describe, expect, it } from 'vitest';
 
 import {
   configPorts,
+  configProjectId,
   e2ePort,
   freeSlot,
   MAX_SLOT,
+  parseWorktreeList,
   readWorktreeEnv,
   slotOf,
+  stoppableProjectId,
   WORKTREE_ENV_FILE,
   worktreeEnv,
+  worktreeEnvFile,
+  worktreeEnvLocal,
+  worktreeFolder,
 } from './worktreeEnv';
 
 const configToml = `project_id = "ricochet-app"
@@ -34,8 +46,14 @@ port = 54329
 inspector_port = 8083
 `;
 
+const roots: string[] = [];
+afterEach(() => {
+  for (const root of roots.splice(0)) rmSync(root, { recursive: true });
+});
+
 function checkout(envFile?: string) {
   const root = mkdtempSync(path.join(tmpdir(), 'worktree-env-'));
+  roots.push(root);
   if (envFile !== undefined) {
     mkdirSync(path.join(root, 'supabase'));
     writeFileSync(path.join(root, WORKTREE_ENV_FILE), envFile);
@@ -69,6 +87,7 @@ describe('configPorts', () => {
 describe('worktreeEnv', () => {
   it('gives the slot its own project ID, Supabase ports and E2E port', () => {
     expect(worktreeEnv(configToml, 'ricochet-app-chore-1-x', 2)).toEqual({
+      WORKTREE_SLOT: '2',
       SUPABASE_PROJECT_ID: 'ricochet-app-chore-1-x',
       SUPABASE_API_PORT: '54521',
       SUPABASE_DB_PORT: '54522',
@@ -104,7 +123,6 @@ describe('freeSlot', () => {
 
 describe('e2ePort', () => {
   it('uses 4173 in a checkout without worktree settings', () => {
-    expect(readWorktreeEnv(checkout())).toBeUndefined();
     expect(e2ePort(checkout(), {})).toBe(4173);
   });
 
@@ -115,6 +133,83 @@ describe('e2ePort', () => {
   it('lets E2E_PORT in the environment win', () => {
     expect(e2ePort(checkout('E2E_PORT=4175\n'), { E2E_PORT: '5000' })).toBe(
       5000,
+    );
+  });
+});
+
+describe('readWorktreeEnv', () => {
+  it('reads back the settings worktreeEnvFile writes', () => {
+    const env = worktreeEnv(configToml, 'x', 4);
+    expect(readWorktreeEnv(checkout(worktreeEnvFile(env)))).toEqual(env);
+  });
+
+  it('finds nothing in a checkout without the file', () => {
+    expect(readWorktreeEnv(checkout())).toBeUndefined();
+  });
+});
+
+describe('configProjectId', () => {
+  it('reads project_id', () => {
+    expect(configProjectId(configToml)).toBe('ricochet-app');
+    expect(configProjectId('[api]\nport = 1\n')).toBeUndefined();
+  });
+});
+
+describe('worktreeFolder', () => {
+  it('names a sibling of the main checkout after the branch', () => {
+    expect(worktreeFolder('/workspaces/ricochet-app', 'chore/407-x y')).toBe(
+      '/workspaces/ricochet-app-chore-407-x-y',
+    );
+  });
+});
+
+describe('parseWorktreeList', () => {
+  it('reads each worktree and its branch, the main one first', () => {
+    const porcelain = [
+      'worktree /w/app\nHEAD 1\nbranch refs/heads/main',
+      'worktree /w/app-a\nHEAD 2\nbranch refs/heads/chore/1-a',
+      'worktree /w/app-b\nHEAD 3\ndetached',
+      '',
+    ].join('\n\n');
+    expect(parseWorktreeList(porcelain)).toEqual([
+      { path: '/w/app', branch: 'main' },
+      { path: '/w/app-a', branch: 'chore/1-a' },
+      { path: '/w/app-b', branch: undefined },
+    ]);
+  });
+});
+
+describe('stoppableProjectId', () => {
+  const env = { SUPABASE_PROJECT_ID: 'app-a' };
+
+  it("stops the project named after the worktree's folder", () => {
+    expect(stoppableProjectId(env, '/w/app-a', 'app')).toBe('app-a');
+  });
+
+  it("never stops another worktree's or the main checkout's project", () => {
+    expect(stoppableProjectId(env, '/w/app-b', 'app')).toBeUndefined();
+    expect(
+      stoppableProjectId({ SUPABASE_PROJECT_ID: 'app' }, '/w/app', 'app'),
+    ).toBeUndefined();
+    expect(stoppableProjectId(undefined, '/w/app-a', 'app')).toBeUndefined();
+  });
+});
+
+describe('worktreeEnvLocal', () => {
+  it("moves a local API URL to the worktree's port and keeps the rest", () => {
+    const envLocal = [
+      'VITE_SUPABASE_URL=http://127.0.0.1:54321',
+      'OTHER=http://localhost:54321/x',
+      'REMOTE=https://abc.supabase.co',
+      'DB=postgresql://127.0.0.1:543210',
+    ].join('\n');
+    expect(worktreeEnvLocal(envLocal, 54321, 54421)).toBe(
+      [
+        'VITE_SUPABASE_URL=http://127.0.0.1:54421',
+        'OTHER=http://localhost:54421/x',
+        'REMOTE=https://abc.supabase.co',
+        'DB=postgresql://127.0.0.1:543210',
+      ].join('\n'),
     );
   });
 });

@@ -64,9 +64,9 @@ A local session works in a git worktree of its own ([AGENTS.md](../../AGENTS.md#
 npm run worktree:add -- <branch>   # e.g. chore/407-worktrees-per-session
 ```
 
-It creates the worktree beside the main checkout, at `/workspaces/ricochet-app-<branch, with / as ->`, so ESLint, Vitest and Prettier in the main checkout never scan it. It runs `npm ci`, copies the main checkout's `.env.local` when there is one, and links `.playwright-browsers` to the main checkout's, so `npm run verify` needs no other setup there.
+It creates the worktree beside the main checkout, in a folder named after the checkout and the branch, `/` as `-` (`/workspaces/ricochet-app-chore-407-worktrees-per-session` in the dev container), so ESLint, Vitest and Prettier in the main checkout never scan it. It runs `npm ci`, copies the main checkout's `.env.local` when there is one, with a URL of the main checkout's local Supabase API moved to the worktree's, and links `.playwright-browsers` to the main checkout's, so `npm run verify` needs no other setup there. If a step fails, it prints how to remove what it made.
 
-Each worktree gets a slot from 1 to 9, the lowest no other worktree holds, and `tools/git/worktreeEnv.ts` writes its settings to its gitignored `supabase/.env.local`:
+Each worktree gets a slot from 1 to 9, the lowest no other worktree holds, and `tools/git/worktreeEnv.ts` writes it, as `WORKTREE_SLOT`, and the settings below to the worktree's gitignored `supabase/.env.local`:
 
 - **Its own Supabase stack**: the worktree's folder name as `SUPABASE_PROJECT_ID`, so its Docker containers and volumes are its own, and every port in `supabase/config.toml` plus 100 per slot (slot 1 serves the API on `54421` and the database on `54422`). The Supabase CLI reads this file on every command run in the worktree, so `npx supabase start`, `status` and `db reset` there reach only its stack, and `tests/support/localSupabaseEnv.ts` finds it with no change. The stack starts on the worktree's first `test:integration` or `test:e2e` run.
 - **Its own E2E port**: `4173` plus the slot, read by `playwright.config.ts`. `E2E_PORT` in the environment still wins.
@@ -79,7 +79,7 @@ Remove a worktree with:
 npm run worktree:remove -- <branch>   # or its path; --force also drops uncommitted changes
 ```
 
-It stops the worktree's Supabase stack with `npx supabase stop --no-backup`, which deletes its Docker containers and volumes, then runs `git worktree remove`. It keeps the branch: delete it with `git branch -D <branch>` once its PR is merged. Removing a worktree with `git worktree remove` alone leaves its stack running: stop it with `npx supabase stop --no-backup --project-id <folder name>`.
+It stops the worktree's Supabase stack with `npx supabase stop --no-backup`, which deletes its Docker containers and volumes, then runs `git worktree remove`, which deletes the folder with its gitignored files, the copied `.env.local` included. It stops only the project named after the worktree's folder, never another worktree's or the main checkout's. It keeps the branch: delete it with `git branch -D <branch>` once its PR is merged. Removing a worktree with `git worktree remove` alone leaves its stack running: stop it with `npx supabase stop --no-backup --project-id <folder name>`.
 
 Each `test:e2e` still runs 7 Playwright workers, so several at once share the machine's CPUs: when parallel runs time out, run fewer at a time.
 

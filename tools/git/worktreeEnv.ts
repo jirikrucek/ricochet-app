@@ -1,12 +1,7 @@
 // The settings that give a git worktree its own local Supabase stack and E2E
-// port, so `npm run verify` can run in several worktrees at once
-// (docs/guides/testing-guide.md#worktrees). `npm run worktree:add` writes
-// them to the worktree's gitignored supabase/.env.local, which the Supabase
-// CLI loads on every command run in that checkout: `supabase start`,
-// `supabase status` (and so tests/support/localSupabaseEnv.ts) and
-// `supabase db reset` all reach the worktree's own stack. The main checkout
-// has no such file, so it keeps the `project_id` and ports of
-// supabase/config.toml and E2E port 4173.
+// port, kept in its gitignored supabase/.env.local, and the rules
+// `npm run worktree:add` and `worktree:remove` follow
+// (docs/guides/testing-guide.md#worktrees).
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseEnv } from 'node:util';
@@ -57,6 +52,7 @@ export function worktreeEnv(
     String(port + slot * SUPABASE_PORT_STEP),
   ]);
   return {
+    WORKTREE_SLOT: String(slot),
     SUPABASE_PROJECT_ID: projectId,
     ...Object.fromEntries(ports),
     E2E_PORT: String(DEFAULT_E2E_PORT + slot),
@@ -65,8 +61,8 @@ export function worktreeEnv(
 
 /** The slot a worktree's settings were made for. */
 export function slotOf(env: Record<string, string>): number | undefined {
-  const port = Number(env.E2E_PORT);
-  return Number.isInteger(port) ? port - DEFAULT_E2E_PORT : undefined;
+  const slot = Number(env.WORKTREE_SLOT);
+  return Number.isInteger(slot) ? slot : undefined;
 }
 
 /** The lowest slot no other worktree uses. */
@@ -99,5 +95,83 @@ export function e2ePort(
 ): number {
   return Number(
     env.E2E_PORT ?? readWorktreeEnv(root)?.E2E_PORT ?? DEFAULT_E2E_PORT,
+  );
+}
+
+/** The text of a worktree's supabase/.env.local. */
+export function worktreeEnvFile(env: Record<string, string>): string {
+  return [
+    "# This worktree's own local Supabase stack and E2E port, written by",
+    '# `npm run worktree:add` (docs/guides/testing-guide.md#worktrees).',
+    ...Object.entries(env).map(([key, value]) => `${key}=${value}`),
+    '',
+  ].join('\n');
+}
+
+/** `project_id` in supabase/config.toml. */
+export function configProjectId(configToml: string): string | undefined {
+  return /^project_id\s*=\s*"([^"]+)"/m.exec(configToml)?.[1];
+}
+
+/**
+ * The folder, beside the main checkout, of the worktree for `branch`. Its
+ * name is also its Supabase project ID, which names the stack's Docker
+ * containers and volumes.
+ */
+export function worktreeFolder(mainPath: string, branch: string): string {
+  const name = `${path.basename(mainPath)}-${branch.replace(/[^\w.-]+/g, '-')}`;
+  return path.join(path.dirname(mainPath), name);
+}
+
+export type Worktree = { path: string; branch?: string };
+
+/** The worktrees `git worktree list --porcelain` prints, the main one first. */
+export function parseWorktreeList(porcelain: string): Worktree[] {
+  return porcelain
+    .trim()
+    .split('\n\n')
+    .map((entry) => {
+      const lines = entry.split('\n');
+      const field = (name: string) =>
+        lines
+          .find((line) => line.startsWith(`${name} `))
+          ?.slice(name.length + 1);
+      return {
+        path: field('worktree') ?? '',
+        branch: field('branch')?.replace(/^refs\/heads\//, ''),
+      };
+    });
+}
+
+/**
+ * The Supabase project `worktree:remove` stops and deletes the volumes of:
+ * the one `worktree:add` named after the worktree's folder, never another
+ * worktree's or the main checkout's, even from a hand-edited env file.
+ */
+export function stoppableProjectId(
+  env: Record<string, string> | undefined,
+  folder: string,
+  mainProjectId: string | undefined,
+): string | undefined {
+  const projectId = env?.SUPABASE_PROJECT_ID;
+  return projectId === path.basename(folder) && projectId !== mainProjectId
+    ? projectId
+    : undefined;
+}
+
+/**
+ * The main checkout's .env.local for a worktree: a URL of the main
+ * checkout's local Supabase API moves to the worktree's port, so
+ * `npm run dev` there reaches the worktree's stack. Local stacks share the
+ * CLI's default keys, so the keys stay.
+ */
+export function worktreeEnvLocal(
+  envLocal: string,
+  mainApiPort: number,
+  worktreeApiPort: number,
+): string {
+  return envLocal.replace(
+    new RegExp(`(//(?:127\\.0\\.0\\.1|localhost)):${mainApiPort}\\b`, 'g'),
+    `$1:${worktreeApiPort}`,
   );
 }
