@@ -94,7 +94,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 9. Review _(human only)_
 
 - **Taken by**: all
-- **Do**: Review the PR, check each ticked acceptance criterion against its line in **Evidence**, decide each unplanned change in the step 7 scope-creep report, and request changes. Address each one. After any code change, run the label check and the Definition of Done, then re-run Production readiness (step 6) when the issue takes it and, for an OpenSpec change, Verify (step 7) with fresh verify and scope-creep reports on the issue. After any code or scope change, check the acceptance criteria again, and, when the decision was recorded at step 8, update the [retrospective decision](#retrospective-decision) if Review requested code changes.
+- **Do**: Review the PR, check each ticked acceptance criterion against its line in **Evidence**, decide each unplanned change in the step 7 scope-creep report, and request changes. Address each one. After any code change, run the label check and the Definition of Done, then re-run Production readiness (step 6) when the issue takes it and, for an OpenSpec change, Verify (step 7) with fresh verify and scope-creep reports on the issue. After any code or scope change, check the acceptance criteria again, and re-evaluate a recorded [retrospective decision](#retrospective-decision) against its criteria.
 - **Done when**: the PR is approved.
 
 ### 10. Archive
@@ -126,7 +126,7 @@ A build, test or lint failure the step's own edits cause, such as a type error i
 
 ### Retrospective Decision
 
-The agent decides whether the change needs a retrospective (step 12) on its last action before Merge: at the end of Archive (step 10) for a `feature` or `feature-bug`, and at the end of Pull request (step 8) for every other type, where it updates the decision when Review (step 9) requested code changes. The decision is `needed` when any one of these holds, and `not needed` otherwise:
+The agent decides whether the change needs a retrospective (step 12) on its last action before Merge: at the end of Archive (step 10) for a `feature` or `feature-bug`, and at the end of Pull request (step 8) for every other type. It re-evaluates a recorded decision against all four criteria whenever Review (step 9) acts after it, including after Archive. The decision is `needed` when any one of these holds, and `not needed` otherwise:
 
 1. The human corrected the agent during the change.
 2. A plan deviation was a [material decision](#plan-deviations).
