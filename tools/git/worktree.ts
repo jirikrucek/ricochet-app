@@ -2,7 +2,14 @@
 // git worktree add and remove, plus what a worktree needs to run
 // `npm run verify` beside other checkouts (docs/guides/testing-guide.md#worktrees).
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, symlinkSync, writeFileSync } from 'node:fs';
+import {
+  existsSync,
+  mkdirSync,
+  readFileSync,
+  rmSync,
+  symlinkSync,
+  writeFileSync,
+} from 'node:fs';
 import path from 'node:path';
 
 import {
@@ -36,35 +43,73 @@ function readConfig(root: string): string {
   return readFileSync(path.join(root, 'supabase/config.toml'), 'utf8');
 }
 
+// Held from picking a slot until the worktree's env file records it, so two
+// `worktree:add` runs started together never take the same slot. A folder,
+// because mkdir either creates it or fails, in one step.
+function withAddLock<T>(action: () => T): T {
+  const lock = path.join(
+    git(['rev-parse', '--path-format=absolute', '--git-common-dir']),
+    'worktree-add.lock',
+  );
+  // Waits up to a minute for another run, whose locked steps take seconds.
+  for (let attempt = 0; ; attempt++) {
+    try {
+      mkdirSync(lock);
+      break;
+    } catch {
+      if (attempt === 120) {
+        throw new Error(
+          `Another \`npm run worktree:add\` holds ${lock}. Try again when it ends; if none runs, delete that folder.`,
+        );
+      }
+      Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
+    }
+  }
+  try {
+    return action();
+  } finally {
+    rmSync(lock, { recursive: true, force: true });
+  }
+}
+
 function add(branch: string) {
-  const [main, ...others] = listWorktrees();
+  const [main] = listWorktrees();
   // Beside the main checkout, so ESLint, Vitest and Prettier there never
   // scan it.
   const folder = worktreeFolder(main.path, branch);
   if (existsSync(folder)) {
     throw new Error(`${folder} already exists.`);
   }
-  const slot = freeSlot(
-    others.map((worktree) => {
-      const env = readWorktreeEnv(worktree.path);
-      return env && slotOf(env);
-    }),
-  );
 
   run('git', ['fetch', 'origin', 'main'], main.path);
-  // --no-track: the branch's upstream is set by its first
-  // `git push -u origin <branch>`, never origin/main.
-  run(
-    'git',
-    ['worktree', 'add', '--no-track', '-b', branch, folder, 'origin/main'],
-    main.path,
-  );
+
+  const { configToml, env } = withAddLock(() => {
+    const slot = freeSlot(
+      listWorktrees()
+        .slice(1)
+        .map((worktree) => {
+          const settings = readWorktreeEnv(worktree.path);
+          return settings && slotOf(settings);
+        }),
+    );
+    // --no-track: the branch's upstream is set by its first
+    // `git push -u origin <branch>`, never origin/main.
+    run(
+      'git',
+      ['worktree', 'add', '--no-track', '-b', branch, folder, 'origin/main'],
+      main.path,
+    );
+    try {
+      const configToml = readConfig(folder);
+      const env = worktreeEnv(configToml, path.basename(folder), slot);
+      writeFileSync(path.join(folder, WORKTREE_ENV_FILE), worktreeEnvFile(env));
+      return { configToml, env };
+    } catch (error) {
+      throw setupFailed(folder, branch, error);
+    }
+  });
 
   try {
-    const configToml = readConfig(folder);
-    const env = worktreeEnv(configToml, path.basename(folder), slot);
-    writeFileSync(path.join(folder, WORKTREE_ENV_FILE), worktreeEnvFile(env));
-
     const envLocal = path.join(main.path, '.env.local');
     if (existsSync(envLocal)) {
       writeFileSync(
@@ -91,11 +136,15 @@ function add(branch: string) {
         `\nRemove it with \`npm run worktree:remove -- ${branch}\`.`,
     );
   } catch (error) {
-    throw new Error(
-      `Setting up ${folder} failed, so it is incomplete. Remove it with \`npm run worktree:remove -- ${branch} --force\` and \`git branch -D ${branch}\`, then try again.`,
-      { cause: error },
-    );
+    throw setupFailed(folder, branch, error);
   }
+}
+
+function setupFailed(folder: string, branch: string, cause: unknown) {
+  return new Error(
+    `Setting up ${folder} failed, so it is incomplete. Remove it with \`npm run worktree:remove -- ${branch} --force\` and \`git branch -D ${branch}\`, then try again.`,
+    { cause },
+  );
 }
 
 function remove(target: string, force: boolean) {
@@ -123,7 +172,10 @@ function remove(target: string, force: boolean) {
     configProjectId(readConfig(main.path)),
   );
   if (projectId) {
-    // --no-backup deletes the stack's Docker volumes too.
+    // --no-backup deletes the stack's Docker volumes too. Run from the main
+    // checkout, whose node_modules has the CLI even when a failed
+    // `worktree:add` left the worktree without one; --project-id picks the
+    // stack.
     run(
       'npx',
       [
@@ -134,7 +186,7 @@ function remove(target: string, force: boolean) {
         '--project-id',
         projectId,
       ],
-      worktree.path,
+      main.path,
     );
   } else {
     console.log(
