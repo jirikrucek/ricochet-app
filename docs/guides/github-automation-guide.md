@@ -59,7 +59,7 @@ Pin each workflow action to a commit, pass untrusted values to `run:` scripts th
 
 ## Third-party code never shares a job with a write token
 
-A workflow that runs code it doesn't control, and then pushes, opens a PR or posts a review, splits the work in two jobs. Nothing enforces the split, so review each workflow change for it:
+A workflow that runs code it doesn't control, and then pushes, opens a PR or posts a review, splits the work in two jobs. `npm run lint:workflows` enforces the split with `checks/checkWorkflowSplit.ts`: it fails, naming the workflow, job and step, when a job that holds a write permission (a `write` scope, `write-all`, or permissions left unset) runs `npm`, `npx`, another package manager or a `node_modules` binary, or uses an action other than `actions/checkout` and `actions/download-artifact`. It doesn't see third-party code a repository script runs, so review each workflow change for the rest:
 
 - **The first job** runs the third-party code (npm, the skills CLI, OpenSpec, OpenCode and the model behind it) with a read-only token and no persisted credentials. It hands over its result as a short-lived artifact.
 - **The second job** has the write permission. It downloads the artifact, runs no third-party code, and treats the artifact as untrusted: it validates names and paths before it uses them. Its scripts are the repository's own, from the default branch: `opencode-review.yml`'s `post` job checks `post-review.sh` out there, not at the PR's merge commit, which guards against a PR that changes the script alone. A `pull_request` run still uses the PR's own workflow file, so a change under `.github/workflows/` needs review, and the comment in that job says what the split means for a change to the review format.
