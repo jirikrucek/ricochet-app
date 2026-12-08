@@ -1,6 +1,6 @@
 // The pure core of the skills guide check: docs/guides/skills-guide.md
 // covers every installed skill, and its Started by and Origin columns match
-// their sources. checkDocReferences.ts feeds it. `skills update` and
+// their sources. checkHarness.ts feeds it. `skills update` and
 // `openspec update` change those sources without touching the guide.
 
 import { parse } from 'yaml';

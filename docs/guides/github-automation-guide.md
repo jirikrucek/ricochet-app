@@ -27,7 +27,7 @@ flowchart LR
     PR --> OR["opencode-review.yml"]
 
     VC --> J1["conventions<br/>branch and commit names"]
-    VC --> J2["checks<br/>build, typecheck, lint, format,<br/>workflow lint, specs, docs, design,<br/>unit tests"]
+    VC --> J2["checks<br/>build, typecheck, lint, format,<br/>workflow lint, specs, docs, harness,<br/>design, unit tests"]
     VC --> J3["integration-e2e<br/>local Supabase, integration<br/>and Playwright tests"]
 
     PT --> T1["PR title<br/>checks/checkPrTitle.ts"]
