@@ -35,7 +35,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 
 ## Change Workflow
 
-Every change that resolves an issue follows this path. A bug or performance fix, such as one that comes out of `/diagnosing-bugs` or `/performance-optimization`, follows it too: step 1 finds or creates its issue. Each step's **Taken by** says which issues take it: all issues, all but `docs` and `harness` issues, or only issues whose type label it names. Each issue has exactly one type label (see the [Triage Guide](docs/guides/triage-guide.md)).
+Every change that resolves an issue follows this path. A bug or performance fix, such as one that comes out of `/diagnosing-bugs` or `/performance-optimization`, follows it too: step 1 finds or creates its issue. Each step's **Taken by** says which issues take it: all issues, all but `docs` and `harness` issues, only issues whose type label it names, or, for step 12, only issues whose [retrospective decision](#retrospective-decision) is `needed`. Each issue has exactly one type label (see the [Triage Guide](docs/guides/triage-guide.md)).
 
 A PR with no issue, opened by Dependabot, an `update-*` workflow or a `/codebase-audit` run, is outside this workflow: the `main` ruleset's required checks and code-owner review cover it instead.
 
@@ -88,20 +88,20 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 8. Pull request
 
 - **Taken by**: all
-- **Do**: Run the [label check](docs/guides/triage-guide.md#label-check). Commit, then write the body with `/pr`, closing the issue with `Closes #<number>`, which lets GitHub move its status. Check every factual claim in it against its source (the code, `git diff origin/main...HEAD`, or, once the PR is open, its comments and reviews, read with **Read a PR** and **Read a PR's reviews** in the [Issue Tracker Guide](docs/guides/issue-tracker-guide.md#commands)) and fix any that don't hold. Once its checks pass, answer every finding, request or question in a review comment or review body from a trusted author or trusted review bot as [Whose comments to act on](docs/guides/issue-tracker-guide.md#whose-comments-to-act-on) and [Answering a comment](docs/guides/issue-tracker-guide.md#answering-a-comment) say, one answer per comment: check it against the code, then fix it and name the commit, reject it with a reason, answer the question, or ask the human when it needs their decision. Leave resolving a thread to the human at Review (step 9). Then tick the [acceptance criteria](docs/guides/issue-tracker-guide.md#acceptance-criteria).
-- **Done when**: the label check is done, the PR against `main` is open or merged, every claim in its body holds, its checks pass, every finding, request or question in a review comment or review body from a trusted author or trusted review bot is answered, every acceptance criterion is ticked with its evidence or explained in a comment, and the issue's status is In review, or Done once the PR is merged.
+- **Do**: Run the [label check](docs/guides/triage-guide.md#label-check). Commit, then write the body with `/pr`, closing the issue with `Closes #<number>`, which lets GitHub move its status. Check every factual claim in it against its source (the code, `git diff origin/main...HEAD`, or, once the PR is open, its comments and reviews, read with **Read a PR** and **Read a PR's reviews** in the [Issue Tracker Guide](docs/guides/issue-tracker-guide.md#commands)) and fix any that don't hold. Once its checks pass, answer every finding, request or question in a review comment or review body from a trusted author or trusted review bot as [Whose comments to act on](docs/guides/issue-tracker-guide.md#whose-comments-to-act-on) and [Answering a comment](docs/guides/issue-tracker-guide.md#answering-a-comment) say, one answer per comment: check it against the code, then fix it and name the commit, reject it with a reason, answer the question, or ask the human when it needs their decision. Leave resolving a thread to the human at Review (step 9). Then tick the [acceptance criteria](docs/guides/issue-tracker-guide.md#acceptance-criteria), and, for an issue that takes no step 10, record the [retrospective decision](#retrospective-decision).
+- **Done when**: the label check is done, the PR against `main` is open or merged, every claim in its body holds, its checks pass, every finding, request or question in a review comment or review body from a trusted author or trusted review bot is answered, every acceptance criterion is ticked with its evidence or explained in a comment, the retrospective decision is recorded for an issue that takes no step 10, and the issue's status is In review, or Done once the PR is merged.
 
 ### 9. Review _(human only)_
 
 - **Taken by**: all
-- **Do**: Review the PR, check each ticked acceptance criterion against its line in **Evidence**, decide each unplanned change in the step 7 scope-creep report, and request changes. Address each one. After any code change, run the label check and the Definition of Done, then re-run Production readiness (step 6) when the issue takes it and, for an OpenSpec change, Verify (step 7) with fresh verify and scope-creep reports on the issue. After any code or scope change, check the acceptance criteria again.
+- **Do**: Review the PR, check each ticked acceptance criterion against its line in **Evidence**, decide each unplanned change in the step 7 scope-creep report, and request changes. Address each one. After any code change, run the label check and the Definition of Done, then re-run Production readiness (step 6) when the issue takes it and, for an OpenSpec change, Verify (step 7) with fresh verify and scope-creep reports on the issue. After any code or scope change, check the acceptance criteria again, and update the [retrospective decision](#retrospective-decision) when Review requested code changes.
 - **Done when**: the PR is approved.
 
 ### 10. Archive
 
 - **Taken by**: `feature`, `feature-bug`
-- **Do**: Run `/openspec-archive-change`, then commit and push to the PR branch. Post its final report on the issue as a comment.
-- **Done when**: the change sits under `openspec/changes/archive/`, its delta specs are merged into `openspec/specs/`, `npm run spec:validate` passes on the merged specs, the PR checks pass again, and the report is on the issue.
+- **Do**: Run `/openspec-archive-change`, then commit and push to the PR branch. Post its final report on the issue as a comment, and record the [retrospective decision](#retrospective-decision).
+- **Done when**: the change sits under `openspec/changes/archive/`, its delta specs are merged into `openspec/specs/`, `npm run spec:validate` passes on the merged specs, the PR checks pass again, the report is on the issue, and the retrospective decision is recorded.
 
 ### 11. Merge _(human only)_
 
@@ -111,9 +111,9 @@ The issue's **workflow checklist** records where the change stands. Before each 
 
 ### 12. Retrospective _(human only)_
 
-- **Taken by**: all
-- **Do**: When a session that made the change struggled (it needed a correction, repeated a failing step, or let a mistake reach review), run `/retro` on it: in that session, or, for a local session, from any session by naming it. A cloud session's record isn't on the local machine, so type `/retro` in the cloud session itself. Otherwise, the human notes on the step's workflow checklist line that there was nothing to look back on.
-- **Done when**: `/retro` has presented its candidates for improvement, or the step's workflow checklist line says why it was skipped.
+- **Taken by**: an issue whose [retrospective decision](#retrospective-decision) is `needed`
+- **Do**: After Merge, run `/retro` on the session that made the change: in that session, or, for a local session, from any session by naming it. A cloud session's record isn't on the local machine, so open it on claude.ai and type `/retro` there. Make each improvement you accept a follow-up issue with `/issue`, usually `harness`, instead of editing directly, so it goes through the Change Workflow itself. Then tick the step's workflow checklist line, linking the follow-up issues.
+- **Done when**: `/retro` has presented its candidates for improvement, every improvement the human accepts is a follow-up issue, and the step's workflow checklist line is ticked with a link to each of them, or says that none was accepted.
 
 ### Plan Deviations
 
@@ -123,6 +123,17 @@ A **plan deviation** is a difference, found during Implement (step 5), between t
 2. **Material decision**: it changes scope, user-facing behavior, a spec scenario, an interface, data handling or a migration, the security posture, a dependency, or a tradeoff the user sees, such as a package the plan doesn't name, or an acceptance criterion the planned approach can't meet. Stop and ask the human: in the session chat when a human is present, and in an issue comment in a cloud session, as `.github/claude/implement-prompt.md` says. Write the question as a numbered list of **Expected**, **Found**, **Impact**, **Evidence** and **Options**, with files, lines and commands as evidence and output described in your own words, never pasted. Resume only on an answer from the owner or a collaborator, read as [Whose comments to act on](docs/guides/issue-tracker-guide.md#whose-comments-to-act-on) says, never from a session's record; then, before changing code, revise the plan with `/openspec-update-change`, or, without an OpenSpec change, rewrite the issue with `/issue`.
 
 A build, test or lint failure the step's own edits cause, such as a type error in a caller of a renamed function, is part of the work, not a deviation: fix it. A fix that weakens a check, such as a disabled lint rule, a skipped test or a relaxed policy, is a material decision.
+
+### Retrospective Decision
+
+The agent decides whether the change needs a retrospective (step 12) on its last action before Merge: at the end of Archive (step 10) for a `feature` or `feature-bug`, and at the end of Pull request (step 8) for every other type, updating the decision when Review (step 9) requested code changes. The decision is `needed` when any one of these holds, and `not needed` otherwise:
+
+1. The human corrected the agent during the change.
+2. A plan deviation was a [material decision](#plan-deviations).
+3. Review (step 9) requested code changes.
+4. A rule in the [Rules](#rules) table enforced by nothing was broken.
+
+The agent records the decision, with its reason, in the workflow checklist as the [Issue Tracker Guide](docs/guides/issue-tracker-guide.md#workflow-checklist) says.
 
 ## Definition of Done
 
