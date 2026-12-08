@@ -61,6 +61,14 @@ describe('findChangedVendoredSkills', () => {
     ]);
   });
 
+  it('names a locked skill whose folder is missing', () => {
+    const locked = new Map([...exampleLock, ['missing-skill', example]]);
+
+    expect(findChangedVendoredSkills(checkout, locked)).toEqual([
+      'missing-skill',
+    ]);
+  });
+
   it('allows the two ADR overrides and checks the other files', () => {
     const directory = path.join('.agents', 'skills', adr);
     const fixtures = path.join('checks', 'fixtures', 'adr-skill');
