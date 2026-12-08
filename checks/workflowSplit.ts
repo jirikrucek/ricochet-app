@@ -151,7 +151,7 @@ function disallowed(step: Step): string | undefined {
  * can't pass by having no jobs.
  */
 export function findViolations(file: string, source: string): Violation[] {
-  const workflow = parse(source) as Workflow | null;
+  const workflow = parse(source, { merge: true }) as Workflow | null;
   if (!workflow || typeof workflow !== 'object' || !workflow.jobs)
     throw new Error(`${file} has no jobs`);
 

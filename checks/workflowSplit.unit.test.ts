@@ -131,6 +131,26 @@ describe('findViolations', () => {
     ]);
   });
 
+  it('reads a job built with a YAML merge key', () => {
+    const source = [
+      'on: push',
+      'permissions: {}',
+      'x-write: &write',
+      '  permissions:',
+      '    contents: write',
+      '  steps:',
+      '    - run: npm ci',
+      'jobs:',
+      '  work:',
+      '    runs-on: ubuntu-latest',
+      '    <<: *write',
+    ].join('\n');
+
+    expect(findViolations('w.yml', source)).toMatchObject([
+      { job: 'work', reason: 'runs `npm ci`' },
+    ]);
+  });
+
   it('throws on a file without jobs', () => {
     expect(() => findViolations('w.yml', 'name: Nothing')).toThrow(
       'w.yml has no jobs',
