@@ -73,11 +73,7 @@ function collectFiles(
         : collectFiles(root, file, relative + '/', branch, overrides);
     }
     const pristine = entry.isFile() ? overrides.get(relative) : undefined;
-    const content = readFileSync(
-      pristine
-        ? path.join(import.meta.dirname, 'fixtures', 'adr-skill', pristine)
-        : file,
-    );
+    const content = readFileSync(pristine ?? file);
     return [
       {
         name: Buffer.from(relative.replaceAll('\\', '/')),
@@ -112,6 +108,13 @@ export function findChangedVendoredSkills(
   locked: ReadonlyMap<string, LockedSkill>,
 ): string[] {
   const checkout = realpathSync(root);
+  const adrFixtures = path.join(checkout, 'checks', 'fixtures', 'adr-skill');
+  const adrOverrides = new Map(
+    [...ADR_OVERRIDES].map(([file, pristine]) => [
+      file,
+      path.join(adrFixtures, pristine),
+    ]),
+  );
   return [...locked].flatMap(([name, { computedHash }]) => {
     const directory = path.join(checkout, '.agents', 'skills', name);
     try {
@@ -123,7 +126,12 @@ export function findChangedVendoredSkills(
       if (skillFolderHash(directory) === computedHash) return [];
       if (
         name === ADR_SKILL &&
-        skillFolderHash(directory, ADR_OVERRIDES) === computedHash
+        [...adrOverrides.values()].every(
+          (file) =>
+            lstatSync(file, { throwIfNoEntry: false })?.isFile() &&
+            realpathSync(file) === file,
+        ) &&
+        skillFolderHash(directory, adrOverrides) === computedHash
       ) {
         return [];
       }

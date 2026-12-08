@@ -25,7 +25,8 @@ import {
 // Fails when a doc, skill or spec references a file, folder or skill that
 // doesn't exist. Checks the tracked files of the repository at the given
 // root (default: this checkout), so it can also run against an old commit
-// checked out elsewhere.
+// checked out elsewhere. The vendored ADR skill override uses the pristine
+// fixtures from the checkout being checked.
 //
 // Each kind of reference is checked only where it can't be a false alarm:
 // links everywhere (a link to another Markdown file also has its #anchor

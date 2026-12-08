@@ -1,4 +1,5 @@
 import {
+  copyFileSync,
   cpSync,
   mkdirSync,
   mkdtempSync,
@@ -62,7 +63,11 @@ describe('findChangedVendoredSkills', () => {
 
   it('allows the two ADR overrides and checks the other files', () => {
     const directory = path.join('.agents', 'skills', adr);
+    const fixtures = path.join('checks', 'fixtures', 'adr-skill');
     cpSync(path.join(project, directory), path.join(checkout, directory), {
+      recursive: true,
+    });
+    cpSync(path.join(project, fixtures), path.join(checkout, fixtures), {
       recursive: true,
     });
     const { skills } = JSON.parse(
@@ -74,7 +79,19 @@ describe('findChangedVendoredSkills', () => {
 
     expect(findChangedVendoredSkills(checkout, adrLock)).toEqual([]);
 
+    const protectedFile = path.join(directory, 'templates', 'madr-full.md');
     install(`${adr}/templates/madr-full.md`, 'Changed upstream template');
+
+    expect(findChangedVendoredSkills(checkout, adrLock)).toEqual([adr]);
+
+    copyFileSync(
+      path.join(project, protectedFile),
+      path.join(checkout, protectedFile),
+    );
+    writeFileSync(
+      path.join(checkout, fixtures, 'preferences.txt'),
+      'Different revision',
+    );
 
     expect(findChangedVendoredSkills(checkout, adrLock)).toEqual([adr]);
   });
