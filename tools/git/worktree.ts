@@ -56,10 +56,13 @@ function withAddLock<T>(action: () => T): T {
     try {
       mkdirSync(lock);
       break;
-    } catch {
+    } catch (error) {
+      // Only a lock another run holds is worth waiting for.
+      if ((error as NodeJS.ErrnoException).code !== 'EEXIST') throw error;
       if (attempt === 120) {
         throw new Error(
           `Another \`npm run worktree:add\` holds ${lock}. Try again when it ends; if none runs, delete that folder.`,
+          { cause: error },
         );
       }
       Atomics.wait(new Int32Array(new SharedArrayBuffer(4)), 0, 0, 500);
