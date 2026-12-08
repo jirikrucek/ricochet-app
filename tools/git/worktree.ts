@@ -146,8 +146,8 @@ function remove(target: string, force: boolean) {
       worktree.path,
     );
   }
-  // --force is needed for the gitignored files (node_modules, the env
-  // files) when the worktree has changes; the clean check above guards it.
+  // Gitignored files (node_modules, the env files) don't block it; only
+  // --force drops uncommitted changes, which the check above refuses.
   run(
     'git',
     ['worktree', 'remove', ...(force ? ['--force'] : []), worktree.path],

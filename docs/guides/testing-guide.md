@@ -1,6 +1,6 @@
 # Testing Guide
 
-The Playwright suite in `tests/e2e` runs the same way on a macOS host, in the dev container and in GitHub Actions. It builds the app into `dist-e2e/` and serves it with `vite preview` on `127.0.0.1:4173`. Set `E2E_PORT` to use another port. The run fails fast if the port is already taken. It uses a production build, not `vite dev`, because every test loads the page in a fresh browser context: the dev server serves hundreds of unbundled modules per load, and parallel workers timed those loads out.
+The Playwright suite in `tests/e2e` runs the same way on a macOS host, in the dev container and in GitHub Actions. It builds the app into `dist-e2e/` and serves it with `vite preview` on `127.0.0.1:4173`, or in a worktree on a port of its own ([Worktrees](#worktrees)). Set `E2E_PORT` to use another port. The run fails fast if the port is already taken. It uses a production build, not `vite dev`, because every test loads the page in a fresh browser context: the dev server serves hundreds of unbundled modules per load, and parallel workers timed those loads out.
 
 Which data each test level may use is set by `docs/standards/testing-standard.md` (see [ADR 0011](../adr/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md)).
 
@@ -55,6 +55,33 @@ Integration and E2E tests run against a local Supabase loaded with the migration
 How the tests get the connection: `tests/support/localSupabaseEnv.ts` runs `supabase status -o json` and takes its `API_URL` and `PUBLISHABLE_KEY` (and `DB_URL`, for the RLS integration test, which passes it to `supabase db query --remote=<url> --read-only`). It refuses any host other than `127.0.0.1` or `localhost`. These are resolved when a run starts, not when a config loads, so unit tests and `playwright test --list` need no Supabase. A Vitest global setup (`tests/support/vitestLocalSupabase.ts`) puts the values in the process environment for the integration project. Playwright does the same with a global setup for the specs, and `tests/support/runWithLocalSupabaseEnv.ts` builds and serves the app with them. Process variables take precedence over `.env*` files, so your `.env.local` doesn't affect test runs, even if it points at the shared project. The rule for connection settings is in `docs/standards/testing-standard.md`.
 
 To restore the seed data, for example after editing `supabase/seed.sql` or a migration, run `npx supabase db reset`. It re-applies all migrations and the seed. After a migration change, also run `npm run supabase:types` to regenerate `src/db/supabase.types.ts`.
+
+### Worktrees
+
+A local session works in a git worktree of its own ([AGENTS.md](../../AGENTS.md#2-branch)), so several sessions can each keep their own branch and run `npm run verify` at the same time. Create one, on a new branch off `origin/main`, with:
+
+```sh
+npm run worktree:add -- <branch>   # e.g. chore/407-worktrees-per-session
+```
+
+It creates the worktree beside the main checkout, at `/workspaces/ricochet-app-<branch, with / as ->`, so ESLint, Vitest and Prettier in the main checkout never scan it. It runs `npm ci`, copies the main checkout's `.env.local` when there is one, and links `.playwright-browsers` to the main checkout's, so `npm run verify` needs no other setup there.
+
+Each worktree gets a slot from 1 to 9, the lowest no other worktree holds, and `tools/git/worktreeEnv.ts` writes its settings to its gitignored `supabase/.env.local`:
+
+- **Its own Supabase stack**: the worktree's folder name as `SUPABASE_PROJECT_ID`, so its Docker containers and volumes are its own, and every port in `supabase/config.toml` plus 100 per slot (slot 1 serves the API on `54421` and the database on `54422`). The Supabase CLI reads this file on every command run in the worktree, so `npx supabase start`, `status` and `db reset` there reach only its stack, and `tests/support/localSupabaseEnv.ts` finds it with no change. The stack starts on the worktree's first `test:integration` or `test:e2e` run.
+- **Its own E2E port**: `4173` plus the slot, read by `playwright.config.ts`. `E2E_PORT` in the environment still wins.
+
+The main checkout has no such file, so it keeps the `ricochet-app` stack, its ports in `supabase/config.toml`, and `4173`.
+
+Remove a worktree with:
+
+```sh
+npm run worktree:remove -- <branch>   # or its path; --force also drops uncommitted changes
+```
+
+It stops the worktree's Supabase stack with `npx supabase stop --no-backup`, which deletes its Docker containers and volumes, then runs `git worktree remove`. It keeps the branch: delete it with `git branch -D <branch>` once its PR is merged. Removing a worktree with `git worktree remove` alone leaves its stack running: stop it with `npx supabase stop --no-backup --project-id <folder name>`.
+
+Each `test:e2e` still runs 7 Playwright workers, so several at once share the machine's CPUs: when parallel runs time out, run fewer at a time.
 
 ## macOS
 
