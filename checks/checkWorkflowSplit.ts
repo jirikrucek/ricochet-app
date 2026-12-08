@@ -17,12 +17,19 @@ const files = readdirSync(folder)
   .filter((name) => /\.ya?ml$/.test(name))
   .sort();
 
-const problems = files.flatMap((name) =>
-  findViolations(
-    `.github/workflows/${name}`,
-    readFileSync(path.join(folder, name), 'utf8'),
-  ).map(describeViolation),
-);
+const problems = files.flatMap((name) => {
+  const file = `.github/workflows/${name}`;
+  try {
+    return findViolations(
+      file,
+      readFileSync(path.join(folder, name), 'utf8'),
+    ).map(describeViolation);
+  } catch (error) {
+    // A workflow this check can't read fails it, naming the file.
+    const reason = error instanceof Error ? error.message : String(error);
+    return [`${file} could not be checked: ${reason}`];
+  }
+});
 
 if (problems.length > 0) {
   console.error(problems.join('\n'));

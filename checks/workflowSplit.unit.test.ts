@@ -151,6 +151,12 @@ describe('findViolations', () => {
     ]);
   });
 
+  it('throws on a job without a body, naming the job', () => {
+    expect(() =>
+      findViolations('w.yml', 'on: push\njobs:\n  empty:\n'),
+    ).toThrow('w.yml, job "empty" has no body');
+  });
+
   it('throws on a file without jobs', () => {
     expect(() => findViolations('w.yml', 'name: Nothing')).toThrow(
       'w.yml has no jobs',

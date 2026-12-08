@@ -156,6 +156,8 @@ export function findViolations(file: string, source: string): Violation[] {
     throw new Error(`${file} has no jobs`);
 
   return Object.entries(workflow.jobs).flatMap(([name, job]) => {
+    if (!job || typeof job !== 'object')
+      throw new Error(`${file}, job "${name}" has no body`);
     const writes = writePermissions(workflow.permissions, job.permissions);
     if (writes.length === 0) return [];
     // A job that calls a reusable workflow has its steps elsewhere.
