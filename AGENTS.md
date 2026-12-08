@@ -112,7 +112,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 12. Retrospective _(human only)_
 
 - **Taken by**: all
-- **Do**: When a session that made the change struggled (it needed a correction, repeated a failing step, or let a mistake reach review), run `/retro` on it: in that session, or, for a local session, from any session by naming it. A cloud session's record isn't on the local machine, so type `/retro` in the cloud session itself. Otherwise, note on the step's workflow checklist line that there was nothing to look back on.
+- **Do**: When a session that made the change struggled (it needed a correction, repeated a failing step, or let a mistake reach review), run `/retro` on it: in that session, or, for a local session, from any session by naming it. A cloud session's record isn't on the local machine, so type `/retro` in the cloud session itself. Otherwise, the human notes on the step's workflow checklist line that there was nothing to look back on.
 - **Done when**: `/retro` has presented its candidates for improvement, or the step's workflow checklist line says why it was skipped.
 
 ### Plan Deviations
