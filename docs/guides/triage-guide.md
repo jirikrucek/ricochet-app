@@ -17,7 +17,8 @@ An issue takes exactly one type label, and that type alone decides which steps o
 
 1. A change that touches the **app files** (`src/`, `supabase/`, `public/`, `index.html`, `tests/`), `openspec/specs/` or `openspec/changes/` takes the one of `feature`, `improvement`, `feature-bug`, `bug` and `refactor` that names its intent, whatever else it touches: a feature's or a bug's type chosen as [Scenario tests](#scenario-tests) says.
 2. Otherwise, a change that touches only the files `docs` covers takes `docs`.
-3. Otherwise, it takes `chore`.
+3. Otherwise, a change that touches only the files `harness` and `docs` cover takes `harness`.
+4. Otherwise, it takes `chore`.
 
 `npm run docs:check` fails when a tracked file matches no name in the **Covers** column: a folder ending in `/`, a file, or a tool name such as `vite` for `vite.config.ts`.
 
@@ -28,8 +29,9 @@ An issue takes exactly one type label, and that type alone decides which steps o
 | `feature-bug` | Bug whose fix adds or changes a spec scenario; fixed through an OpenSpec change | App behaves wrongly, and the fix adds or changes a scenario: app files, `openspec/specs/`, `openspec/changes/` | `b60205` |
 | `bug` | Bug whose fix changes no spec scenario; fixed without an OpenSpec change | App behaves wrongly, and the fix changes no scenario: app files | `d73a4a` |
 | `refactor` | Restructuring of app code, tests or specs that keeps the app's behavior | App code, tests or specs change, behavior unchanged: app files, removals from `openspec/specs/` | `d4c5f9` |
-| `docs` | Documentation only: docs/, glossary/, README and DESIGN.md | `docs/` (guides, standards, ADRs, references, audit), `glossary/`, `README.md`, `DESIGN.md` | `0075ca` |
-| `chore` | Dependencies, tooling, CI, build, dev container, deployment or agent setup | `package.json`, `package-lock.json`, tool configs (`vite`, `vitest`, `playwright`, `eslint`, `prettier` with `.prettierrc.json`, `tailwind`, `tsconfig`, `components.json`, `.lintstagedrc.json`, `openspec/config.yaml`, `openspec/schemas/`), root dotfiles (`.gitignore`, `.prettierignore`, `.env.example`, `.npmrc`), `CODEOWNERS`, `.husky/`, `checks/`, `tools/`, `.github/`, `.devcontainer/`, `vercel.json`, `AGENTS.md`, `CLAUDE.md`, `.agents/`, `.claude/`, `.codex/`, `skills-lock.json` | `c5def5` |
+| `docs` | Documentation only: docs/, glossary/ and README | `docs/` (guides, standards, ADRs, references, audit), `glossary/`, `README.md` | `0075ca` |
+| `harness` | Agent setup: AGENTS.md, CLAUDE.md, DESIGN.md, skills, agent settings and OpenSpec config | `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `.agents/`, `.claude/`, `.codex/`, `skills-lock.json`, `openspec/config.yaml`, `openspec/schemas/` | `5319e7` |
+| `chore` | Dependencies, tooling, CI, build, dev container or deployment | `package.json`, `package-lock.json`, tool configs (`vite`, `vitest`, `playwright`, `eslint`, `prettier` with `.prettierrc.json`, `tailwind`, `tsconfig`, `components.json`, `.lintstagedrc.json`), root dotfiles (`.gitignore`, `.prettierignore`, `.env.example`, `.npmrc`), `CODEOWNERS`, `.husky/`, `checks/`, `tools/`, `.github/`, `.devcontainer/`, `vercel.json` | `c5def5` |
 
 A type maps to the branch type of its [Change Workflow](../../AGENTS.md#change-workflow) branch, and to the commit type its PR title usually takes; a PR title may take another commit type that fits its change better:
 
@@ -41,6 +43,7 @@ A type maps to the branch type of its [Change Workflow](../../AGENTS.md#change-w
 | `bug` | `bugfix` | `fix` |
 | `refactor` | `chore` | `refactor` |
 | `docs` | `chore` | `docs` |
+| `harness` | `chore` | `chore` |
 | `chore` | `chore` | `chore`, `build`, `ci` or `test` |
 
 #### Scenario tests
@@ -53,7 +56,7 @@ A new or changed behavior takes `feature` when the change adds or changes a scen
 
 A bug that breaks a scenario already in the spec is a `bug`: the spec is right, so an OpenSpec change would have no delta to make. That scenario's E2E test proves the fix, strengthened first when it missed the bug.
 
-A `feature` or `feature-bug` takes the OpenSpec steps, and the E2E tests of its scenarios prove it. Its parts that fail the three tests get no scenario: its proposal lists them under **Below the Spec** ([`openspec/config.yaml`](../../openspec/config.yaml)), and the tests below prove them. An `improvement` or `bug` takes only the steps the [Change Workflow](../../AGENTS.md#change-workflow) gives to `all` and to `all but docs`. An `improvement`, or a `bug` that breaks no scenario, is proven by a unit or integration test that fails before the change and passes after it, or by an internals test in `tests/e2e/internals/` only when nothing below a browser reproduces the behavior ([Testing Standard](../standards/testing-standard.md#spec-scenarios)).
+A `feature` or `feature-bug` takes the OpenSpec steps, and the E2E tests of its scenarios prove it. Its parts that fail the three tests get no scenario: its proposal lists them under **Below the Spec** ([`openspec/config.yaml`](../../openspec/config.yaml)), and the tests below prove them. An `improvement` or `bug` takes only the steps the [Change Workflow](../../AGENTS.md#change-workflow) gives to `all` and to all but `docs` and `harness`. An `improvement`, or a `bug` that breaks no scenario, is proven by a unit or integration test that fails before the change and passes after it, or by an internals test in `tests/e2e/internals/` only when nothing below a browser reproduces the behavior ([Testing Standard](../standards/testing-standard.md#spec-scenarios)).
 
 Whoever labels the issue applies the three tests. The human checks the label on moving the issue out of Backlog, and swaps it when it is wrong. The [label check](#label-check) catches a wrong label later, from the diff.
 
@@ -68,7 +71,7 @@ The **label check** keeps the issue's one type label in step with the files the 
 3. When the issue is labeled `improvement` or `bug` and the diff changes a file under `openspec/specs/` or `openspec/changes/`, or adds an E2E test outside `tests/e2e/internals/`, stop and ask the human whether to swap `improvement` for `feature`, or `bug` for `feature-bug`, as [Scenario tests](#scenario-tests) says.
 4. When the diff calls for another type, such as a `docs` issue whose diff now touches a file only `chore` covers, stop and ask the human before swapping it. Once the human approves, swap the label, update the [workflow checklist](issue-tracker-guide.md#workflow-checklist) to the new type's steps, and take the added ones before the current step before going on.
 
-Done when the issue has exactly one type label, and the diff fits it by the numbered rules in [Type](#type): one of the rule 1 types when the diff touches its files, `docs` when the diff touches only files `docs` covers, and `chore` otherwise.
+Done when the issue has exactly one type label, and the numbered rules in [Type](#type) give the diff that type.
 
 ### Turn
 
