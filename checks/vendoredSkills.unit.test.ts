@@ -12,16 +12,12 @@ import path from 'node:path';
 
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
-import { findChangedVendoredSkills, type LockedSkill } from './vendoredSkills';
+import { findChangedVendoredSkills } from './vendoredSkills';
 
 const adr = 'architectural-decision-records';
 const project = path.resolve(import.meta.dirname, '..');
-const example: LockedSkill = {
-  source: 'owner/repo',
-  sourceType: 'github',
-  computedHash:
-    'f65b62b6580a4d9474d8baa1ed998e86a49c731ed399a52cc3c99364511414a5',
-};
+const example =
+  'f65b62b6580a4d9474d8baa1ed998e86a49c731ed399a52cc3c99364511414a5';
 let checkout: string;
 
 function install(file: string, text: string | Buffer) {
@@ -80,8 +76,8 @@ describe('findChangedVendoredSkills', () => {
     });
     const { skills } = JSON.parse(
       readFileSync(path.join(project, 'skills-lock.json'), 'utf8'),
-    ) as { skills: Record<string, LockedSkill> };
-    const adrLock = new Map([[adr, skills[adr]]]);
+    ) as { skills: Record<string, { computedHash: string }> };
+    const adrLock = new Map([[adr, skills[adr].computedHash]]);
     install(`${adr}/preferences.md`, 'Local preferences');
     install(`${adr}/templates/custom.md`, 'Local template');
 

@@ -8,11 +8,28 @@ import {
 } from 'node:fs';
 import path from 'node:path';
 
-export type LockedSkill = {
-  source: string;
-  sourceType: 'github';
-  computedHash: string;
+type LockEntry = {
+  source?: unknown;
+  sourceType?: unknown;
+  computedHash?: unknown;
 };
+
+export function readVendoredSkillLock(root: string) {
+  const lock: unknown = JSON.parse(
+    readFileSync(path.join(root, 'skills-lock.json'), 'utf8'),
+  );
+  if (
+    !lock ||
+    typeof lock !== 'object' ||
+    !('skills' in lock) ||
+    !lock.skills ||
+    typeof lock.skills !== 'object' ||
+    Array.isArray(lock.skills)
+  ) {
+    throw new Error('skills-lock.json has no "skills" object');
+  }
+  return Object.entries(lock.skills as Record<string, LockEntry>);
+}
 
 const ADR_SKILL = 'architectural-decision-records';
 // Pristine contents from the ADR skill revision in skills-lock.json.
@@ -105,7 +122,7 @@ function skillFolderHash(
 
 export function findChangedVendoredSkills(
   root: string,
-  locked: ReadonlyMap<string, LockedSkill>,
+  hashes: ReadonlyMap<string, string>,
 ): string[] {
   const checkout = realpathSync(root);
   const adrFixtures = path.join(checkout, 'checks', 'fixtures', 'adr-skill');
@@ -115,7 +132,7 @@ export function findChangedVendoredSkills(
       path.join(adrFixtures, pristine),
     ]),
   );
-  return [...locked].flatMap(([name, { computedHash }]) => {
+  return [...hashes].flatMap(([name, computedHash]) => {
     const directory = path.join(checkout, '.agents', 'skills', name);
     try {
       if (

@@ -20,7 +20,7 @@ For other changes to a vendored or OpenSpec-generated skill's behavior in this r
 
 ## Enforcement
 
-`npm run docs:check` compares each vendored skill with its `computedHash` in `skills-lock.json` using the pinned skills CLI's hash format. A mismatch names the skill and points to this standard. For the two ADR skill files allowed under [Editing skills](#editing-skills), the check accepts local contents by retrying the hash with pristine upstream copies of those files and the installed contents of the rest of the skill.
+`npm run harness:check` compares each vendored skill with its `computedHash` in `skills-lock.json` using the pinned skills CLI's hash format. A mismatch names the skill and points to this standard. For the two ADR skill files allowed under [Editing skills](#editing-skills), the check accepts local contents by retrying the hash with pristine upstream copies of those files and the installed contents of the rest of the skill.
 
 When reviewing a vendored update to the ADR skill, carry forward its two local customizations. If the upstream revision changes either file, refresh its pristine copy in `checks/fixtures/adr-skill/` from the revision in the lockfile.
 

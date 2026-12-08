@@ -27,10 +27,11 @@ export const verifyChecks = [
   // reference. Warnings, such as low contrast, don't fail it.
   'design:lint',
   // Docs, skills and specs point only at things that exist, repo-local skills
-  // stay inside their folder, vendored skills match their lockfile hashes,
-  // the skills guide matches the installed skills, and the triage guide's
-  // Covers column matches every tracked file.
+  // stay inside their folder, the skills guide matches the installed skills,
+  // and the triage guide's Covers column matches every tracked file.
   'docs:check',
+  // Vendored skills match their lockfile hashes with the approved overrides.
+  'harness:check',
   // The branch name follows Conventional Branch, and its commit messages
   // follow Conventional Commits.
   'conventions:check',
