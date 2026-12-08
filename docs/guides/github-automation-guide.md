@@ -43,7 +43,7 @@ flowchart LR
 
 ## CI and `npm run verify`
 
-`npm run verify` is the automated phase of the Definition of Done (`AGENTS.md`). It is `checks/verify.ts`, which runs each check listed in `checks/verifyChecks.ts` one after the other, keeps going after a failure, prints an `OK` or `NOK` line per check and exits non-zero when any failed. Without Docker, `lint:workflows` fails and the other checks still run.
+`npm run verify` is the automated phase of the Definition of Done (`AGENTS.md`). It is `checks/verify.ts`, which runs the checks one after the other, keeps going after a failure, prints an `OK` or `NOK` line per check and exits non-zero when any failed. [`checks/verifyChecks.ts`](../../checks/verifyChecks.ts) lists the checks and says what each one checks. Without Docker, `lint:workflows`, `test:integration` and `test:e2e` fail and every other check still runs.
 
 `verification-checks.yml` does not run that script. It keeps the checks as separate steps in three jobs, for these reasons:
 
