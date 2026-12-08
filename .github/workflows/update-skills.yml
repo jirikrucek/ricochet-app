@@ -102,6 +102,8 @@ jobs:
           BODY: |-
             Automated update of the skills in `skills-lock.json` from their upstream repositories.
 
-            Review the whole diff, `skills-lock.json` included, before merging or running anything on this branch: the updated skills change what agents do. The Verification checks workflow runs `npm run docs:check`, which fails on a reference an updated skill broke, on a doc check exception the update made stale, or on a skills guide that no longer matches the skills. The check can't tell that a skill's purpose changed, so after your review, run `/sync-skills-guide` on this branch, even if the check passes, and push its changes here: this workflow can't change the guide.
+            Review the whole diff, including `skills-lock.json`, before merging or running anything on this branch. The updated skills change what agents do. After review, run `/sync-skills-guide` on this branch and push any guide changes, even when the Verification checks workflow passes.
+
+            If the update reinstalls `/architectural-decision-records`, follow the [ADR skill update instructions](https://github.com/jirikrucek/ricochet-app/blob/main/docs/standards/harness-standard.md#enforcement).
           ALLOWED_PATHS: .agents/skills/ .claude/skills/ skills-lock.json
         run: bash .github/scripts/open-update-pr.sh

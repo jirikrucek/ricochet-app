@@ -1,6 +1,6 @@
 // The pure core of the doc reference check: the references in a document
-// that point at nothing. checkDocReferences.ts feeds it the repository's
-// docs, skills and specs. Agents copy and move these files, and a reference
+// that point at nothing. The docs and harness checks feed it the
+// repository's docs, skills and specs. Agents copy and move these files, and a reference
 // left pointing at a moved file or a removed skill sends the next agent to
 // nothing.
 
