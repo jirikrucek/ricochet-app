@@ -106,7 +106,7 @@ export function thirdPartyCommand(script: string): string | undefined {
   // subshell or a substitution, after any assignments and prefixes.
   const start = String.raw`(?:^|[;&|(){}\x60\n]|\$\()`;
   const assignment = String.raw`\w+=(?:"[^"]*"|'[^']*'|\S*)`;
-  const wrapper = String.raw`(?:${prefixes}|!|(?:ba|z|da)?sh[ \t]+-c)`;
+  const wrapper = String.raw`(?:${prefixes}|!|(?:ba|z|da)?sh[ \t]+-\w*c|(?:timeout|nice)(?:[ \t]+(?:-\S+|\d\S*))+)`;
   const command = [
     String.raw`\S*node_modules/\S*`,
     String.raw`node[ \t]+(?:-\S+[ \t]+)*(?:--run\b|\S*node_modules/\S*)`,

@@ -184,6 +184,11 @@ describe('thirdPartyCommand', () => {
     'FOO="a b" npm ci',
     'node node_modules/.bin/x',
     'node --run build',
+    'timeout 600 npm ci',
+    'timeout -k 5 300 npx x',
+    'nice -n 5 npm ci',
+    "bash -lc 'npm ci'",
+    'sh -exc "npx x"',
   ])('finds the command in %j', (script) => {
     expect(thirdPartyCommand(script)).toBeDefined();
   });
