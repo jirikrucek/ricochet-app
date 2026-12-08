@@ -2,6 +2,7 @@
 // port, kept in its gitignored supabase/.env.local, and the rules
 // `npm run worktree:add` and `worktree:remove` follow
 // (docs/guides/testing-guide.md#worktrees).
+import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
 import { parseEnv } from 'node:util';
@@ -113,14 +114,26 @@ export function configProjectId(configToml: string): string | undefined {
   return /^project_id\s*=\s*"([^"]+)"/m.exec(configToml)?.[1];
 }
 
-/**
- * The folder, beside the main checkout, of the worktree for `branch`. Its
- * name is also its Supabase project ID, which names the stack's Docker
- * containers and volumes.
- */
+/** The folder, beside the main checkout, of the worktree for `branch`. */
 export function worktreeFolder(mainPath: string, branch: string): string {
   const name = `${path.basename(mainPath)}-${branch.replace(/[^\w.-]+/g, '-')}`;
   return path.join(path.dirname(mainPath), name);
+}
+
+// The Supabase CLI cuts a project ID to its first 40 characters, so two
+// long folder names with the same start would share one stack.
+const MAX_PROJECT_ID_LENGTH = 40;
+
+/**
+ * The Supabase project ID of the worktree in `folder`, which names the
+ * stack's Docker containers and volumes: the folder's name, or, when that is
+ * too long for the CLI, its start and a hash of all of it.
+ */
+export function worktreeProjectId(folder: string): string {
+  const name = path.basename(folder);
+  if (name.length <= MAX_PROJECT_ID_LENGTH) return name;
+  const hash = createHash('sha256').update(name).digest('hex').slice(0, 8);
+  return `${name.slice(0, MAX_PROJECT_ID_LENGTH - hash.length - 1)}-${hash}`;
 }
 
 export type Worktree = { path: string; branch?: string };
@@ -145,7 +158,7 @@ export function parseWorktreeList(porcelain: string): Worktree[] {
 
 /**
  * The Supabase project `worktree:remove` stops and deletes the volumes of:
- * the one `worktree:add` named after the worktree's folder, never another
+ * the one `worktree:add` derived from the worktree's folder, never another
  * worktree's or the main checkout's, even from a hand-edited env file.
  */
 export function stoppableProjectId(
@@ -154,7 +167,7 @@ export function stoppableProjectId(
   mainProjectId: string | undefined,
 ): string | undefined {
   const projectId = env?.SUPABASE_PROJECT_ID;
-  return projectId === path.basename(folder) && projectId !== mainProjectId
+  return projectId === worktreeProjectId(folder) && projectId !== mainProjectId
     ? projectId
     : undefined;
 }

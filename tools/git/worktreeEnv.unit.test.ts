@@ -24,6 +24,7 @@ import {
   worktreeEnvFile,
   worktreeEnvLocal,
   worktreeFolder,
+  worktreeProjectId,
 } from './worktreeEnv';
 
 const configToml = `project_id = "ricochet-app"
@@ -163,6 +164,27 @@ describe('worktreeFolder', () => {
   });
 });
 
+describe('worktreeProjectId', () => {
+  it("is the folder's name when the Supabase CLI keeps it whole", () => {
+    expect(worktreeProjectId('/w/ricochet-app-chore-1-short')).toBe(
+      'ricochet-app-chore-1-short',
+    );
+  });
+
+  it('keeps two long names with the same start apart within 40 characters', () => {
+    const a = worktreeProjectId(
+      '/w/ricochet-app-feature-123-player-list-filters-a',
+    );
+    const b = worktreeProjectId(
+      '/w/ricochet-app-feature-123-player-list-filters-b',
+    );
+    expect(a).toHaveLength(40);
+    expect(b).toHaveLength(40);
+    expect(a.slice(0, 31)).toBe('ricochet-app-feature-123-player');
+    expect(a).not.toBe(b);
+  });
+});
+
 describe('parseWorktreeList', () => {
   it('reads each worktree and its branch, the main one first', () => {
     const porcelain = [
@@ -184,6 +206,14 @@ describe('stoppableProjectId', () => {
 
   it("stops the project named after the worktree's folder", () => {
     expect(stoppableProjectId(env, '/w/app-a', 'app')).toBe('app-a');
+  });
+
+  it('stops a long folder name by its shortened project ID', () => {
+    const folder = '/w/ricochet-app-feature-123-player-list-filters-a';
+    const projectId = worktreeProjectId(folder);
+    expect(
+      stoppableProjectId({ SUPABASE_PROJECT_ID: projectId }, folder, 'app'),
+    ).toBe(projectId);
   });
 
   it("never stops another worktree's or the main checkout's project", () => {

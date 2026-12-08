@@ -68,7 +68,7 @@ It creates the worktree beside the main checkout, in a folder named after the ch
 
 Each worktree gets a slot from 1 to 9, the lowest no other worktree holds (two runs started together take turns, so each gets its own), and `tools/git/worktreeEnv.ts` writes it, as `WORKTREE_SLOT`, and the settings below to the worktree's gitignored `supabase/.env.local`:
 
-- **Its own Supabase stack**: the worktree's folder name as `SUPABASE_PROJECT_ID`, so its Docker containers and volumes are its own, and every port in `supabase/config.toml` plus 100 per slot (slot 1 serves the API on `54421` and the database on `54422`). The Supabase CLI reads this file on every command run in the worktree, so `npx supabase start`, `status` and `db reset` there reach only its stack, and `tests/support/localSupabaseEnv.ts` finds it with no change. The stack starts on the worktree's first `test:integration` or `test:e2e` run.
+- **Its own Supabase stack**: the worktree's folder name as `SUPABASE_PROJECT_ID`, shortened with a hash to the 40 characters the Supabase CLI keeps, so its Docker containers and volumes are its own, and every port in `supabase/config.toml` plus 100 per slot (slot 1 serves the API on `54421` and the database on `54422`). The Supabase CLI reads this file on every command run in the worktree, so `npx supabase start`, `status` and `db reset` there reach only its stack, and `tests/support/localSupabaseEnv.ts` finds it with no change. The stack starts on the worktree's first `test:integration` or `test:e2e` run.
 - **Its own E2E port**: `4173` plus the slot, read by `playwright.config.ts`. `E2E_PORT` in the environment still wins.
 
 The main checkout has no such file, so it keeps the `ricochet-app` stack, its ports in `supabase/config.toml`, and `4173`.
@@ -79,7 +79,7 @@ Remove a worktree with:
 npm run worktree:remove -- <branch>   # or its path; --force also drops uncommitted changes
 ```
 
-It stops the worktree's Supabase stack with `npx supabase stop --no-backup`, which deletes its Docker containers and volumes, then runs `git worktree remove`, which deletes the folder with its gitignored files, the copied `.env.local` included. It stops only the project named after the worktree's folder, never another worktree's or the main checkout's. It keeps the branch: delete it with `git branch -D <branch>`. Step 11 (Merge) of the [Change Workflow](../../AGENTS.md#change-workflow) runs both once the PR is merged. Removing a worktree with `git worktree remove` alone leaves its stack running: stop it with `npx supabase stop --no-backup --project-id <folder name>`.
+It stops the worktree's Supabase stack with `npx supabase stop --no-backup`, which deletes its Docker containers and volumes, then runs `git worktree remove`, which deletes the folder with its gitignored files, the copied `.env.local` included. It stops only the project `worktree:add` derived from the worktree's folder, never another worktree's or the main checkout's. It keeps the branch: delete it with `git branch -D <branch>`. Step 11 (Merge) of the [Change Workflow](../../AGENTS.md#change-workflow) runs both once the PR is merged. Removing a worktree with `git worktree remove` alone leaves its stack running: stop it with `npx supabase stop --no-backup --project-id <id>`, the `SUPABASE_PROJECT_ID` in its `supabase/.env.local`.
 
 Each `test:e2e` still runs 7 Playwright workers, so several at once share the machine's CPUs: when parallel runs time out, run fewer at a time.
 

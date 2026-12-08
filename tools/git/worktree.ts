@@ -25,6 +25,7 @@ import {
   worktreeEnvFile,
   worktreeEnvLocal,
   worktreeFolder,
+  worktreeProjectId,
 } from './worktreeEnv.ts';
 
 function run(command: string, args: string[], cwd?: string) {
@@ -104,7 +105,7 @@ function add(branch: string) {
     );
     try {
       const configToml = readConfig(folder);
-      const env = worktreeEnv(configToml, path.basename(folder), slot);
+      const env = worktreeEnv(configToml, worktreeProjectId(folder), slot);
       writeFileSync(path.join(folder, WORKTREE_ENV_FILE), worktreeEnvFile(env));
       return { configToml, env };
     } catch (error) {
@@ -154,7 +155,11 @@ function remove(target: string, force: boolean) {
   const [main, ...others] = listWorktrees();
   const worktree = others.find(
     (candidate) =>
-      candidate.branch === target || candidate.path === path.resolve(target),
+      candidate.branch === target ||
+      candidate.path ===
+        // npm runs the script from the package root; resolve a relative
+        // path from where the user typed it.
+        path.resolve(process.env.INIT_CWD ?? process.cwd(), target),
   );
   if (!worktree) {
     throw new Error(
