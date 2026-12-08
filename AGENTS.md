@@ -9,7 +9,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **glossary** (`glossary/`): business and technical terms (created or updated using /glossary skill)
 - **specifications** (`openspec/`): required product behavior in `specs/` and proposed changes in `changes/` (created or updated using /openspec-* skills)
 - **ADRs** (`docs/adr/`): architecture and design decisions, indexed with their status and decision in `docs/adr/README.md`
-- **audit** (`docs/audit/`): `/codebase-audit`'s memory across runs, the findings it rejected, in `docs/audit/rejected-findings.md`
+- **audit** (`docs/audit/`): the memory across runs of `/codebase-audit` and `/harness-audit`, the findings each rejected, in `docs/audit/rejected-findings.md` and `docs/audit/harness-rejected-findings.md`
 
 ### Guides
 
@@ -37,7 +37,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 
 Every change that resolves an issue follows this path. A bug or performance fix, such as one that comes out of `/diagnosing-bugs` or `/performance-optimization`, follows it too: step 1 finds or creates its issue. Each step's **Taken by** says which issues take it: all issues, all but `docs` and `harness` issues, or only issues whose type label it names. Each issue has exactly one type label (see the [Triage Guide](docs/guides/triage-guide.md)).
 
-A PR with no issue, opened by Dependabot, an `update-*` workflow or a `/codebase-audit` run, is outside this workflow: the `main` ruleset's required checks and code-owner review cover it instead.
+A PR with no issue, opened by Dependabot, an `update-*` workflow, a `/codebase-audit` run or a `/harness-audit` run, is outside this workflow: the `main` ruleset's required checks and code-owner review cover it instead.
 
 Each step ends on its **done when**; finish it before moving on. A human or an agent may do any step, as the human prefers, except those marked _(human only)_.
 
