@@ -86,7 +86,15 @@ export function writePermissions(
     .map(([scope]) => `${scope}: write`);
 }
 
-/** The third-party command a `run:` script starts, if it starts one. */
+/**
+ * The third-party command a `run:` script starts, if it starts one. A
+ * heuristic over the script's text, not a shell parser: it knows the
+ * commands in THIRD_PARTY_COMMANDS, started on their own, quoted, with a
+ * path, after `bash -c`, `!` or an assignment, and `node` running a
+ * `node_modules` file or a package.json script. Other ways to fetch and run
+ * code, such as `curl | sh` or `docker run`, are for the review the guide
+ * asks for.
+ */
 export function thirdPartyCommand(script: string): string | undefined {
   const code = script
     .split('\n')
@@ -97,8 +105,15 @@ export function thirdPartyCommand(script: string): string | undefined {
   // A command starts the script, a line, or follows an operator, a
   // subshell or a substitution, after any assignments and prefixes.
   const start = String.raw`(?:^|[;&|(){}\x60\n]|\$\()`;
+  const assignment = String.raw`\w+=(?:"[^"]*"|'[^']*'|\S*)`;
+  const wrapper = String.raw`(?:${prefixes}|!|(?:ba|z|da)?sh[ \t]+-c)`;
+  const command = [
+    String.raw`\S*node_modules/\S*`,
+    String.raw`node[ \t]+(?:-\S+[ \t]+)*(?:--run\b|\S*node_modules/\S*)`,
+    String.raw`["']?(?:[^\s"';&|]*/)?(?:${names})["']?`,
+  ].join('|');
   const pattern = new RegExp(
-    String.raw`${start}[ \t]*(?:(?:\w+=\S*|${prefixes})[ \t]+)*((?:\S*node_modules/\S*)|(?:${names}))(?=[\s;&|)}\x60]|$)`,
+    String.raw`${start}[ \t]*(?:(?:${assignment}|${wrapper})[ \t]+["']?)*(${command})(?=[\s;&|)}\x60"']|$)`,
   );
   const match = pattern.exec(code);
   if (!match) return undefined;
@@ -121,7 +136,7 @@ const describeStep = (step: Step, index: number) =>
 function disallowed(step: Step): string | undefined {
   if (typeof step.run === 'string') {
     const command = thirdPartyCommand(step.run);
-    return command && `runs \`${command}\``;
+    return command ? `runs \`${command}\`` : undefined;
   }
   if (typeof step.uses === 'string') {
     const action = step.uses.split('@')[0];

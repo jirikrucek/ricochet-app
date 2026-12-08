@@ -150,6 +150,14 @@ describe('thirdPartyCommand', () => {
     'node_modules/.bin/vitest',
     'pip install x',
     'corepack enable npm',
+    "bash -c 'npm ci'",
+    'sh -c "npx x"',
+    '"npm" ci',
+    '/usr/bin/npm ci',
+    '! npm ci',
+    'FOO="a b" npm ci',
+    'node node_modules/.bin/x',
+    'node --run build',
   ])('finds the command in %j', (script) => {
     expect(thirdPartyCommand(script)).toBeDefined();
   });
