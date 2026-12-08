@@ -1,5 +1,6 @@
 import { createHash } from 'node:crypto';
 import {
+  existsSync,
   lstatSync,
   readFileSync,
   readdirSync,
@@ -120,18 +121,23 @@ function skillFolderHash(
   return hash.digest('hex');
 }
 
+// Each ADR skill file that may differ, with the path of its pristine copy.
+function adrOverridesIn(checkout: string) {
+  const fixtures = path.join(checkout, 'checks', 'fixtures', 'adr-skill');
+  return new Map(
+    [...ADR_OVERRIDES].map(([file, pristine]) => [
+      file,
+      path.join(fixtures, pristine),
+    ]),
+  );
+}
+
 export function findChangedVendoredSkills(
   root: string,
   hashes: ReadonlyMap<string, string>,
 ): string[] {
   const checkout = realpathSync(root);
-  const adrFixtures = path.join(checkout, 'checks', 'fixtures', 'adr-skill');
-  const adrOverrides = new Map(
-    [...ADR_OVERRIDES].map(([file, pristine]) => [
-      file,
-      path.join(adrFixtures, pristine),
-    ]),
-  );
+  const adrOverrides = adrOverridesIn(checkout);
   return [...hashes].flatMap(([name, computedHash]) => {
     const directory = path.join(checkout, '.agents', 'skills', name);
     try {
@@ -140,15 +146,18 @@ export function findChangedVendoredSkills(
         realpathSync(directory) !== directory
       )
         return [name];
-      if (skillFolderHash(directory) === computedHash) return [];
+      // The ADR skill is hashed only with its pristine copies in place, so a
+      // copy that is stale for the locked revision fails here too.
+      const overrides =
+        name === ADR_SKILL ? adrOverrides : new Map<string, string>();
+      const copiesAreFiles = [...overrides.values()].every(
+        (file) =>
+          lstatSync(file, { throwIfNoEntry: false })?.isFile() &&
+          realpathSync(file) === file,
+      );
       if (
-        name === ADR_SKILL &&
-        [...adrOverrides.values()].every(
-          (file) =>
-            lstatSync(file, { throwIfNoEntry: false })?.isFile() &&
-            realpathSync(file) === file,
-        ) &&
-        skillFolderHash(directory, adrOverrides) === computedHash
+        copiesAreFiles &&
+        skillFolderHash(directory, overrides) === computedHash
       ) {
         return [];
       }
@@ -161,5 +170,25 @@ export function findChangedVendoredSkills(
         throw error;
     }
     return [name];
+  });
+}
+
+// The allowed ADR skill files that match their pristine copy: the local
+// customization is gone, as after `skills update` reinstalls the skill. A
+// missing file or copy is left to findChangedVendoredSkills.
+export function findRestoredAdrFiles(
+  root: string,
+  hashes: ReadonlyMap<string, string>,
+): string[] {
+  if (!hashes.has(ADR_SKILL)) return [];
+  const checkout = realpathSync(root);
+  return [...adrOverridesIn(checkout)].flatMap(([file, pristine]) => {
+    const relative = `.agents/skills/${ADR_SKILL}/${file}`;
+    const installed = path.join(checkout, relative);
+    if (!existsSync(installed) || !existsSync(pristine)) return [];
+    const [local, upstream] = [installed, pristine].map((each) =>
+      normalizeLineEndings(readFileSync(each)),
+    );
+    return local.equals(upstream) ? [relative] : [];
   });
 }
