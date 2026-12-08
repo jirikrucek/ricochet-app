@@ -109,6 +109,12 @@ The issue's **workflow checklist** records where the change stands. Before each 
 - **Do**: Merge the PR into `main`. When a local session worked in a worktree, then, from the main checkout, remove it with `npm run worktree:remove -- <branch>`, which also deletes its Supabase stack, and delete the branch with `git branch -D <branch>` ([Testing Guide](docs/guides/testing-guide.md#worktrees)).
 - **Done when**: the PR shows as merged, the issue's status is Done, and the change's worktree and local branch are gone.
 
+### 12. Retrospective _(human only)_
+
+- **Taken by**: all
+- **Do**: When a session that made the change struggled (it needed a correction, repeated a failing step, or let a mistake reach review), run `/retro` on it: in that session, or, for a local session, from any session by naming it. A cloud session's record isn't on the local machine, so type `/retro` in the cloud session itself. Otherwise, note on the step's workflow checklist line that there was nothing to look back on.
+- **Done when**: `/retro` has presented its candidates for improvement, or the step's workflow checklist line says why it was skipped.
+
 ### Plan Deviations
 
 A **plan deviation** is a difference, found during Implement (step 5), between the plan and what the code needs. The plan is the OpenSpec change, or, without one, the issue's **Proposal**. Sort each deviation into one of:
