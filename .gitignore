@@ -7,7 +7,8 @@ node_modules/
 **/.tsbuildinfo
 *.tsbuildinfo
 **/test-results/
-**/.playwright-browsers/
+# No trailing slash: a worktree's .playwright-browsers is a symlink.
+**/.playwright-browsers
 playwright-report/
 *.log
 npm-debug.log*

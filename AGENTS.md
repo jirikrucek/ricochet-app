@@ -52,8 +52,8 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 2. Branch
 
 - **Taken by**: all
-- **Do**: Create a Conventional Branch off `main`, named `<type>/<issue number>-<short-description>`, e.g. `chore/276-push-workflow-branch`, with the `<type>` the [Triage Guide](docs/guides/triage-guide.md#type) maps the issue's type label to (a cloud session keeps the branch it was given), push it with `git push -u origin <branch>`, and link it in the workflow checklist. Set the issue's status to In progress.
-- **Done when**: `HEAD` is on the new branch, it exists on `origin`, the workflow checklist links it, and the issue's status is In progress or later.
+- **Do**: Create a Conventional Branch off `main`, named `<type>/<issue number>-<short-description>`, e.g. `chore/276-push-workflow-branch`, with the `<type>` the [Triage Guide](docs/guides/triage-guide.md#type) maps the issue's type label to. A local session creates it in a new git worktree outside the checkout with `npm run worktree:add -- <branch>` and works there for the rest of the workflow ([Testing Guide](docs/guides/testing-guide.md#worktrees)); a cloud session keeps the branch it was given. Push it with `git push -u origin <branch>`, and link it in the workflow checklist. Set the issue's status to In progress.
+- **Done when**: `HEAD` is on the new branch, in a worktree of its own for a local session, it exists on `origin`, the workflow checklist links it, and the issue's status is In progress or later.
 
 ### 3. OpenSpec change
 
@@ -106,8 +106,8 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 11. Merge _(human only)_
 
 - **Taken by**: all
-- **Do**: Merge the PR into `main`.
-- **Done when**: the PR shows as merged and the issue's status is Done.
+- **Do**: Merge the PR into `main`. When a local session worked in a worktree, then, from the main checkout, remove it with `npm run worktree:remove -- <branch>`, which also deletes its Supabase stack, and delete the branch with `git branch -D <branch>` ([Testing Guide](docs/guides/testing-guide.md#worktrees)).
+- **Done when**: the PR shows as merged, the issue's status is Done, and the change's worktree and local branch are gone.
 
 ### Plan Deviations
 

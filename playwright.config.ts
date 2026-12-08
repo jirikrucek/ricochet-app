@@ -2,13 +2,17 @@ import path from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { defineConfig, devices } from '@playwright/test';
 
+import { e2ePort } from './tools/git/worktreeEnv';
+
 const configDir = path.dirname(fileURLToPath(import.meta.url));
 process.env.PLAYWRIGHT_BROWSERS_PATH ??= path.resolve(
   configDir,
   '.playwright-browsers',
 );
 
-const port = Number(process.env.E2E_PORT ?? 4173);
+// 4173, or a port of the worktree's own, so E2E runs in several worktrees
+// don't collide (tools/git/worktreeEnv.ts).
+const port = e2ePort(configDir);
 const baseURL = `http://127.0.0.1:${port}`;
 
 // E2E tests reach only the local Supabase (docs/standards/testing-standard.md). The

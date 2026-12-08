@@ -58,7 +58,7 @@ ricochet-app/
 │   │   └── internals/          # Internals tests: how the app or its test setup is built, covered by no spec scenario
 │   └── support/                # Test tooling that tests, test configs and test scripts use: local Supabase env helpers for Vitest and Playwright, the start step the test scripts run, the Sentry envelope reader
 ├── checks/                     # Repository checks that enforce the rules in AGENTS.md, run by npm scripts or CI, with their unit tests: the spec scenario coverage check, the doc reference check, the skills guide check, the triage covers check, the workflow split check, the branch, commit and pull request title conventions checks, the dev container lockfile check, the `npm run verify` runner and its list of checks
-├── tools/                      # Code that extends a tool, one folder per tool: the ESLint rule behind `project/source-imports`, the Prettier plugin for Markdown, the headers `vite preview` serves
+├── tools/                      # Code that extends a tool, one folder per tool: the ESLint rule behind `project/source-imports`, the Prettier plugin for Markdown, the headers `vite preview` serves, the `worktree:add` and `worktree:remove` commands around `git worktree` and the E2E port they give a worktree
 ├── glossary/                   # Domain and technical terms
 ├── docs/
 └── openspec/
@@ -72,7 +72,7 @@ Any layer can have subfolders to organize its code, such as `domain/types/` or `
 
 ## What belongs in `tools/`
 
-`tools/<tool>/` holds code that extends or replaces what a tool does, such as a plugin, a custom rule or a function the tool's config calls to compute a setting, with its unit test beside it. The tool's config file imports it.
+`tools/<tool>/` holds code that extends or replaces what a tool does, such as a plugin, a custom rule or a function the tool's config calls to compute a setting, with its unit test beside it. The tool's config file imports it, or, for a tool with no config file such as `git`, an npm script runs it.
 
 - **Plain configuration stays in the config file**: rule options, selectors, policies such as `boundaries/dependencies`, and inline callbacks such as Vite's `manualChunks`.
 - **A file whose location its tool or an accepted ADR dictates stays**: `.husky/`, `openspec/schemas/` and `tests/support/localSupabaseEnv.ts` ([ADR 0011](../adr/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md)).
