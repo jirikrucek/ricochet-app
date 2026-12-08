@@ -17,6 +17,10 @@ import {
 import { findRepoRoot } from './repoRoot.ts';
 import { findSkillsGuideProblems } from './skillsGuide.ts';
 import { coveringNames, uncoveredFiles } from './triageCovers.ts';
+import {
+  findChangedVendoredSkills,
+  type LockedSkill,
+} from './vendoredSkills.ts';
 
 // Fails when a doc, skill or spec references a file, folder or skill that
 // doesn't exist. Checks the tracked files of the repository at the given
@@ -202,6 +206,55 @@ function claudeCopyOf(file: string) {
     : undefined;
 }
 
+function vendoredSkills(): Map<string, LockedSkill> {
+  const lock: unknown = JSON.parse(
+    readFileSync(path.join(root, 'skills-lock.json'), 'utf8'),
+  );
+  const skills =
+    lock && typeof lock === 'object' && 'skills' in lock ? lock.skills : null;
+  if (!skills || typeof skills !== 'object') {
+    throw new Error('skills-lock.json has no "skills" object');
+  }
+  const entries = Object.entries(
+    skills as Record<string, Partial<LockedSkill>>,
+  );
+  return new Map(
+    entries.map(([name, { source, sourceType, computedHash }]) => {
+      if (!/^[\w][\w.-]*$/.test(name)) {
+        throw new Error(
+          `skills-lock.json: invalid skill name ${JSON.stringify(name)}`,
+        );
+      }
+      if (typeof source !== 'string' || sourceType !== 'github') {
+        throw new Error(`skills-lock.json: ${name} has no GitHub "source"`);
+      }
+      if (
+        typeof computedHash !== 'string' ||
+        !/^[a-f0-9]{64}$/.test(computedHash)
+      ) {
+        throw new Error(
+          `skills-lock.json: ${name} has no valid "computedHash"`,
+        );
+      }
+      return [name, { source, sourceType, computedHash }];
+    }),
+  );
+}
+
+const vendored = vendoredSkills();
+const sources = new Map(
+  [...vendored].map(([name, { source }]) => [name, source]),
+);
+const changedVendoredSkills = findChangedVendoredSkills(root, vendored);
+
+if (changedVendoredSkills.length > 0) {
+  console.error(
+    `${changedVendoredSkills.length} vendored skill(s) differ from skills-lock.json or are missing. See docs/standards/harness-standard.md#editing-skills:`,
+  );
+  for (const name of changedVendoredSkills) console.error(`  /${name}`);
+  console.error('');
+}
+
 const found = checked.flatMap((file) => {
   const text = readFileSync(path.join(root, file), 'utf8');
   const kinds = kindsOf(file);
@@ -224,37 +277,12 @@ const found = checked.flatMap((file) => {
   ];
 });
 
-// The skills skills-lock.json lists, the vendored ones, with their GitHub
-// source, `owner/repo`.
-function vendoredSkillSources() {
-  const lock: unknown = JSON.parse(
-    readFileSync(path.join(root, 'skills-lock.json'), 'utf8'),
-  );
-  const skills =
-    lock && typeof lock === 'object' && 'skills' in lock ? lock.skills : null;
-  if (!skills || typeof skills !== 'object') {
-    throw new Error('skills-lock.json has no "skills" object');
-  }
-  const entries = Object.entries(
-    skills as Record<string, { source?: unknown; sourceType?: unknown }>,
-  );
-  return new Map(
-    entries.map(([name, { source, sourceType }]) => {
-      if (typeof source !== 'string' || sourceType !== 'github') {
-        throw new Error(`skills-lock.json: ${name} has no GitHub "source"`);
-      }
-      return [name, source];
-    }),
-  );
-}
-
 const skillTexts = new Map(
   [...repository.skills].map((name) => [
     name,
     readFileSync(path.join(root, `.agents/skills/${name}/SKILL.md`), 'utf8'),
   ]),
 );
-const sources = vendoredSkillSources();
 const localSkills = repoLocalSkills(skillTexts, new Set(sources.keys()));
 const outside = tracked
   .filter((file) => {
@@ -374,6 +402,7 @@ if (
     outsideViolations.length +
     staleExempt.length +
     guideProblems.length +
+    changedVendoredSkills.length +
     uncovered.length >
   0
 ) {
@@ -384,5 +413,5 @@ const checkedSkills = [...localSkills].filter(
   (skill) => !OUTSIDE_REFERENCES_EXEMPT.has(skill),
 );
 console.log(
-  `All references in ${checked.length} docs, skills and specs resolve (${EXCEPTIONS.length} allowed by an exception), and ${checkedSkills.length} repo-local skills reference nothing outside their folder (${OUTSIDE_REFERENCES_EXEMPT.size} exempt). The skills guide covers all ${skillTexts.size} skills, and the triage guide's Covers column all ${tracked.length} tracked files.`,
+  `All references in ${checked.length} docs, skills and specs resolve (${EXCEPTIONS.length} allowed by an exception), and ${checkedSkills.length} repo-local skills reference nothing outside their folder (${OUTSIDE_REFERENCES_EXEMPT.size} exempt). All ${vendored.size} vendored skills match their lockfile hashes within the harness standard's exceptions. The skills guide covers all ${skillTexts.size} skills, and the triage guide's Covers column all ${tracked.length} tracked files.`,
 );
