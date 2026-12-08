@@ -79,7 +79,7 @@ Remove a worktree with:
 npm run worktree:remove -- <branch>   # or its path; --force also drops uncommitted changes
 ```
 
-It stops the worktree's Supabase stack with `npx supabase stop --no-backup`, which deletes its Docker containers and volumes, then runs `git worktree remove`, which deletes the folder with its gitignored files, the copied `.env.local` included. It stops only the project `worktree:add` derived from the worktree's folder, never another worktree's or the main checkout's. It keeps the branch: delete it with `git branch -D <branch>`. Step 11 (Merge) of the [Change Workflow](../../AGENTS.md#change-workflow) runs both once the PR is merged. Removing a worktree with `git worktree remove` alone leaves its stack running: stop it with `npx supabase stop --no-backup --project-id <id>`, the `SUPABASE_PROJECT_ID` in its `supabase/.env.local`.
+It stops the worktree's Supabase stack with `npx supabase stop --no-backup`, which deletes its Docker containers and volumes, then runs `git worktree remove`, which deletes the folder with its gitignored files, the copied `.env.local` included. It stops only the project `worktree:add` derived from the worktree's folder, never another worktree's or the main checkout's. It keeps the branch: delete it with `git branch -D <branch>`. Step 11 (Merge) of the [Change Workflow](../../AGENTS.md#change-workflow) runs both once the PR is merged. Removing a worktree with `git worktree remove` alone leaves its stack running: find it in `docker ps` as `supabase_db_<id>`, and stop it with `npx supabase stop --no-backup --project-id <id>`.
 
 Each `test:e2e` still runs 7 Playwright workers, so several at once share the machine's CPUs: when parallel runs time out, run fewer at a time.
 
