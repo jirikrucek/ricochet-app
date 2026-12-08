@@ -41,6 +41,18 @@ flowchart LR
 - `opencode-review.yml` only comments. It never approves or requests changes.
 - Which checks `main` requires is read as the [Issue Tracker Guide](issue-tracker-guide.md#commands) says.
 
+## CI and `npm run verify`
+
+`npm run verify` is the automated phase of the Definition of Done (`AGENTS.md`). It is `checks/verify.ts`, which runs the checks one after the other, keeps going after a failure, prints an `OK` or `NOK` line per check and exits non-zero when any failed. [`checks/verifyChecks.ts`](../../checks/verifyChecks.ts) lists the checks and says what each one checks. Without Docker, `lint:workflows`, `test:integration` and `test:e2e` fail and every other check still runs.
+
+`verification-checks.yml` does not run that script. It keeps the checks as separate steps in three jobs, for these reasons:
+
+- **Parallel runs**: the jobs run side by side, so the run lasts as long as the slowest job, not the sum of all.
+- **Readable failures**: a PR's checks name the job and step that failed, and the Playwright report is uploaded next to the E2E step.
+- **Setup that differs**: the `conventions` job needs only Node and git, with the PR's branch name in `BRANCH`, and the integration and E2E job starts local Supabase and installs the Playwright browser, which `lint:workflows` (zizmor, through Docker) and the other checks don't need.
+
+Two lists of the same commands can drift, so `checks/verifyChecks.unit.test.ts` fails when they differ: every script `npm run verify` runs must also be a step of `verification-checks.yml` that runs exactly `npm run <script>`, and every such step must be in `npm run verify`. Order doesn't matter to that test, because the jobs run in parallel; inside a job, `build` still runs before `typecheck`, which needs the route tree it generates. When you add a check, add it to `verifyChecks.ts` and to a job in the workflow in the same change. `pr-title.yml` isn't in `npm run verify`: the PR title exists only on GitHub. The `update-*` workflows run no verification command, and the PRs they open get the verification checks like any PR.
+
 ## Pin actions and pass untrusted values safely
 
 Pin each workflow action to a commit, pass untrusted values to `run:` scripts through `env:`, and check out without persisting credentials. `npm run lint:workflows` (zizmor, needs Docker) fails on a workflow that doesn't.
