@@ -106,8 +106,8 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 11. Merge _(human only)_
 
 - **Taken by**: all
-- **Do**: Merge the PR into `main`.
-- **Done when**: the PR shows as merged and the issue's status is Done.
+- **Do**: Merge the PR into `main`. When a local session worked in a worktree, then, from the main checkout, remove it with `npm run worktree:remove -- <branch>`, which also deletes its Supabase stack, and delete the branch with `git branch -D <branch>` ([Testing Guide](docs/guides/testing-guide.md#worktrees)).
+- **Done when**: the PR shows as merged, the issue's status is Done, and the change's worktree and local branch are gone.
 
 ### Plan Deviations
 
