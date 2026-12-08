@@ -78,5 +78,6 @@ Every skill in `.agents/skills/`, by kind of task, to help pick one. The [Change
 | Hand-off | `/handoff` | a long session should continue in a fresh agent | human | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Retrospective | `/retro` | a session is over and you want to improve skills, docs, or `AGENTS.md` for the next one | human | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Write for agents | `/writing-for-agents` | you create or edit a skill, `AGENTS.md`, or any doc agents read | human, agent | [mattpocock/skills](https://github.com/mattpocock/skills) |
+| Audit the harness | `/harness-audit` | you want to measure what `AGENTS.md`, the skills and the settings cost each session, from the local agent session logs, and turn the savings you pick into issues | human | repo-local |
 | Correct repeated mistakes | `/correct` | agents keep making the same mistake; make it impossible by design or a check, docs last | human | [backnotprop/pstack](https://github.com/backnotprop/pstack) |
 | Sync the skills guide | `/sync-skills-guide` | a skill was added, renamed, removed or updated, or the harness check fails on this guide | human, agent | repo-local |
