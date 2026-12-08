@@ -35,7 +35,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 
 ## Change Workflow
 
-Every change that resolves an issue follows this path. A bug or performance fix, such as one that comes out of `/diagnosing-bugs` or `/performance-optimization`, follows it too: step 1 finds or creates its issue. Each step's **Taken by** says which issues take it: all issues, all but `docs` issues, or only issues whose type label it names. Each issue has exactly one type label (see the [Triage Guide](docs/guides/triage-guide.md)).
+Every change that resolves an issue follows this path. A bug or performance fix, such as one that comes out of `/diagnosing-bugs` or `/performance-optimization`, follows it too: step 1 finds or creates its issue. Each step's **Taken by** says which issues take it: all issues, all but `docs` and `harness` issues, or only issues whose type label it names. Each issue has exactly one type label (see the [Triage Guide](docs/guides/triage-guide.md)).
 
 A PR with no issue, opened by Dependabot, an `update-*` workflow or a `/codebase-audit` run, is outside this workflow: the `main` ruleset's required checks and code-owner review cover it instead.
 
@@ -75,7 +75,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 
 ### 6. Production readiness
 
-- **Taken by**: all but `docs`
+- **Taken by**: all but `docs` and `harness`
 - **Do**: Run `/production-readiness` with `origin/main` as the fixed point, and fix its critical findings. After any code change it leads to, run the Definition of Done again.
 - **Done when**: no critical findings remain.
 
@@ -124,7 +124,7 @@ Run the phases in order before concluding any change to the repository's files, 
 
 ### Phase 1: Code health
 
-- **Do**: Run `/code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, except `DESIGN.md`, which the design tokens are checked against, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.`
+- **Do**: Run `/code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.`
 - **Done when**: no critical findings remain.
 
 ### Phase 2: Standards
