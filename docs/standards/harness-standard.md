@@ -12,7 +12,7 @@ For other changes to a vendored or OpenSpec-generated skill's behavior in this r
 
 - **A repo-local skill references nothing outside its folder.** Its links and the paths it names resolve inside `.agents/skills/<name>/`, so the skill reads the same in any repository and a moved doc can't break it. Naming another skill (`/pr`) is how skills compose and stays allowed.
 - **The repository points at the skill.** The conventions a skill needs from this repository (labels, terms, folders, commands) live in a guide or in `AGENTS.md`, beside the line that sends the agent to the skill. The [issue tracker guide](../guides/issue-tracker-guide.md) does this for `/issue`.
-- **A skill whose subject is this repository's own docs is exempt.** A skill that audits the code against the standards and ADRs, validates the ADRs, guides or standards, or syncs the skills guide, has those docs as its input, so it names them. Each exempt skill is listed with its reason in `checks/checkDocReferences.ts`.
+- **A skill whose subject is this repository's own docs is exempt.** A skill that audits the code against the standards and ADRs, validates the ADRs, guides or standards, or syncs the skills guide, has those docs as its input, so it names them. Each exempt skill is listed with its reason in `checks/checkHarness.ts`.
 
 ## Skills guide
 
@@ -20,17 +20,17 @@ For other changes to a vendored or OpenSpec-generated skill's behavior in this r
 
 ## Enforcement
 
-`npm run harness:check` compares each vendored skill with its `computedHash` in `skills-lock.json` using the pinned skills CLI's hash format. A mismatch names the skill and points to this standard. For the two ADR skill files allowed under [Editing skills](#editing-skills), the check accepts local contents by retrying the hash with pristine upstream copies of those files and the installed contents of the rest of the skill.
+`npm run harness:check` compares each vendored skill with its `computedHash` in `skills-lock.json` using the pinned skills CLI's hash format. It also validates each lock entry’s skill name and GitHub source. A hash mismatch names the skill and points to this standard. For the two ADR skill files allowed under [Editing skills](#editing-skills), the check accepts local contents by retrying the hash with pristine upstream copies of those files and the installed contents of the rest of the skill.
 
 When reviewing a vendored update to the ADR skill, carry forward its two local customizations. If the upstream revision changes either file, refresh its pristine copy in `checks/fixtures/adr-skill/` from the revision in the lockfile.
 
-`npm run docs:check` fails on a reference in a repo-local skill's Markdown files that leaves the skill's folder, unless the skill is exempt. It reads inline links, reference-style link definitions and backticked paths. Other forms, such as angle-bracket link destinations, paths in plain prose and fenced code blocks, rest on review. It also fails on an exemption for a skill that no longer exists or no longer references anything outside its folder, so the list stays current.
+`npm run harness:check` fails on a reference in a repo-local skill's Markdown files that leaves the skill's folder, unless the skill is exempt. It reads inline links, reference-style link definitions and backticked paths. Other forms, such as angle-bracket link destinations, paths in plain prose and fenced code blocks, rest on review. It also fails on an exemption for a skill that no longer exists or no longer references anything outside its folder, so the list stays current.
 
-`npm run docs:check` also fails when the skills guide names a skill that does not exist, and when:
+`npm run harness:check` also fails when the skills guide names a skill that does not exist, and when:
 
 - a skill in `.agents/skills/` has neither a row nor a mention, as `/<name>`, in the row of a repo-local skill whose `SKILL.md` names it;
 - a row's **Started by** differs from the skill's `disable-model-invocation` and `user-invocable` settings;
 - a row's **Origin** differs from the skill's source in `skills-lock.json`, or, for a skill not listed there, from its frontmatter (`author: openspec` or repo-local);
 - a table in the guide has other columns than **Task**, **Skill**, **Reach for it when**, **Started by** and **Origin**, or a **Skill** cell isn't one `/<name>`.
 
-The guide's sections, its other text and whether a repo-local skill really runs a skill its row names rest on review.
+The check also verifies named skill references in agent docs and OpenSpec configuration, and checks file references in skill documents. The guide's sections, its other text and whether a repo-local skill really runs a skill its row names rest on review.

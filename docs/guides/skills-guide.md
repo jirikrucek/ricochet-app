@@ -79,4 +79,4 @@ Every skill in `.agents/skills/`, by kind of task, to help pick one. The [Change
 | Retrospective | `/retro` | a session is over and you want to improve skills, docs, or `AGENTS.md` for the next one | human | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Write for agents | `/writing-for-agents` | you create or edit a skill, `AGENTS.md`, or any doc agents read | human, agent | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Correct repeated mistakes | `/correct` | agents keep making the same mistake; make it impossible by design or a check, docs last | human | [backnotprop/pstack](https://github.com/backnotprop/pstack) |
-| Sync the skills guide | `/sync-skills-guide` | a skill was added, renamed, removed or updated, or the docs check fails on this guide | human, agent | repo-local |
+| Sync the skills guide | `/sync-skills-guide` | a skill was added, renamed, removed or updated, or the harness check fails on this guide | human, agent | repo-local |
