@@ -39,6 +39,7 @@ describe('readRepositoryReferences', () => {
     expect(repository.untracked('docs/tracked.md')).toBe(false);
     expect(repository.untracked('ignored/file.md')).toBe(false);
     expect(repository.untracked('docs/gone.md')).toBe(false);
+    expect(repository.untracked('docs/*.md')).toBe(false);
   });
 
   it('does not call a path in .git or outside the repository untracked', () => {

@@ -76,6 +76,7 @@ export function readRepositoryReferences(root: string) {
         execFileSync(
           'git',
           [
+            '--literal-pathspecs',
             '-C',
             root,
             'ls-files',
@@ -85,7 +86,11 @@ export function readRepositoryReferences(root: string) {
             '--',
             relativePath,
           ],
-          { encoding: 'utf8', stdio: ['ignore', 'pipe', 'ignore'] },
+          {
+            encoding: 'utf8',
+            maxBuffer: 64 * 1024 * 1024,
+            stdio: ['ignore', 'pipe', 'ignore'],
+          },
         ) !== ''
       );
     } catch {
