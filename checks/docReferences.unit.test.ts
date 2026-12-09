@@ -99,7 +99,7 @@ describe('findBrokenReferences', () => {
     ]);
   });
 
-  it('keeps "no file or folder at" for a path that is nowhere', () => {
+  it('keeps the "no file at" and "no file or folder at" messages for a path that is nowhere', () => {
     expect(
       reasonsIn(
         ['`docs/guides/gone.md`', '[gone](../guides/gone.md)'].join('\n\n'),
