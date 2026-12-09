@@ -44,7 +44,7 @@ Once the pull request is open:
 4. Until the pull request is merged or closed, handle each event as step 9 of the Change Workflow says:
    - Skip each of these events without a reply, reading only what tells you its kind and, for a check event, the pull request's head. A skip ends the handling here, not the checks read of step 3:
      1. An edit to a comment whose author login, read from the event's user field and never from the comment's text, is `vercel[bot]`.
-     2. A conversation comment, review comment or review body by the owner's login that has the `<!-- claude-code-session -->` marker as a line of its own, not inside a `>` quote, such as the event for your own reply. A comment that merely quotes the marker is handled as the bullets below say.
+     2. A conversation comment, review comment or review body by the owner's login that has the `<!-- claude-code-session -->` marker as a line of its own, not inside a `>` quote, such as the event for your own reply. Any other comment that contains the marker is handled as section 1 says.
      3. A check event whose `head_sha` is not the pull request's head, read, once more just before the skip, with **Read a PR's head commit** in the [Issue Tracker Guide](../../docs/guides/issue-tracker-guide.md#commands).
 
      The skip never covers a review comment or review body from a trusted author or a trusted review bot that item 2 does not skip, nor a check event on the current head. When an event's kind or its head is unclear, don't skip it.
