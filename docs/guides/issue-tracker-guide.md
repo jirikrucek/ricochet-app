@@ -26,10 +26,11 @@ Every issue body, PR body, and issue or PR comment you post follows these rules.
 
 The workflow checklist is the record of where a change stands in the [Change Workflow](../../AGENTS.md#change-workflow).
 
-- **Post it** at step 1, before the first edit, as one comment on the issue headed `## Workflow checklist`: a `- [ ] N. **Step**` line per step the issue's type label takes, numbered as in the Change Workflow.
+- **Post it** at step 1, before the first edit, as one comment on the issue headed `## Workflow checklist`: a `- [ ] N. **Step**` line per step the issue's type label takes, numbered as in the Change Workflow, except step 12, which the [retrospective decision](../../AGENTS.md#retrospective-decision) adds.
 - **Tick a line** when its step's done-when holds, appending a one-line note of the evidence that links any report or comment the step posts, e.g. `- [x] 7. **Verify**: 0 CRITICAL, [report](<comment URL>)`, with **Tick the workflow checklist** in [Commands](#commands). The human ticks the lines of _(human only)_ steps.
+- **Record the retrospective decision** when the Change Workflow's [retrospective decision](../../AGENTS.md#retrospective-decision) is made or updated, in the checklist comment itself. Put one line `Retrospective: needed, <reason>` or `Retrospective: not needed, <reason>` after the step lines, replacing any earlier one. Whenever the decision changes, add the `- [ ] 12. **Retrospective**` line after step 11's when it becomes `needed`, and remove it when it becomes `not needed`. The human ticks step 12, linking the follow-up issues or noting that none was accepted.
 - **After a push**, untick step 8 until the new commit's checks pass.
-- **When the type label changes** at the [label check](triage-guide.md#label-check), add the lines of the steps the new type takes and remove those it no longer takes.
+- **When the type label changes** at the [label check](triage-guide.md#label-check), add the lines of the steps the new type takes and remove those it no longer takes, leaving step 12 as the retrospective decision has it.
 
 ## Acceptance criteria
 
