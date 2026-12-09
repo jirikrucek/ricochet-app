@@ -139,6 +139,8 @@ The agent records the decision, with a reason in its own words that quotes no co
 
 Run the phases in order before concluding any change to the repository's files, whatever started it: a workflow step, a skill or a direct request. A vendored skill or reference that names a Definition of Done, such as `.agents/skills/shipping-and-launch/references/shared/definition-of-done.md`, means this one.
 
+A **follow-up commit** is one made after the Definition of Done has already passed for the change, such as a fix for a review comment. When every file it changes is one the `docs` or `harness` type covers in the [Triage Guide](docs/guides/triage-guide.md#type), it runs Phases 1 to 3 and, in Phase 4, only `npm run format:check`, `npm run docs:check`, `npm run harness:check` and `npm run conventions:check`, and leaves the full `npm run verify` to the PR's CI. The Phase 5 report then says `OK (scoped)` on its Verify line. Any other follow-up commit runs every phase.
+
 ### Phase 1: Code health
 
 - **Do**: Run `/code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.`
