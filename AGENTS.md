@@ -71,7 +71,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 
 - **Taken by**: all
 - **Do**: With an OpenSpec change, run `/openspec-apply-change`. Otherwise, make the edits. Handle each difference between the plan and what the code needs as [Plan Deviations](#plan-deviations) says. Then run the [Definition of Done](#definition-of-done).
-- **Done when**: the Definition of Done's final report shows every line `OK` (Verify may be `OK (scoped)`), and with an OpenSpec change every task in `tasks.md` is checked.
+- **Done when**: the Definition of Done's final report shows every line `OK`, and with an OpenSpec change every task in `tasks.md` is checked.
 
 ### 6. Production readiness
 
@@ -142,7 +142,7 @@ Run the phases in order before concluding any change to the repository's files, 
 A **follow-up commit** is one made after the Definition of Done has already passed for the change, such as a fix for a review comment; a push of several commits counts as one, judged by the files they change together, a moved file counted at its old and new path. When every file it changes is one the `docs` or `harness` type covers in the [Triage Guide](docs/guides/triage-guide.md#type), it runs Phases 1 to 3, runs in Phase 4 only the checks below instead of `npm run verify`, and leaves the full run to the PR's CI. Any other follow-up commit runs every phase.
 
 1. Always: `npm run format:check`, `npm run docs:check`, `npm run harness:check` and `npm run conventions:check`.
-2. A changed `DESIGN.md` adds `npm run design:lint`; a changed file under `openspec/` adds `npm run spec:validate`; a changed script or code file under `.agents/`, or a changed file under `.claude/`, takes the full run instead.
+2. A changed `DESIGN.md` adds `npm run design:lint`; a changed file under `openspec/` adds `npm run spec:validate`; a changed script or code file under `.agents/`, or a changed file under `.claude/` or `.codex/`, takes the full run instead.
 
 ### Phase 1: Code health
 
