@@ -66,6 +66,12 @@ export function readRepositoryReferences(root: string) {
     return isIgnored(relativePath);
   }
 
+  // On disk, but not tracked or ignored: `exists` says no, so the author needs
+  // to know the file is there and only has to be staged.
+  function untracked(relativePath: string) {
+    return !exists(relativePath) && existsSync(path.join(root, relativePath));
+  }
+
   const anchorsOf = new Map<string, ReadonlySet<string>>();
 
   // Read from the working tree, after `exists` has decided the file is there:
@@ -86,6 +92,7 @@ export function readRepositoryReferences(root: string) {
 
   const repository = {
     exists,
+    untracked,
     anchors,
     skills: new Set(
       tracked.flatMap(

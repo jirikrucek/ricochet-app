@@ -25,6 +25,12 @@ export type Repository = {
   /** Whether a path, relative to the repository root, exists. */
   exists: (relativePath: string) => boolean;
   /**
+   * Whether a path that doesn't exist for the check is on disk all the same,
+   * because git doesn't track it yet. Optional: a repository that can't tell
+   * leaves every missing path as missing.
+   */
+  untracked?: (relativePath: string) => boolean;
+  /**
    * The anchors of the headings in a Markdown file, relative to the
    * repository root, as `headingAnchors` makes them; undefined for a path
    * that isn't a Markdown file, so a link into it has no anchor to check.
@@ -282,13 +288,18 @@ export function findBrokenReferences(
       ...(resolved && { resolved }),
     });
 
+  const missing = (what: string, resolved: string) =>
+    repository.untracked?.(resolved)
+      ? `${resolved} is untracked: stage it with git add, since the check reads the files git tracks`
+      : `no ${what} at ${resolved}`;
+
   if (kinds.links) {
     for (const { index, reference, resolved, anchor } of linkTargets(
       text,
       file,
     )) {
       if (!repository.exists(resolved)) {
-        report(index, reference, `no file at ${resolved}`, resolved);
+        report(index, reference, missing('file', resolved), resolved);
         continue;
       }
       if (!anchor) continue;
@@ -332,7 +343,7 @@ export function findBrokenReferences(
           resolved,
         );
       } else if (!repository.exists(resolved)) {
-        report(index, reference, `no file or folder at ${resolved}`, resolved);
+        report(index, reference, missing('file or folder', resolved), resolved);
       }
     }
   }
