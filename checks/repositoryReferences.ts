@@ -66,6 +66,38 @@ export function readRepositoryReferences(root: string) {
     return isIgnored(relativePath);
   }
 
+  // On disk and stageable: git lists it as untracked and not ignored, so the
+  // author only has to `git add` it. A path inside `.git/` or outside the
+  // repository is never listed.
+  function untracked(relativePath: string) {
+    try {
+      // Silent: for a path outside the repository git prints a fatal error.
+      return (
+        execFileSync(
+          'git',
+          [
+            '--literal-pathspecs',
+            '-C',
+            root,
+            'ls-files',
+            '--others',
+            '--exclude-standard',
+            '-z',
+            '--',
+            relativePath,
+          ],
+          {
+            encoding: 'utf8',
+            maxBuffer: 64 * 1024 * 1024,
+            stdio: ['ignore', 'pipe', 'ignore'],
+          },
+        ) !== ''
+      );
+    } catch {
+      return false;
+    }
+  }
+
   const anchorsOf = new Map<string, ReadonlySet<string>>();
 
   // Read from the working tree, after `exists` has decided the file is there:
@@ -86,6 +118,7 @@ export function readRepositoryReferences(root: string) {
 
   const repository = {
     exists,
+    untracked,
     anchors,
     skills: new Set(
       tracked.flatMap(

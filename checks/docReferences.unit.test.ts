@@ -25,6 +25,8 @@ const repository = {
       'docs/references/accessibility-checklist.md',
       '.agents/skills/frontend-ui-engineering/references/shared/accessibility-checklist.md',
     ].includes(relativePath),
+  untracked: (relativePath: string) =>
+    relativePath === 'docs/guides/new-guide.md',
   anchors: (relativePath: string) =>
     relativePath === 'docs/guides/testing-guide.md'
       ? new Set(['seed', 'run-the-tests', 'run-the-tests-1', 'café', '100'])
@@ -78,6 +80,36 @@ describe('headingAnchors', () => {
 });
 
 describe('findBrokenReferences', () => {
+  const reasonsIn = (text: string) =>
+    findBrokenReferences(
+      { file: 'docs/standards/x.md', text, kinds: all },
+      repository,
+    ).map(({ reason }) => reason);
+
+  it('says a path is untracked when it is on disk but git does not track it', () => {
+    expect(
+      reasonsIn(
+        ['`docs/guides/new-guide.md`', '[new](../guides/new-guide.md)'].join(
+          '\n\n',
+        ),
+      ),
+    ).toEqual([
+      'docs/guides/new-guide.md is untracked: stage it with git add, since the check reads the files git tracks',
+      'docs/guides/new-guide.md is untracked: stage it with git add, since the check reads the files git tracks',
+    ]);
+  });
+
+  it('keeps the "no file at" and "no file or folder at" messages for a path that is nowhere', () => {
+    expect(
+      reasonsIn(
+        ['`docs/guides/gone.md`', '[gone](../guides/gone.md)'].join('\n\n'),
+      ),
+    ).toEqual([
+      'no file at docs/guides/gone.md',
+      'no file or folder at docs/guides/gone.md',
+    ]);
+  });
+
   it('resolves links from the document folder, or the root with a leading /', () => {
     expect(
       brokenIn(
