@@ -212,7 +212,7 @@ artifacts:
 
       If the change introduces a major durable architectural decision, also
       create an Architecture Decision Record under <repo>/docs/adrs/. The path
-      <repo>/docs/adrs/ means the target repository's top-level docs/adrs/ folder beside
+      <repo>/docs/adrs/ means the target repository's docs/adrs/ folder, outside
       openspec/, not any folder inside openspec/. Repository-level ADR files
       persist across changes and MUST be written outside openspec/.
 
