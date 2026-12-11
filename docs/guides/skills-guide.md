@@ -56,7 +56,7 @@ Every skill in `.agents/skills/`, by kind of task, to help pick one. The [Change
 | --- | --- | --- | --- | --- |
 | Diagnose a bug | `/diagnosing-bugs` | something is broken, failing, or got slower and the cause is unclear | human, agent | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Optimize performance | `/performance-optimization` | a page or query misses a performance target (Core Web Vitals, a budget in the spec); measure first | human, agent | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
-| Improve architecture | `/improve-codebase-architecture` | you want a visual report of which modules are worth deepening first | human | [mattpocock/skills](https://github.com/mattpocock/skills) |
+| Improve architecture | `/improve-codebase-architecture` | you want a visual report of which modules are worth deepening first; the skill still points at the ADR folder's old name, so read it as `docs/adrs/` | human | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Codebase audit | `/codebase-audit` | you want to sweep the whole codebase for what is worth doing next, across every category at once, and turn the vetted findings you pick into issues | human | repo-local |
 | Standards and ADRs audit | `/standards-and-adrs-audit` | you want to audit the code against the standards and accepted ADRs, fix the approved violations, and commit | human | repo-local |
 | Validate ADRs | `/validate-adrs` | you changed `docs/adrs/`, or want to check the ADRs are still sound | human | repo-local |

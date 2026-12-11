@@ -2,7 +2,7 @@
 
 - Status: Superseded by ADR 0007
 - Created: 2026-07-21
-- Updated: 2026-08-10
+- Updated: 2026-12-11
 
 ## Context
 
