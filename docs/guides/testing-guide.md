@@ -2,7 +2,7 @@
 
 The Playwright suite in `tests/e2e` runs the same way on a macOS host, in the dev container and in GitHub Actions. It builds the app into `dist-e2e/` and serves it with `vite preview` on `127.0.0.1:4173`, or in a worktree on a port of its own ([Worktrees](#worktrees)). Set `E2E_PORT` to use another port. The run fails fast if the port is already taken. It uses a production build, not `vite dev`, because every test loads the page in a fresh browser context: the dev server serves hundreds of unbundled modules per load, and parallel workers timed those loads out.
 
-Which data each test level may use is set by `docs/standards/testing-standard.md` (see [ADR 0011](../adr/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md)).
+Which data each test level may use is set by `docs/standards/testing-standard.md` (see [ADR 0011](../adrs/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md)).
 
 ## Driving Playwright outside the suite
 
@@ -37,7 +37,7 @@ The check (`checks/checkScenarioCoverage.ts`, also run by `npm run spec:validate
 
 ## Base UI and React Hook Form in tests
 
-The UI primitives come from Base UI ([ADR 0015](../adr/ADR0015-shadcn-components-use-base-ui-primitives.md)) and the forms from React Hook Form. Each behaves in a way that makes a straightforward test fail, or pass for the wrong reason:
+The UI primitives come from Base UI ([ADR 0015](../adrs/ADR0015-shadcn-components-use-base-ui-primitives.md)) and the forms from React Hook Form. Each behaves in a way that makes a straightforward test fail, or pass for the wrong reason:
 
 - **Focus moves after each Tab, not at once.** A dialog's focus guard needs a moment to wrap focus, and back-to-back `page.keyboard.press('Tab')` calls outrun it. Wait for focus to move before the next press, as the focus tests in `tests/e2e/players/filters-sheet.spec.ts` and `tests/e2e/app/navigation.spec.ts` do.
 - **An open modal hides the page from the accessibility tree.** While a modal sheet or menu is open, `getByRole('table')` or `getByRole('button', …)` finds nothing behind it. Find those elements with a CSS locator instead, as `tests/e2e/players/filters-panel.spec.ts` does with `page.locator('table')`.

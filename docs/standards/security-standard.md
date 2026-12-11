@@ -1,6 +1,6 @@
 # Security Standard
 
-This project exposes a Supabase publishable key to the browser. The browser connects directly to the Data API as the `anon` Postgres role until a user authenticates. PostgreSQL grants control which operations an API role can perform. Row-Level Security (RLS) controls which rows an allowed operation can read or change. See [ADR 0001](../adr/ADR0001-adopt-spa-platform-and-core-stack.md).
+This project exposes a Supabase publishable key to the browser. The browser connects directly to the Data API as the `anon` Postgres role until a user authenticates. PostgreSQL grants control which operations an API role can perform. Row-Level Security (RLS) controls which rows an allowed operation can read or change. See [ADR 0001](../adrs/ADR0001-adopt-spa-platform-and-core-stack.md).
 
 ## Row-Level Security
 

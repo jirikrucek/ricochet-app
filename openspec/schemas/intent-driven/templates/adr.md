@@ -11,7 +11,7 @@ ADR review completed for this change.
 
 <!-- Replace with every currently in-force repository-level ADR reviewed for this change. -->
 
-- None - `<repo>/docs/adr/` has no in-force ADRs.
+- None - `<repo>/docs/adrs/` has no in-force ADRs.
 
 ## New Durable ADRs Created
 

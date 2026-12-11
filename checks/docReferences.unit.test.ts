@@ -259,7 +259,7 @@ describe('findBrokenReferences', () => {
       brokenIn(
         '# ADR 0100: Example\n\n- Status: Accepted\n\nUse `apps/web/x.ts` and `checks/removed.ts`.',
         {
-          file: 'docs/adr/ADR0100-example.md',
+          file: 'docs/adrs/ADR0100-example.md',
           kinds: { ...all, paths: 'files' },
         },
       ),
@@ -271,7 +271,7 @@ describe('findBrokenReferences', () => {
       brokenIn(
         '# ADR 0100: Example\n\n- Status: Superseded by ADR 0101\n\nUse `apps/web/x.ts` and `checks/removed.ts`. See [the decision](gone.md).',
         {
-          file: 'docs/adr/ADR0100-example.md',
+          file: 'docs/adrs/ADR0100-example.md',
           kinds: { ...all, paths: 'files' },
         },
       ),
@@ -390,7 +390,7 @@ describe('staleExemptions', () => {
   const outsideReference = (file: string): BrokenReference => ({
     file,
     line: 1,
-    reference: 'docs/adr/',
+    reference: 'docs/adrs/',
     reason: 'leaves the folder',
   });
 

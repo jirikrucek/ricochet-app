@@ -101,7 +101,7 @@ GitHub threads replies only to review comments, the inline ones on a PR's diff (
 
 ## Ready-for-agent issues
 
-Adding `ready-for-agent` to an issue runs `.github/workflows/claude-code-implement.yml`, which starts a Claude Code cloud session for it and comments the session's link on the issue ([ADR 0029](../adr/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md)). The session follows `.github/claude/implement-prompt.md` up to an open PR and watches the PR until it is merged or closed.
+Adding `ready-for-agent` to an issue runs `.github/workflows/claude-code-implement.yml`, which starts a Claude Code cloud session for it and comments the session's link on the issue ([ADR 0029](../adrs/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md)). The session follows `.github/claude/implement-prompt.md` up to an open PR and watches the PR until it is merged or closed.
 
 - **Who can start one**: only an issue opened by the repository's owner or a collaborator starts a session, because its title and body become the agent's specification. To hand someone else's issue to the agent, open a new issue with the content you've checked, and close theirs as a duplicate. Sessions act as the owner, so their issues would pass too: they open issues with `ready-for-human` and leave `ready-for-agent` to you.
 - **Before labelling**: move the issue to Todo. A session that finds its issue in Backlog says so, swaps `ready-for-agent` for `ready-for-human`, and ends without starting the Change Workflow.

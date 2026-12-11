@@ -1,6 +1,6 @@
 # List Filters Standard
 
-Every list with at least one **filter** follows this standard. It applies the decisions in [ADR 0021](../adr/ADR0021-lists-show-filters-in-a-collapsible-panel-applied-with-one-button.md) and [ADR 0022](../adr/ADR0022-list-filters-use-native-semantics-first.md). Placement of the code follows the [project structure standard](project-structure-standard.md), and the UI follows the [design system standard](design-system-standard.md).
+Every list with at least one **filter** follows this standard. It applies the decisions in [ADR 0021](../adrs/ADR0021-lists-show-filters-in-a-collapsible-panel-applied-with-one-button.md) and [ADR 0022](../adrs/ADR0022-list-filters-use-native-semantics-first.md). Placement of the code follows the [project structure standard](project-structure-standard.md), and the UI follows the [design system standard](design-system-standard.md).
 
 ## What every list does
 
@@ -10,7 +10,7 @@ Every list with at least one **filter** follows this standard. It applies the de
 - **Popover from 744px, sheet below.** The choice is by viewport width, using the `tablet` breakpoint token and not a hard-coded width or the pointer type. The **sheet** opens from the bottom. If the viewport crosses the breakpoint while the panel is open, the panel closes and the draft is discarded.
 - **Applied filters stay visible.** Each **applied filter** is a chip beside the **filters button**, and one Clear all filters action removes all of them. No list adds a second action for clearing, not even in an empty result.
 - **The table never moves** when the panel opens or closes.
-- **A filter change returns to page 1** as one history entry, and keeps the sort direction. The view lives in the URL and the filtering happens in the backend ([ADR 0032](../adr/ADR0032-shareable-view-state-lives-in-route-search-params.md), [ADR 0020](../adr/ADR0020-lists-are-filtered-sorted-and-paged-in-the-backend.md)).
+- **A filter change returns to page 1** as one history entry, and keeps the sort direction. The view lives in the URL and the filtering happens in the backend ([ADR 0032](../adrs/ADR0032-shareable-view-state-lives-in-route-search-params.md), [ADR 0020](../adrs/ADR0020-lists-are-filtered-sorted-and-paged-in-the-backend.md)).
 
 ## Build on native semantics
 
@@ -40,5 +40,5 @@ Every list with at least one **filter** follows this standard. It applies the de
 ## Tests
 
 - Unit tests cover the draft, Apply, discard on close, chips, and Clear all filters in `ListFilters`. The feature's tests cover when the result is announced, including a navigation that abandons it. jsdom has no `matchMedia`, so install the stub in `src/shared/ui/matchMediaMocks.ts` and restore it afterwards.
-- End-to-end tests run at a viewport above and below 744px. They check the **popover** versus the **sheet**, the keyboard flow with focus returning to the button, the announcement, chip removal, and the viewport crossing 744px. They assert roles and attributes, never pixels ([ADR 0009](../adr/ADR0009-e2e-tests-do-not-use-pixel-snapshots.md)).
+- End-to-end tests run at a viewport above and below 744px. They check the **popover** versus the **sheet**, the keyboard flow with focus returning to the button, the announcement, chip removal, and the viewport crossing 744px. They assert roles and attributes, never pixels ([ADR 0009](../adrs/ADR0009-e2e-tests-do-not-use-pixel-snapshots.md)).
 - Changing the **sheet** or the **popover** needs a manual check on iOS Safari and Android Chrome before release, because the automated tests only run in Chromium.

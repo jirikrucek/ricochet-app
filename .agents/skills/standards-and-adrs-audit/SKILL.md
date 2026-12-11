@@ -10,7 +10,7 @@ The default scope is the whole codebase: every file `git ls-files` lists, except
 
 ## Steps
 
-1. Pin the rules. A **lens** is one rule document: each file in `docs/standards/`, and each ADR whose status in `docs/adr/README.md` is `Accepted`. Run `npm run typecheck` and `npm run lint` once and keep their output: a rule a tool enforces gets its verdict from that output, not from reading the code. Done when the lens list and both tool outputs are in hand.
+1. Pin the rules. A **lens** is one rule document: each file in `docs/standards/`, and each ADR whose status in `docs/adrs/README.md` is `Accepted`. Run `npm run typecheck` and `npm run lint` once and keep their output: a rule a tool enforces gets its verdict from that output, not from reading the code. Done when the lens list and both tool outputs are in hand.
 
 2. Send one Agent call per lens, all in a single message, so they run in parallel. Each prompt carries:
 

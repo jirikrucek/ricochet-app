@@ -11,11 +11,11 @@ For all UI work:
 
 ## User-facing text
 
-Reference user-facing copy in components by translation key with `t(...)` from `useTranslation`. The language selector uses the locale-invariant native names defined by [ADR 0006](../adr/ADR0006-language-selector-uses-native-labels-and-flags.md). ESLint checks literal copy in JSX children and text attributes. A unit test checks that every locale in `src/locales/` has the same keys as English. See [ADR 0005](../adr/ADR0005-adopt-frontend-localization-with-i18next.md).
+Reference user-facing copy in components by translation key with `t(...)` from `useTranslation`. The language selector uses the locale-invariant native names defined by [ADR 0006](../adrs/ADR0006-language-selector-uses-native-labels-and-flags.md). ESLint checks literal copy in JSX children and text attributes. A unit test checks that every locale in `src/locales/` has the same keys as English. See [ADR 0005](../adrs/ADR0005-adopt-frontend-localization-with-i18next.md).
 
 ## Vendored artwork
 
-The "no custom hex values" rule governs UI styling. Vendored artwork rendered as an image keeps its intrinsic colours inside the asset file: the brand logo (`src/assets/brand/`), the favicon (`public/favicon.svg`) and the flag SVGs (`src/assets/flags/`). Don't map those fills to tokens, and don't reuse their hex values in component styles. See [ADR 0008](../adr/ADR0008-vendored-brand-artwork-keeps-its-own-colours.md).
+The "no custom hex values" rule governs UI styling. Vendored artwork rendered as an image keeps its intrinsic colours inside the asset file: the brand logo (`src/assets/brand/`), the favicon (`public/favicon.svg`) and the flag SVGs (`src/assets/flags/`). Don't map those fills to tokens, and don't reuse their hex values in component styles. See [ADR 0008](../adrs/ADR0008-vendored-brand-artwork-keeps-its-own-colours.md).
 
 ## Where things live
 

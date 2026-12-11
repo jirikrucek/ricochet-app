@@ -1,6 +1,6 @@
 # Custom ADR Template
 
-Project-specific style. Matches the existing ADRs in `docs/adr/`. Naming, numbering, writing and changing rules are in `docs/guides/adrs-guide.md`.
+Project-specific style. Matches the existing ADRs in `docs/adrs/`. Naming, numbering, writing and changing rules are in `docs/guides/adrs-guide.md`.
 
 ## Template
 

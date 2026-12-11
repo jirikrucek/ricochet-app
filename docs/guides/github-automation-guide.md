@@ -173,7 +173,7 @@ sequenceDiagram
 
 The workflow does no more than start the session. What the session does, and every instruction it follows, is in [`.github/claude/implement-prompt.md`](../../.github/claude/implement-prompt.md). The ADR explains the two guards on the task's token, the issue's author and the `claude-code-implement` environment: keep both.
 
-Why it is built this way, who can start a session, how to set it up, continue or stop one: [ADR 0029](../adr/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md), and the ADRs it builds on, [ADR 0026](../adr/ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md), [ADR 0027](../adr/ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) and [ADR 0028](../adr/ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md), and the [Issue Tracker Guide's Ready-for-agent issues](issue-tracker-guide.md#ready-for-agent-issues).
+Why it is built this way, who can start a session, how to set it up, continue or stop one: [ADR 0029](../adrs/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md), and the ADRs it builds on, [ADR 0026](../adrs/ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md), [ADR 0027](../adrs/ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) and [ADR 0028](../adrs/ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md), and the [Issue Tracker Guide's Ready-for-agent issues](issue-tracker-guide.md#ready-for-agent-issues).
 
 ## Scripts
 

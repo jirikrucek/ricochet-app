@@ -8,7 +8,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **standards** (`docs/standards/`): codebase rules every change must follow
 - **glossary** (`glossary/`): business and technical terms (created or updated using /glossary skill)
 - **specifications** (`openspec/`): required product behavior in `specs/` and proposed changes in `changes/` (created or updated using /openspec-* skills)
-- **ADRs** (`docs/adr/`): architecture and design decisions, indexed with their status and decision in `docs/adr/README.md`
+- **ADRs** (`docs/adrs/`): architecture and design decisions, indexed with their status and decision in `docs/adrs/README.md`
 - **audit** (`docs/audit/`): the memory across runs of `/codebase-audit` and `/harness-audit`, the findings each rejected, in `docs/audit/rejected-findings.md` and `docs/audit/harness-rejected-findings.md`
 
 ### Guides
@@ -175,7 +175,7 @@ Each rule names what enforces it. A rule enforced by nothing holds only if you f
 | Must use Conventional Branch when creating branches | `npm run conventions:check`, except on Dependabot's branches |
 | Must rewrite the issue body with /issue before changing code when the human changes the issue's scope in the session: move the item between **Proposal** and **Out of scope**, and add or remove its acceptance criteria | nothing |
 | Must name the command of a _(human only)_ skill to the user and wait when you reach one: it starts only when a human types it | `disable-model-invocation`, which blocks the invocation; nothing enforces the rest |
-| Must read the accepted ADRs that touch the area you're about to work in before exploring the codebase for a task: pick them from the **Decision** column of `docs/adr/README.md`, and open only those whose decision touches the area | nothing |
+| Must read the accepted ADRs that touch the area you're about to work in before exploring the codebase for a task: pick them from the **Decision** column of `docs/adrs/README.md`, and open only those whose decision touches the area | nothing |
 | Must state each fact in one place and point to it from elsewhere, as `/writing-for-agents` says | nothing |
 | Must keep each change to the smallest diff that resolves its issue; record anything else you spot (refactors, renames, cleanups) as a follow-up issue | nothing |
 | Must fix a bug at its root cause: before editing code, name the condition that causes it and how you confirmed it; when you can't, run `/diagnosing-bugs` first | nothing |

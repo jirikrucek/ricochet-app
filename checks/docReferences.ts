@@ -87,7 +87,7 @@ const RETIRED_ROOTS = [
 ];
 
 export const isAdr = (file: string) =>
-  /^docs\/adr\/ADR\d{4}-[^/]+\.md$/.test(file);
+  /^docs\/adrs\/ADR\d{4}-[^/]+\.md$/.test(file);
 
 // Words written as `/word` that name no skill, with the reason.
 export const NOT_SKILLS: ReadonlyMap<string, string> = new Map([

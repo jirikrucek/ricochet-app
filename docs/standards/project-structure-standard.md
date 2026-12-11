@@ -1,6 +1,6 @@
 # Project Structure Standard
 
-The app is one npm package with its `package.json` and `src/` at the repository root. CI tooling may use isolated manifests and lockfiles under [ADR 0035](../adr/ADR0035-keep-one-app-package-and-isolate-ci-tools.md).
+The app is one npm package with its `package.json` and `src/` at the repository root. CI tooling may use isolated manifests and lockfiles under [ADR 0035](../adrs/ADR0035-keep-one-app-package-and-isolate-ci-tools.md).
 
 Place every file in the folder its scope below allows, and respect the import rules. They are enforced by `eslint-plugin-boundaries` (see [Enforcement](#enforcement)) — a violation fails `npm run lint`.
 
@@ -8,10 +8,10 @@ This standard uses the terms domain, module, feature and shared code as defined 
 
 ## Principles
 
-- **Backend first.** Rules that must be trusted (permissions, integrity, scoring, brackets, ranking points) live in Supabase: RLS, constraints, Postgres functions and views, or Edge Functions. Client code can be read and changed by the user, so client checks only give quick feedback ([ADR 0018](../adr/ADR0018-trusted-business-rules-live-in-the-backend.md)).
-- **Module first.** Code starts in its module. It moves to `src/shared/` only when a second module, or `app`, needs it ([ADR 0016](../adr/ADR0016-modules-own-their-code-by-default.md)).
+- **Backend first.** Rules that must be trusted (permissions, integrity, scoring, brackets, ranking points) live in Supabase: RLS, constraints, Postgres functions and views, or Edge Functions. Client code can be read and changed by the user, so client checks only give quick feedback ([ADR 0018](../adrs/ADR0018-trusted-business-rules-live-in-the-backend.md)).
+- **Module first.** Code starts in its module. It moves to `src/shared/` only when a second module, or `app`, needs it ([ADR 0016](../adrs/ADR0016-modules-own-their-code-by-default.md)).
 - **One term, many representations.** A glossary term means the same in every module, but each module defines its own type with the data it needs. If a module adds real meaning to a term, that meaning gets its own glossary term.
-- **Lists page in the backend.** Filtering, sorting and paging a list happen in Supabase, and the browser receives one page and the total. The page size is one constant for the whole app (`itemsPerPage` in `src/config/pagination.ts`), never view state ([ADR 0020](../adr/ADR0020-lists-are-filtered-sorted-and-paged-in-the-backend.md)).
+- **Lists page in the backend.** Filtering, sorting and paging a list happen in Supabase, and the browser receives one page and the total. The page size is one constant for the whole app (`itemsPerPage` in `src/config/pagination.ts`), never view state ([ADR 0020](../adrs/ADR0020-lists-are-filtered-sorted-and-paged-in-the-backend.md)).
 - **Thin routes.** A route maps a URL to a feature and validates its search params. The logic belongs to the feature. A minimal static placeholder, such as a section heading, may render in the route until the section has a feature.
 - **Folders on demand.** A folder is created with its first file. The layout below lists folders that don't exist yet because their rules are already defined.
 
@@ -64,7 +64,7 @@ ricochet-app/
 └── openspec/
 ```
 
-Config files (TypeScript, ESLint, Vite, Vitest, Playwright, Tailwind, `components.json`, `vercel.json`) sit at the repository root. `tsconfig.app.json` covers the app; `tsconfig.node.json` covers what runs in Node: tests, `tests/support/`, `checks/`, `tools/`, `.github/scripts/` and the `*.config.ts` files. `tsconfig.json` references the two and repeats the `@/` path for the shadcn CLI ([ADR 0025](../adr/ADR0025-type-check-app-and-node-code-with-separate-configs.md)).
+Config files (TypeScript, ESLint, Vite, Vitest, Playwright, Tailwind, `components.json`, `vercel.json`) sit at the repository root. `tsconfig.app.json` covers the app; `tsconfig.node.json` covers what runs in Node: tests, `tests/support/`, `checks/`, `tools/`, `.github/scripts/` and the `*.config.ts` files. `tsconfig.json` references the two and repeats the `@/` path for the shadcn CLI ([ADR 0025](../adrs/ADR0025-type-check-app-and-node-code-with-separate-configs.md)).
 
 Unit and integration tests stay colocated with the source they test (`*.unit.test.ts`, `*.integration.test.ts`), the unit test of a workflow script beside it in `.github/scripts/`. Only Playwright e2e specs live under a separate `tests/e2e/` folder. A check that enforces a repository rule, rather than testing app code, goes in `checks/`, even when it is written as a unit test. The unit test of a customization in `tools/` sits beside it in `tools/<tool>/`.
 
@@ -75,7 +75,7 @@ Any layer can have subfolders to organize its code, such as `domain/types/` or `
 `tools/<tool>/` holds code that extends or replaces what a tool does, such as a plugin, a custom rule or a function the tool's config calls to compute a setting, with its unit test beside it. The tool's config file imports it, or, for a tool with no config file such as `git`, an npm script runs it.
 
 - **Plain configuration stays in the config file**: rule options, selectors, policies such as `boundaries/dependencies`, and inline callbacks such as Vite's `manualChunks`.
-- **A file whose location its tool or an accepted ADR dictates stays**: `.husky/`, `openspec/schemas/` and `tests/support/localSupabaseEnv.ts` ([ADR 0011](../adr/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md)).
+- **A file whose location its tool or an accepted ADR dictates stays**: `.husky/`, `openspec/schemas/` and `tests/support/localSupabaseEnv.ts` ([ADR 0011](../adrs/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md)).
 - **Setup and helpers for tests stay in `tests/support/`**, such as the Vitest and Playwright global setups. **Scripts that run in a workflow stay in `.github/scripts/`**, and repository checks in `checks/`.
 
 ## Folder responsibilities
@@ -87,7 +87,7 @@ A module's layers and their counterparts in `src/shared/` hold the same kind of 
 | `features/<feature>/` | The orchestration of one use case: the component a route renders, and the hooks that handle its URL, focus and other flow. It connects `ui/`, `data-access/` and `domain/`, and is the only layer that reaches its module's `data-access/`. |
 | `ui/` | Components, their prop types, and form schemas. Components get data through props and call no backend code. Hooks that serve only these components go here too. |
 | `data-access/` | TanStack Query hooks with their query keys and cache settings. This is what features use to reach the backend. |
-| `data-access/api/` | Code that talks to the backend (Supabase, a REST API): queries, row and DTO types, and mappers. A mapper turns a row into a domain type and validates it with that type's schema, so the rest of the app never sees rows ([ADR 0017](../adr/ADR0017-data-access-maps-backend-rows-to-domain-types.md)). Only `data-access/` hooks call it. No React, TanStack or i18next. |
+| `data-access/api/` | Code that talks to the backend (Supabase, a REST API): queries, row and DTO types, and mappers. A mapper turns a row into a domain type and validates it with that type's schema, so the rest of the app never sees rows ([ADR 0017](../adrs/ADR0017-data-access-maps-backend-rows-to-domain-types.md)). Only `data-access/` hooks call it. No React, TanStack or i18next. |
 | `domain/` | The module's representation of glossary terms: domain types, the Zod schemas they are inferred from, those schemas' constants (e.g. `playerSchema` → `Player`, `nationalities`), and pure helpers (e.g. `formatSurname`). Knows nothing about storage: no column names. Pure: no React, TanStack, i18next or `fetch`. Trusted rules don't belong here; see Backend first. |
 | `src/routes/` | Route definitions and search param validation. Routes import the screen from a feature and its search schema from a module's `domain/`. |
 | `src/app/` | The app shell: provider wiring, global layout chrome, and the error boundary. It composes features but owns none of their logic. |
@@ -100,7 +100,7 @@ A module's layers and their counterparts in `src/shared/` hold the same kind of 
 | `src/styles/` | Tailwind theme tokens and global CSS. No JS/TS other than the unit tests that check the stylesheet. Components use tokens through Tailwind classes. |
 | `src/assets/` | Static files imported by code and processed by the bundler (as opposed to `public/`, which is copied verbatim). |
 
-Server data belongs to TanStack Query ([ADR 0031](../adr/ADR0031-server-state-lives-in-tanstack-query.md)), and shareable view state belongs to the URL ([ADR 0032](../adr/ADR0032-shareable-view-state-lives-in-route-search-params.md)). Where client UI stores go is decided when the first real use case appears.
+Server data belongs to TanStack Query ([ADR 0031](../adrs/ADR0031-server-state-lives-in-tanstack-query.md)), and shareable view state belongs to the URL ([ADR 0032](../adrs/ADR0032-shareable-view-state-lives-in-route-search-params.md)). Where client UI stores go is decided when the first real use case appears.
 
 ### Choosing between folders
 
@@ -152,7 +152,7 @@ Rules of thumb:
 
 ## Enforcement
 
-The import rules are enforced by [`eslint-plugin-boundaries`](https://github.com/javierbrea/eslint-plugin-boundaries) ([ADR 0024](../adr/ADR0024-folder-boundaries-are-enforced-by-eslint.md)) through the `boundaries/dependencies` policy in `eslint.config.mjs`, which is the source of truth for what is allowed. Change the rules and the policy together, and update the table above to match.
+The import rules are enforced by [`eslint-plugin-boundaries`](https://github.com/javierbrea/eslint-plugin-boundaries) ([ADR 0024](../adrs/ADR0024-folder-boundaries-are-enforced-by-eslint.md)) through the `boundaries/dependencies` policy in `eslint.config.mjs`, which is the source of truth for what is allowed. Change the rules and the policy together, and update the table above to match.
 
 - Each module layer is its own element (`module-features`, `module-ui`, ...), captured per module, so another module's files match no policy. `module-features` is also captured per feature.
 - `boundaries/no-unknown-files` rejects a TypeScript file outside every element, so a new top-level folder, a new folder in a module or in `src/shared/`, or a loose file in a module root fails until it is added to this standard and the policy. Only `src/main.tsx`, `src/router.tsx`, `src/routeTree.gen.ts` and `src/vite-env.d.ts` are exempt.

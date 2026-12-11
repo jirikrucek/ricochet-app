@@ -1,6 +1,6 @@
 # Testing Standard
 
-Rules for what data each test level may use, how tests reach a database, and how E2E tests cover the spec scenarios. The decision and its reasons are in [ADR 0011](../adr/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md).
+Rules for what data each test level may use, how tests reach a database, and how E2E tests cover the spec scenarios. The decision and its reasons are in [ADR 0011](../adrs/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md).
 
 ## Test levels and their data
 
@@ -53,7 +53,7 @@ Rules for what data each test level may use, how tests reach a database, and how
 
 ## E2E page loads
 
-- Page loads don't depend on the internet. The app bundles third-party assets (webfonts, CDN scripts) instead of loading them from another host, as it does with the Inter font and the flags ([ADR 0006](../adr/ADR0006-language-selector-uses-native-labels-and-flags.md)). Such a request holds up every `page.goto`, and a slow host fails the test.
+- Page loads don't depend on the internet. The app bundles third-party assets (webfonts, CDN scripts) instead of loading them from another host, as it does with the Inter font and the flags ([ADR 0006](../adrs/ADR0006-language-selector-uses-native-labels-and-flags.md)). Such a request holds up every `page.goto`, and a slow host fails the test.
 - A test that measures layout opens the page with `openAt` or `openOverview`. They wait for the fonts to load, so the test measures the final text widths.
 
 ## Test quality
@@ -62,4 +62,4 @@ Rules for what data each test level may use, how tests reach a database, and how
 - Mock external I/O only (a CLI call, `fetch`), never the unit under test.
 - Every test has a non-trivial assertion. No `expect(true).toBe(true)` and no empty test bodies.
 - No skipped tests in committed code. ESLint's `no-restricted-properties` rule rejects `it.skip`, `describe.skip` and `test.skip`. Its `no-restricted-syntax` rule also rejects Playwright's `test.describe.skip`.
-- E2E tests assert structure (roles, attributes, sizes), never pixels, because screenshots differ per OS ([ADR 0009](../adr/ADR0009-e2e-tests-do-not-use-pixel-snapshots.md)). ESLint rejects `toHaveScreenshot` and `toMatchSnapshot` in `tests/e2e`.
+- E2E tests assert structure (roles, attributes, sizes), never pixels, because screenshots differ per OS ([ADR 0009](../adrs/ADR0009-e2e-tests-do-not-use-pixel-snapshots.md)). ESLint rejects `toHaveScreenshot` and `toMatchSnapshot` in `tests/e2e`.

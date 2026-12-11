@@ -10,7 +10,7 @@ Report problems the pull request introduces or makes worse, in this order of imp
 
 1. **Correctness**: logic errors, wrong conditions, unhandled cases (null, empty, error, loading), race conditions, broken invariants, wrong types at runtime, code that cannot do what the change means it to.
 2. **Security**: missing or wrong RLS policies, trusting client-side checks, leaked secrets, injection, unsafe workflow patterns (untrusted values in `run:`, write tokens next to third-party code).
-3. **Rules of this repository**: `AGENTS.md`, the standards in `docs/standards/` and the accepted ADRs in `docs/adr/` (see `docs/adr/README.md`). Read the standard or ADR whose area the change touches before claiming a violation, and cite it.
+3. **Rules of this repository**: `AGENTS.md`, the standards in `docs/standards/` and the accepted ADRs in `docs/adrs/` (see `docs/adrs/README.md`). Read the standard or ADR whose area the change touches before claiming a violation, and cite it.
 4. **Tests**: behavior the change adds or alters with no test, or tests that cannot fail.
 
 Before reporting a finding, read the code around it, and the callers or definitions it depends on, to confirm it. Report only findings you are confident are real. Leave out style and formatting, anything typecheck, ESLint or Prettier would catch, and speculation. Fewer, verified findings are better than many uncertain ones. When the pull request has no problems, return no comments.

@@ -23,7 +23,7 @@ Within `apps/web/src`, organize feature code by domain modules aligned with ADR 
 - `domains/tournaments`
 - `domains/auth`
 
-Keep repository-level docs and architecture records at root and under `docs/adr`, and keep OpenSpec assets under the existing `openspec` directory used by this codebase.
+Keep repository-level docs and architecture records at root and under `docs/adrs`, and keep OpenSpec assets under the existing `openspec` directory used by this codebase.
 
 ## Alternatives Considered
 

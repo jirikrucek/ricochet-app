@@ -12,7 +12,7 @@ The standards themselves are what gets validated: each must be **sound**. The co
 
 1. Call the Skill tool with `writing-for-agents`: the standards are documents agents consume.
 
-2. Gather the sources of truth: every file in `docs/standards/`, the standards and guides sections of `AGENTS.md`, the accepted ADRs in `docs/adr/`, and the tooling the standards name (package scripts, lint, test and build configs, CI workflows, migrations). Done when every path, command and config a standard names has been opened or run.
+2. Gather the sources of truth: every file in `docs/standards/`, the standards and guides sections of `AGENTS.md`, the accepted ADRs in `docs/adrs/`, and the tooling the standards name (package scripts, lint, test and build configs, CI workflows, migrations). Done when every path, command and config a standard names has been opened or run.
 
 3. Audit each standard for soundness with the checks below. Record a finding as: file, claim, and the evidence that contradicts it. Done when every rule of every standard has a verdict: sound, or a finding.
 

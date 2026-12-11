@@ -12,7 +12,7 @@ The guides themselves are what gets validated: each must **work as written**. Th
 
 1. Call the Skill tool with `writing-for-agents`: the guides are documents agents consume.
 
-2. Gather the sources of truth: every file in `docs/guides/`, the standards and guides sections of `AGENTS.md`, `docs/standards/`, the accepted ADRs in `docs/adr/`, the skills that read a guide (grep `.agents/skills/` for the guide's name or folder), and the tooling the guides name (package scripts, configs, CI workflows, migrations, `supabase/`, `vercel.json`). Done when every path, command, script, config key and env var a guide names has been opened or looked up.
+2. Gather the sources of truth: every file in `docs/guides/`, the standards and guides sections of `AGENTS.md`, `docs/standards/`, the accepted ADRs in `docs/adrs/`, the skills that read a guide (grep `.agents/skills/` for the guide's name or folder), and the tooling the guides name (package scripts, configs, CI workflows, migrations, `supabase/`, `vercel.json`). Done when every path, command, script, config key and env var a guide names has been opened or looked up.
 
 3. Audit each guide with the checks below. Run only read-only commands: open files, `--help`, `--list`, `status`, `gh` reads. A command that deploys, writes to a remote, mutates a database, or starts a long-running service is verified by reading its definition. Record a finding as: file, claim, and the evidence that contradicts it. Done when every step, command and claim of every guide has a verdict: works, or a finding.
 
