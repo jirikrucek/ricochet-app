@@ -1,7 +1,7 @@
-// A test helper, like playerMocks.ts: jsdom has no `window.matchMedia`, so unit
-// tests of anything that follows a media query install this stand-in. It is the
-// only external I/O faked, and `setMatches` plays the part of the viewport
-// crossing the breakpoint.
+// A test helper, like playerMocks.ts: jsdom's `window.matchMedia` answers for one
+// fixed viewport and never reports a viewport change, so unit tests of anything
+// that follows a media query install this stand-in. It is the only external I/O faked,
+// and `setMatches` plays the part of the viewport crossing the breakpoint.
 export function mockMatchMedia(initiallyMatches: boolean) {
   const original = window.matchMedia;
   let matches = initiallyMatches;
@@ -32,7 +32,7 @@ export function mockMatchMedia(initiallyMatches: boolean) {
 
   return {
     queries,
-    // Puts the real (absent) matchMedia back, so no test inherits the stub.
+    // Puts jsdom's matchMedia back, so no test inherits the stub.
     restore() {
       window.matchMedia = original;
     },

@@ -35,7 +35,7 @@ typography:
     fontSize: 28px
     fontWeight: 700
     lineHeight: 1.43
-    letterSpacing: 0
+    letterSpacing: 0px
   display-lg:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 22px
@@ -47,7 +47,7 @@ typography:
     fontSize: 21px
     fontWeight: 700
     lineHeight: 1.43
-    letterSpacing: 0
+    letterSpacing: 0px
   display-sm:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 20px
@@ -59,13 +59,13 @@ typography:
     fontSize: 16px
     fontWeight: 600
     lineHeight: 1.25
-    letterSpacing: 0
+    letterSpacing: 0px
   title-sm:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 16px
     fontWeight: 500
     lineHeight: 1.25
-    letterSpacing: 0
+    letterSpacing: 0px
   rating-display:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 64px
@@ -77,37 +77,37 @@ typography:
     fontSize: 16px
     fontWeight: 400
     lineHeight: 1.5
-    letterSpacing: 0
+    letterSpacing: 0px
   body-sm:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.43
-    letterSpacing: 0
+    letterSpacing: 0px
   caption:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.29
-    letterSpacing: 0
+    letterSpacing: 0px
   caption-sm:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 13px
     fontWeight: 400
     lineHeight: 1.23
-    letterSpacing: 0
+    letterSpacing: 0px
   badge:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 11px
     fontWeight: 600
     lineHeight: 1.18
-    letterSpacing: 0
+    letterSpacing: 0px
   micro-label:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 12px
     fontWeight: 700
     lineHeight: 1.33
-    letterSpacing: 0
+    letterSpacing: 0px
   uppercase-tag:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 8px
@@ -119,25 +119,25 @@ typography:
     fontSize: 16px
     fontWeight: 500
     lineHeight: 1.25
-    letterSpacing: 0
+    letterSpacing: 0px
   button-sm:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 500
     lineHeight: 1.29
-    letterSpacing: 0
+    letterSpacing: 0px
   link:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 14px
     fontWeight: 400
     lineHeight: 1.43
-    letterSpacing: 0
+    letterSpacing: 0px
   nav-link:
     fontFamily: "'Inter', system-ui, sans-serif"
     fontSize: 16px
     fontWeight: 600
     lineHeight: 1.25
-    letterSpacing: 0
+    letterSpacing: 0px
 
 rounded:
   none: 0px

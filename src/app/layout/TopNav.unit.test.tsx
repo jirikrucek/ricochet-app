@@ -25,9 +25,10 @@ describe('TopNav', () => {
   let viewport: ReturnType<typeof mockMatchMedia>;
 
   beforeEach(() => {
-    // jsdom has no matchMedia; the nav listens for the tablet breakpoint.
+    // jsdom's matchMedia never reports a viewport change; the nav listens for the
+    // tablet breakpoint.
     viewport = mockMatchMedia(false);
-    // jsdom has no scrollTo either; the router scrolls on navigation.
+    // jsdom doesn't implement scrollTo; the router scrolls on navigation.
     vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
   });
 
