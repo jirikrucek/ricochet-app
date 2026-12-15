@@ -89,8 +89,8 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/productivity/grilling/SKILL.md",
-      "computedHash": "2ec305e94fd9cc7fb73af2d068c70ab9afe7f9a90d5a0dfb982b00a8f8f350a3",
-      "commit": "f72828b1963140a33111a18bb3c4c64ebac305bc"
+      "computedHash": "d5a97de4772ce8bd340be2870235fe94a0c97ec19cfb33f1d9459d59a9dbbd40",
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f"
     },
     "handoff": {
       "source": "mattpocock/skills",
@@ -159,8 +159,8 @@
       "source": "shadcn/ui",
       "sourceType": "github",
       "skillPath": "skills/shadcn/SKILL.md",
-      "computedHash": "4dee4ec2edcaf15a52f1a9288e35695376dfebc601a942277a96fa4eb40f1ef9",
-      "commit": "28ec0d7ad085fac9a03605318684cc8faa29917b"
+      "computedHash": "837ecde5b9364a0fd9b8c422c00476e7b3e962d94d6380d6a203d5b6913463ed",
+      "commit": "c666d3cf934de461faf5ebfb24717cf06ab3bbd5"
     },
     "shipping-and-launch": {
       "source": "addyosmani/agent-skills",
@@ -187,8 +187,8 @@
       "source": "mattpocock/skills",
       "sourceType": "github",
       "skillPath": "skills/engineering/tdd/SKILL.md",
-      "computedHash": "e3e0f78ff1c2d52ffefa0378baa1e80e129d359288cf9a56f4e59afcd2aac86c",
-      "commit": "5863806dd4e15c63174bee4e7515a4256792ecfa"
+      "computedHash": "bffd3030bb0bf970d839dbff3e643492a45932d2a33e61edc8f193f4f69159a1",
+      "commit": "8497ce434abe59d36dc159ef47d46b4f84912c4f"
     },
     "writing-for-agents": {
       "source": "mattpocock/skills",
