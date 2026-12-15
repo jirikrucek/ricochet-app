@@ -39,6 +39,6 @@ Every list with at least one **filter** follows this standard. It applies the de
 
 ## Tests
 
-- Unit tests cover the draft, Apply, discard on close, chips, and Clear all filters in `ListFilters`. The feature's tests cover when the result is announced, including a navigation that abandons it. jsdom has no `matchMedia`, so install the stub in `src/shared/ui/matchMediaMocks.ts` and restore it afterwards.
+- Unit tests cover the draft, Apply, discard on close, chips, and Clear all filters in `ListFilters`. The feature's tests cover when the result is announced, including a navigation that abandons it. jsdom's `matchMedia` never reports a viewport change, so install the stub in `src/shared/ui/matchMediaMocks.ts` and restore it afterwards.
 - End-to-end tests run at a viewport above and below 744px. They check the **popover** versus the **sheet**, the keyboard flow with focus returning to the button, the announcement, chip removal, and the viewport crossing 744px. They assert roles and attributes, never pixels ([ADR 0009](../adr/ADR0009-e2e-tests-do-not-use-pixel-snapshots.md)).
 - Changing the **sheet** or the **popover** needs a manual check on iOS Safari and Android Chrome before release, because the automated tests only run in Chromium.

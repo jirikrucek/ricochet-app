@@ -94,7 +94,8 @@ function renderPlayerOverview(path = '/players') {
 let viewport: ReturnType<typeof mockMatchMedia>;
 
 beforeEach(async () => {
-  // The filters panel follows the viewport; jsdom has no matchMedia.
+  // The filters panel follows the viewport; jsdom's matchMedia never reports a
+  // viewport change.
   viewport = mockMatchMedia(true);
   fetchPlayersPage.mockReset();
   fetchPlayerNationalities.mockReset();
