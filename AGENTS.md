@@ -9,7 +9,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **glossary** (`glossary/`): business and technical terms (created or updated using /glossary skill)
 - **specifications** (`openspec/`): required product behavior in `specs/` and proposed changes in `changes/` (created or updated using /openspec-* skills)
 - **ADRs** (`docs/adr/`): architecture and design decisions, indexed with their status and decision in `docs/adr/README.md`
-- **audit** (`docs/audit/`): the memory across runs of `/codebase-audit` and `/harness-audit`, the findings each rejected, in `docs/audit/rejected-findings.md` and `docs/audit/harness-rejected-findings.md`
+- **audit** (`docs/audit/`): the memory across runs of `/audit-codebase` and `/audit-harness`, the findings each rejected, in `docs/audit/rejected-findings.md` and `docs/audit/harness-rejected-findings.md`
 
 ### Guides
 
@@ -38,7 +38,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 
 Every change that resolves an issue follows this path. A bug or performance fix, such as one that comes out of `/diagnosing-bugs` or `/performance-optimization`, follows it too: step 1 finds or creates its issue. Each step's **Taken by** says which issues take it: all issues, all but `docs` and `harness` issues, only issues whose type label it names, or, for step 12, only issues whose [retrospective decision](#retrospective-decision) is `needed`. Each issue has exactly one type label (see the [Triage Guide](docs/guides/triage-guide.md)).
 
-A PR with no issue, opened by Dependabot, an `update-*` workflow, a `/codebase-audit` run or a `/harness-audit` run, is outside this workflow: the `main` ruleset's required checks and code-owner review cover it instead.
+A PR with no issue, opened by Dependabot, an `update-*` workflow, an `/audit-codebase` run or an `/audit-harness` run, is outside this workflow: the `main` ruleset's required checks and code-owner review cover it instead.
 
 Each step ends on its **done when**; finish it before moving on. A human or an agent may do any step, as the human prefers, except those marked _(human only)_.
 
@@ -47,7 +47,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 1. Issue
 
 - **Taken by**: all
-- **Do**: Find the issue the change resolves, or create one with `/issue`. Read its status: the Change Workflow starts only on an issue in Todo or later, and only a human moves an issue out of Backlog ([Triage Guide](docs/guides/triage-guide.md#status)), so when it is in Backlog, ask the human to move it and wait before going on. When it is unstructured, as `/issue` defines it, rewrite it with `/issue`. While its **Open questions** has an unticked question, fold each answer the [Issue Tracker Guide](docs/guides/issue-tracker-guide.md#writing-an-issue) trusts into it with `/issue`, which asks the human to answer the rest in one comment, and wait before going on. When it has no type label or more than one, give it one as the [Triage Guide](docs/guides/triage-guide.md) says, removing any other. Post the [workflow checklist](docs/guides/issue-tracker-guide.md#workflow-checklist) before the first edit.
+- **Do**: Find the issue the change resolves, or create one with `/write-issue`. Read its status: the Change Workflow starts only on an issue in Todo or later, and only a human moves an issue out of Backlog ([Triage Guide](docs/guides/triage-guide.md#status)), so when it is in Backlog, ask the human to move it and wait before going on. When it is unstructured, as `/write-issue` defines it, rewrite it with `/write-issue`. While its **Open questions** has an unticked question, fold each answer the [Issue Tracker Guide](docs/guides/issue-tracker-guide.md#writing-an-issue) trusts into it with `/write-issue`, which asks the human to answer the rest in one comment, and wait before going on. When it has no type label or more than one, give it one as the [Triage Guide](docs/guides/triage-guide.md) says, removing any other. Post the [workflow checklist](docs/guides/issue-tracker-guide.md#workflow-checklist) before the first edit.
 - **Done when**: the issue has exactly one type label, its status is Todo or later, it is not unstructured and every question under its **Open questions** is ticked with a link to an answer the Issue Tracker Guide trusts, and the workflow checklist comment is on it.
 
 ### 2. Branch
@@ -77,13 +77,13 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 6. Production readiness
 
 - **Taken by**: all but `docs` and `harness`
-- **Do**: Run `/production-readiness` with `origin/main` as the fixed point, and fix its critical findings. After any code change it leads to, run the Definition of Done again.
+- **Do**: Run `/assess-production-readiness` with `origin/main` as the fixed point, and fix its critical findings. After any code change it leads to, run the Definition of Done again.
 - **Done when**: no critical findings remain.
 
 ### 7. Verify
 
 - **Taken by**: `feature`, `feature-bug`
-- **Do**: Run `/openspec-verify-change`, then `/scope-creep`. After any code change they lead to, run the Definition of Done again. Post both final reports on the issue as one comment. An unplanned change in the scope-creep report waits for the human at Review (step 9).
+- **Do**: Run `/openspec-verify-change`, then `/find-scope-creep`. After any code change they lead to, run the Definition of Done again. Post both final reports on the issue as one comment. An unplanned change in the scope-creep report waits for the human at Review (step 9).
 - **Done when**: the verify report shows no CRITICAL issues, the scope-creep report lists the unplanned changes or says there are none, and both are on the issue.
 
 ### 8. Pull request
@@ -113,7 +113,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 12. Retrospective _(human only)_
 
 - **Taken by**: an issue whose [retrospective decision](#retrospective-decision) is `needed`
-- **Do**: After Merge, run `/retro` on the session that made the change: in that session, or, for a local session, from any session by naming it. A cloud session's record isn't on the local machine, so open it on claude.ai and type `/retro` there. Make each improvement you accept a follow-up issue with `/issue`, usually `harness`, instead of editing directly, so it goes through the Change Workflow itself. Then tick the step's workflow checklist line, linking the follow-up issues.
+- **Do**: After Merge, run `/retro` on the session that made the change: in that session, or, for a local session, from any session by naming it. A cloud session's record isn't on the local machine, so open it on claude.ai and type `/retro` there. Make each improvement you accept a follow-up issue with `/write-issue`, usually `harness`, instead of editing directly, so it goes through the Change Workflow itself. Then tick the step's workflow checklist line, linking the follow-up issues.
 - **Done when**: `/retro` has presented its candidates for improvement, every improvement the human accepts is a follow-up issue, and the step's workflow checklist line is ticked with a link to each of them, or says that none was accepted.
 
 ### Plan Deviations
@@ -121,7 +121,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 A **plan deviation** is a difference, found during Implement (step 5), between the plan and what the code needs. The plan is the OpenSpec change, or, without one, the issue's **Proposal**. Sort each deviation into one of:
 
 1. **Faithful adaptation**: the plan's behavior, scope, interfaces and acceptance criteria stay as they are, and only their local form differs, such as a helper in another file than the plan names, or a library API that differs in the installed version. Make it, and list it in the PR body.
-2. **Material decision**: it changes scope, user-facing behavior, a spec scenario, an interface, data handling or a migration, the security posture, a dependency, or a tradeoff the user sees, such as a package the plan doesn't name, or an acceptance criterion the planned approach can't meet. Stop and ask the human: in the session chat when a human is present, and in an issue comment in a cloud session, as `.github/claude/implement-prompt.md` says. Write the question as a numbered list of **Expected**, **Found**, **Impact**, **Evidence** and **Options**, with files, lines and commands as evidence and output described in your own words, never pasted. Resume only on an answer from the owner or a collaborator, read as [Whose comments to act on](docs/guides/issue-tracker-guide.md#whose-comments-to-act-on) says, never from a session's record; then, before changing code, revise the plan with `/openspec-update-change`, or, without an OpenSpec change, rewrite the issue with `/issue`.
+2. **Material decision**: it changes scope, user-facing behavior, a spec scenario, an interface, data handling or a migration, the security posture, a dependency, or a tradeoff the user sees, such as a package the plan doesn't name, or an acceptance criterion the planned approach can't meet. Stop and ask the human: in the session chat when a human is present, and in an issue comment in a cloud session, as `.github/claude/implement-prompt.md` says. Write the question as a numbered list of **Expected**, **Found**, **Impact**, **Evidence** and **Options**, with files, lines and commands as evidence and output described in your own words, never pasted. Resume only on an answer from the owner or a collaborator, read as [Whose comments to act on](docs/guides/issue-tracker-guide.md#whose-comments-to-act-on) says, never from a session's record; then, before changing code, revise the plan with `/openspec-update-change`, or, without an OpenSpec change, rewrite the issue with `/write-issue`.
 
 A build, test or lint failure the step's own edits cause, such as a type error in a caller of a renamed function, is part of the work, not a deviation: fix it. A fix that weakens a check, such as a disabled lint rule, a skipped test or a relaxed policy, is a material decision.
 
@@ -142,7 +142,7 @@ Run the phases in order before concluding any change to the repository's files, 
 
 ### Phase 1: Code health
 
-- **Do**: Run `/code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.`
+- **Do**: Run `/assess-code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.`
 - **Done when**: no critical findings remain.
 
 ### Phase 2: Standards
@@ -174,7 +174,7 @@ Each rule names what enforces it. A rule enforced by nothing holds only if you f
 | Must use English language when authoring | nothing |
 | Must use Conventional Commits when creating commit messages | `npm run conventions:check`, and `.github/workflows/pr-title.yml` for the PR title |
 | Must use Conventional Branch when creating branches | `npm run conventions:check`, except on Dependabot's branches |
-| Must rewrite the issue body with /issue before changing code when the human changes the issue's scope in the session: move the item between **Proposal** and **Out of scope**, and add or remove its acceptance criteria | nothing |
+| Must rewrite the issue body with /write-issue before changing code when the human changes the issue's scope in the session: move the item between **Proposal** and **Out of scope**, and add or remove its acceptance criteria | nothing |
 | Must name the command of a _(human only)_ skill to the user and wait when you reach one: it starts only when a human types it | `disable-model-invocation`, which blocks the invocation; nothing enforces the rest |
 | Must read the accepted ADRs that touch the area you're about to work in before exploring the codebase for a task: pick them from the **Decision** column of `docs/adr/README.md`, and open only those whose decision touches the area | nothing |
 | Must state each fact in one place and point to it from elsewhere, as `/writing-for-agents` says | nothing |

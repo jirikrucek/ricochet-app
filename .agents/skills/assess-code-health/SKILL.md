@@ -1,5 +1,5 @@
 ---
-name: code-health
+name: assess-code-health
 description: "Assess the code health of the work so far through three lenses (quality, simplicity, security), run in parallel sub-agents. Use at the end of each slice while implementing a change, and on the whole branch before concluding it."
 argument-hint: "[fixed point] [Focus: <what to look for>]"
 ---

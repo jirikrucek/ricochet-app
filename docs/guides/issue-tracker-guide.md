@@ -4,7 +4,7 @@ Issues and PRDs for this repo live as GitHub issues. Run every operation with a 
 
 ## Writing an issue
 
-Write an issue's title and body with the `/issue` skill, using this repo's conventions:
+Write an issue's title and body with the `/write-issue` skill, using this repo's conventions:
 
 - **Kind**: a `feature` or `improvement` is a feature, a `feature-bug` or `bug` is a bug, and an issue of any other type, `refactor` included, is a chore.
 - **Labels**: exactly one type label, picked as the [Triage Guide](triage-guide.md#type) says, plus `ready-for-human` on a new issue. Rewriting an issue gives it one type label when it has none or more than one, and leaves its turn label as it is.
@@ -18,7 +18,7 @@ Write an issue's title and body with the `/issue` skill, using this repo's conve
 
 Every issue body, PR body, and issue or PR comment you post follows these rules. Nothing enforces them.
 
-- **PR body**: write it with the `/pr` skill, as [Writing an issue](#writing-an-issue) does for an issue with `/issue`.
+- **PR body**: write it with the `/pr` skill, as [Writing an issue](#writing-an-issue) does for an issue with `/write-issue`.
 - **Numbered lists**: number each list item you write, a skill template's bullet list included, so a human can name it by number. In a checklist, put the number inside the item: `- [ ] N. …`. Text you quote or record word for word keeps its own lists.
 - **Last line**: end it with a line starting `Generated with <harness>, <model>[ <effort>]`, the effort only when the harness tells you it, followed only by a marker a workflow asks for or a harness line. A workflow sets the line from its config. The line never proves who wrote the text.
 
@@ -34,7 +34,7 @@ The workflow checklist is the record of where a change stands in the [Change Wor
 
 ## Acceptance criteria
 
-- **Tick** each criterion in the issue body that holds, each with a matching line in the PR body's **Evidence**, with **Tick an acceptance criterion** in [Commands](#commands). Leave any that doesn't hold unticked, with a comment on the issue saying why. Ticking a criterion is not a rewrite of the issue body, so it needs no `/issue`.
+- **Tick** each criterion in the issue body that holds, each with a matching line in the PR body's **Evidence**, with **Tick an acceptance criterion** in [Commands](#commands). Leave any that doesn't hold unticked, with a comment on the issue saying why. Ticking a criterion is not a rewrite of the issue body, so it needs no `/write-issue`.
 - **Check them again** after any code or scope change: untick a criterion that no longer holds, and tick one that now does, with its evidence.
 
 ## Commands

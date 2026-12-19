@@ -1,5 +1,5 @@
 ---
-name: harness-audit
+name: audit-harness
 description: "Audit the agent harness for token cost and structure, from measurements and the local session logs, and turn the findings you pick into issues."
 disable-model-invocation: true
 ---
@@ -55,6 +55,6 @@ The **window** is the last 30 days, or the period the user names. If the user na
 
    Recommend the findings worth doing, then wait for the user to pick, and ask for a kind and a one-line reason for each finding they reject: a finding they neither pick nor reject gets no row. Done when the user has picked findings, or picked none.
 
-6. **Create issues** with `/issue`, one per picked finding and only for those, each with its evidence and the step 1 values it changes, so its pull request can show the before and after. Done when every picked finding has an issue whose body you checked against the counts rule above before posting it, and you have given the user their URLs.
+6. **Create issues** with `/write-issue`, one per picked finding and only for those, each with its evidence and the step 1 values it changes, so its pull request can show the before and after. Done when every picked finding has an issue whose body you checked against the counts rule above before posting it, and you have given the user their URLs.
 
 7. **Record the run** in one pull request that changes only the rejected-findings file. Create a branch off the remote default branch, named by the project's branch convention, and add a sanitized row for each finding step 4 dropped with a kind and each finding the user rejected in step 5, as the file's **Entries** describe them, with **Judged at** set to step 1's commit. Remove the stale rows, and refresh the ones you rejected again, which includes a row the user rejects again in step 5. Read each row through before committing, and replace anything the counts rule above doesn't allow. Commit that file alone with the project's commit convention, check that `git diff --cached --name-only` lists only it, push, and open the PR against the default branch with `/pr`. Its Summary is the run record: the rows it adds, removes and refreshes, and each finding the user picked with its issue's number. Then switch back to the branch you started from. When the file needs no change, open no PR. Done when the PR is open and you have given the user its URL, or the file needs no change, and `git status` on the starting branch matches the start.

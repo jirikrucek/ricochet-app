@@ -41,7 +41,7 @@ rules:
       docs/standards/testing-standard.md (Spec scenarios) requires
     - Must cover each **Below the Spec** item of the proposal by the test it
       names
-    - Must end each slice with a task to run /code-health on that slice alone,
+    - Must end each slice with a task to run /assess-code-health on that slice alone,
       with `HEAD` as the fixed point before the slice is committed, and fix its
       critical findings
 
@@ -51,7 +51,7 @@ operations:
       - Must use /tdd skill where possible, at pre-agreed seams
       - Must commit each finished slice, its ticked tasks included, with a
         Conventional Commit on the feature branch as soon as its last task is
-        ticked, so the next slice's /code-health sees that slice alone
+        ticked, so the next slice's /assess-code-health sees that slice alone
   archive:
     guidance:
       - Must run OpenSpec Sync before archiving
