@@ -1,6 +1,6 @@
 # AGENTS.md
 
-A React and TypeScript single-page app on Supabase, hosted on Vercel and built with npm and Vite. The [Dependencies Guide](docs/guides/dependencies-guide.md#stack) lists the whole stack.
+A React and TypeScript single-page app on Supabase, hosted on Vercel and built with npm and Vite. The [Dependencies Standard](docs/standards/dependencies-standard.md#stack) lists the whole stack.
 
 ## Docs
 
@@ -20,7 +20,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **observability**: when verifying instrumentation or setting up Sentry alerts, read `docs/guides/observability-guide.md` first
 - **deployment**: when touching `vercel.json`, build/deploy config, or debugging a deploy, read `docs/guides/deployment-guide.md` first
 - **GitHub automation**: when changing or debugging a workflow or script under `.github/`, or asked how they fit together, read `docs/guides/github-automation-guide.md` first
-- **dependencies**: when choosing a library or tool, adding or updating a dependency, or when an install fails on an install script, read `docs/guides/dependencies-guide.md` first
+- **dependencies**: when `npm run licenses:check` fails, or an install script needs approval or fails an install, read `docs/guides/dependencies-guide.md` first
 - **skills**: when the human asks which skill fits a task, or before suggesting one to them, read `docs/guides/skills-guide.md` first
 
 ### Standards
@@ -32,6 +32,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **observability**: when adding a Supabase call, a new route, or a background/retry path, read `docs/standards/observability-standard.md` first
 - **list filters**: when adding or changing filters on a list, read `docs/standards/list-filters-standard.md` first
 - **harness**: when adding, editing, renaming, or removing a skill in `.agents/skills/`, read `docs/standards/harness-standard.md` first
+- **dependencies**: when choosing a library or tool, adding, updating or removing a dependency, vendoring a third-party file, or adding a job that installs the dependencies, read `docs/standards/dependencies-standard.md` first
 
 ## Change Workflow
 
