@@ -1,0 +1,5 @@
+interface:
+  display_name: "Validate Docs"
+  short_description: "Validate that the ADRs, guides and standards are sound, and that each fact lives in one place."
+policy:
+  allow_implicit_invocation: false

@@ -397,13 +397,13 @@ describe('staleExemptions', () => {
   it('reports an exempt skill that is gone, or references nothing outside', () => {
     expect(
       staleExemptions(
-        ['validate-adrs', 'validate-guides', 'removed-skill'],
-        new Set(['validate-adrs', 'validate-guides']),
-        [outsideReference('.agents/skills/validate-adrs/SKILL.md')],
+        ['exempt-a', 'exempt-b', 'removed-skill'],
+        new Set(['exempt-a', 'exempt-b']),
+        [outsideReference('.agents/skills/exempt-a/SKILL.md')],
       ),
     ).toEqual([
       {
-        skill: 'validate-guides',
+        skill: 'exempt-b',
         why: 'it references nothing outside its folder',
       },
       { skill: 'removed-skill', why: 'no such repo-local skill' },
