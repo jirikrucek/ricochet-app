@@ -57,7 +57,7 @@ Every skill in `.agents/skills/`, by kind of task, to help pick one. The [Change
 | Diagnose a bug | `/diagnosing-bugs` | something is broken, failing, or got slower and the cause is unclear | human, agent | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Optimize performance | `/performance-optimization` | a page or query misses a performance target (Core Web Vitals, a budget in the spec); measure first | human, agent | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 | Improve architecture | `/improve-codebase-architecture` | you want a visual report of which modules are worth deepening first | human | [mattpocock/skills](https://github.com/mattpocock/skills) |
-| Codebase audit | `/codebase-audit` | you want to sweep the whole codebase for what is worth doing next, across every category at once, and turn the vetted findings you pick into issues. Its categories include conformance to the standards and accepted ADRs; name a standard, an ADR or an area to audit only that | human | repo-local |
+| Codebase audit | `/codebase-audit` | you want to sweep the whole codebase for what is worth doing next, across every category at once, and turn the vetted findings you pick into issues. Its categories include conformance to the standards, accepted ADRs and glossary; name a standard, an ADR, the glossary or an area to audit only that | human | repo-local |
 | Validate docs | `/validate-docs` | you changed `docs/adr/`, `docs/guides/` or `docs/standards/`, or want to check the docs are still sound and each fact lives in one place; name `adrs`, `guides`, `standards`, a path or an area to validate only that | human | repo-local |
 
 ## Technology
