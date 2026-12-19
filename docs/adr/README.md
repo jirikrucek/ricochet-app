@@ -1,6 +1,6 @@
 # ADR Index
 
-Every architectural decision record, with its current status and, if `Accepted`, its decision. Only `Accepted` ADRs describe how the codebase works today. See [ADRs Guide](../guides/adrs-guide.md) for when to write an ADR and how to change one.
+Every architectural decision record, with its current status and, if `Accepted`, its decision. Only `Accepted` ADRs describe how the codebase works today. See [ADRs Guide](../guides/adrs-guide.md) for how to write an ADR and change one.
 
 | ADR | Title | Status | Decision |
 | --- | --- | --- | --- |

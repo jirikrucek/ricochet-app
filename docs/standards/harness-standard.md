@@ -4,7 +4,7 @@ This standard applies to the skills in `.agents/skills/` and to the lines of `AG
 
 ## Editing skills
 
-Edit repo-local skills. Within the vendored `/architectural-decision-records` skill, you may also edit the contents of `preferences.md` and `templates/custom.md` for Ricochet's ADR format, and each of the two stays different from its upstream copy.
+Edit repo-local skills.
 
 For other changes to a vendored or OpenSpec-generated skill's behavior in this repository, put the conventions in the guide or `AGENTS.md` beside the line that points to the skill, or write a repo-local replacement.
 
@@ -20,9 +20,7 @@ For other changes to a vendored or OpenSpec-generated skill's behavior in this r
 
 ## Enforcement
 
-`npm run harness:check` compares each vendored skill with its `computedHash` in `skills-lock.json` using the pinned skills CLI's hash format. It also validates each lock entry’s skill name and GitHub source. A hash mismatch names the skill and points to this standard. For the ADR skill, it hashes pristine upstream copies of the two files allowed under [Editing skills](#editing-skills) in their place, so their local contents pass and the rest of the skill is still compared. It also fails when either installed file matches its pristine copy, which means the customization is lost.
-
-An update that reinstalls the ADR skill overwrites its two local customizations, and the check fails until you carry them forward. If the upstream revision changes either file, also refresh its pristine copy in `checks/fixtures/adr-skill/` from the revision in the lockfile. A customization that is only partly lost rests on review.
+`npm run harness:check` compares each vendored skill with its `computedHash` in `skills-lock.json` using the pinned skills CLI's hash format. It also validates each lock entry’s skill name and GitHub source. A hash mismatch names the skill and points to this standard.
 
 `npm run harness:check` fails on a reference in a repo-local skill's Markdown files that leaves the skill's folder, unless the skill is exempt. It reads inline links, reference-style link definitions and backticked paths. Other forms, such as angle-bracket link destinations, paths in plain prose and fenced code blocks, rest on review. It also fails on an exemption for a skill that no longer exists or no longer references anything outside its folder, so the list stays current.
 

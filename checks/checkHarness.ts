@@ -20,7 +20,6 @@ import { findRepoRoot } from './repoRoot.ts';
 import { findSkillsGuideProblems } from './skillsGuide.ts';
 import {
   findChangedVendoredSkills,
-  findRestoredAdrFiles,
   readVendoredSkillLock,
 } from './vendoredSkills.ts';
 
@@ -105,26 +104,12 @@ const hashes = new Map(
   locked.map(({ name, computedHash }) => [name, computedHash]),
 );
 const changed = findChangedVendoredSkills(root, hashes);
-const restored = findRestoredAdrFiles(root, hashes);
 
 if (changed.length > 0) {
   console.error(
     `${changed.length} vendored skill(s) differ from skills-lock.json or are missing. See docs/standards/harness-standard.md#editing-skills:`,
   );
   for (const name of changed) console.error(`  /${name}`);
-  if (changed.includes('architectural-decision-records')) {
-    console.error(
-      'After an upstream update, a pristine copy in checks/fixtures/adr-skill/ may be stale. See docs/standards/harness-standard.md#enforcement.',
-    );
-  }
-}
-
-if (restored.length > 0) {
-  if (changed.length > 0) console.error('');
-  console.error(
-    `${restored.length} ADR skill file(s) match the upstream copy, so their local customization is lost. Carry it forward. See docs/standards/harness-standard.md#enforcement:`,
-  );
-  for (const file of restored) console.error(`  ${file}`);
 }
 
 const SKILL_NAMES =
@@ -268,7 +253,6 @@ if (guideProblems.length > 0) {
 
 if (
   changed.length +
-    restored.length +
     broken.length +
     stale.length +
     outsideViolations.length +
@@ -279,6 +263,6 @@ if (
   process.exitCode = 1;
 } else {
   console.log(
-    `All ${hashes.size} vendored skills match their lockfile hashes within the harness standard's exceptions. Skill references and repo-local folder boundaries pass (${EXCEPTIONS.length} reference exceptions and ${OUTSIDE_REFERENCES_EXEMPT.size} exempt skills). The skills guide covers all ${skillTexts.size} skills.`,
+    `All ${hashes.size} vendored skills match their lockfile hashes. Skill references and repo-local folder boundaries pass (${EXCEPTIONS.length} reference exceptions and ${OUTSIDE_REFERENCES_EXEMPT.size} exempt skills). The skills guide covers all ${skillTexts.size} skills.`,
   );
 }
