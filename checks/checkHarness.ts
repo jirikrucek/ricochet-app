@@ -61,10 +61,6 @@ const OUTSIDE_REFERENCES_EXEMPT: ReadonlyMap<string, string> = new Map([
     'audits AGENTS.md, CLAUDE.md, the skills and .claude/settings.json for token cost and structure',
   ],
   [
-    'standards-and-adrs-audit',
-    'audits the code against docs/standards/ and the accepted ADRs',
-  ],
-  [
     'sync-skills-guide',
     'syncs docs/guides/skills-guide.md with the installed skills, by the rule in docs/standards/harness-standard.md',
   ],

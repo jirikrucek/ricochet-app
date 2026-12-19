@@ -2,7 +2,7 @@
 
 What to look for, per category. Each agent (or direct audit pass) gets the relevant sections plus the **Finding format** at the bottom. Adapt depth to repo size: a 2K-line CLI gets a lighter pass than a 500K-line monorepo.
 
-Adapted from the audit playbook of `shadcn/improve`, under the MIT License in this skill's [LICENSE](../LICENSE).
+Sections 1–8 are adapted from the audit playbook of `shadcn/improve`, under the MIT License in this skill's [LICENSE](../LICENSE); section 9 is this skill's own.
 
 A finding is only a finding with evidence. "Probably has N+1 queries somewhere" is not a finding; `orders/api.ts:142 issues one query per order item inside a loop` is.
 
@@ -102,6 +102,15 @@ Forward-looking: not what's broken, but what this codebase wants to become. **Gr
 - **Friction worth productizing**: things users of this project evidently do by hand around it (visible in docs, examples, issues) that the project could absorb.
 
 Direction findings use the standard format with two adaptations: **Impact** is product/user value (who wants this and why now), and **Confidence** reflects how grounded the evidence is, not certainty that it's the right call. Strategy belongs to the maintainer; the auditor's job is grounded options with honest trade-offs. Effort estimates here are coarser; say so. An issue for a selected direction finding is usually a _design or spike_ (investigate, prototype, define the API, list open questions) rather than a build-everything change: scope it that way.
+
+## 9. Conformance
+
+The project's own written rules, checked against the code. The rules are each standard and each accepted decision record the project's agent instructions name; the code is what gets audited.
+
+- **Violation**: code, config, a test or a migration that breaks a rule in a standard or a decision in an accepted decision record. Check every rule of every document in scope, and quote the rule and its document in the evidence.
+- **Tool-enforced rules**: a rule that a tool enforces gets its verdict from the type-check and lint output the run collected (such as `typecheck` and `lint`), not from reading the code. When that tool failed to run, leave its rules unjudged.
+- **Wrong rules**: a rule the code can't follow, or one that contradicts another document, is not a violation. Report it as a finding whose fix sketch sends it to `/validate-standards` for a standard or `/validate-adrs` for a decision record.
+- **Fix sketch**: the change that brings the code into line. When the fix departs from an accepted decision record, say so: it needs a new record that supersedes the old one.
 
 ---
 
