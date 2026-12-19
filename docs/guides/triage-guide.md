@@ -29,7 +29,7 @@ An issue takes exactly one type label, and that type alone decides which steps o
 | `feature-bug` | Bug whose fix adds or changes a spec scenario; fixed through an OpenSpec change | App behaves wrongly, and the fix adds or changes a scenario: app files, `openspec/specs/`, `openspec/changes/` | `b60205` |
 | `bug` | Bug whose fix changes no spec scenario; fixed without an OpenSpec change | App behaves wrongly, and the fix changes no scenario: app files | `d73a4a` |
 | `refactor` | Restructuring of app code, tests or specs that keeps the app's behavior | App code, tests or specs change, behavior unchanged: app files, removals from `openspec/specs/` | `d4c5f9` |
-| `docs` | Documentation only: docs/, glossary/ and README | `docs/` (guides, standards, ADRs, references, audit), `glossary/`, `README.md` | `0075ca` |
+| `docs` | Documentation only: docs/, glossary/ and README | `docs/` (guides, standards, ADRs, references, audit), `glossary/`, `README.md`, `LICENSE` | `0075ca` |
 | `harness` | Agent setup: AGENTS.md, CLAUDE.md, DESIGN.md, skills, agent settings and OpenSpec config | `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `.agents/`, `.claude/`, `.codex/`, `skills-lock.json`, `openspec/config.yaml`, `openspec/schemas/` | `5319e7` |
 | `chore` | Dependencies, tooling, CI, build, dev container or deployment | `package.json`, `package-lock.json`, tool configs (`vite`, `vitest`, `playwright`, `eslint`, `prettier` with `.prettierrc.json`, `tailwind`, `tsconfig`, `components.json`, `.lintstagedrc.json`), root dotfiles (`.gitignore`, `.prettierignore`, `.env.example`, `.npmrc`), `CODEOWNERS`, `.husky/`, `checks/`, `tools/`, `.github/`, `.devcontainer/`, `vercel.json` | `c5def5` |
 

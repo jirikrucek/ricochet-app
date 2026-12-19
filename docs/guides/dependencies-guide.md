@@ -35,6 +35,17 @@ What helps engineer the app, never shipped with it.
 
 Keep `package-lock.json` in sync with `package.json`: change dependencies with `npm install`, `npm uninstall` or `npm update`, and commit both files together. `npm ci` in the verification checks fails when they differ.
 
+## Licenses
+
+The repository is licensed under AGPL-3.0 ([LICENSE](../../LICENSE), [ADR 0036](../adr/ADR0036-license-the-repository-under-agpl-3-0.md)), so every dependency needs a license that may be combined with it. `npm run licenses:check` fails on a package in any tracked `package-lock.json` whose license `checks/licenses.ts` doesn't list as compatible, a package that declares none included. It reads the license each package declares, as the lockfile records it, not the package's files. Vendored files, such as the skills and the flags, are not in a lockfile, so check their license when you add them.
+
+**The check fails**:
+
+1. Read the license the package ships, in the exact version the lockfile names.
+2. When it is incompatible, or you can't find one, use another package.
+3. When it is compatible and the check can't tell from the lockfile, add `name@version` to `REVIEWED` in `checks/licenses.ts` with what you found.
+4. When it is a compatible license the list doesn't have yet, add its SPDX id to the list.
+
 ## Install scripts
 
 A dependency's install script runs on `npm ci` and `npm install` only when `allowScripts` in `package.json` approves it. `.npmrc` sets `strict-allow-scripts=true`, so an install that finds a script `allowScripts` doesn't cover fails with `ESTRICTALLOWSCRIPTS` before it runs the script.

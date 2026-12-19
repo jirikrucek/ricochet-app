@@ -110,6 +110,10 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run harness:check
 
+      - name: Dependency licenses
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run licenses:check
+
       - name: Design lint
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run design:lint
