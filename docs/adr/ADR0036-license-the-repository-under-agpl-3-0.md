@@ -22,7 +22,7 @@ License the repository's own code under the GNU Affero General Public License ve
 ## Consequences
 
 - Positive: whoever passes on a modified version, or lets others use it over a network, must offer them its source under the same license.
-- Negative: modifications that only their author uses don't have to be published.
+- Negative: source is owed only to those who receive or use a modified version, so it needn't be published or sent back to this repository, and private use owes nothing.
 - Negative: some organizations don't use AGPL code, so they won't reuse or contribute to this one.
-- Negative: hard to reverse. The repository has no contributor agreement, so once it includes others' contributions, changing the license needs each contributor's consent.
-- Every dependency needs a license that may be combined with AGPL-3.0. `npm run licenses:check` enforces it ([Dependencies Guide](../guides/dependencies-guide.md#licenses)).
+- Negative: hard to reverse. Copies already released stay available under AGPL-3.0, and the repository has no contributor agreement, so once it includes others' contributions, changing the license needs each contributor's consent.
+- Negative: every dependency needs a license that may be combined with AGPL-3.0. `npm run licenses:check` checks the ones the lockfiles declare ([Dependencies Guide](../guides/dependencies-guide.md#licenses)).
