@@ -105,16 +105,16 @@ Direction findings use the standard format with two adaptations: **Impact** is p
 
 ## 9. Conformance
 
-The project's own written rules, checked against the code. The rules are each standard and each accepted decision record the project's agent instructions name, and each entry of the glossary they name; the code is what gets audited.
+The project's own written rules, checked against the code. The rules are each standard and each accepted decision record the project's agent instructions name, and each entry of the glossary they name; the code, and for the glossary also the specs and docs, is what gets audited.
 
 - **Violation**: code, config, a test or a migration that breaks a rule in a standard or a decision in an accepted decision record. Check every rule of every document in scope, and quote the rule and its document in the evidence.
 - **Tool-enforced rules**: a rule that a tool enforces gets its verdict from the type-check and lint output the run collected (such as `typecheck` and `lint`), not from reading the code. When that tool failed to run, leave its rules unjudged.
 - **Wrong rules**: a rule the code can't follow, or one that contradicts another document, is not a violation. Report it as a finding whose fix sketch sends it to `/validate-docs`.
-- **Glossary**: for each entry, report each of these, quoting the entry and its file in the evidence:
-  - **Unused term**: no code, spec or doc outside the glossary uses the term any more.
-  - **Drifted definition**: the definition names a path, folder, breakpoint, component or value the code no longer has, or no longer has in that form. The entry is wrong, not the code: its fix sketch sends it to `/glossary`.
-  - **Avoided word in use**: code, a spec, a doc or UI text outside the glossary uses a word from the entry's Avoid column for the entry's concept.
-- **Fix sketch**: the change that brings the code into line. When the fix departs from an accepted decision record, say so: it needs a new record that supersedes the old one.
+- **Glossary**: for each entry, report each of these, quoting the entry and its file in the evidence. A use counts only outside the glossary and outside archived or historical records, such as archived changes and audit memory. An unused term and a drifted definition are wrong entries, not wrong code: their fix sketch sends them to `/glossary`.
+  - **Unused term**: no code, spec or doc uses the term any more.
+  - **Drifted definition**: the definition names a path, folder, breakpoint, component or value the code no longer has, or no longer has in that form.
+  - **Avoided word in use**: code, a spec, a doc or UI text uses a word from the entry's Avoid column for the entry's concept.
+- **Fix sketch**: the change that brings the code into line, unless a bullet above sends the finding elsewhere. When the fix departs from an accepted decision record, say so: it needs a new record that supersedes the old one.
 
 ---
 
