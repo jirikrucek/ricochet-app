@@ -9,6 +9,7 @@ import {
   skillOf,
   skillsNotVerbFirst,
   staleExemptions,
+  type BrokenReference,
   type Exception,
   type ReferenceKinds,
 } from './docReferences.ts';
@@ -112,6 +113,10 @@ const hashes = new Map(
 );
 const changed = findChangedVendoredSkills(root, hashes);
 
+function referenceLine({ file, line, reference, reason }: BrokenReference) {
+  return `  ${file}:${line}  ${reference}  (${reason})`;
+}
+
 // Prints one kind of problem under its header, a blank line after any earlier
 // kind, and fails the check. It prints nothing for an empty list.
 let printed = false;
@@ -213,10 +218,7 @@ const { broken, stale } = applyExceptions(found, EXCEPTIONS, today);
 
 report(
   `${broken.length} reference(s) involving skills point at nothing. Fix the reference, or restore what it names:`,
-  broken.map(
-    ({ file, line, reference, reason }) =>
-      `  ${file}:${line}  ${reference}  (${reason})`,
-  ),
+  broken.map(referenceLine),
 );
 
 report(
@@ -229,10 +231,7 @@ report(
 
 report(
   `${outsideViolations.length} reference(s) in repo-local skills leave the skill's folder (docs/standards/harness-standard.md). Move the repository's part into a guide or AGENTS.md that points at the skill, or exempt the skill in OUTSIDE_REFERENCES_EXEMPT in checks/checkHarness.ts if its subject is the repository's own docs:`,
-  outsideViolations.map(
-    ({ file, line, reference, reason }) =>
-      `  ${file}:${line}  ${reference}  (${reason})`,
-  ),
+  outsideViolations.map(referenceLine),
 );
 
 report(
