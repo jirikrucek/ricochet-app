@@ -43,7 +43,7 @@ The repository is licensed under AGPL-3.0 ([LICENSE](../../LICENSE)), so every d
 
 1. Read the license the package ships, in the exact version the lockfile names.
 2. When it is incompatible, or you can't find one, use another package.
-3. When it is compatible and the lockfile doesn't say so, add `name@version` to `REVIEWED` in `checks/licenses.ts` with what you found.
+3. When it is compatible and the check can't tell from the lockfile, add `name@version` to `REVIEWED` in `checks/licenses.ts` with what you found.
 4. When it is a compatible license the list doesn't have yet, add its SPDX id to the list.
 
 ## Install scripts

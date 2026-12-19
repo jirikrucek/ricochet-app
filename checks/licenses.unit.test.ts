@@ -27,6 +27,7 @@ describe('isCompatible', () => {
     'SSPL-1.0 AND MIT',
     '(MIT OR ISC) AND SSPL-1.0',
     '(MIT',
+    '(MIT ISC',
     'MIT)',
     'MIT OR',
     '',
@@ -45,6 +46,7 @@ describe('licenseProblems', () => {
         license: 'SSPL-1.0',
       },
       'node_modules/alias': { name: 'silent', version: '3.0.0' },
+      'node_modules/legacy': { version: '4.0.0', license: ['MIT'] },
     },
   };
 
@@ -52,6 +54,7 @@ describe('licenseProblems', () => {
     expect(licenseProblems({ 'package-lock.json': lockfile }, {})).toEqual([
       'package-lock.json: @scope/bad@2.0.0 declares SSPL-1.0',
       'package-lock.json: silent@3.0.0 declares no license',
+      'package-lock.json: legacy@4.0.0 declares no license',
     ]);
   });
 
@@ -63,6 +66,7 @@ describe('licenseProblems', () => {
       ),
     ).toEqual([
       'package-lock.json: silent@3.0.0 declares no license',
+      'package-lock.json: legacy@4.0.0 declares no license',
       'silent@2.0.0 is reviewed but no lockfile needs it: remove it',
     ]);
   });
