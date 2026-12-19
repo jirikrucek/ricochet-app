@@ -1,6 +1,5 @@
 import { createHash } from 'node:crypto';
 import {
-  existsSync,
   lstatSync,
   readFileSync,
   readdirSync,
@@ -32,12 +31,6 @@ export function readVendoredSkillLock(root: string) {
   return Object.entries(lock.skills as Record<string, LockEntry>);
 }
 
-const ADR_SKILL = 'architectural-decision-records';
-// Pristine contents from the ADR skill revision in skills-lock.json.
-const ADR_OVERRIDES = new Map([
-  ['preferences.md', 'preferences.txt'],
-  ['templates/custom.md', 'custom-template.txt'],
-]);
 const EXCLUDED_DIRECTORIES = new Set(['.git', '__pycache__', '__pypackages__']);
 
 type SkillFile = { name: Buffer; content: Buffer };
@@ -63,7 +56,6 @@ function collectFiles(
   directory: string,
   prefix: string,
   ancestors: ReadonlySet<string>,
-  overrides: ReadonlyMap<string, string>,
 ): SkillFile[] {
   const resolved = realpathSync(directory);
   if (ancestors.has(resolved)) return [];
@@ -88,26 +80,21 @@ function collectFiles(
     if (isDirectory) {
       return EXCLUDED_DIRECTORIES.has(entry.name)
         ? []
-        : collectFiles(root, file, relative + '/', branch, overrides);
+        : collectFiles(root, file, relative + '/', branch);
     }
-    const pristine = entry.isFile() ? overrides.get(relative) : undefined;
-    const content = readFileSync(pristine ?? file);
     return [
       {
         name: Buffer.from(relative.replaceAll('\\', '/')),
-        content: normalizeLineEndings(content),
+        content: normalizeLineEndings(readFileSync(file)),
       },
     ];
   });
 }
 
-function skillFolderHash(
-  directory: string,
-  overrides = new Map<string, string>(),
-) {
+function skillFolderHash(directory: string) {
   // Match the pinned skills CLI: byte-sort paths and hash path, NUL, byte
   // length, NUL, and content for each file.
-  const files = collectFiles(directory, directory, '', new Set(), overrides);
+  const files = collectFiles(directory, directory, '', new Set());
   files.sort((a, b) => Buffer.compare(a.name, b.name));
   const hash = createHash('sha256');
   for (const { name, content } of files) {
@@ -121,23 +108,11 @@ function skillFolderHash(
   return hash.digest('hex');
 }
 
-// Each ADR skill file that may differ, with the path of its pristine copy.
-function adrOverridesIn(checkout: string) {
-  const fixtures = path.join(checkout, 'checks', 'fixtures', 'adr-skill');
-  return new Map(
-    [...ADR_OVERRIDES].map(([file, pristine]) => [
-      file,
-      path.join(fixtures, pristine),
-    ]),
-  );
-}
-
 export function findChangedVendoredSkills(
   root: string,
   hashes: ReadonlyMap<string, string>,
 ): string[] {
   const checkout = realpathSync(root);
-  const adrOverrides = adrOverridesIn(checkout);
   return [...hashes].flatMap(([name, computedHash]) => {
     const directory = path.join(checkout, '.agents', 'skills', name);
     try {
@@ -146,21 +121,7 @@ export function findChangedVendoredSkills(
         realpathSync(directory) !== directory
       )
         return [name];
-      // The ADR skill is hashed only with its pristine copies in place, so a
-      // copy that is stale for the locked revision fails here too.
-      const overrides =
-        name === ADR_SKILL ? adrOverrides : new Map<string, string>();
-      const copiesAreFiles = [...overrides.values()].every(
-        (file) =>
-          lstatSync(file, { throwIfNoEntry: false })?.isFile() &&
-          realpathSync(file) === file,
-      );
-      if (
-        copiesAreFiles &&
-        skillFolderHash(directory, overrides) === computedHash
-      ) {
-        return [];
-      }
+      if (skillFolderHash(directory) === computedHash) return [];
     } catch (error) {
       if (!(
         error instanceof Error &&
@@ -170,25 +131,5 @@ export function findChangedVendoredSkills(
         throw error;
     }
     return [name];
-  });
-}
-
-// The allowed ADR skill files that match their pristine copy: the local
-// customization is gone, as after `skills update` reinstalls the skill. A
-// missing file or copy is left to findChangedVendoredSkills.
-export function findRestoredAdrFiles(
-  root: string,
-  hashes: ReadonlyMap<string, string>,
-): string[] {
-  if (!hashes.has(ADR_SKILL)) return [];
-  const checkout = realpathSync(root);
-  return [...adrOverridesIn(checkout)].flatMap(([file, pristine]) => {
-    const relative = `.agents/skills/${ADR_SKILL}/${file}`;
-    const installed = path.join(checkout, relative);
-    if (!existsSync(installed) || !existsSync(pristine)) return [];
-    const [local, upstream] = [installed, pristine].map((each) =>
-      normalizeLineEndings(readFileSync(each)),
-    );
-    return local.equals(upstream) ? [relative] : [];
   });
 }

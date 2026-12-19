@@ -7,13 +7,6 @@
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
     },
-    "architectural-decision-records": {
-      "commit": "b5bda460a2180a55fc508fdedc4ef058d95355db",
-      "computedHash": "a37299fb4dea30791e4797766ed7e3a015df5082c96a617d643d7a870626c775",
-      "skillPath": ".agents/skills/architectural-decision-records/SKILL.md",
-      "source": "intent-driven-dev/intent-driven-template",
-      "sourceType": "github"
-    },
     "blast-radius": {
       "commit": "c81f1bf680803f9e3f0cade6adb62593f43fb61f",
       "computedHash": "0757c44120a174426d00dc1d5f30dcc0c69b13e39fa406038b427aad090a915e",

@@ -1,8 +1,4 @@
-# Custom ADR Template
-
-Project-specific style. Matches the existing ADRs in `docs/adr/`. Naming, numbering, writing and changing rules are in `docs/guides/adrs-guide.md`.
-
-## Template
+# ADR Template
 
 ```md
 # ADR NNNN: {Short Title Case Decision}
@@ -14,7 +10,7 @@ Project-specific style. Matches the existing ADRs in `docs/adr/`. Naming, number
 
 ## Context
 
-{Why the decision was needed: requirements, constraints, forces. Known facts only; write `Unknown` rather than inventing.}
+{Why the decision was needed: requirements, constraints, forces. Known facts only; write `Unknown` for a missing one.}
 
 ## Decision
 
@@ -31,7 +27,6 @@ Project-specific style. Matches the existing ADRs in `docs/adr/`. Naming, number
 ## Notes
 
 - {Other things worth mentioning.}
-
 ```
 
 ## Sections
