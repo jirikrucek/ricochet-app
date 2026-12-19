@@ -1,5 +1,5 @@
 ---
-name: scope-creep
+name: find-scope-creep
 description: "Find scope creep in a branch: classify every change in its diff as planned, consequence or unplanned against its OpenSpec change. Use when verifying an OpenSpec change, beside /openspec-verify-change."
 ---
 

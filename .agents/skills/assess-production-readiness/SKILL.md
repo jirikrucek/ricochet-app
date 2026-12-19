@@ -1,5 +1,5 @@
 ---
-name: production-readiness
+name: assess-production-readiness
 description: "Assess the production readiness of the current branch through two lenses (observability, launch), run in parallel sub-agents. Use before opening a pull request."
 ---
 

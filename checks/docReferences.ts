@@ -376,6 +376,17 @@ export function repoLocalSkills(
   );
 }
 
+// Repo-local skills whose name doesn't start with one of the verbs: the
+// harness standard's naming rule. Verbs end at the name's first hyphen.
+export function skillsNotVerbFirst(
+  localSkills: Iterable<string>,
+  verbs: ReadonlySet<string>,
+): string[] {
+  return [...localSkills]
+    .filter((name) => !verbs.has(name.split('-')[0]))
+    .sort();
+}
+
 type RepositoryFiles = Pick<Repository, 'exists'>;
 
 // Backticked paths from the repository root that exist, such as `AGENTS.md`,

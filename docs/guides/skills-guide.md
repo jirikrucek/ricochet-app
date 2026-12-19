@@ -31,7 +31,7 @@ Every skill in `.agents/skills/`, by kind of task, to help pick one. The [Change
 | Implement a change | `/openspec-apply-change` | a change's plan is ready and you want its tasks implemented | human, agent | OpenSpec |
 | Revise a plan | `/openspec-update-change` | a change's plan turned out wrong, or a new decision has to go into it; it never edits code | human, agent | OpenSpec |
 | Verify a change | `/openspec-verify-change` | you want the implementation checked against the change's artifacts | human, agent | OpenSpec |
-| Find scope creep | `/scope-creep` | you verify a change and want every change in the branch's diff that no task, requirement or design decision asks for | human, agent | repo-local |
+| Find scope creep | `/find-scope-creep` | you verify a change and want every change in the branch's diff that no task, requirement or design decision asks for | human, agent | repo-local |
 | Sync specs | `/openspec-sync-specs` | you want a change's delta specs in the main specs while the change stays open | human, agent | OpenSpec |
 | Archive a change | `/openspec-archive-change` | an implemented change is finished: merge its delta specs and move it to the archive | human, agent | OpenSpec |
 
@@ -40,11 +40,11 @@ Every skill in `.agents/skills/`, by kind of task, to help pick one. The [Change
 | Task | Skill | Reach for it when | Started by | Origin |
 | --- | --- | --- | --- | --- |
 | Check blast radius | `/blast-radius` | a diff you don't trust, such as a migration, an RLS policy or a shared `src/ui/` component: find what it breaks beyond the diff, proven by running code | human | [backnotprop/pstack](https://github.com/backnotprop/pstack) |
-| Write an issue | `/issue` | you create an issue or rewrite its body | human, agent | repo-local |
+| Write an issue | `/write-issue` | you create an issue or rewrite its body | human, agent | repo-local |
 | Write a PR body | `/pr` | you write or rewrite a PR body | human, agent | [mattpocock/skills](https://github.com/mattpocock/skills) |
-| Check code health | `/code-health` | you finished a slice of a change, or the whole branch before concluding it, and want it assessed for quality, simplicity and security; it runs `/code-review-and-quality`, `/code-simplification` and `/security-and-hardening` (only the first on a diff with no code); each can also run on its own | human, agent | repo-local |
-| Check production readiness | `/production-readiness` | a branch is about to become a PR and you want its observability and launch readiness assessed; it runs `/observability-and-instrumentation` and `/shipping-and-launch`, each of which can also run on its own | human, agent | repo-local |
-| Pin a fixed point | `/pin-fixed-point` | a skill assesses a branch's diff and needs the merge-base SHA of a fixed point, such as `origin/main`; `/code-health`, `/production-readiness` and `/scope-creep` load it | agent | repo-local |
+| Assess code health | `/assess-code-health` | you finished a slice of a change, or the whole branch before concluding it, and want it assessed for quality, simplicity and security; it runs `/code-review-and-quality`, `/code-simplification` and `/security-and-hardening` (only the first on a diff with no code); each can also run on its own | human, agent | repo-local |
+| Assess production readiness | `/assess-production-readiness` | a branch is about to become a PR and you want its observability and launch readiness assessed; it runs `/observability-and-instrumentation` and `/shipping-and-launch`, each of which can also run on its own | human, agent | repo-local |
+| Pin a fixed point | `/pin-fixed-point` | a skill assesses a branch's diff and needs the merge-base SHA of a fixed point, such as `origin/main`; `/assess-code-health`, `/assess-production-readiness` and `/find-scope-creep` load it | agent | repo-local |
 | Develop test-first | `/tdd` | you want to build a feature or fix a bug test-first, in a red-green loop | human, agent | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Design an interface | `/api-and-interface-design` | you design or change an API, a module boundary, a type contract or a component's props | human, agent | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 | Build UI | `/frontend-ui-engineering` | you build or change a page, component or layout | human, agent | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
@@ -57,7 +57,7 @@ Every skill in `.agents/skills/`, by kind of task, to help pick one. The [Change
 | Diagnose a bug | `/diagnosing-bugs` | something is broken, failing, or got slower and the cause is unclear | human, agent | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Optimize performance | `/performance-optimization` | a page or query misses a performance target (Core Web Vitals, a budget in the spec); measure first | human, agent | [addyosmani/agent-skills](https://github.com/addyosmani/agent-skills) |
 | Improve architecture | `/improve-codebase-architecture` | you want a visual report of which modules are worth deepening first | human | [mattpocock/skills](https://github.com/mattpocock/skills) |
-| Codebase audit | `/codebase-audit` | you want to sweep the whole codebase for what is worth doing next, across every category at once, and turn the vetted findings you pick into issues. Its categories include conformance to the standards, accepted ADRs and glossary; name a standard, an ADR, the glossary or an area to audit only that | human | repo-local |
+| Audit the codebase | `/audit-codebase` | you want to sweep the whole codebase for what is worth doing next, across every category at once, and turn the vetted findings you pick into issues. Its categories include conformance to the standards, accepted ADRs and glossary; name a standard, an ADR, the glossary or an area to audit only that | human | repo-local |
 | Validate docs | `/validate-docs` | you changed `docs/adr/`, `docs/guides/` or `docs/standards/`, or want to check the docs are still sound and each fact lives in one place; name `adrs`, `guides`, `standards`, a path or an area to validate only that | human | repo-local |
 
 ## Technology
@@ -75,6 +75,6 @@ Every skill in `.agents/skills/`, by kind of task, to help pick one. The [Change
 | Hand-off | `/handoff` | a long session should continue in a fresh agent | human | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Retrospective | `/retro` | a session is over and you want to improve skills, docs, or `AGENTS.md` for the next one | human | [mattpocock/skills](https://github.com/mattpocock/skills) |
 | Write for agents | `/writing-for-agents` | you create or edit a skill, `AGENTS.md`, or any doc agents read | human, agent | [mattpocock/skills](https://github.com/mattpocock/skills) |
-| Audit the harness | `/harness-audit` | you want to measure what `AGENTS.md`, the skills and the settings cost each session, from the local agent session logs, and turn the savings you pick into issues, with the findings it rejects recorded in a PR | human | repo-local |
+| Audit the harness | `/audit-harness` | you want to measure what `AGENTS.md`, the skills and the settings cost each session, from the local agent session logs, and turn the savings you pick into issues, with the findings it rejects recorded in a PR | human | repo-local |
 | Correct repeated mistakes | `/correct` | agents keep making the same mistake; make it impossible by design or a check, docs last | human | [backnotprop/pstack](https://github.com/backnotprop/pstack) |
 | Sync the skills guide | `/sync-skills-guide` | a skill was added, renamed, removed or updated, or the harness check fails on this guide | human, agent | repo-local |

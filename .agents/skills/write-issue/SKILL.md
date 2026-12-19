@@ -1,5 +1,5 @@
 ---
-name: issue
+name: write-issue
 description: "Use when creating an issue or rewriting its body."
 ---
 

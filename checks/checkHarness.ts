@@ -7,6 +7,7 @@ import {
   findOutsideReferences,
   repoLocalSkills,
   skillOf,
+  skillsNotVerbFirst,
   staleExemptions,
   type Exception,
   type ReferenceKinds,
@@ -31,7 +32,7 @@ const EXCEPTIONS: Exception[] = [
     file: '.agents/skills/tdd/SKILL.md',
     reference: '`code-review` skill',
     reason:
-      'mattpocock/skills names its own code-review skill; here /code-review-and-quality and /code-health cover review',
+      'mattpocock/skills names its own code-review skill; here /code-review-and-quality and /assess-code-health cover review',
     expires: '2027-02-18',
     approvedBy: 'jirikrucek (2026-11-18)',
   },
@@ -57,7 +58,7 @@ const EXCEPTIONS: Exception[] = [
 // name them: the harness standard's exemption.
 const OUTSIDE_REFERENCES_EXEMPT: ReadonlyMap<string, string> = new Map([
   [
-    'harness-audit',
+    'audit-harness',
     'audits AGENTS.md, CLAUDE.md, the skills and .claude/settings.json for token cost and structure',
   ],
   [
@@ -68,6 +69,18 @@ const OUTSIDE_REFERENCES_EXEMPT: ReadonlyMap<string, string> = new Map([
     'validate-docs',
     'validates docs/adr/, docs/guides/ and docs/standards/ against AGENTS.md and glossary/',
   ],
+]);
+
+// The verbs a repo-local skill's name may start with: docs/standards/harness-standard.md#naming.
+const SKILL_NAME_VERBS: ReadonlySet<string> = new Set([
+  'assess',
+  'audit',
+  'author',
+  'find',
+  'pin',
+  'sync',
+  'validate',
+  'write',
 ]);
 
 const root = path.resolve(process.argv[2] ?? findRepoRoot(import.meta.dirname));
@@ -178,6 +191,8 @@ const staleExempt = staleExemptions(
   outside,
 );
 
+const notVerbFirst = skillsNotVerbFirst(localSkills, SKILL_NAME_VERBS);
+
 const guideProblems = findSkillsGuideProblems(
   readFileSync(path.join(root, SKILLS_GUIDE), 'utf8'),
   { texts: skillTexts, sources, local: localSkills },
@@ -245,18 +260,36 @@ if (guideProblems.length > 0) {
   }
 }
 
+if (notVerbFirst.length > 0) {
+  if (
+    broken.length +
+      stale.length +
+      outsideViolations.length +
+      staleExempt.length +
+      guideProblems.length >
+    0
+  ) {
+    console.error('');
+  }
+  console.error(
+    `${notVerbFirst.length} repo-local skill name(s) don't start with a verb in SKILL_NAME_VERBS in checks/checkHarness.ts (docs/standards/harness-standard.md#naming). Rename the skill, or add its verb to the list:`,
+  );
+  for (const name of notVerbFirst) console.error(`  /${name}`);
+}
+
 if (
   changed.length +
     broken.length +
     stale.length +
     outsideViolations.length +
     staleExempt.length +
-    guideProblems.length >
+    guideProblems.length +
+    notVerbFirst.length >
   0
 ) {
   process.exitCode = 1;
 } else {
   console.log(
-    `All ${hashes.size} vendored skills match their lockfile hashes. Skill references and repo-local folder boundaries pass (${EXCEPTIONS.length} reference exceptions and ${OUTSIDE_REFERENCES_EXEMPT.size} exempt skills). The skills guide covers all ${skillTexts.size} skills.`,
+    `All ${hashes.size} vendored skills match their lockfile hashes. Skill references and repo-local folder boundaries pass (${EXCEPTIONS.length} reference exceptions and ${OUTSIDE_REFERENCES_EXEMPT.size} exempt skills), and every repo-local skill name starts with a verb. The skills guide covers all ${skillTexts.size} skills.`,
   );
 }

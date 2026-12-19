@@ -31,7 +31,7 @@ Each kind of content has one **home**:
 - A **trigger** for reading a doc or reaching a skill: `AGENTS.md`, or the skills guide for a skill.
 - A **convention a skill needs** from this repository (labels, terms, folders, commands): the guide or `AGENTS.md` line that points to the skill.
 
-`glossary/`, `AGENTS.md` and the skills are homes only: read them to find what already lives there, and leave the glossary's validation to `/glossary` and `/codebase-audit`, and that of `AGENTS.md` and the skills to `/harness-audit`.
+`glossary/`, `AGENTS.md` and the skills are homes only: read them to find what already lives there, and leave the glossary's validation to `/glossary` and `/audit-codebase`, and that of `AGENTS.md` and the skills to `/audit-harness`.
 
 For the docs in scope, report two kinds of finding:
 

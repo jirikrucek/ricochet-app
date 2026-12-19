@@ -6,6 +6,7 @@ import {
   findOutsideReferences,
   headingAnchors,
   repoLocalSkills,
+  skillsNotVerbFirst,
   staleExemptions,
   type BrokenReference,
   type Exception,
@@ -31,7 +32,7 @@ const repository = {
     relativePath === 'docs/guides/testing-guide.md'
       ? new Set(['seed', 'run-the-tests', 'run-the-tests-1', 'café', '100'])
       : undefined,
-  skills: new Set(['pr', 'code-health']),
+  skills: new Set(['pr', 'assess-code-health']),
 };
 
 const all: ReferenceKinds = { links: true, skills: true, paths: 'all' };
@@ -191,7 +192,7 @@ describe('findBrokenReferences', () => {
     expect(
       brokenIn(
         [
-          'Run `/pr`, then /code-health.',
+          'Run `/pr`, then /assess-code-health.',
           'Run `/openspec-propose`, or run /implement-spec next.',
           'Call the `writing-for-agents` skill.',
         ].join('\n'),
@@ -321,12 +322,15 @@ describe('findOutsideReferences', () => {
         'NOTES.md',
         'references/shared.md',
         'src',
-        '.agents/skills/issue/NOTES.md',
-        '.agents/skills/issue/agents/openai.yaml',
+        '.agents/skills/write-issue/NOTES.md',
+        '.agents/skills/write-issue/agents/openai.yaml',
         '.agents/skills/pr/SKILL.md',
       ].includes(relativePath),
   };
-  const outsideIn = (text: string, file = '.agents/skills/issue/SKILL.md') =>
+  const outsideIn = (
+    text: string,
+    file = '.agents/skills/write-issue/SKILL.md',
+  ) =>
     findOutsideReferences({ file, text }, skillRepository).map(
       ({ line, reference }) => `${line}: ${reference}`,
     );
@@ -337,7 +341,7 @@ describe('findOutsideReferences', () => {
         [
           'Follow the [guide](../../../docs/guides/issue-tracker-guide.md).',
           'Read `docs/standards/` and [the rules](/AGENTS.md).',
-          'See `../pr/SKILL.md`, `.agents/skills/pr/SKILL.md` and `.agents/skills/issue/../pr/SKILL.md`.',
+          'See `../pr/SKILL.md`, `.agents/skills/pr/SKILL.md` and `.agents/skills/write-issue/../pr/SKILL.md`.',
           'Then run the Definition of Done in `AGENTS.md#definition-of-done`.',
           'The check is `checks/docReferences.ts:12`, in `checks/`.',
           'Or reach it as `./../../../AGENTS.md`, or as [the rules][rules].',
@@ -351,7 +355,7 @@ describe('findOutsideReferences', () => {
       '2: /AGENTS.md',
       '3: ../pr/SKILL.md',
       '3: .agents/skills/pr/SKILL.md',
-      '3: .agents/skills/issue/../pr/SKILL.md',
+      '3: .agents/skills/write-issue/../pr/SKILL.md',
       '4: AGENTS.md#definition-of-done',
       '5: checks/docReferences.ts:12',
       '5: checks/',
@@ -366,9 +370,9 @@ describe('findOutsideReferences', () => {
     expect(
       outsideIn(
         [
-          'See [mechanics](SKILL-MECHANICS.md), `references/x.md` and `.agents/skills/issue/agents/`.',
+          'See [mechanics](SKILL-MECHANICS.md), `references/x.md` and `.agents/skills/write-issue/agents/`.',
           'Keep `NOTES.md`, `agents/openai.yaml` and `references/shared.md`, files of its own.',
-          'Its [folder](.) is also `.claude/skills/issue/SKILL.md`, through the symlink, and `./NOTES.md`.',
+          'Its [folder](.) is also `.claude/skills/write-issue/SKILL.md`, through the symlink, and `./NOTES.md`.',
           'Then run /pr, or read [the spec](https://example.com/x.md).',
           'Fill in `README.md` and `src`, which the repository root lacks or are no paths.',
           '```bash',
@@ -408,6 +412,24 @@ describe('staleExemptions', () => {
       },
       { skill: 'removed-skill', why: 'no such repo-local skill' },
     ]);
+  });
+});
+
+describe('skillsNotVerbFirst', () => {
+  it('reports each skill whose first word is not an allowed verb', () => {
+    expect(
+      skillsNotVerbFirst(
+        [
+          'write-issue',
+          'scope-creep',
+          'audit',
+          'issue',
+          'writer-issue',
+          'issue-write',
+        ],
+        new Set(['write', 'audit']),
+      ),
+    ).toEqual(['issue', 'issue-write', 'scope-creep', 'writer-issue']);
   });
 });
 
