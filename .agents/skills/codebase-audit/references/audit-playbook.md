@@ -112,7 +112,7 @@ The project's own written rules, checked against the code. The rules are each st
 - **Wrong rules**: a rule the code can't follow, or one that contradicts another document, is not a violation. Report it as a finding whose fix sketch sends it to `/validate-docs`.
 - **Glossary**: for each entry, report each of these, quoting the entry and its file in the evidence. A use counts only outside the glossary and outside archived or historical records, such as archived changes and audit memory. An unused term and a drifted definition are wrong entries, not wrong code: their fix sketch sends them to `/glossary`.
   - **Unused term**: no code, spec or doc uses the term any more.
-  - **Drifted definition**: the definition names a path, folder, breakpoint, component or value the code no longer has, or no longer has in that form.
+  - **Drifted definition**: the entry's Definition or Use When column names a path, folder, breakpoint, component or value the code no longer has, or no longer has in that form.
   - **Avoided word in use**: code, a spec, a doc or UI text uses a word from the entry's Avoid column for the entry's concept.
 - **Fix sketch**: the change that brings the code into line, unless a bullet above sends the finding elsewhere. When the fix departs from an accepted decision record, say so: it needs a new record that supersedes the old one.
 
