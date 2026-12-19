@@ -1,6 +1,7 @@
 {
   "name": "ricochet-app",
   "private": true,
+  "license": "AGPL-3.0-only",
   "type": "module",
   "scripts": {
     "build": "vite build",
@@ -32,6 +33,7 @@
     "docs:check": "node checks/checkDocReferences.ts",
     "harness:check": "node checks/checkHarness.ts",
     "conventions:check": "node checks/checkConventions.ts",
+    "licenses:check": "node checks/checkLicenses.ts",
     "design:lint": "design.md lint DESIGN.md"
   },
   "dependencies": {

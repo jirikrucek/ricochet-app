@@ -36,6 +36,9 @@ export const verifyChecks = [
   // The branch name follows Conventional Branch, and its commit messages
   // follow Conventional Commits.
   'conventions:check',
+  // Every dependency in the lockfiles has a license compatible with AGPL-3.0
+  // (Dependencies Guide).
+  'licenses:check',
   // Vitest tests that need no Supabase: app logic, components, and the
   // repository's own checks and scripts.
   'test:unit',
