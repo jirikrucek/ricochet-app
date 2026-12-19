@@ -19,18 +19,20 @@ A dependency's install script runs on `npm ci` and `npm install` only when `allo
 
 **Approve a new script**:
 
-1. Read the script's source in the exact version that needs it.
+1. Read the script's source, as the [Dependencies Standard](../standards/dependencies-standard.md#install-scripts) requires.
 2. Run `npm install-scripts ls` to list the packages with scripts and their state.
 3. Run `npm install-scripts approve <package>` for a script you trust, or `npm install-scripts deny <package>` for one you don't. Each command edits `allowScripts`.
-4. Commit the `package.json` change with the dependency that brought the script, and run `npm ci` again to prove it passes.
+4. Commit the `package.json` change as the standard says, and run `npm ci` again to prove it passes.
 
 The approval names the exact version (`unrs-resolver@1.12.2`), so a version bump that keeps the script needs a new approval.
 
 **npm version**: `strict-allow-scripts` needs npm 11.18 or newer; an older npm ignores it without a message, and its install runs every script. `engines.npm` in `package.json` says `>=11.18.0`, so an older npm prints an `EBADENGINE` warning. Node 24.21 and newer, which CI and the dev container install, ship npm 11.19 or newer. Before you rely on the check in a new environment, run `npm -v`.
 
-**npm pin**: `packageManager` in `package.json` names the npm version the repo is built with, and `corepack enable npm` makes `npm` run it, in the dev container image and in each job that installs the repo's dependencies. The value has no `+sha512` hash, so Corepack trusts the registry's signature for that version; a hash would need a new value on every npm bump. `actions/setup-node` reads the field to turn on npm caching.
+**npm pin**: `packageManager` in `package.json` names the npm version the repo is built with, and `corepack enable npm` makes `npm` run it, in the dev container image and in the CI jobs the [Dependencies Standard](../standards/dependencies-standard.md#ci-jobs) names. The value has no `+sha512` hash, so Corepack trusts the registry's signature for that version; a hash would need a new value on every npm bump.
 
-Known gaps, each on purpose:
+### Known gaps
+
+Each gap is on purpose:
 
 - The repo sets no `engine-strict`: the Claude Code cloud sessions run Node 22 with npm 10, and a failed `npm ci` there ends the session (`.github/claude/implement-prompt.md`). Those sessions install without the check.
 - The Vercel build doesn't use the pinned npm: it ignores `packageManager` unless Corepack is switched on there, and the repo doesn't switch it on. It runs the npm its Node ships.

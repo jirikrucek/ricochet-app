@@ -26,13 +26,13 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 ### Standards
 
 - **project structure**: when adding, moving, or renaming files, read `docs/standards/project-structure-standard.md` first
-- **dependencies**: when choosing a library or tool, adding, updating or removing a dependency, vendoring a third-party file, or adding a job that installs the dependencies, read `docs/standards/dependencies-standard.md` first
 - **design system**: when creating or modifying UI (components, pages, layouts, styles), read `docs/standards/design-system-standard.md` first
 - **testing**: when adding or editing a test (unit, integration, or E2E), or test configuration, read `docs/standards/testing-standard.md` first
 - **security**: when adding or editing a Supabase migration (tables, RLS policies), read `docs/standards/security-standard.md` first
 - **observability**: when adding a Supabase call, a new route, or a background/retry path, read `docs/standards/observability-standard.md` first
 - **list filters**: when adding or changing filters on a list, read `docs/standards/list-filters-standard.md` first
 - **harness**: when adding, editing, renaming, or removing a skill in `.agents/skills/`, read `docs/standards/harness-standard.md` first
+- **dependencies**: when choosing a library or tool, adding, updating or removing a dependency, vendoring a third-party file, or adding a job that installs the dependencies, read `docs/standards/dependencies-standard.md` first
 
 ## Change Workflow
 
