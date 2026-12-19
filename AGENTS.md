@@ -9,7 +9,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **glossary** (`glossary/`): business and technical terms (created or updated using /glossary skill)
 - **specifications** (`openspec/`): required product behavior in `specs/` and proposed changes in `changes/` (created or updated using /openspec-* skills)
 - **ADRs** (`docs/adr/`): architecture and design decisions, indexed with their status and decision in `docs/adr/README.md`
-- **audit** (`docs/audit/`): the memory across runs of `/audit-codebase` and `/audit-harness`, the findings each rejected, in `docs/audit/rejected-findings.md` and `docs/audit/harness-rejected-findings.md`
+- **audit** (`docs/audit/`): the memory across runs of `/audit-codebase` and `/audit-harness`, the findings each rejected, in `docs/audit/codebase-rejected-findings.md` and `docs/audit/harness-rejected-findings.md`
 
 ### Guides
 
