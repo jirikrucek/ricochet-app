@@ -8,7 +8,7 @@ The user has asked you to **audit** the whole codebase for what is worth doing n
 
 **Levels**: the default runs at most 5 agents at once. With `deep` anywhere in the invocation, it runs up to 9, one per category. Before a `deep` run, warn the user that nine very thorough agents can spend around a million tokens and hit the usage limit, and wait for their go-ahead.
 
-**Scoped run**: when the invocation names a standard, a decision record or an area, confirm that scope with the user before step 2; the run then audits only the Conformance category within that scope: step 2 dispatches the Conformance agent alone, at "very thorough", over the named document's rules, or every standard's and accepted decision record's rules in the named area's files; `deep` changes nothing. Every other step runs as usual, except that step 3 checks only the rejected-findings entries inside the scope, and the other categories go to the not-audited list.
+**Scoped run**: when the invocation names a standard, a decision record or an area, confirm that scope with the user before step 2; the run then audits only the Conformance category within that scope: step 2 dispatches the Conformance agent alone, at "very thorough", over the named document's rules, or every standard's and accepted decision record's rules in the named area's files; `deep` changes nothing. Every other step runs as usual, except that step 3 checks only the rejected-findings entries inside the scope, step 4 lists no direction options, and the other categories go to the not-audited list.
 
 ## Steps
 
