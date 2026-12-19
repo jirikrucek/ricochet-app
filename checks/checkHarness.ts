@@ -64,11 +64,9 @@ const OUTSIDE_REFERENCES_EXEMPT: ReadonlyMap<string, string> = new Map([
     'sync-skills-guide',
     'syncs docs/guides/skills-guide.md with the installed skills, by the rule in docs/standards/harness-standard.md',
   ],
-  ['validate-adrs', 'validates the ADRs in docs/adr/ against AGENTS.md'],
-  ['validate-guides', 'validates the guides in docs/guides/ against AGENTS.md'],
   [
-    'validate-standards',
-    'validates the standards in docs/standards/ against AGENTS.md',
+    'validate-docs',
+    'validates docs/adr/, docs/guides/ and docs/standards/ against AGENTS.md and glossary/',
   ],
 ]);
 

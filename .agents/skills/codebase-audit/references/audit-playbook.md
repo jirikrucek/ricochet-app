@@ -109,7 +109,7 @@ The project's own written rules, checked against the code. The rules are each st
 
 - **Violation**: code, config, a test or a migration that breaks a rule in a standard or a decision in an accepted decision record. Check every rule of every document in scope, and quote the rule and its document in the evidence.
 - **Tool-enforced rules**: a rule that a tool enforces gets its verdict from the type-check and lint output the run collected (such as `typecheck` and `lint`), not from reading the code. When that tool failed to run, leave its rules unjudged.
-- **Wrong rules**: a rule the code can't follow, or one that contradicts another document, is not a violation. Report it as a finding whose fix sketch sends it to `/validate-standards` for a standard or `/validate-adrs` for a decision record.
+- **Wrong rules**: a rule the code can't follow, or one that contradicts another document, is not a violation. Report it as a finding whose fix sketch sends it to `/validate-docs`.
 - **Fix sketch**: the change that brings the code into line. When the fix departs from an accepted decision record, say so: it needs a new record that supersedes the old one.
 
 ---
