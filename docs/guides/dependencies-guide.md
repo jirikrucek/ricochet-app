@@ -37,7 +37,7 @@ Keep `package-lock.json` in sync with `package.json`: change dependencies with `
 
 ## Licenses
 
-The repository is licensed under AGPL-3.0 ([LICENSE](../../LICENSE)), so every dependency needs a license that may be combined with it. `npm run licenses:check` fails on a package in any tracked `package-lock.json` whose license `checks/licenses.ts` doesn't list as compatible, a package that declares none included. It reads the license each package declares, as the lockfile records it, not the package's files. Vendored files, such as the skills and the flags, are not in a lockfile, so check their license when you add them.
+The repository is licensed under AGPL-3.0 ([LICENSE](../../LICENSE), [ADR 0036](../adr/ADR0036-license-the-repository-under-agpl-3-0.md)), so every dependency needs a license that may be combined with it. `npm run licenses:check` fails on a package in any tracked `package-lock.json` whose license `checks/licenses.ts` doesn't list as compatible, a package that declares none included. It reads the license each package declares, as the lockfile records it, not the package's files. Vendored files, such as the skills and the flags, are not in a lockfile, so check their license when you add them.
 
 **The check fails**:
 
