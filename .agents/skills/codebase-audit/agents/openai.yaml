@@ -1,5 +1,5 @@
 interface:
   display_name: "Codebase Audit"
-  short_description: "Audit the whole codebase across categories, conformance to its standards and decision records included, vet the findings, and turn the picked ones into issues."
+  short_description: "Audit the whole codebase across categories, conformance to its standards, decision records and glossary included, vet the findings, and turn the picked ones into issues."
 policy:
   allow_implicit_invocation: false
