@@ -112,12 +112,22 @@ const hashes = new Map(
 );
 const changed = findChangedVendoredSkills(root, hashes);
 
-if (changed.length > 0) {
-  console.error(
-    `${changed.length} vendored skill(s) differ from skills-lock.json or are missing. See docs/standards/harness-standard.md#editing-skills:`,
-  );
-  for (const name of changed) console.error(`  /${name}`);
+// Prints one kind of problem under its header, a blank line after any earlier
+// kind, and fails the check. It prints nothing for an empty list.
+let printed = false;
+function report(header: string, lines: string[]) {
+  if (lines.length === 0) return;
+  if (printed) console.error('');
+  console.error(header);
+  for (const line of lines) console.error(line);
+  printed = true;
+  process.exitCode = 1;
 }
+
+report(
+  `${changed.length} vendored skill(s) differ from skills-lock.json or are missing. See docs/standards/harness-standard.md#editing-skills:`,
+  changed.map((name) => `  /${name}`),
+);
 
 const SKILL_NAMES =
   /^AGENTS\.md$|^(\.agents\/skills|docs\/guides|docs\/standards|openspec\/schemas)\/.*\.(md|ya?ml)$|^openspec\/config\.yaml$/;
@@ -201,94 +211,49 @@ const guideProblems = findSkillsGuideProblems(
 const today = new Date().toISOString().slice(0, 10);
 const { broken, stale } = applyExceptions(found, EXCEPTIONS, today);
 
-if (broken.length > 0) {
-  console.error(
-    `${broken.length} reference(s) involving skills point at nothing. Fix the reference, or restore what it names:`,
-  );
-  for (const { file, line, reference, reason } of broken) {
-    console.error(`  ${file}:${line}  ${reference}  (${reason})`);
-  }
-}
+report(
+  `${broken.length} reference(s) involving skills point at nothing. Fix the reference, or restore what it names:`,
+  broken.map(
+    ({ file, line, reference, reason }) =>
+      `  ${file}:${line}  ${reference}  (${reason})`,
+  ),
+);
 
-if (stale.length > 0) {
-  if (broken.length > 0) console.error('');
-  console.error(
-    `${stale.length} exception(s) in checks/checkHarness.ts no longer apply. Delete each, or fix its reference:`,
-  );
-  for (const { exception, why } of stale) {
-    console.error(`  ${exception.file}  ${exception.reference}  (${why})`);
-  }
-}
+report(
+  `${stale.length} exception(s) in checks/checkHarness.ts no longer apply. Delete each, or fix its reference:`,
+  stale.map(
+    ({ exception, why }) =>
+      `  ${exception.file}  ${exception.reference}  (${why})`,
+  ),
+);
 
-if (outsideViolations.length > 0) {
-  if (broken.length > 0 || stale.length > 0) console.error('');
-  console.error(
-    `${outsideViolations.length} reference(s) in repo-local skills leave the skill's folder (docs/standards/harness-standard.md). Move the repository's part into a guide or AGENTS.md that points at the skill, or exempt the skill in OUTSIDE_REFERENCES_EXEMPT in checks/checkHarness.ts if its subject is the repository's own docs:`,
-  );
-  for (const { file, line, reference, reason } of outsideViolations) {
-    console.error(`  ${file}:${line}  ${reference}  (${reason})`);
-  }
-}
+report(
+  `${outsideViolations.length} reference(s) in repo-local skills leave the skill's folder (docs/standards/harness-standard.md). Move the repository's part into a guide or AGENTS.md that points at the skill, or exempt the skill in OUTSIDE_REFERENCES_EXEMPT in checks/checkHarness.ts if its subject is the repository's own docs:`,
+  outsideViolations.map(
+    ({ file, line, reference, reason }) =>
+      `  ${file}:${line}  ${reference}  (${reason})`,
+  ),
+);
 
-if (staleExempt.length > 0) {
-  if (broken.length + stale.length + outsideViolations.length > 0) {
-    console.error('');
-  }
-  console.error(
-    `${staleExempt.length} exemption(s) in OUTSIDE_REFERENCES_EXEMPT in checks/checkHarness.ts no longer apply. Delete each:`,
-  );
-  for (const { skill, why } of staleExempt) {
-    console.error(`  ${skill}  (${why})`);
-  }
-}
+report(
+  `${staleExempt.length} exemption(s) in OUTSIDE_REFERENCES_EXEMPT in checks/checkHarness.ts no longer apply. Delete each:`,
+  staleExempt.map(({ skill, why }) => `  ${skill}  (${why})`),
+);
 
-if (guideProblems.length > 0) {
-  if (
-    broken.length +
-      stale.length +
-      outsideViolations.length +
-      staleExempt.length >
-    0
-  ) {
-    console.error('');
-  }
-  console.error(
-    `${guideProblems.length} problem(s) in ${SKILLS_GUIDE} (docs/standards/harness-standard.md). Update the guide:`,
-  );
-  for (const { line, problem } of guideProblems) {
-    console.error(`  ${SKILLS_GUIDE}${line ? `:${line}` : ''}  ${problem}`);
-  }
-}
+report(
+  `${guideProblems.length} problem(s) in ${SKILLS_GUIDE} (docs/standards/harness-standard.md). Update the guide:`,
+  guideProblems.map(
+    ({ line, problem }) =>
+      `  ${SKILLS_GUIDE}${line ? `:${line}` : ''}  ${problem}`,
+  ),
+);
 
-if (notVerbFirst.length > 0) {
-  if (
-    broken.length +
-      stale.length +
-      outsideViolations.length +
-      staleExempt.length +
-      guideProblems.length >
-    0
-  ) {
-    console.error('');
-  }
-  console.error(
-    `${notVerbFirst.length} repo-local skill name(s) don't start with a verb in SKILL_NAME_VERBS in checks/checkHarness.ts (docs/standards/harness-standard.md#naming). Rename the skill, or add its verb to the list:`,
-  );
-  for (const name of notVerbFirst) console.error(`  /${name}`);
-}
+report(
+  `${notVerbFirst.length} repo-local skill name(s) don't start with a verb in SKILL_NAME_VERBS in checks/checkHarness.ts (docs/standards/harness-standard.md#naming). Rename the skill, or add its verb to the list:`,
+  notVerbFirst.map((name) => `  /${name}`),
+);
 
-if (
-  changed.length +
-    broken.length +
-    stale.length +
-    outsideViolations.length +
-    staleExempt.length +
-    guideProblems.length +
-    notVerbFirst.length >
-  0
-) {
-  process.exitCode = 1;
-} else {
+if (!printed) {
   console.log(
     `All ${hashes.size} vendored skills match their lockfile hashes. Skill references and repo-local folder boundaries pass (${EXCEPTIONS.length} reference exceptions and ${OUTSIDE_REFERENCES_EXEMPT.size} exempt skills), and every repo-local skill name starts with a verb. The skills guide covers all ${skillTexts.size} skills.`,
   );
