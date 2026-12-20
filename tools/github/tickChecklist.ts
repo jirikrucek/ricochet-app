@@ -4,7 +4,7 @@
 // (docs/guides/issue-tracker-guide.md#workflow-checklist).
 import { parseArgs } from 'node:util';
 
-import { ghApi, ghJsonLines, REPO } from './gh.ts';
+import { ghApi, ghJsonLines, REPO, runCli } from './gh.ts';
 import {
   type IssueComment,
   newestChecklist,
@@ -31,34 +31,36 @@ if (
   process.exit(2);
 }
 
-const comments = ghJsonLines<IssueComment>([
-  '--paginate',
-  `repos/${REPO}/issues/${issue}/comments`,
-  '--jq',
-  '.[] | {id, author_association, body}',
-]);
-const checklist = newestChecklist(comments);
-const body = setChecklistLine(checklist.body, step, {
-  checked: !values.untick,
-  note,
-});
+runCli(() => {
+  const comments = ghJsonLines<IssueComment>([
+    '--paginate',
+    `repos/${REPO}/issues/${issue}/comments`,
+    '--jq',
+    '.[] | {id, author_association, body}',
+  ]);
+  const checklist = newestChecklist(comments);
+  const body = setChecklistLine(checklist.body, step, {
+    checked: !values.untick,
+    note,
+  });
 
-if (body === checklist.body) {
-  console.log(`Step ${step} already reads as asked; nothing to change.`);
-} else {
-  // The body goes in on stdin as a JSON field, so no shell or temporary file
-  // touches it.
-  ghApi(
-    [
-      '-X',
-      'PATCH',
-      `repos/${REPO}/issues/comments/${checklist.id}`,
-      '--input',
-      '-',
-    ],
-    JSON.stringify({ body }),
-  );
-  console.log(
-    `${values.untick ? 'Unticked' : 'Ticked'} step ${step} of the workflow checklist on #${issue}.`,
-  );
-}
+  if (body === checklist.body) {
+    console.log(`Step ${step} already reads as asked; nothing to change.`);
+  } else {
+    // The body goes in on stdin as a JSON field, so no shell or temporary file
+    // touches it.
+    ghApi(
+      [
+        '-X',
+        'PATCH',
+        `repos/${REPO}/issues/comments/${checklist.id}`,
+        '--input',
+        '-',
+      ],
+      JSON.stringify({ body }),
+    );
+    console.log(
+      `${values.untick ? 'Unticked' : 'Ticked'} step ${step} of the workflow checklist on #${issue}.`,
+    );
+  }
+});

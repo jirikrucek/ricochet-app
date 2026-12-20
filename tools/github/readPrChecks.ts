@@ -3,7 +3,7 @@
 // 0 on `pass` and 1 on `fail`. A check that is still running or not yet there
 // counts as `fail`, with its state on its line, so wait and run it again
 // (docs/guides/issue-tracker-guide.md#when-a-prs-checks-pass).
-import { ghApi, ghJsonLines, REPO } from './gh.ts';
+import { ghApi, ghJsonLines, REPO, runCli } from './gh.ts';
 import {
   type CheckRun,
   type CommitStatus,
@@ -21,34 +21,40 @@ function readHead(): string {
   return ghApi([`repos/${REPO}/pulls/${pr}`, '--jq', '.head.sha']).trim();
 }
 
-const required = ghJsonLines<RequiredCheck>([
-  `repos/${REPO}/rules/branches/main`,
-  '--jq',
-  '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[] | {context, integration_id}',
-]);
-
-// The head is read again after the checks, and a PR whose head moved in
-// between starts over.
-for (let attempt = 0; attempt < 3; attempt++) {
-  const head = readHead();
-  const checkRuns = ghJsonLines<CheckRun>([
-    '--paginate',
-    `repos/${REPO}/commits/${head}/check-runs`,
+runCli(() => {
+  const required = ghJsonLines<RequiredCheck>([
+    `repos/${REPO}/rules/branches/main`,
     '--jq',
-    '.check_runs[] | {id, name, app_id: .app.id, status, conclusion}',
+    '.[] | select(.type == "required_status_checks") | .parameters.required_status_checks[] | {context, integration_id}',
   ]);
-  const statuses = ghJsonLines<CommitStatus>([
-    '--paginate',
-    `repos/${REPO}/commits/${head}/status`,
-    '--jq',
-    '.statuses[] | {context, state}',
-  ]);
-  if (readHead() !== head) continue;
 
-  const { result, failing } = evaluateChecks({ required, checkRuns, statuses });
-  console.log(result);
-  for (const line of failing) console.log(`- ${line}`);
-  process.exit(result === 'pass' ? 0 : 1);
-}
-console.error(`The head of PR #${pr} kept moving; run it again.`);
-process.exit(1);
+  // The head is read again after the checks, and a PR whose head moved in
+  // between starts over.
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const head = readHead();
+    const checkRuns = ghJsonLines<CheckRun>([
+      '--paginate',
+      `repos/${REPO}/commits/${head}/check-runs`,
+      '--jq',
+      '.check_runs[] | {id, name, app_id: .app.id, status, conclusion}',
+    ]);
+    const statuses = ghJsonLines<CommitStatus>([
+      '--paginate',
+      `repos/${REPO}/commits/${head}/status`,
+      '--jq',
+      '.statuses[] | {context, state}',
+    ]);
+    if (readHead() !== head) continue;
+
+    const { result, failing } = evaluateChecks({
+      required,
+      checkRuns,
+      statuses,
+    });
+    console.log(result);
+    for (const line of failing) console.log(`- ${line}`);
+    process.exit(result === 'pass' ? 0 : 1);
+  }
+  console.error(`The head of PR #${pr} kept moving; run it again.`);
+  process.exit(1);
+});

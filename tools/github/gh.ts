@@ -18,3 +18,14 @@ export function ghJsonLines<T>(args: string[]): T[] {
     .filter((line) => line.trim() !== '')
     .map((line) => JSON.parse(line) as T);
 }
+
+// Runs a script's body and, when it throws, prints the message alone and exits
+// 1, so a wrong step number or a failed `gh` call reads as one line, not a stack.
+export function runCli(body: () => void): void {
+  try {
+    body();
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exit(1);
+  }
+}
