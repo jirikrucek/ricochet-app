@@ -73,7 +73,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 5. Implement
 
 - **Taken by**: all
-- **Do**: With an OpenSpec change, run `/openspec-apply-change`. Otherwise, make the edits. Handle each difference between the plan and what the code needs as [Plan Deviations](#plan-deviations) says. Then run the [Definition of Done](#definition-of-done).
+- **Do**: First read the accepted ADRs that touch the area, picked as the [ADR rule](#rules) says. With an OpenSpec change, run `/openspec-apply-change`. Otherwise, make the edits. Handle each difference between the plan and what the code needs as [Plan Deviations](#plan-deviations) says. Then run the [Definition of Done](#definition-of-done).
 - **Done when**: the Definition of Done's final report shows every line `OK`, and with an OpenSpec change every task in `tasks.md` is checked.
 
 ### 6. Production readiness
