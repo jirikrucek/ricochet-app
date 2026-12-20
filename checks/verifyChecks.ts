@@ -2,9 +2,9 @@
 // Definition of Done (AGENTS.md). Each is an npm script (package.json), and
 // the comment above it says what it checks. The `build` check comes first
 // because the build generates the gitignored src/routeTree.gen.ts and
-// src/ui/cnTables.gen.ts that `typecheck` needs. verification-checks.yml runs the same scripts in
-// separate jobs, and verifyChecks.unit.test.ts fails when the two lists
-// differ (GitHub Automation Guide).
+// src/ui/cnTables.gen.ts that `typecheck` needs. verification-checks.yml runs
+// the same scripts in separate jobs, and verifyChecks.unit.test.ts fails when
+// the two lists differ (GitHub Automation Guide).
 export const verifyChecks = [
   // The app builds for production (Vite).
   'build',
