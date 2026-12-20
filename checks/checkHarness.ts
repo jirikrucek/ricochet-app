@@ -19,6 +19,7 @@ import {
   SKILLS_GUIDE,
 } from './repositoryReferences.ts';
 import { findRepoRoot } from './repoRoot.ts';
+import { findSkillLinkProblems, readSkillLinks } from './skillSymlinks.ts';
 import { findSkillsGuideProblems } from './skillsGuide.ts';
 import {
   findChangedVendoredSkills,
@@ -212,6 +213,11 @@ const guideProblems = findSkillsGuideProblems(
   { texts: skillTexts, sources, local: localSkills },
 );
 
+const linkProblems = findSkillLinkProblems(
+  repository.skills,
+  readSkillLinks(root),
+);
+
 const today = new Date().toISOString().slice(0, 10);
 const { broken, stale } = applyExceptions(found, EXCEPTIONS, today);
 
@@ -251,8 +257,13 @@ report(
   notVerbFirst.map((name) => `  /${name}`),
 );
 
+report(
+  `${linkProblems.length} problem(s) with the .claude/skills symlinks, which is how Claude Code finds each skill (docs/standards/harness-standard.md#enforcement). Fix the symlink:`,
+  linkProblems.map(({ name, problem }) => `  /${name}  ${problem}`),
+);
+
 if (!printed) {
   console.log(
-    `All ${hashes.size} vendored skills match their lockfile hashes. Skill references and repo-local folder boundaries pass (${EXCEPTIONS.length} reference exceptions and ${OUTSIDE_REFERENCES_EXEMPT.size} exempt skills), and every repo-local skill name starts with a verb. The skills guide covers all ${skillTexts.size} skills.`,
+    `All ${hashes.size} vendored skills match their lockfile hashes. Skill references and repo-local folder boundaries pass (${EXCEPTIONS.length} reference exceptions and ${OUTSIDE_REFERENCES_EXEMPT.size} exempt skills), every repo-local skill name starts with a verb, and every skill has its .claude/skills symlink. The skills guide covers all ${skillTexts.size} skills.`,
   );
 }

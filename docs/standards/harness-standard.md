@@ -18,6 +18,10 @@ For other changes to a vendored or OpenSpec-generated skill's behavior in this r
 - **The repository points at the skill.** The conventions a skill needs from this repository (labels, terms, folders, commands) live in a guide or in `AGENTS.md`, beside the line that sends the agent to the skill. The [issue tracker guide](../guides/issue-tracker-guide.md) does this for `/write-issue`.
 - **A skill whose subject is this repository's own docs is exempt.** A skill that audits the harness files, validates the ADRs, guides or standards, or syncs the skills guide, has those docs as its input, so it names them. Each exempt skill is listed with its reason in `checks/checkHarness.ts`.
 
+## Claude Code symlinks
+
+- **Every skill folder has a tracked symlink in `.claude/skills/`**, named like the skill and pointing at `../../.agents/skills/<name>`, which is how Claude Code finds it. A change that adds, renames or removes a skill adds, renames or removes its symlink too.
+
 ## Skills guide
 
 - **The [skills guide](../guides/skills-guide.md) covers every skill** in `.agents/skills/`. A skill has a row of its own, unless a repo-local skill runs it and that skill's row names it. _(human only)_ means that the skill's `SKILL.md` sets `disable-model-invocation: true`. A change that adds, renames or removes a skill, or changes who can start it, what it is for or where it comes from, updates the guide.
@@ -29,6 +33,8 @@ For other changes to a vendored or OpenSpec-generated skill's behavior in this r
 `npm run harness:check` fails on a reference in a repo-local skill's Markdown files that leaves the skill's folder, unless the skill is exempt. It reads inline links, reference-style link definitions and backticked paths. Other forms, such as angle-bracket link destinations, paths in plain prose and fenced code blocks, rest on review. It also fails on an exemption for a skill that no longer exists or no longer references anything outside its folder, so the list stays current.
 
 `npm run harness:check` fails when a repo-local skill's name doesn't start with a verb in `SKILL_NAME_VERBS` in `checks/checkHarness.ts`. A change that introduces a new verb adds it to that list.
+
+`npm run harness:check` fails, naming the skill, when a skill in `.agents/skills/` has no tracked `.claude/skills/<name>` symlink, when a symlink doesn't point at `../../.agents/skills/<name>` (it dangles, points at another skill's folder, or isn't a symlink), and when a symlink has no skill folder.
 
 `npm run harness:check` also fails when the skills guide names a skill that does not exist, and when:
 
