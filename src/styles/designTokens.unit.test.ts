@@ -9,8 +9,7 @@ import { parse } from 'yaml';
 // (docs/standards/design-system-standard.md). globals.css may define more
 // (the shadcn aliases, layout sizes); every DESIGN.md token must be in it
 // with the same value. The .type-* classes repeat each typography token's
-// size, weight, line height and letter spacing by hand, so they are compared
-// too.
+// weight, line height and letter spacing by hand, so they are compared too.
 const root = path.resolve(import.meta.dirname, '../..');
 const designMd = readFileSync(path.join(root, 'DESIGN.md'), 'utf8');
 const css = readFileSync(path.join(root, 'src/styles/globals.css'), 'utf8');
