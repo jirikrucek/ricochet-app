@@ -10,10 +10,10 @@ What runs on GitHub, when it runs and how its parts fit together: the workflows 
 | [verification-checks.yml](../../.github/workflows/verification-checks.yml) | A PR opened, updated or reopened; by hand (`workflow_dispatch`) on any branch | The Definition of Done's automated checks, in three jobs that run side by side | `npm run` scripts, `checks/` |
 | [pr-title.yml](../../.github/workflows/pr-title.yml) | A PR opened, reopened, updated or its title edited | The PR title follows Conventional Commits | `checks/checkPrTitle.ts` |
 | **Scheduled updates** | | | |
-| [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Weekly, on Sunday; by hand | Minor and patch npm updates, after a release-age cooldown, and removal of overrides nothing needs | `check-overrides.mjs`, `open-update-pr.sh` |
+| [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Weekly, on Sunday; by hand | Minor and patch npm updates, after a release-age cooldown, and removal of overrides nothing needs; fails on a Dependabot alert left open | `check-overrides.mjs`, `open-update-pr.sh`, `check-stale-alerts.mjs` |
 | [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand | Moves `@fission-ai/openspec` to a new release and refreshes its skills | `open-update-pr.sh` |
 | [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand | Updates the agent skills in `skills-lock.json` from their upstream repositories | `open-update-pr.sh` |
-| [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday, for the GitHub Actions; a security alert on an npm package | Updates the GitHub Actions the workflows pin to a commit, and opens npm security updates only | npm version updates are `update-dependencies.yml`'s |
+| [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday, for the GitHub Actions; a security alert on an npm package | Updates the GitHub Actions the workflows pin to a commit, and opens npm security updates only | npm version updates are `update-dependencies.yml`'s; a failed security update is caught as [Stale Dependabot alerts](#stale-dependabot-alerts) says |
 | **Agents** | | | |
 | [opencode-review.yml](../../.github/workflows/opencode-review.yml) | A PR opened, updated, reopened or marked ready for review | A read-only AI review, posted as one review comment | `.github/opencode/`, `extract-review.mjs`, `post-review.sh` |
 | [claude-code-implement.yml](../../.github/workflows/claude-code-implement.yml) | `ready-for-agent` added to an issue | Starts a Claude Code cloud session that implements the issue | `.github/claude/implement-prompt.md` |
@@ -111,6 +111,10 @@ Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the
 
 `update-dependencies.yml` also writes a run summary that lists the updates it skipped (major versions and releases still in the cooldown) and each override it removed with its reason. Read it before merging the PR. The [Dependencies Guide](dependencies-guide.md) covers how a dependency's install script is approved.
 
+### Stale Dependabot alerts
+
+A security update Dependabot can't make opens no PR, and shows its error only on the alert in the Security tab. So `update-dependencies.yml` has a third job, `stale-alerts`, beside the other two: with read-only access, it runs `check-stale-alerts.mjs` on the open Dependabot alerts, and fails the run, naming each alert, when one has been open over 3 days, whether or not it has a PR. GitHub then notifies the maintainer of the failed run. Open each alert it names: its page shows why no PR came, or links the PR still waiting to merge.
+
 ## Agents
 
 ### OpenCode review
@@ -181,6 +185,7 @@ Why it is built this way, who can start a session, how to set it up, continue or
 | --- | --- | --- | --- | --- |
 | [open-update-pr.sh](../../.github/scripts/open-update-pr.sh) | The three `update-*` workflows | `open-pr` | Applies the update's patch on a new branch, pushes it and opens the PR | |
 | [check-overrides.mjs](../../.github/scripts/check-overrides.mjs) | `update-dependencies.yml` | `update` | Reports which `overrides` in `package.json` are still needed, and with `--fix` removes the rest | [check-overrides.unit.test.ts](../../.github/scripts/check-overrides.unit.test.ts) |
+| [check-stale-alerts.mjs](../../.github/scripts/check-stale-alerts.mjs) | `update-dependencies.yml` | `stale-alerts` | Fails when an open Dependabot alert is older than `--days`, naming each one | [check-stale-alerts.unit.test.ts](../../.github/scripts/check-stale-alerts.unit.test.ts) |
 | [extract-review.mjs](../../.github/scripts/extract-review.mjs) | `opencode-review.yml` | `review` | Turns the agent's events into the review object | [extract-review.unit.test.ts](../../.github/scripts/extract-review.unit.test.ts) |
 | [post-review.sh](../../.github/scripts/post-review.sh) | `opencode-review.yml` | `post` | Posts the review on the PR | [post-review.unit.test.ts](../../.github/scripts/post-review.unit.test.ts) |
 

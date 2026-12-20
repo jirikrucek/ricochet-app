@@ -157,3 +157,32 @@ jobs:
           BODY: Automated dependency update (major version bumps and releases less than 7 days old are skipped, what is skipped is listed in the summary of run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Overrides in package.json that no dependency needs any more are removed, and the same run summary lists each one with its reason, so check every removal before merging. Typecheck, Lint, Build and Tests run in the Verification checks workflow.
           ALLOWED_PATHS: package.json package-lock.json
         run: bash .github/scripts/open-update-pr.sh
+
+  # A security update Dependabot can't make opens no PR, and its error shows
+  # only on the alert. This job fails the weekly run when an alert has been
+  # open over 3 days, so GitHub notifies the maintainer. It is a job of its
+  # own, so its failure doesn't stop the update PR. It runs only gh and the
+  # repository's own script, with read-only access.
+  stale-alerts:
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      contents: read
+      vulnerability-alerts: read
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      - name: Fail on Dependabot alerts open over 3 days
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh api --paginate "repos/$GITHUB_REPOSITORY/dependabot/alerts?state=open&per_page=100" \
+            --jq '.[]' > "$RUNNER_TEMP/alerts.jsonl"
+          node .github/scripts/check-stale-alerts.mjs --days 3 "$RUNNER_TEMP/alerts.jsonl"
