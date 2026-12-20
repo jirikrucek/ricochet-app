@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Ricochet App Design System
-description: A warm, generous app anchored on a clean white canvas and the brand primary (#ff385c), the single color voltage that carries every primary CTA. Inter display headings use weights 500, 600, and 700 at 20–28px. Generous whitespace supports the type hierarchy. Two sections (Players, Tournaments) sit in the top nav. Softly rounded controls (`{rounded.lg}` 20px buttons and surfaces, `{rounded.md}` 14px surfaces, `{rounded.full}` pills) read as friendly and human.
+description: A warm, generous app anchored on a clean white canvas and the brand primary (#ff385c), the single color voltage that carries every primary CTA. Inter display headings use weights 500, 600, and 700 at 20–28px. Generous whitespace supports the type hierarchy. Two sections (Players, Tournaments) sit in the top nav. Softly rounded controls (`{rounded.lg}` 20px default buttons and surfaces, `{rounded.md}` 14px surfaces, `{rounded.full}` pills) read as friendly and human.
 
 colors:
   primary: '#ff385c'
@@ -215,7 +215,7 @@ The Ricochet App design system is a clean, human-scaled interface built on a whi
 
 Type runs **Inter**, a variable font self-hosted through `@fontsource-variable/inter` and imported in `src/styles/globals.css`, with a system stack underneath. The display scale includes the 700-weight page and section headings shown in the type-scale table. Generous whitespace supports these headings.
 
-The shape language is **soft**. Buttons are 20px radius (`{rounded.lg}`), larger surfaces are 14px (`{rounded.md}`) or 20px (`{rounded.lg}`), and pills and circles are fully rounded (`{rounded.full}`). There is essentially no hard corner anywhere except the body grid itself — every interactive element is rounded.
+The shape language is **soft**. The default and large buttons are 20px radius (`{rounded.lg}`), larger surfaces are 14px (`{rounded.md}`) or 20px (`{rounded.lg}`), and pills and circles are fully rounded (`{rounded.full}`). There is essentially no hard corner anywhere except the body grid itself — every interactive element is rounded.
 
 **Key Characteristics:**
 
@@ -346,7 +346,7 @@ There are no progressive elevation tiers — the system either has the overlay s
 
 **`button-outline`** — Canvas fill, ink text, 1px `{colors.hairline}` border, same shape and size as `button-primary`. Used for the retry button of an error message. On hover the fill becomes `{colors.surface-strong}`.
 
-**All buttons** — A disabled button drops to 50% opacity and ignores pointer events. A pressed button moves 1px down, with no color change. A keyboard-focused button shows a 3px ink focus ring at 50% opacity. The `ghost`, `destructive` and `link` variants and the smaller and icon-only sizes share the same focus ring, press and disabled behavior.
+**All buttons** — A disabled button drops to 50% opacity and ignores pointer events. A pressed button moves 1px down, with no color change. The `ghost`, `destructive` and `link` variants and the smaller and icon-only sizes are not described here.
 
 ### Top Navigation
 
@@ -371,7 +371,7 @@ Content width caps at 1280px on every page; the gutters absorb the rest.
 
 ### Touch Targets
 
-- A button is 32px high by default and 36px at the large size, so the apply-filters button, stretched to 56px, is the only button that reaches 48px.
+- A button is 32px high by default and 36px at the large size, except the apply-filters button, which `button-primary-lg` stretches to 56px.
 - The menu and close buttons in the top nav are 48×48px circles.
 
 ### Collapsing Strategy
