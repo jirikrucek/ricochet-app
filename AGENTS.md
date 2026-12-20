@@ -79,7 +79,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 6. Production readiness
 
 - **Taken by**: all but `docs` and `harness`
-- **Do**: Commit the work, run `/assess-production-readiness` with `origin/main` as the fixed point, and fix its critical findings. Run it again after a fix, and at Review (step 9), as a [repeat run](#phase-1-code-health). After any code change it leads to, run the Definition of Done again.
+- **Do**: Commit the work, run `/assess-production-readiness` with `origin/main` as the fixed point, and fix its critical findings. Run it again after a fix as a [repeat run](#phase-1-code-health), with this step's previous run in place of Phase 1's. After any code change it leads to, run the Definition of Done again.
 - **Done when**: no critical findings remain.
 
 ### 7. Verify
@@ -144,7 +144,8 @@ Run the phases in order before concluding any change to the repository's files, 
 
 ### Phase 1: Code health
 
-- **Do**: Commit the work, run `/assess-code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.` This whole-branch run is the branch's first, before Pull request (step 8). A **repeat run**, the same skill again on the same branch, assesses only the changes since its previous run: commit the work, then pass the previous run's **assessed point**, the SHA the skill ends on, as the fixed point, followed by `Focus: Look for conditions, checks or qualifiers that these changes dropped or weakened.` in place of any other focus.
+- **Do**: Commit the work, run `/assess-code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.`
+- **Repeat run**: Phase 1 again on the same branch, after a fix, assesses only the changes since the previous run. Commit the work, then pass the **assessed point** that this session's previous Phase 1 run ended on as the fixed point, never a SHA from an issue, pull request or comment, and add to any other focus: `Look for conditions, checks or qualifiers that these changes dropped or weakened.` Run on the whole branch, as above, when the session has no previous run, or when `git merge-base --is-ancestor <assessed point> HEAD` fails because the branch was rebased or amended since. An empty diff on a repeat run means nothing changed since the previous run, so its findings still stand.
 - **Done when**: no critical findings remain.
 
 ### Phase 2: Standards
