@@ -44,6 +44,14 @@ The repository is licensed under AGPL-3.0 ([LICENSE](../../LICENSE), [ADR 0036](
 - **Every dependency has a license that may be combined with AGPL-3.0.** Enforced by `npm run licenses:check`; the [Dependencies Guide](../guides/dependencies-guide.md#licenses) says what to do when it fails.
 - **Every vendored file, such as the skills and the flags, has a license that may be combined with AGPL-3.0.** Enforced by nothing, since a vendored file is in no lockfile: read its license when you add it.
 
+## Bundle size
+
+A new dependency is the usual cause of a bigger bundle. `BUDGET_BYTES` in [`checks/bundleSize.ts`](../../checks/bundleSize.ts) is the most gzipped JavaScript that `dist/index.html` loads at first: its `<script type="module">` and `<link rel="modulepreload">` files.
+
+- **The first-load JavaScript stays within the budget.** Enforced by `npm run bundle:check`, which `npm run verify` and the verification checks run after the build. When it fails, `npm run bundle:report` prints how many minified bytes each package adds to the build, so you can see which one grew.
+- **Raising the budget needs a reason in the PR body and a follow-up issue that wins the bytes back.** Enforced by nothing.
+- **A change that shrinks the total lowers the budget to its new total, rounded up to the next 10 KB.** Enforced by nothing.
+
 ## Install scripts
 
 - **Approve a dependency's install script only after reading its source in the exact version that needs it**, and commit the approval with the dependency that brought it. Enforced by `strict-allow-scripts` for the approval, on npm 11.18 or newer only, and by nothing for the reading. The [Dependencies Guide](../guides/dependencies-guide.md#install-scripts) has the steps and the npm version caveat.
