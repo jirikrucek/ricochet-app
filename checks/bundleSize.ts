@@ -1,6 +1,7 @@
 // The pure core of the first-load JavaScript budget (Dependencies Standard,
 // "Bundle size"): which files dist/index.html loads, and whether their
-// gzipped total is within the budget. checkBundleSize.ts feeds it.
+// gzipped total is within the budget, and whether the budget has room to
+// lower. checkBundleSize.ts feeds it.
 
 /**
  * The most gzipped JavaScript bytes `dist/index.html` may load: the total
@@ -12,10 +13,14 @@ export const BUDGET_BYTES = 220_000;
 
 export type FileSize = { file: string; bytes: number };
 
+const STEP_BYTES = 10_000;
+
 export type BundleSize = {
   total: number;
   budget: number;
   over: boolean;
+  /** The budget to set when the total, rounded up to the next 10 KB, is below it. */
+  lowerTo: number | undefined;
   lines: string[];
 };
 
@@ -63,7 +68,8 @@ const formatBytes = (count: number) => count.toLocaleString('en-US');
 
 /**
  * The total of `files`, compared with `budget`, and the lines that print them:
- * each file's size, largest first, the total and the budget.
+ * each file's size, largest first, the total and the budget. `lowerTo` is the
+ * total rounded up to the next 10 KB when that is below `budget`.
  */
 export function checkBundleSize(
   files: readonly FileSize[],
@@ -80,5 +86,12 @@ export function checkBundleSize(
     `${formatBytes(total).padStart(width)}  total, gzipped`,
     `${formatBytes(budget).padStart(width)}  budget`,
   ];
-  return { total, budget, over: total > budget, lines };
+  const rounded = Math.ceil(total / STEP_BYTES) * STEP_BYTES;
+  return {
+    total,
+    budget,
+    over: total > budget,
+    lowerTo: rounded < budget ? rounded : undefined,
+    lines,
+  };
 }

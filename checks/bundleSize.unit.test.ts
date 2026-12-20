@@ -54,6 +54,24 @@ describe('checkBundleSize', () => {
     expect(checkBundleSize(files, 99_199).over).toBe(true);
   });
 
+  it('names the total rounded up to the next 10 KB when the budget is above it', () => {
+    const shrunk = [{ file: '/assets/index.js', bytes: 228_979 }];
+
+    expect(checkBundleSize(shrunk, 240_000).lowerTo).toBe(230_000);
+    expect(checkBundleSize(shrunk, 230_000).lowerTo).toBeUndefined();
+  });
+
+  it('keeps a total that is a multiple of 10 KB as it is', () => {
+    const exact = [{ file: '/assets/index.js', bytes: 230_000 }];
+
+    expect(checkBundleSize(exact, 230_000).lowerTo).toBeUndefined();
+    expect(checkBundleSize(exact, 240_000).lowerTo).toBe(230_000);
+  });
+
+  it('leaves no room to lower a budget the total exceeds', () => {
+    expect(checkBundleSize(files, 99_199).lowerTo).toBeUndefined();
+  });
+
   it('prints each file largest first, then the total and the budget', () => {
     expect(checkBundleSize(files, 100_000).lines).toEqual([
       ' 98,000  /assets/big.js',
