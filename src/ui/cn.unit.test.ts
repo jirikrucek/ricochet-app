@@ -1,9 +1,10 @@
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 import { describe, expect, it } from 'vitest';
-import { cn, themeNames } from './cn';
+import { cn } from './cn';
+import { themeNames } from './cnConfig';
 
-// Why `cn` needs the theme names: see src/ui/cn.ts (#209).
+// Why `cn` needs the theme names: see src/ui/cnConfig.ts (#209).
 describe('cn keeps the design system classes of different groups', () => {
   it.each([
     [
@@ -40,7 +41,7 @@ describe('cn merges the design system classes of one group', () => {
   });
 });
 
-// Fails on a token missing from cn.ts and on a name left after its token is gone.
+// Fails on a token missing from cnConfig.ts and on a name left after its token is gone.
 describe('cn knows exactly the names globals.css adds to the theme', () => {
   const css = readFileSync(
     path.resolve(import.meta.dirname, '../styles/globals.css'),

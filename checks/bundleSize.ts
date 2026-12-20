@@ -8,7 +8,7 @@
  * Raise it, or lower it after a change that shrinks the total, only as the
  * Dependencies Standard says.
  */
-export const BUDGET_BYTES = 240_000;
+export const BUDGET_BYTES = 230_000;
 
 export type FileSize = { file: string; bytes: number };
 
