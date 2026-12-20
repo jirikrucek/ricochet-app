@@ -5,6 +5,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 | Hook | Runs | Config | Does |
 | --- | --- | --- | --- |
 | Ask before a test edit | Claude Code and Codex, before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Stops an edit to a test file that exists on `origin/main` |
+| Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the turn left changes in the working tree, and continues the turn on a failure |
 | Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged` |
 
 ## Ask before a test edit
@@ -37,6 +38,25 @@ echo '{"cwd":"'"$PWD"'","tool_name":"Edit","tool_input":{"file_path":"'"$PWD"'/s
 ```
 
 It prints the JSON answer when it stops the edit, and nothing when it lets it through. For Codex, pass `--agent codex` and an `apply_patch` input: `{"cwd": …, "tool_name": "apply_patch", "tool_input": {"command": "*** Begin Patch\n*** Update File: <path>\n…"}}`.
+
+## Run the fast checks
+
+`.agents/hooks/runFastChecks.ts` runs the fast checks when an agent ends a turn, so a regression from an early edit shows up in that turn, not at `npm run verify` or in CI. `npm run verify` needs Docker and runs the E2E suite, so it is too slow to run after every edit. Both agents run the same script.
+
+- **What it runs**: `npm run typecheck`, `npm run lint` and `npm run test:unit`, one after the other, about 10 s together, and it reports every one that failed. When `src/routeTree.gen.ts` or `src/ui/cnTables.gen.ts` is missing, as in a fresh worktree, it first runs `npm run build`, which writes both, because `typecheck` needs them; a failing build is then the only report.
+- **When it runs nothing**: when `git status --porcelain` is empty, so a turn that only answered a question costs nothing, and when the hook input has `stop_hook_active`, which each agent sets once a `Stop` hook has made it continue, so a check that keeps failing can't loop forever. A working tree that an earlier turn left changed runs the checks at every turn until it is committed.
+- **On a failure** the hook exits with code 2 and prints each failed check's output on stderr, each cut to 8000 characters with both ends kept. Claude Code and Codex treat that as a request to continue the turn, with stderr as the prompt.
+- **When the hook can't run**, such as on input it can't read or a folder outside any git repository, it exits with code 1, which neither agent treats as blocking, so the turn ends with the error shown.
+- **Node**: as for [the test-edit hook](#ask-before-a-test-edit), the script needs a `node` on the `PATH` that runs TypeScript directly.
+- **What it trusts**: it runs the working tree's own scripts and configs (`package.json`, `vite.config.ts`, the ESLint config, the tests) with no permission prompt, so an edit to one runs at the end of the turn. The agent already has that reach when it runs `npm`.
+- **What it doesn't run**: integration and E2E tests, which need Docker and take minutes. `npm run verify` and CI cover them.
+- **Codex**: trust the hook, and expect it to read `.codex/hooks.json` from the main checkout in a worktree, as [Codex setup](#codex-setup) says for the test-edit hook.
+
+To see what it answers, pipe it a hook input, as the agent would. It prints nothing and exits 0 when the checks pass or have nothing to run:
+
+```sh
+echo '{"cwd":"'"$PWD"'"}' | node .agents/hooks/runFastChecks.ts; echo "exit $?"
+```
 
 ## Pre-commit
 
