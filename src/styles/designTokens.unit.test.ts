@@ -67,10 +67,10 @@ describe('globals.css matches DESIGN.md', () => {
   });
 });
 
-// A .type-<name> class repeats typography.<name> of DESIGN.md. The check above
-// compares the --text-* variables, not a class's own font-size, which this one
-// leaves out too (#534). A class may not exist without its token; a token may
-// exist without a class (none is used yet).
+// A .type-<name> class repeats typography.<name> of DESIGN.md. Its font-size
+// must be var(--text-<name>), whose value the check above compares (#534). A
+// class may not exist without its token; a token may exist without a class
+// (none is used yet).
 describe('.type-* classes match the DESIGN.md typography', () => {
   const classes = [...css.matchAll(/\.type-([\w-]+)\s*\{([^}]*)\}/g)].map(
     ([, name, body]) => ({ name, body }),
@@ -103,11 +103,13 @@ describe('.type-* classes match the DESIGN.md typography', () => {
     const token = frontMatter.typography[name];
     expect(token).toBeDefined();
     const actual = {
+      'font-size': declaration(body, 'font-size'),
       'font-weight': normalize(declaration(body, 'font-weight')),
       'line-height': normalize(declaration(body, 'line-height')),
       'letter-spacing': normalize(declaration(body, 'letter-spacing')),
     };
     const expected = {
+      'font-size': `var(--text-${name})`,
       'font-weight': normalize(token.fontWeight),
       'line-height': normalize(token.lineHeight),
       'letter-spacing': normalize(token.letterSpacing),
