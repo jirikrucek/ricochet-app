@@ -9,6 +9,15 @@
             "command": "node \"$(git rev-parse --show-toplevel)/.agents/hooks/askBeforeTestEdit.ts\" --agent codex"
           }
         ]
+      },
+      {
+        "matcher": "Bash",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$(git rev-parse --show-toplevel)/.agents/hooks/blockMergeAndDiscard.ts\""
+          }
+        ]
       }
     ],
     "Stop": [

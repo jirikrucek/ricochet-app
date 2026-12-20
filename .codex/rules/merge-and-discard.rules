@@ -1,0 +1,41 @@
+# Commands that AGENTS.md leaves to the human; see
+# docs/guides/hooks-guide.md#block-merging-and-discarding.
+
+prefix_rule(
+    pattern = ["gh", "pr", "merge"],
+    decision = "forbidden",
+    justification = "Merging a pull request is left to the human (AGENTS.md, Rules).",
+    match = ["gh pr merge 999999"],
+    not_match = ["gh pr view 999999"],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Discarding uncommitted work is left to the human (AGENTS.md, Rules).",
+    match = ["git reset --hard", "git reset --hard HEAD~1"],
+    not_match = ["git reset --soft HEAD~1"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "forbidden",
+    justification = "Discarding uncommitted work is left to the human (AGENTS.md, Rules).",
+    match = ["git clean -n", "git clean -fd"],
+)
+
+prefix_rule(
+    pattern = ["git", "checkout", ["--", "."]],
+    decision = "forbidden",
+    justification = "Discarding uncommitted work is left to the human (AGENTS.md, Rules). Switch branches with git switch.",
+    match = ["git checkout -- no-such-file", "git checkout ."],
+    not_match = ["git checkout main", "git checkout -b new-branch"],
+)
+
+prefix_rule(
+    pattern = ["git", "stash", ["drop", "clear"]],
+    decision = "forbidden",
+    justification = "Discarding uncommitted work is left to the human (AGENTS.md, Rules).",
+    match = ["git stash drop stash@{99}", "git stash clear"],
+    not_match = ["git stash list", "git stash pop"],
+)

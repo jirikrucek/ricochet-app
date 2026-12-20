@@ -217,6 +217,23 @@ describe('hookOutput', () => {
     expect(hookOutput('{ ls', CWD, host)).toBeUndefined();
   });
 
+  // Codex may pass the command as its words, as it does for apply_patch.
+  it('reads a command given as its words', () => {
+    const words = (command: string[]) =>
+      JSON.stringify({ cwd: CWD, tool_name: 'Bash', tool_input: { command } });
+    expect(hookOutput(words(['bash', '-lc', 'git reset --hard']), CWD, host)).toBeDefined();
+    expect(hookOutput(words(['git', 'checkout', 'HEAD', '--', "it's.ts"]), CWD, host)).toBeDefined();
+    expect(hookOutput(words(['git', 'commit', '-m', 'a; git clean -f']), CWD, host)).toBeUndefined();
+    expect(hookOutput(words(['git', 'status']), CWD, host)).toBeUndefined();
+  });
+
+  it('denies a command of another shape when it names a verb', () => {
+    const odd = (command: unknown) => JSON.stringify({ tool_input: { command } });
+    expect(hookOutput(odd(['git', 1, 'reset', '--hard']), CWD, host)).toBeDefined();
+    expect(hookOutput(odd({ argv: 'git clean -f' }), CWD, host)).toBeDefined();
+    expect(hookOutput(odd(1), CWD, host)).toBeUndefined();
+  });
+
   it('lets a tool call without a command through', () => {
     expect(hookOutput(JSON.stringify({ tool_input: {} }), CWD, host)).toBeUndefined();
   });
