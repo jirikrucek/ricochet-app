@@ -63,3 +63,5 @@ Rules for what data each test level may use, how tests reach a database, and how
 - Every test has a non-trivial assertion. No `expect(true).toBe(true)` and no empty test bodies.
 - No skipped tests in committed code. ESLint's `no-restricted-properties` rule rejects `it.skip`, `describe.skip` and `test.skip`. Its `no-restricted-syntax` rule also rejects Playwright's `test.describe.skip`.
 - E2E tests assert structure (roles, attributes, sizes), never pixels, because screenshots differ per OS ([ADR 0009](../adr/ADR0009-e2e-tests-do-not-use-pixel-snapshots.md)). ESLint rejects `toHaveScreenshot` and `toMatchSnapshot` in `tests/e2e`.
+- An E2E test waits for a condition (a locator, a response or a URL), never a fixed time. ESLint's `no-restricted-syntax` rule rejects `waitForTimeout` in `tests/e2e`.
+- A flaky test is a bug. Open a `bug` issue for it, and never rely on a re-run passing. Playwright's `retries` stays at 0.

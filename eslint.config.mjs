@@ -459,6 +459,11 @@ export default tseslint.config(
           message:
             'Pixel snapshots are not allowed in e2e tests: they differ per OS. Assert structure instead (ADR 0009).',
         },
+        {
+          selector: 'CallExpression[callee.property.name="waitForTimeout"]',
+          message:
+            'Do not wait a fixed time in an e2e test: a fixed wait is flaky. Wait for a condition instead: a locator, a response or a URL.',
+        },
       ],
     },
   },
