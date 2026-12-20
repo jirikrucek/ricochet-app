@@ -53,7 +53,7 @@ for (const alert of stale) {
 
 if (stale.length > 0) {
   console.log(
-    `${stale.length} open Dependabot alert(s) older than ${days} days. Open each one in the Security tab: it shows why no fix was merged.`,
+    `${stale.length} open Dependabot alert(s) older than ${days} days, all listed in this step's log. Open each one in the Security tab: it shows why no fix was merged.`,
   );
   process.exit(1);
 }
