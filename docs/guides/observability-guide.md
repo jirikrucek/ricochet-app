@@ -16,6 +16,17 @@ Without a DSN, local dev stays silent by design. That is expected, not a bug.
 
 Alert rules live in Sentry, not in the repo. Satisfy the Alerting rules in `docs/standards/observability-standard.md`. Write the runbook as: what the alert means and the first thing to check.
 
+### Create an alert with the Sentry API
+
+An agent creates an alert with the Sentry API, on the regional host `de.sentry.io`, so every call goes to `https://de.sentry.io/api/0/`.
+
+1. **Get access.** The human creates a personal token in Sentry with the scopes `org:read`, `project:read`, `alerts:read` and `alerts:write`. A GitHub environment secret such as `SENTRY_PERSONAL_TOKEN` can't be read from a local session, so the human hands the token over as a file outside the repo, and the agent reads it from there. Revoke the token and delete the file afterwards.
+2. **Use detectors and workflows.** The legacy `alert-rules` endpoint returns 404. An alert is a detector, created with `POST /organizations/<organization>/projects/<project>/detectors/`, plus a workflow that notifies, created with `POST /organizations/<organization>/workflows/`.
+3. **Set the environment.** A detector's data source needs an environment. It is `production` in both Sentry projects: the app's environment is the Vite `MODE` (`src/lib/sentry.ts`), so the project, `ricochet-app` or `ricochet-app-preview`, is what separates Preview from Production.
+4. **Query the right spans.** LCP is on `ui.webvital.lcp` spans and INP on `ui.interaction.click` spans, so the alert queries are `has:measurements.lcp` and `has:measurements.inp`.
+5. **Keep the window within 24 hours.** A metric alert's window is at most 24 hours.
+6. **Pick the priority and its email.** Sentry has only low and high priority: map a ticket alert to low and a page alert to high. Sentry's default alert emails only on high priority, so a low-priority alert needs its own email workflow.
+
 ### Web Vitals alerts
 
 In the Production Sentry project, create one metric alert per row of the [performance targets](../standards/observability-standard.md#performance-targets) table, as the [Alerting](../standards/observability-standard.md#alerting) rules require. Link this section as the runbook of each.
