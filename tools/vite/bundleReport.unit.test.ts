@@ -3,6 +3,7 @@ import { describe, expect, it } from 'vitest';
 import {
   APP_CODE,
   attributeBytes,
+  compareLines,
   mergeBytes,
   packageOf,
   reportLines,
@@ -173,6 +174,48 @@ describe('mergeBytes and reportLines', () => {
       '1,500  react',
       '  300  app code',
       '3,800  total, minified',
+    ]);
+  });
+});
+
+describe('compareLines', () => {
+  it('prints base, current and difference per package, largest difference first, then the total', () => {
+    const base = new Map([
+      ['react', 1_000],
+      ['@sentry/core', 5_000],
+      ['removed-package', 300],
+      ['same', 20],
+      [APP_CODE, 12_000],
+    ]);
+    const current = new Map([
+      ['react', 1_000],
+      ['@sentry/core', 4_000],
+      ['new-package', 2_500],
+      ['same', 20],
+      [APP_CODE, 12_100],
+    ]);
+    expect(compareLines(base, current)).toEqual([
+      '  base  current  difference  package',
+      '     0    2,500      +2,500  new-package',
+      ' 5,000    4,000      -1,000  @sentry/core',
+      '   300        0        -300  removed-package',
+      '12,000   12,100        +100  app code',
+      ' 1,000    1,000           0  react',
+      '    20       20           0  same',
+      '18,320   19,620      +1,300  total, minified',
+    ]);
+  });
+
+  it('prints a difference of 0 for every package and the total of equal builds', () => {
+    const bytes = new Map([
+      ['react', 1_000],
+      [APP_CODE, 2_000],
+    ]);
+    expect(compareLines(bytes, new Map(bytes))).toEqual([
+      ' base  current  difference  package',
+      '2,000    2,000           0  app code',
+      '1,000    1,000           0  react',
+      '3,000    3,000           0  total, minified',
     ]);
   });
 });

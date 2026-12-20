@@ -49,7 +49,7 @@ for (const line of lines) console.log(`  ${line}`);
 
 if (over) {
   console.error(
-    `\nThe total is ${(total - budget).toLocaleString('en-US')} bytes over the budget. Run npm run bundle:report to see which package grew, and read "Bundle size" in docs/standards/dependencies-standard.md before raising the budget.`,
+    `\nThe total is ${(total - budget).toLocaleString('en-US')} bytes over the budget. Run npm run bundle:report -- --against origin/main to see which package grew, and read "Bundle size" in docs/standards/dependencies-standard.md before raising the budget.`,
   );
   process.exit(1);
 }
