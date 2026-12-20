@@ -295,7 +295,7 @@ There is no separate display family. The variable font carries the entire scale.
 
 ### Principles
 
-Display weights stay modest. The page h1 at 28px / 700 is deliberately small, so content carries the visual hierarchy. The quieter 22px / 500 heading is quieter still.
+Display weights stay modest. The page h1 at 28px / 700 is deliberately small, so content carries the visual hierarchy. The 22px / 500 `{typography.display-lg}` heading is quieter still.
 
 The single typographically loud moment in the system is the **rating display** (`{typography.rating-display}` — 64px / 700). That is the only place the system trusts type alone to carry hierarchy — rating numbers are a peak trust signal, so they get the loudest treatment.
 
