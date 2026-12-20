@@ -234,19 +234,19 @@ The shape language is **soft**. Buttons are 8px radius (`{rounded.sm}`), larger 
 ### Surface
 
 - **Canvas** (`{colors.canvas}` — #ffffff): The default page floor for every public page. The app does not currently have a dark mode.
-- **Surface Soft** (`{colors.surface-soft}` — #f7f7f7): The lightest fill — used on disabled fields and hover backgrounds.
+- **Surface Soft** (`{colors.surface-soft}` — #f7f7f7): The lightest fill — used on hover backgrounds.
 - **Surface Strong** (`{colors.surface-strong}` — #f2f2f2): Slightly heavier fill — the hover surface of the top nav's icon buttons.
 
 ### Hairlines & Borders
 
 - **Hairline** (`{colors.hairline}` — #dddddd): The default 1px border tone — the top nav's bottom border and the footer's top border.
-- **Hairline Soft** (`{colors.hairline-soft}` — #ebebeb): A lighter divider used on long-scrolling body separators.
+- **Hairline Soft** (`{colors.hairline-soft}` — #ebebeb): Reserved: a lighter divider for long-scrolling body separators. No screen uses it today.
 - **Border Strong** (`{colors.border-strong}` — #c1c1c1): A heavier stroke used on disabled outline buttons and form input outlines after focus.
 
 ### Text
 
 - **Ink** (`{colors.ink}` — #222222): The dominant text color on light surfaces. Display headlines, body paragraphs, primary nav links, and most inline link text. Never pure black.
-- **Body** (`{colors.body}` — #3f3f3f): A secondary running-text color used inside long-form copy where ink would feel too heavy.
+- **Body** (`{colors.body}` — #3f3f3f): Reserved: a secondary running-text color for long-form copy where ink would feel too heavy. No screen uses it today.
 - **Muted** (`{colors.muted}` — #6a6a6a): Inactive nav-link labels, field labels, the pagination summary and the footer legal line.
 - **Muted Soft** (`{colors.muted-soft}` — #929292): Disabled link text. Used very sparingly.
 - **Star Rating** (`{colors.star-rating}` — #222222): Reserved for a future rating. It is the same ink token, so a rating would show in ink rather than yellow/gold. No screen uses it today.
@@ -276,10 +276,10 @@ There is no separate display family. The variable font carries the entire scale.
 | --- | --- | --- | --- | --- | --- |
 | `{typography.rating-display}` | 64px | 700 | 1.1 | -1px | Reserved; no screen uses it today |
 | `{typography.display-xl}` | 28px | 700 | 1.43 | 0 | Page h1 |
-| `{typography.display-lg}` | 22px | 500 | 1.18 | -0.44px | Quiet page h1 |
-| `{typography.display-md}` | 21px | 700 | 1.43 | 0 | Section heads |
+| `{typography.display-lg}` | 22px | 500 | 1.18 | -0.44px | Reserved; no screen uses it today |
+| `{typography.display-md}` | 21px | 700 | 1.43 | 0 | Reserved; no screen uses it today |
 | `{typography.display-sm}` | 20px | 600 | 1.20 | -0.18px | Sub-section titles, the menu sheet title |
-| `{typography.title-md}` | 16px | 600 | 1.25 | 0 | List and group titles |
+| `{typography.title-md}` | 16px | 600 | 1.25 | 0 | Reserved; no screen uses it today |
 | `{typography.title-sm}` | 16px | 500 | 1.25 | 0 | Group heads |
 | `{typography.body-md}` | 16px | 400 | 1.5 | 0 | Default running text |
 | `{typography.body-sm}` | 14px | 400 | 1.43 | 0 | Meta lines, dates, secondary text |
@@ -287,15 +287,15 @@ There is no separate display family. The variable font carries the entire scale.
 | `{typography.caption-sm}` | 13px | 400 | 1.23 | 0 | Footer legal line ("© 2026 Ricochet App") |
 | `{typography.badge}` | 11px | 600 | 1.18 | 0 | Badge text |
 | `{typography.micro-label}` | 12px | 700 | 1.33 | 0 | Micro-labels |
-| `{typography.uppercase-tag}` | 8px | 700 | 1.25 | 0.32px (uppercase) | Tiny uppercase tags |
+| `{typography.uppercase-tag}` | 8px | 700 | 1.25 | 0.32px (uppercase) | Reserved; no screen uses it today |
 | `{typography.button-md}` | 16px | 500 | 1.25 | 0 | Primary CTA button labels |
 | `{typography.button-sm}` | 14px | 500 | 1.29 | 0 | Default button labels |
-| `{typography.link}` | 14px | 400 | 1.43 | 0 | Inline body links |
+| `{typography.link}` | 14px | 400 | 1.43 | 0 | Reserved; no screen uses it today |
 | `{typography.nav-link}` | 16px | 600 | 1.25 | 0 | Top-nav labels (Players, Tournaments) |
 
 ### Principles
 
-Display weights stay modest. The page h1 at 28px / 700 is deliberately small, so content carries the visual hierarchy. The 22px / 500 `{typography.display-lg}` heading is quieter still.
+Display weights stay modest. The page h1 at 28px / 700 is deliberately small, so content carries the visual hierarchy.
 
 `{typography.rating-display}` (64px / 700) is a reserved token for a large rating number; no screen uses it today.
 
