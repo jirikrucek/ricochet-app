@@ -17,6 +17,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **triage**: when applying, creating, or changing an issue label, or changing an issue's status, read `docs/guides/triage-guide.md` first
 - **ADRs**: when deciding whether a decision needs an ADR, or writing, editing, or superseding one, read `docs/guides/adrs-guide.md` first
 - **testing**: when writing, running, or debugging tests, or driving Playwright outside a test (screenshots, checking a page), read `docs/guides/testing-guide.md` first
+- **hooks**: when adding, changing or debugging a hook, or when one stops an edit or a commit, read `docs/guides/hooks-guide.md` first
 - **observability**: when verifying instrumentation or setting up Sentry alerts, read `docs/guides/observability-guide.md` first
 - **deployment**: when touching `vercel.json`, build/deploy config, or debugging a deploy, read `docs/guides/deployment-guide.md` first
 - **GitHub automation**: when changing or debugging a workflow or script under `.github/`, or asked how they fit together, read `docs/guides/github-automation-guide.md` first

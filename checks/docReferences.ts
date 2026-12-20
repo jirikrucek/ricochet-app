@@ -95,6 +95,7 @@ export const NOT_SKILLS: ReadonlyMap<string, string> = new Map([
   ['settings', 'an example app route, in the prototype skill'],
   ['clear', 'a built-in agent command'],
   ['compact', 'a built-in agent command'],
+  ['hooks', 'a built-in agent command'],
 ]);
 
 /** The cells of a Markdown table row, trimmed; an escaped `\\|` stays. */
