@@ -1,0 +1,15 @@
+import { existsSync, readFileSync } from 'node:fs';
+
+import { hookOutput } from './mergeAndDiscard.ts';
+
+// A PreToolUse hook for Claude Code's Bash tool that denies a command that
+// merges a pull request or discards uncommitted work, which AGENTS.md leaves
+// to the human (docs/guides/hooks-guide.md). It denies in a cloud session too,
+// which has no human to ask. Reads the hook input on stdin, and prints nothing
+// to let the command through.
+
+const result = hookOutput(readFileSync(0, 'utf8'), process.cwd(), {
+  exists: existsSync,
+  readFile: (file) => readFileSync(file, 'utf8'),
+});
+if (result) console.log(JSON.stringify(result));
