@@ -1,8 +1,5 @@
-# Commands that merge a pull request or discard uncommitted work, which
-# AGENTS.md leaves to the human. Codex matches an exact prefix of the
-# command's words, so these catch the plain spellings; the
-# block-merge-and-discard hook in .codex/hooks.json reads the whole command
-# and catches the rest (docs/guides/hooks-guide.md).
+# Commands that AGENTS.md leaves to the human; see
+# docs/guides/hooks-guide.md#block-merging-and-discarding.
 
 prefix_rule(
     pattern = ["gh", "pr", "merge"],
