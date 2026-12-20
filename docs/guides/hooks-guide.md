@@ -49,12 +49,13 @@ It prints the JSON answer when it stops the edit, and nothing when it lets it th
   1. `gh pr merge`, with `-R` or `--repo` anywhere before `merge`; `gh auth token`, whose token can merge through the API.
   2. `gh api` or `curl` on the REST endpoint `pulls/<n>/merge`, and `gh api graphql` with a `mergePullRequest`, `enablePullRequestAutoMerge` or `enqueuePullRequest` mutation in a field or in the file that `-F <field>=@<file>` or `--input` names.
   3. `git reset --hard`, `--merge` or `--keep`; `git clean` without `-n` or `--dry-run`; `git restore` without `--staged`, or with `--worktree`; `git stash drop` and `git stash clear`; `git checkout` with `-f`, `-p`, `--pathspec-from-file`, `--`, `.`, a glob, or an operand that is an existing file or folder; `git switch -f` and `--discard-changes`; `git worktree remove --force`; `git rm -f`.
+- **What it denies by mistake**: `git checkout <branch>` when a file or folder of the branch's name exists, since the hook reads the operand as a path, as git does when no branch matches. Switch with `git switch <branch>`.
 - **When it can't read the command**, such as an open quote or a query file it can't read, it denies the command when it names one of those verbs, and its reason says it couldn't read it. A command without them passes.
 - **Everywhere**: it denies in a cloud session too, since one that `ready-for-agent` starts has no human to ask. Its reason tells the agent to leave the action to the human.
 - **Node**: as for [the test-edit hook](#ask-before-a-test-edit), the script needs a `node` on the `PATH` that runs TypeScript directly, and Claude Code lets the command through when the hook can't start. Node's type stripping rejects TypeScript-only syntax such as parameter properties; `blockMergeAndDiscard.unit.test.ts` runs the script with `node` to catch it.
 - **What it can't catch**, which the `main` ruleset's required review and code-owner review cover for merging:
   1. A script or interpreter that merges or discards on its own, such as `python -c`, `node -e`, `npm run`, `eval`, or a file the agent wrote and runs, and text piped into a shell (`echo … | sh`).
-  2. A command name from a variable or an alias (`$GIT clean -f`, a git or gh alias), and wrappers other than those above, such as `xargs` or `find -exec`.
+  2. A command name or a GraphQL query from a variable or a substitution (`$GIT clean -f`, `gh api graphql -f query="$Q"`), an alias of git or gh, `env -S`, and wrappers other than those above, such as `xargs`, `timeout` or `find -exec`.
   3. A path operand of `git checkout` that doesn't exist on disk, unless it has a glob, and a command after a `cd` into a folder named by a variable or `~`.
   4. Codex, which runs no Bash hook from this repository yet ([#559](https://github.com/jirikrucek/ricochet-app/issues/559)).
   5. An edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
