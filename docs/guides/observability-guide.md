@@ -18,7 +18,7 @@ Alert rules live in Sentry, not in the repo. Satisfy the Alerting rules in `docs
 
 ### Web Vitals alerts
 
-In the Production Sentry project, create one metric alert per row of the [performance targets](../standards/observability-standard.md#performance-targets) table: P95 of that metric over the target, computed over 7 days, at ticket severity. Link this section as the runbook of each.
+In the Production Sentry project, create one metric alert per row of the [performance targets](../standards/observability-standard.md#performance-targets) table, as the [Alerting](../standards/observability-standard.md#alerting) rules require. Link this section as the runbook of each.
 
 **What it means**: more than 5% of Production page loads (LCP) or interactions (INP) were slower than the target over the alert's window, so the app is slow for some visitors.
 
