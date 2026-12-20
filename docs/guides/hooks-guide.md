@@ -48,6 +48,7 @@ It prints the JSON answer when it stops the edit, and nothing when it lets it th
 - **On a failure** the hook exits with code 2 and prints each failed check's output on stderr, each cut to 8000 characters with both ends kept. Claude Code and Codex treat that as a request to continue the turn, with stderr as the prompt.
 - **When the hook can't run**, such as on input it can't read or a folder outside any git repository, it exits with code 1, which neither agent treats as blocking, so the turn ends with the error shown.
 - **Node**: as for [the test-edit hook](#ask-before-a-test-edit), the script needs a `node` on the `PATH` that runs TypeScript directly.
+- **What it trusts**: it runs the working tree's own scripts and configs (`package.json`, `vite.config.ts`, the ESLint config, the tests) with no permission prompt, so an edit to one runs at the end of the turn. The agent already has that reach when it runs `npm`.
 - **What it doesn't run**: integration and E2E tests, which need Docker and take minutes. `npm run verify` and CI cover them.
 - **Codex**: trust the hook, and expect it to read `.codex/hooks.json` from the main checkout in a worktree, as [Codex setup](#codex-setup) says for the test-edit hook.
 
