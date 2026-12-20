@@ -32,7 +32,8 @@ import {
 // and the difference. The worktree gets the checkout's `.env*` files and its
 // dependencies, so only the tracked code differs between the two builds. It is
 // removed afterwards, also when a build fails, and the checkout, its index and
-// its stash are not touched.
+// its stash are not touched. Name a ref you trust: the build runs its
+// `vite.config.ts` and plugins, with the copied `.env*` files at hand.
 
 const root = findRepoRoot(import.meta.dirname);
 
@@ -118,22 +119,34 @@ function measureCommit(sha: string): Map<string, number> {
       }
     }
     rmSync(parent, { recursive: true, force: true });
-    git('worktree', 'prune');
+    try {
+      git('worktree', 'prune');
+    } catch {
+      // Cleanup must not hide the error that ended the run.
+    }
   };
-  const stop = (signal: NodeJS.Signals) => {
-    remove();
-    process.exit(128 + (signal === 'SIGINT' ? 2 : 15));
-  };
-  process.once('SIGINT', stop);
-  process.once('SIGTERM', stop);
+  // The builds are synchronous, so no handler runs while one does. Having one
+  // keeps Node from killing the process at once on Ctrl-C: the build, in the
+  // same process group, ends, its error is thrown, and `finally` cleans up.
+  const keepAlive = () => {};
+  process.on('SIGINT', keepAlive);
+  process.on('SIGTERM', keepAlive);
 
   try {
     git('worktree', 'add', '--detach', '--quiet', tree, sha);
     added = true;
 
-    for (const file of readdirSync(root)) {
-      if (/^\.env(\..+)?$/.test(file) && file !== '.env.example') {
-        copyFileSync(path.join(root, file), path.join(tree, file));
+    for (const entry of readdirSync(root, { withFileTypes: true })) {
+      if (
+        entry.isFile() &&
+        /^\.env(\..+)?$/.test(entry.name) &&
+        entry.name !== '.env.example'
+      ) {
+        // Unlink first, so a link the ref tracks at this path is replaced,
+        // not written through.
+        const copy = path.join(tree, entry.name);
+        rmSync(copy, { force: true });
+        copyFileSync(path.join(root, entry.name), copy);
       }
     }
 
@@ -145,15 +158,15 @@ function measureCommit(sha: string): Map<string, number> {
       console.error(
         `The lockfile of ${sha.slice(0, 7)} differs from the current one: installing its dependencies.`,
       );
-      execFileSync('npm', ['ci'], {
+      execFileSync('npm', ['ci', '--ignore-scripts'], {
         cwd: tree,
         stdio: ['ignore', 'ignore', 'inherit'],
       });
     }
     return measure(tree);
   } finally {
-    process.off('SIGINT', stop);
-    process.off('SIGTERM', stop);
+    process.off('SIGINT', keepAlive);
+    process.off('SIGTERM', keepAlive);
     remove();
   }
 }

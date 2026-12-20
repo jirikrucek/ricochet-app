@@ -154,11 +154,11 @@ export function compareLines(
       difference(change),
       owner,
     ]);
-  const totals = [sum(base), sum(current)];
+  const [baseTotal, currentTotal] = [sum(base), sum(current)];
   const total = [
-    number(totals[0]),
-    number(totals[1]),
-    difference(totals[1] - totals[0]),
+    number(baseTotal),
+    number(currentTotal),
+    difference(currentTotal - baseTotal),
     'total, minified',
   ];
 
