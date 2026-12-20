@@ -48,9 +48,9 @@ The repository is licensed under AGPL-3.0 ([LICENSE](../../LICENSE), [ADR 0036](
 
 A new dependency is the usual cause of a bigger bundle. `BUDGET_BYTES` in [`checks/bundleSize.ts`](../../checks/bundleSize.ts) is the most gzipped JavaScript that `dist/index.html` loads at first: its `<script type="module">` and `<link rel="modulepreload">` files.
 
-- **The first-load JavaScript stays within the budget.** Enforced by `npm run bundle:check`, which `npm run verify` and the verification checks run after the build. When it fails, `npm run bundle:report` prints how many minified bytes each package adds to the build, so you can see which one grew.
+- **The first-load JavaScript stays within the budget.** Enforced by `npm run bundle:check`, which `npm run verify` and the verification checks run after the build. When it fails, `npm run bundle:report -- --against origin/main` prints, for each package, its minified bytes in `origin/main`, in your tree and the difference, so you can see which one grew; a change that shrinks the total needs the same comparison. Without `--against`, `npm run bundle:report` prints one build.
 - **Raising the budget needs a reason in the PR body and a follow-up issue that wins the bytes back.** Enforced by nothing.
-- **A change that shrinks the total lowers the budget to its new total, rounded up to the next 10 KB.** Enforced by nothing.
+- **A change that shrinks the total lowers the budget to its new total, rounded up to the next 10 KB.** Enforced by `npm run bundle:check`, which fails and names the value to set, on a Dependabot or `update-*` PR too.
 
 ## Install scripts
 

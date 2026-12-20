@@ -121,3 +121,55 @@ export function reportLines(bytes: ReadonlyMap<string, number>): string[] {
     line(total, 'total, minified'),
   ];
 }
+
+/**
+ * A comparison of two builds: one line per owner in either build, with its
+ * base bytes, current bytes and difference, the largest difference first
+ * whether it grew or shrank, then the same three numbers for the total.
+ */
+export function compareLines(
+  base: ReadonlyMap<string, number>,
+  current: ReadonlyMap<string, number>,
+): string[] {
+  const sum = (bytes: ReadonlyMap<string, number>) =>
+    [...bytes.values()].reduce((total, count) => total + count, 0);
+  const number = (count: number) => count.toLocaleString('en-US');
+  const difference = (count: number) =>
+    count > 0 ? `+${number(count)}` : number(count);
+
+  const rows = [...new Set([...base.keys(), ...current.keys()])]
+    .map((owner) => {
+      const before = base.get(owner) ?? 0;
+      const after = current.get(owner) ?? 0;
+      return { owner, before, after, change: after - before };
+    })
+    .sort(
+      (a, b) =>
+        Math.abs(b.change) - Math.abs(a.change) ||
+        a.owner.localeCompare(b.owner),
+    )
+    .map(({ owner, before, after, change }) => [
+      number(before),
+      number(after),
+      difference(change),
+      owner,
+    ]);
+  const [baseTotal, currentTotal] = [sum(base), sum(current)];
+  const total = [
+    number(baseTotal),
+    number(currentTotal),
+    difference(currentTotal - baseTotal),
+    'total, minified',
+  ];
+
+  const header = ['base', 'current', 'difference', 'package'];
+  const widths = [0, 1, 2].map((column) =>
+    Math.max(...[header, ...rows, total].map((row) => row[column].length)),
+  );
+  const format = (row: string[]) =>
+    `${row
+      .slice(0, 3)
+      .map((cell, column) => cell.padStart(widths[column]))
+      .join('  ')}  ${row[3]}`;
+  return [header, ...rows, total].map(format);
+}
