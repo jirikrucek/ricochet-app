@@ -54,4 +54,4 @@ Preview has no targets.
 
 Alert on symptoms, not causes (an app-wide error-rate spike, a new unseen error type), never on a single low-severity `Sentry.logger.warn`. Every alert uses one of two severities, page (act now) or ticket (act this week), and links to a short runbook. Setting them up is described in the [observability guide](../guides/observability-guide.md).
 
-A missed [performance target](#performance-targets) is a symptom too: Production has one ticket alert per target, each on its P95 over 7 days.
+A missed [performance target](#performance-targets) is a symptom too: Production has one ticket alert per target, each on its P95 over 24 hours, the longest window a Sentry metric alert accepts.
