@@ -6,11 +6,11 @@ argument-hint: "[fixed point] [Focus: <what to look for>]"
 
 Assess the diff between `HEAD` and a fixed point through three **lenses**, each a separate skill run by its own sub-agent so no lens pollutes another's context. This skill dispatches and aggregates; the lens skills hold the criteria.
 
-| Lens       | Skill                     |
-| ---------- | ------------------------- |
-| Quality    | `code-review-and-quality` |
-| Simplicity | `code-simplification`     |
-| Security   | `security-and-hardening`  |
+| Lens       | Skill                     | Tier       |
+| ---------- | ------------------------- | ---------- |
+| Quality    | `code-review-and-quality` | `standard` |
+| Simplicity | `code-simplification`     | `standard` |
+| Security   | `security-and-hardening`  | `session`  |
 
 ## Process
 
@@ -30,7 +30,7 @@ List the changed files with `git diff --name-only <base>`, and add the new files
 
 ### 2. Dispatch the sub-agents in one turn
 
-Dispatch one sub-agent per lens that step 1 didn't skip. Send the Agent calls in a single message so they run in parallel. Each prompt carries:
+Dispatch one sub-agent per lens that step 1 didn't skip, each on the model and thinking level the project's agent instructions give its **Tier** in this harness, and on the session's own when they give none. Send the Agent calls in a single message so they run in parallel. Each prompt carries:
 
 - The diff command, new-file list, and commit list, each in its own fenced block.
 - The lens skill to invoke by name, applied to the diff.

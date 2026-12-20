@@ -1,0 +1,5 @@
+name = "standard"
+description = "Bounded multi-turn work on a mid-size model: checklist reviews, audits, doc validation, research."
+developer_instructions = "Do the task in the prompt and report what it asks for, in the format it asks for."
+model = "gpt-6.2-sol"
+model_reasoning_effort = "medium"

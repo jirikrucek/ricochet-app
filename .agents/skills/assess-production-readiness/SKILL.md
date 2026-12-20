@@ -5,10 +5,10 @@ description: "Assess the production readiness of the current branch through two 
 
 Assess the diff between `HEAD` and a fixed point through two **lenses**, each a separate skill run by its own sub-agent so no lens pollutes another's context. This skill dispatches and aggregates; the lens skills hold the criteria.
 
-| Lens          | Skill                               |
-| ------------- | ----------------------------------- |
-| Observability | `observability-and-instrumentation` |
-| Launch        | `shipping-and-launch`               |
+| Lens          | Skill                               | Tier       |
+| ------------- | ----------------------------------- | ---------- |
+| Observability | `observability-and-instrumentation` | `standard` |
+| Launch        | `shipping-and-launch`               | `standard` |
 
 ## Process
 
@@ -26,7 +26,7 @@ An empty diff with an empty new-file list ends the run here, before any sub-agen
 
 ### 2. Dispatch two sub-agents in one turn
 
-Send both Agent calls in a single message so they run in parallel. Each prompt carries:
+Run each sub-agent on the model and thinking level the project's agent instructions give its **Tier** in this harness, and on the session's own when they give none. Send both Agent calls in a single message so they run in parallel. Each prompt carries:
 
 - The diff command, new-file list, and commit list, each in its own fenced block.
 - The lens skill to invoke by name, applied to the diff.
