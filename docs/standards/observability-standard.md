@@ -39,6 +39,19 @@ Route-change and page-load performance comes from `tanstackRouterBrowserTracingI
 
 A custom metric or span attribute must use a bounded label set (route template, status class) — never a user id, raw URL, or error message text.
 
+### Performance targets
+
+In Production, as Sentry measures them from real visits, the 95th percentile (P95) must stay within Google's "good" thresholds. Google defines those at P75; a P95 target also covers the slowest visits, typically on low-end phones and slow networks.
+
+| Metric | P95 target |
+| --- | --- |
+| Largest Contentful Paint (LCP) | at most 2.5 s |
+| Interaction to Next Paint (INP) | at most 200 ms |
+
+Preview has no targets.
+
 ## Alerting
 
 Alert on symptoms, not causes (an app-wide error-rate spike, a new unseen error type), never on a single low-severity `Sentry.logger.warn`. Every alert uses one of two severities, page (act now) or ticket (act this week), and links to a short runbook. Setting them up is described in the [observability guide](../guides/observability-guide.md).
+
+A missed [performance target](#performance-targets) is a symptom too: Production has one ticket alert per target, each on its P95 over 7 days.

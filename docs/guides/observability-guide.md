@@ -15,3 +15,11 @@ Without a DSN, local dev stays silent by design. That is expected, not a bug.
 ## Set up an alert
 
 Alert rules live in Sentry, not in the repo. Satisfy the Alerting rules in `docs/standards/observability-standard.md`. Write the runbook as: what the alert means and the first thing to check.
+
+### Web Vitals alerts
+
+In the Production Sentry project, create one metric alert per row of the [performance targets](../standards/observability-standard.md#performance-targets) table: P95 of that metric over the target, computed over 7 days, at ticket severity. Link this section as the runbook of each.
+
+**What it means**: more than 5% of Production page loads (LCP) or interactions (INP) were slower than the target over the alert's window, so the app is slow for some visitors.
+
+**First thing to check**: open Sentry's Web Vitals view for Production, switch it to P95 and sort by the metric to find the slowest routes, then compare the alert's start with the latest deploy to see whether a change caused it.
