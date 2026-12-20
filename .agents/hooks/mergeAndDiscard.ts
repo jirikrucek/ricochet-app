@@ -19,7 +19,8 @@ const KEYWORDS = new Set(['!', '{', 'if', 'then', 'else', 'elif', 'do', 'while',
 const WRAPPERS = new Set(['command', 'env', 'exec', 'nohup', 'sudo', 'time']);
 // The wrapper options above that take the next word as their value.
 const WRAPPER_VALUED = new Set(['-u', '-g', '-C', '-a']);
-const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*=/;
+// `A=1`, `A+=1` and `A[0]=1`: Bash runs the command after each of them.
+const ASSIGNMENT = /^[A-Za-z_][A-Za-z0-9_]*(\[[^\]]*\])?\+?=/;
 
 // git's global options that take the next word as their value.
 const GIT_VALUED = new Set([
@@ -93,7 +94,7 @@ function shellScripts(args: string[], stdin: string[]): string[] {
       if (command) return rest.slice(0, 1);
       return rest.length > 0 ? [] : stdin;
     }
-    if (['-o', '+o', '-O', '+O'].includes(arg)) {
+    if (['-o', '+o', '-O', '+O', '--rcfile', '--init-file'].includes(arg)) {
       i++;
     } else if (arg.startsWith('--')) {
       continue;

@@ -145,6 +145,16 @@ describe('blockedAction', () => {
     expect(blocked('command git clean -f')).toBeDefined();
   });
 
+  it('denies past append and array assignments', () => {
+    expect(blocked('A+=1 git clean -f')).toBeDefined();
+    expect(blocked('A[0]=1 git clean -f')).toBeDefined();
+  });
+
+  it('reads the -c script after a shell option that takes a value', () => {
+    expect(blocked("bash --rcfile x -c 'git clean -f'")).toBeDefined();
+    expect(blocked("bash --init-file x -c 'git clean -f'")).toBeDefined();
+  });
+
   it('runs the script a shell reads from a heredoc or a here-string', () => {
     expect(blocked('bash <<EOF\ngit clean -f\nEOF')).toBeDefined();
     expect(blocked("sh <<< 'gh pr merge 1'")).toBeDefined();
