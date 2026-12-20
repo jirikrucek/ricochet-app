@@ -1,0 +1,5 @@
+name = "light"
+description = "Short lookups on a small model: finding a fact, searching, extracting."
+developer_instructions = "Do the task in the prompt and report what it asks for, in the format it asks for."
+model = "gpt-6-luna"
+model_reasoning_effort = "high"

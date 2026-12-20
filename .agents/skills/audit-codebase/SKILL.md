@@ -16,15 +16,15 @@ The user has asked you to **audit** the whole codebase for what is worth doing n
 
 2. **Audit.** Read [references/audit-playbook.md](references/audit-playbook.md), and resolve its absolute path. Dispatch read-only sub-agents (Explore in Claude Code), all in one message so they run in parallel. Where the host can't spawn sub-agents, audit each row yourself, in table order.
 
-   | Agent at the default level  | Playbook sections                 | Breadth       |
-   | --------------------------- | --------------------------------- | ------------- |
-   | Correctness                 | 1. Correctness / Bugs             | very thorough |
-   | Security and dependencies   | 2. Security, 6. Dependencies      | very thorough |
-   | Performance and tests       | 3. Performance, 4. Test Coverage  | medium        |
-   | Architecture, DX, direction | 5. Tech Debt, 7. DX, 8. Direction | medium        |
-   | Conformance                 | 9. Conformance                    | very thorough |
+   | Agent at the default level  | Playbook sections                 | Breadth       | Tier       |
+   | --------------------------- | --------------------------------- | ------------- | ---------- |
+   | Correctness                 | 1. Correctness / Bugs             | very thorough | `standard` |
+   | Security and dependencies   | 2. Security, 6. Dependencies      | very thorough | `session`  |
+   | Performance and tests       | 3. Performance, 4. Test Coverage  | medium        | `standard` |
+   | Architecture, DX, direction | 5. Tech Debt, 7. DX, 8. Direction | medium        | `standard` |
+   | Conformance                 | 9. Conformance                    | very thorough | `standard` |
 
-   At `deep`, each of the nine sections gets its own agent at "very thorough", and LOW-confidence findings stay in. Agents start without this skill's context, so each prompt carries:
+   Run each agent on the model and thinking level the project's agent instructions give its **Tier** in this harness, and on the session's own when they give none. At `deep`, each of the nine sections gets its own agent at "very thorough", sections 2 and 6 on `session` and the rest on `standard`, and LOW-confidence findings stay in. Agents start without this skill's context, so each prompt carries:
 
    - The playbook's absolute path and the headings to read, always including "## Finding format", and the instruction to confirm it read the file.
    - The recon facts that scope the search: languages, frameworks, key folders, and what to skip (generated and vendored files).
