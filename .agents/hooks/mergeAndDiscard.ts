@@ -354,6 +354,18 @@ function unreadable(text: string, error: unknown) {
 }
 
 /**
+ * The command line of a tool input's command: Claude Code gives it as text,
+ * and Codex may give it as its words, which this quotes back into a line.
+ * Returns anything else as it is.
+ */
+function commandLine(command: unknown): unknown {
+  if (!Array.isArray(command) || !command.every((word) => typeof word === 'string')) {
+    return command;
+  }
+  return command.map((word: string) => `'${word.replaceAll("'", `'\\''`)}'`).join(' ');
+}
+
+/**
  * The hook's PreToolUse output for its raw stdin, or undefined to let the
  * command through. `cwd` is the folder to use when the input names none.
  */
@@ -364,8 +376,11 @@ export function hookOutput(stdin: string, cwd: string, host: Host) {
   } catch (error) {
     return unreadable(stdin, error);
   }
-  const command = input?.tool_input?.command;
-  if (typeof command !== 'string') return undefined;
+  const command = commandLine(input?.tool_input?.command);
+  if (command === undefined) return undefined;
+  if (typeof command !== 'string') {
+    return unreadable(JSON.stringify(command), 'the command is neither text nor words');
+  }
   const dir = typeof input?.cwd === 'string' ? input.cwd : cwd;
   let action;
   try {
