@@ -105,6 +105,7 @@
   },
   "packageManager": "npm@12.2.3",
   "engines": {
+    "node": "24.x",
     "npm": ">=11.18.0"
   }
 }
