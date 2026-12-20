@@ -5,7 +5,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 | Hook | Runs | Config | Does |
 | --- | --- | --- | --- |
 | Ask before a test edit | Claude Code and Codex, before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Stops an edit to a test file that exists on `origin/main` |
-| Block merging and discarding | Claude Code, before a Bash command (`PreToolUse`) | `.claude/settings.json` | Denies a command that merges a PR or discards uncommitted work |
+| Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR or discards uncommitted work |
 | Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the turn left changes in the working tree, and continues the turn on a failure |
 | Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged` |
 
@@ -27,6 +27,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 ### Codex setup
 
 - **Trust**: Codex runs a project hook only after you trust it. Review and trust it with `/hooks` in the Codex CLI, once per change to the hook.
+- **Rules**: Codex loads the rules in `.codex/rules/` only once you trust the project. Test a command against them with `codex execpolicy check --rules .codex/rules/merge-and-discard.rules -- <command>`, which prints `forbidden` for a command they block.
 - **Worktrees**: in a git worktree, Codex reads `.codex/hooks.json` from the main checkout, not from the worktree. A change to that file takes effect in every worktree once the main checkout has it. The hook's command finds the script from the session's folder, so each worktree runs its own copy of the script.
 
 ### Change or debug it
@@ -42,7 +43,7 @@ It prints the JSON answer when it stops the edit, and nothing when it lets it th
 
 ## Block merging and discarding
 
-`.agents/hooks/blockMergeAndDiscard.ts` denies a Bash command that merges a pull request or discards uncommitted work, both of which the [Rules](../../AGENTS.md#rules) leave to the human. The `permissions.deny` rules in `.claude/settings.json` match only the command's text; the hook reads the command, so it catches the spellings they miss. Both stay: the deny rules hold even when the hook can't start.
+`.agents/hooks/blockMergeAndDiscard.ts` denies a Bash command that merges a pull request or discards uncommitted work, both of which the [Rules](../../AGENTS.md#rules) leave to the human. Claude Code and Codex run the same script. Each agent also has rules that match only the command's text: the `permissions.deny` rules in `.claude/settings.json`, and the `forbidden` prefix rules in `.codex/rules/merge-and-discard.rules`, which match an exact prefix of the command's words. The hook reads the command, so it catches the spellings they miss. Both stay: the rules hold even when the hook can't start.
 
 - **How it reads a command**: `.agents/hooks/shellCommands.ts` splits it into its simple commands as Bash would, past quotes, lists, subshells, redirections, comments and heredoc bodies, and reads the commands inside `$(…)`, backticks and `<(…)`, and the script of `sh`, `bash`, `zsh` or `dash` given with `-c` or on stdin (a heredoc or here-string). It skips leading variable assignments and the wrappers `env`, `command`, `exec`, `nohup`, `sudo` and `time`, follows `cd` and `git -C` for paths, and accepts git's global options and abbreviated long options (`--ha` for `--hard`).
 - **What it denies**, in `.agents/hooks/mergeAndDiscard.ts`:
@@ -53,12 +54,12 @@ It prints the JSON answer when it stops the edit, and nothing when it lets it th
 - **When it can't read the command**, such as an open quote or a query file it can't read, it denies the command when it names one of those verbs, and its reason says it couldn't read it. A command without them passes.
 - **Everywhere**: it denies in a cloud session too, since one that `ready-for-agent` starts has no human to ask. Its reason tells the agent to leave the action to the human.
 - **Node**: as for [the test-edit hook](#ask-before-a-test-edit), the script needs a `node` on the `PATH` that runs TypeScript directly, and Claude Code lets the command through when the hook can't start. Node's type stripping rejects TypeScript-only syntax such as parameter properties; `blockMergeAndDiscard.unit.test.ts` runs the script with `node` to catch it.
+- **Codex**: trust the hook and the project, and expect it to read `.codex/hooks.json` from the main checkout in a worktree, as [Codex setup](#codex-setup) says.
 - **What it can't catch**, which the `main` ruleset's required review and code-owner review cover for merging:
   1. A script or interpreter that merges or discards on its own, such as `python -c`, `node -e`, `npm run`, `eval`, or a file the agent wrote and runs, and text piped into a shell (`echo … | sh`).
   2. A command name or a GraphQL query from a variable or a substitution (`$GIT clean -f`, `gh api graphql -f query="$Q"`), an alias of git or gh, `env -S`, and wrappers other than those above, such as `xargs`, `timeout` or `find -exec`.
   3. A path operand of `git checkout` that doesn't exist on disk, unless it has a glob, and a command after a `cd` into a folder named by a variable or `~`.
-  4. Codex, which runs no Bash hook from this repository yet ([#559](https://github.com/jirikrucek/ricochet-app/issues/559)).
-  5. An edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
+  4. An edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
 
 To see what it answers, pipe it a hook input, as the agent would. It prints the JSON denial, or nothing when it lets the command through:
 

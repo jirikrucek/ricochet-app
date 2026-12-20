@@ -1,0 +1,44 @@
+# Commands that merge a pull request or discard uncommitted work, which
+# AGENTS.md leaves to the human. Codex matches an exact prefix of the
+# command's words, so these catch the plain spellings; the
+# block-merge-and-discard hook in .codex/hooks.json reads the whole command
+# and catches the rest (docs/guides/hooks-guide.md).
+
+prefix_rule(
+    pattern = ["gh", "pr", "merge"],
+    decision = "forbidden",
+    justification = "Merging a pull request is left to the human (AGENTS.md, Rules).",
+    match = ["gh pr merge 999999"],
+    not_match = ["gh pr view 999999"],
+)
+
+prefix_rule(
+    pattern = ["git", "reset", "--hard"],
+    decision = "forbidden",
+    justification = "Discarding uncommitted work is left to the human (AGENTS.md, Rules).",
+    match = ["git reset --hard", "git reset --hard HEAD~1"],
+    not_match = ["git reset --soft HEAD~1"],
+)
+
+prefix_rule(
+    pattern = ["git", "clean"],
+    decision = "forbidden",
+    justification = "Discarding uncommitted work is left to the human (AGENTS.md, Rules).",
+    match = ["git clean -n", "git clean -fd"],
+)
+
+prefix_rule(
+    pattern = ["git", "checkout", ["--", "."]],
+    decision = "forbidden",
+    justification = "Discarding uncommitted work is left to the human (AGENTS.md, Rules). Switch branches with git switch.",
+    match = ["git checkout -- no-such-file", "git checkout ."],
+    not_match = ["git checkout main", "git checkout -b new-branch"],
+)
+
+prefix_rule(
+    pattern = ["git", "stash", ["drop", "clear"]],
+    decision = "forbidden",
+    justification = "Discarding uncommitted work is left to the human (AGENTS.md, Rules).",
+    match = ["git stash drop stash@{99}", "git stash clear"],
+    not_match = ["git stash list", "git stash pop"],
+)
