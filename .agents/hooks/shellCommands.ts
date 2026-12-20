@@ -261,14 +261,25 @@ class Scanner {
     return `\`${inner}\``;
   }
 
+  // Reads a `${…}` expansion as text, and the substitutions inside it, as in
+  // `${X:-$(cmd)}`, as commands.
   private braced() {
     const start = this.pos;
-    let depth = 0;
+    this.pos += 2;
+    let depth = 1;
     while (this.pos < this.src.length) {
       const c = this.peek();
-      this.pos++;
-      if (c === '{') depth++;
-      else if (c === '}' && --depth === 0) return this.src.slice(start, this.pos);
+      const next = this.peek(1);
+      if (c === '}' && --depth === 0) {
+        this.pos++;
+        return this.src.slice(start, this.pos);
+      }
+      if ((c === '$' && (next === '(' || next === '{')) || c === '`') {
+        this.expansion();
+      } else {
+        if (c === '{') depth++;
+        this.pos++;
+      }
     }
     throw new ShellParseError('a `${` has no closing `}`');
   }

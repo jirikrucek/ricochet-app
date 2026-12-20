@@ -131,6 +131,11 @@ describe('blockedAction', () => {
     expect(blocked(command)).toBeUndefined();
   });
 
+  it('denies a substitution inside a ${…} expansion', () => {
+    expect(blocked('echo ${X:-$(git reset --hard)}')).toBe('`git reset --hard`');
+    expect(blocked('echo ${X:-${Y:-`git clean -f`}}')).toBeDefined();
+  });
+
   it('denies a command after others in a list', () => {
     expect(blocked('npm test && git reset --hard')).toBe('`git reset --hard`');
   });
