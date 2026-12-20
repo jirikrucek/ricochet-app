@@ -198,6 +198,8 @@ export default tseslint.config(
       '**/coverage/**',
       '**/node_modules/**',
       '**/.playwright-browsers/**',
+      // Written by the `cn` build plugin (tools/vite/cnTables.ts).
+      '**/cnTables.gen.ts',
       'supabase/.temp/**',
       'supabase/.branches/**',
     ],
