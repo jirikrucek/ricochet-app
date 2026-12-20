@@ -1,0 +1,52 @@
+import { describe, expect, it } from 'vitest';
+
+import { failureReport, shouldRun } from './fastChecks.ts';
+
+describe('shouldRun', () => {
+  it('runs when the working tree has changes', () => {
+    expect(shouldRun({}, ' M src/a.ts\n')).toBe(true);
+    expect(shouldRun({ stop_hook_active: false }, '?? src/b.ts\n')).toBe(true);
+  });
+
+  it('runs nothing for a clean working tree', () => {
+    expect(shouldRun({}, '')).toBe(false);
+    expect(shouldRun({}, '\n')).toBe(false);
+  });
+
+  it('runs nothing when the hook already asked the agent to continue', () => {
+    expect(shouldRun({ stop_hook_active: true }, ' M src/a.ts\n')).toBe(false);
+  });
+});
+
+describe('failureReport', () => {
+  it('says nothing when every check passed', () => {
+    expect(
+      failureReport([
+        { name: 'typecheck', ok: true, output: '' },
+        { name: 'lint', ok: true, output: 'warnings' },
+      ]),
+    ).toBeUndefined();
+  });
+
+  it('names each failed check with its output, and leaves out the passed ones', () => {
+    const report = failureReport([
+      { name: 'typecheck', ok: true, output: 'fine' },
+      { name: 'lint', ok: false, output: 'src/a.ts: no-unused-vars\n' },
+      { name: 'test:unit', ok: false, output: 'FAIL a.unit.test.ts' },
+    ]);
+
+    expect(report).toContain('`npm run lint` failed:\nsrc/a.ts: no-unused-vars');
+    expect(report).toContain('`npm run test:unit` failed:\nFAIL a.unit.test.ts');
+    expect(report).not.toContain('typecheck');
+  });
+
+  it('keeps the start and the end of a long output', () => {
+    const output = `first line\n${'x'.repeat(20_000)}\nlast line`;
+    const report = failureReport([{ name: 'lint', ok: false, output }]) ?? '';
+
+    expect(report).toContain('first line');
+    expect(report).toContain('last line');
+    expect(report).toMatch(/\[… \d+ characters cut …\]/);
+    expect(report.length).toBeLessThan(9000);
+  });
+});

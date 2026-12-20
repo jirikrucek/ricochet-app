@@ -6,6 +6,8 @@ Which data each test level may use is set by `docs/standards/testing-standard.md
 
 An agent's edit to a test that exists on `origin/main` stops for the human first, and shell edits get past that check ([Hooks Guide](hooks-guide.md#ask-before-a-test-edit)).
 
+When an agent ends a turn that left changes in the working tree, a hook runs `npm run typecheck`, `npm run lint` and `npm run test:unit`, about 10 s together, and the agent continues the turn on a failure; integration and E2E tests stay with `npm run verify` and CI ([Hooks Guide](hooks-guide.md#run-the-fast-checks)).
+
 ## Driving Playwright outside the suite
 
 For a screenshot or a quick look at a page outside the test suite, reuse the Chromium that `npm run test:e2e:setup` installed in `.playwright-browsers`. The `test:e2e*` scripts point Playwright at it; any other script or `npx playwright` command must do so itself, or it downloads another Chromium into `~/.cache`:
