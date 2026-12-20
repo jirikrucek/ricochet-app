@@ -11,9 +11,9 @@
  */
 export const BUDGET_BYTES = 220_000;
 
-export type FileSize = { file: string; bytes: number };
-
 const STEP_BYTES = 10_000;
+
+export type FileSize = { file: string; bytes: number };
 
 export type BundleSize = {
   total: number;

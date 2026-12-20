@@ -68,6 +68,12 @@ describe('checkBundleSize', () => {
     expect(checkBundleSize(exact, 240_000).lowerTo).toBe(230_000);
   });
 
+  it('rounds a total one byte above a multiple of 10 KB up', () => {
+    const above = [{ file: '/assets/index.js', bytes: 230_001 }];
+
+    expect(checkBundleSize(above, 250_000).lowerTo).toBe(240_000);
+  });
+
   it('leaves no room to lower a budget the total exceeds', () => {
     expect(checkBundleSize(files, 99_199).lowerTo).toBeUndefined();
   });
