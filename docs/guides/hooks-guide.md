@@ -5,6 +5,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 | Hook | Runs | Config | Does |
 | --- | --- | --- | --- |
 | Ask before a test edit | Claude Code and Codex, before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Stops an edit to a test file that exists on `origin/main` |
+| Block merging and discarding | Claude Code, before a Bash command (`PreToolUse`) | `.claude/settings.json` | Denies a command that merges a PR or discards uncommitted work |
 | Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the turn left changes in the working tree, and continues the turn on a failure |
 | Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged` |
 
@@ -38,6 +39,33 @@ echo '{"cwd":"'"$PWD"'","tool_name":"Edit","tool_input":{"file_path":"'"$PWD"'/s
 ```
 
 It prints the JSON answer when it stops the edit, and nothing when it lets it through. For Codex, pass `--agent codex` and an `apply_patch` input: `{"cwd": …, "tool_name": "apply_patch", "tool_input": {"command": "*** Begin Patch\n*** Update File: <path>\n…"}}`.
+
+## Block merging and discarding
+
+`.agents/hooks/blockMergeAndDiscard.ts` denies a Bash command that merges a pull request or discards uncommitted work, both of which the [Rules](../../AGENTS.md#rules) leave to the human. The `permissions.deny` rules in `.claude/settings.json` match only the command's text; the hook reads the command, so it catches the spellings they miss. Both stay: the deny rules hold even when the hook can't start.
+
+- **How it reads a command**: `.agents/hooks/shellCommands.ts` splits it into its simple commands as Bash would, past quotes, lists, subshells, redirections, comments and heredoc bodies, and reads the commands inside `$(…)`, backticks and `<(…)`, and the script of `sh`, `bash`, `zsh` or `dash` given with `-c` or on stdin (a heredoc or here-string). It skips leading variable assignments and the wrappers `env`, `command`, `exec`, `nohup`, `sudo` and `time`, follows `cd` and `git -C` for paths, and accepts git's global options and abbreviated long options (`--ha` for `--hard`).
+- **What it denies**, in `.agents/hooks/mergeAndDiscard.ts`:
+  1. `gh pr merge`, with `-R` or `--repo` anywhere before `merge`; `gh auth token`, whose token can merge through the API.
+  2. `gh api` or `curl` on the REST endpoint `pulls/<n>/merge`, and `gh api graphql` with a `mergePullRequest`, `enablePullRequestAutoMerge` or `enqueuePullRequest` mutation in a field or in the file that `-F <field>=@<file>` or `--input` names.
+  3. `git reset --hard`, `--merge` or `--keep`; `git clean` without `-n` or `--dry-run`; `git restore` without `--staged`, or with `--worktree`; `git stash drop` and `git stash clear`; `git checkout` with `-f`, `-p`, `--pathspec-from-file`, `--`, `.`, a glob, or an operand that is an existing file or folder; `git switch -f` and `--discard-changes`; `git worktree remove --force`; `git rm -f`.
+- **What it denies by mistake**: `git checkout <branch>` when a file or folder of the branch's name exists, since the hook reads the operand as a path, as git does when no branch matches. Switch with `git switch <branch>`. Also a single-quoted or backslash-escaped `$(…)` or backtick substitution inside a `${…}` expansion, such as `${X:-'$(git clean -f)'}`, which the hook reads as a command.
+- **When it can't read the command**, such as an open quote or a query file it can't read, it denies the command when it names one of those verbs, and its reason says it couldn't read it. A command without them passes.
+- **Everywhere**: it denies in a cloud session too, since one that `ready-for-agent` starts has no human to ask. Its reason tells the agent to leave the action to the human.
+- **Node**: as for [the test-edit hook](#ask-before-a-test-edit), the script needs a `node` on the `PATH` that runs TypeScript directly, and Claude Code lets the command through when the hook can't start. Node's type stripping rejects TypeScript-only syntax such as parameter properties; `blockMergeAndDiscard.unit.test.ts` runs the script with `node` to catch it.
+- **What it can't catch**, which the `main` ruleset's required review and code-owner review cover for merging:
+  1. A script or interpreter that merges or discards on its own, such as `python -c`, `node -e`, `npm run`, `eval`, or a file the agent wrote and runs, and text piped into a shell (`echo … | sh`).
+  2. A command name or a GraphQL query from a variable or a substitution (`$GIT clean -f`, `gh api graphql -f query="$Q"`), an alias of git or gh, `env -S`, and wrappers other than those above, such as `xargs`, `timeout` or `find -exec`.
+  3. A path operand of `git checkout` that doesn't exist on disk, unless it has a glob, and a command after a `cd` into a folder named by a variable or `~`.
+  4. Codex, which runs no Bash hook from this repository yet ([#559](https://github.com/jirikrucek/ricochet-app/issues/559)).
+  5. An edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
+
+To see what it answers, pipe it a hook input, as the agent would. It prints the JSON denial, or nothing when it lets the command through:
+
+```sh
+echo '{"cwd":"'"$PWD"'","tool_name":"Bash","tool_input":{"command":"git -C . clean -fd"}}' \
+  | node .agents/hooks/blockMergeAndDiscard.ts
+```
 
 ## Run the fast checks
 
