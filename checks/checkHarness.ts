@@ -76,7 +76,6 @@ const OUTSIDE_REFERENCES_EXEMPT: ReadonlyMap<string, string> = new Map([
 const SKILL_NAME_VERBS: ReadonlySet<string> = new Set([
   'assess',
   'audit',
-  'author',
   'find',
   'pin',
   'sync',
