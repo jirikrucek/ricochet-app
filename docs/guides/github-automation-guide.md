@@ -113,7 +113,7 @@ Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the
 
 ### Stale Dependabot alerts
 
-A security update Dependabot can't make opens no PR, and shows its error only on the alert in the Security tab. So `update-dependencies.yml` has a third job, `stale-alerts`, beside the other two: with read-only access, it runs `check-stale-alerts.mjs` on the open Dependabot alerts, and fails the run, naming each alert, when one has been open over 3 days, whether or not it has a PR. GitHub then notifies the maintainer of the failed run. Open each alert it names: its page shows why no PR came, or links the PR still waiting to merge.
+A security update Dependabot can't make opens no PR, and shows its error only on the alert in the Security tab. So `update-dependencies.yml` has a third job, `stale-alerts`, beside the other two: with read-only access, it runs `check-stale-alerts.mjs` on the open Dependabot alerts, and fails the run, naming each alert, when one has been open over 3 days, whether or not it has a PR. GitHub then notifies the maintainer of the failed run. The run's log names each alert by its number and link only, because Actions logs are public and the link opens only for maintainers. Open each alert it names: its page shows why no PR came, or links the PR still waiting to merge. An alert with no patched version, or whose risk is accepted, fails every run until it is dismissed in the Security tab with its reason.
 
 ## Agents
 

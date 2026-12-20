@@ -19,16 +19,20 @@ afterEach(() => {
 });
 
 // A fictional open alert, as the Dependabot alerts API returns it, opened
-// `ageDays` days ago.
-function alert(number: number, ageDays: number, name = 'left-pad') {
+// `ageDays` days ago. The package and severity are there to prove the script
+// leaves them out of its public output.
+function alert(number: number, ageDays: number, url = alertUrl(number)) {
   return {
     number,
-    state: 'open',
     created_at: new Date(Date.now() - ageDays * DAY_MS).toISOString(),
-    html_url: `https://github.com/example/repo/security/dependabot/${number}`,
-    dependency: { package: { ecosystem: 'npm', name } },
+    html_url: url,
+    dependency: { package: { name: 'left-pad' } },
     security_advisory: { severity: 'high' },
   };
+}
+
+function alertUrl(number: number) {
+  return `https://github.com/example/repo/security/dependabot/${number}`;
 }
 
 // Writes the alerts one per line, as `gh api --jq '.[]'` does, runs the
@@ -57,39 +61,43 @@ describe('check-stale-alerts', () => {
     expect(run.stdout).not.toContain('::error');
   });
 
-  it('fails and names each alert older than 3 days, and only those', () => {
-    const run = check(
-      [alert(7, 4, 'tar'), alert(8, 1), alert(9, 10, 'cross-spawn')],
-      '--days',
-      '3',
-    );
+  it('fails and names each alert older than 3 days by number and link only', () => {
+    const run = check([alert(7, 4), alert(8, 1), alert(9, 10)], '--days', '3');
     expect(run.status).toBe(1);
     const errors = run.stdout
       .split('\n')
       .filter((line) => line.startsWith('::error'));
-    expect(errors).toHaveLength(2);
-    expect(errors[0]).toContain(
-      '::error title=Dependabot alert open over 3 days::#7 tar (high)',
-    );
-    expect(errors[0]).toContain(
-      'https://github.com/example/repo/security/dependabot/7',
-    );
-    expect(errors[1]).toContain('#9 cross-spawn (high)');
+    expect(errors).toEqual([
+      `::error title=Dependabot alert open over 3 days::#7: ${alertUrl(7)}`,
+      `::error title=Dependabot alert open over 3 days::#9: ${alertUrl(9)}`,
+    ]);
     expect(run.stdout).toContain(
       '2 open Dependabot alert(s) older than 3 days.',
     );
+    expect(run.stdout).not.toContain('left-pad');
+    expect(run.stdout).not.toContain('high');
+  });
+
+  it('counts an alert whose date cannot be read as stale', () => {
+    const run = check([{ ...alert(4, 0), created_at: 'soon' }], '--days', '3');
+    expect(run.status).toBe(1);
+    expect(run.stdout).toContain(`#4: ${alertUrl(4)}`);
   });
 
   it('escapes alert text that would split a workflow command', () => {
-    const run = check([alert(5, 4, 'evil\n::warning::x%')], '--days', '3');
+    const run = check([alert(5, 4, 'x\n::warning::y%')], '--days', '3');
     expect(run.status).toBe(1);
-    expect(run.stdout).toContain('#5 evil%0A::warning::x%25 (high)');
+    expect(run.stdout).toContain('#5: x%0A::warning::y%25');
     expect(run.stdout).not.toMatch(/^::warning::/m);
   });
 
-  it('rejects a missing or invalid --days', () => {
+  it('rejects bad arguments', () => {
     expect(check([]).status).not.toBe(0);
     expect(check([], '--days', '0').status).not.toBe(0);
     expect(check([], '--days', 'three').status).not.toBe(0);
+    expect(check([], '--days', '3', '--foo').status).not.toBe(0);
+    const file = join(directory, 'other.jsonl');
+    writeFileSync(file, '');
+    expect(check([], '--days', '3', file).status).not.toBe(0);
   });
 });

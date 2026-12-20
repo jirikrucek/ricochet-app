@@ -158,11 +158,10 @@ jobs:
           ALLOWED_PATHS: package.json package-lock.json
         run: bash .github/scripts/open-update-pr.sh
 
-  # A security update Dependabot can't make opens no PR, and its error shows
-  # only on the alert. This job fails the weekly run when an alert has been
-  # open over 3 days, so GitHub notifies the maintainer. It is a job of its
-  # own, so its failure doesn't stop the update PR. It runs only gh and the
-  # repository's own script, with read-only access.
+  # Fails the run on Dependabot alerts open over 3 days, for the reason in
+  # docs/guides/github-automation-guide.md (Stale Dependabot alerts). A job of
+  # its own, so its failure doesn't stop the update PR; read-only, running only
+  # gh and the repository's own script.
   stale-alerts:
     runs-on: ubuntu-latest
     timeout-minutes: 5
