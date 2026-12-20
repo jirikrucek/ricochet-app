@@ -1,6 +1,6 @@
-# Dependabot only keeps the GitHub Actions current: the workflows pin each
-# action to a commit, which nothing else updates. npm dependencies are
-# updated by .github/workflows/update-dependencies.yml.
+# Dependabot keeps the GitHub Actions current: the workflows pin each action
+# to a commit, which nothing else updates. For npm it opens only security
+# updates; .github/workflows/update-dependencies.yml makes the version updates.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -22,4 +22,16 @@ updates:
       include: scope
     # Replaces Dependabot's default labels, which include ones that
     # docs/guides/triage-guide.md does not list.
+    labels: [chore]
+  - package-ecosystem: npm
+    directory: /
+    # Dependabot requires a schedule, which only version updates follow.
+    schedule:
+      interval: weekly
+    # Opens no version update PRs; security updates, which the repository's
+    # settings turn on, still use this entry's commit message and labels.
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: chore
+      include: scope
     labels: [chore]
