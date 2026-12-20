@@ -234,7 +234,7 @@ The shape language is **soft**. Buttons are 8px radius (`{rounded.sm}`), larger 
 ### Surface
 
 - **Canvas** (`{colors.canvas}` — #ffffff): The default page floor for every public page. The app does not currently have a dark mode.
-- **Surface Soft** (`{colors.surface-soft}` — #f7f7f7): The lightest fill — used on hover backgrounds.
+- **Surface Soft** (`{colors.surface-soft}` — #f7f7f7): The lightest fill — used on hover backgrounds and as the resting fill of the applied-filter chips and the table footer.
 - **Surface Strong** (`{colors.surface-strong}` — #f2f2f2): Slightly heavier fill — the hover surface of the top nav's icon buttons.
 
 ### Hairlines & Borders
