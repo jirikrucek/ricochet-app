@@ -13,7 +13,7 @@ This repository is configured for Vercel deployment from the repo root.
 
 ## Node version
 
-The build needs Node 24, which `engines.node` in `package.json` names (`24.x`) and Vercel reads to pick the build's Node. CI and the dev container run Node 24 as well, so it is the only version the build has been run on. `npm run build` runs the `cn` plugin, configured in `tools/vite/cnTables.ts`, which imports `src/ui/cnConfig.ts` with Node itself. Node imports a `.ts` file only from 22.18, where type stripping became the default, so a build on an older Node fails at deploy time. To move to a newer Node major, change `engines.node` together with the `node-version` in the CI workflows and the `node_24.x` line in `.devcontainer/Dockerfile`.
+The build needs Node 24, which `engines.node` in `package.json` names (`24.x`) and Vercel reads to pick the build's Node. CI and the dev container run Node 24 as well. `npm run build` runs the `cn` plugin, configured in `tools/vite/cnTables.ts`, which imports `src/ui/cnConfig.ts` with Node itself. Node imports a `.ts` file only from 22.18, where type stripping became the default, so a build on an older Node fails at deploy time. To move to a newer Node major, change `engines.node` together with the `node-version` in the CI workflows and the `node_24.x` line in `.devcontainer/Dockerfile`.
 
 ## SPA routing
 
