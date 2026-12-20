@@ -34,6 +34,8 @@
     "harness:check": "node checks/checkHarness.ts",
     "conventions:check": "node checks/checkConventions.ts",
     "licenses:check": "node checks/checkLicenses.ts",
+    "bundle:check": "node checks/checkBundleSize.ts",
+    "bundle:report": "node tools/vite/reportBundle.ts",
     "design:lint": "design.md lint DESIGN.md"
   },
   "dependencies": {

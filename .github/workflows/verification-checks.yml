@@ -82,6 +82,12 @@ jobs:
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
 
+      # Reads the dist/ that Build wrote: the first-load JavaScript is within
+      # its size budget.
+      - name: Bundle size
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        run: npm run bundle:check
+
       - name: Typecheck
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run typecheck

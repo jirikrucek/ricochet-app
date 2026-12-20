@@ -8,6 +8,9 @@
 export const verifyChecks = [
   // The app builds for production (Vite).
   'build',
+  // The JavaScript that dist/index.html loads at first is within the size
+  // budget (Dependencies Standard). Needs the build's dist/.
+  'bundle:check',
   // No TypeScript type errors in the app, tests, checks, tools, configs and
   // .github/scripts.
   'typecheck',

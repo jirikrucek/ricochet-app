@@ -1,0 +1,81 @@
+// The pure core of the first-load JavaScript budget (Dependencies Standard,
+// "Bundle size"): which files dist/index.html loads, and whether their
+// gzipped total is within the budget. checkBundleSize.ts feeds it.
+
+/**
+ * The most gzipped JavaScript bytes `dist/index.html` may load: the total
+ * measured after #479, rounded up to the next 10 KB (1 KB is 1,000 bytes).
+ * Raise it, or lower it after a change that shrinks the total, only as the
+ * Dependencies Standard says.
+ */
+export const BUDGET_BYTES = 240_000;
+
+export type FileSize = { file: string; bytes: number };
+
+export type BundleSize = {
+  total: number;
+  budget: number;
+  over: boolean;
+  lines: string[];
+};
+
+/** The attribute `name` of a tag's attribute text, whichever way it is quoted. */
+function attribute(attributes: string, name: string): string | undefined {
+  const match = attributes.match(
+    new RegExp(
+      `(?:^|\\s)${name}\\s*=\\s*(?:"([^"]*)"|'([^']*)'|([^\\s"'>]+))`,
+      'i',
+    ),
+  );
+  return match?.[1] ?? match?.[2] ?? match?.[3];
+}
+
+/**
+ * The JavaScript files a page loads at first: the `src` of each
+ * `<script type="module">` and the `href` of each `<link rel="modulepreload">`
+ * in `html`, each once, in document order.
+ */
+export function bundleFiles(html: string): string[] {
+  const files: string[] = [];
+  for (const [, tag, attributes] of html.matchAll(
+    /<(script|link)\b([^>]*)>/gi,
+  )) {
+    const file =
+      tag.toLowerCase() === 'script'
+        ? attribute(attributes, 'type') === 'module'
+          ? attribute(attributes, 'src')
+          : undefined
+        : attribute(attributes, 'rel')
+              ?.toLowerCase()
+              .split(/\s+/)
+              .includes('modulepreload')
+          ? attribute(attributes, 'href')
+          : undefined;
+    if (file && !files.includes(file)) files.push(file);
+  }
+  return files;
+}
+
+const bytes = (count: number) => count.toLocaleString('en-US');
+
+/**
+ * The total of `files`, compared with `budget`, and the lines that print them:
+ * each file's size, largest first, the total and the budget.
+ */
+export function checkBundleSize(
+  files: readonly FileSize[],
+  budget: number,
+): BundleSize {
+  const total = files.reduce((sum, { bytes }) => sum + bytes, 0);
+  const width = bytes(Math.max(total, budget)).length;
+  const lines = [
+    ...[...files]
+      .sort((a, b) => b.bytes - a.bytes)
+      .map(
+        ({ file, bytes: size }) => `${bytes(size).padStart(width)}  ${file}`,
+      ),
+    `${bytes(total).padStart(width)}  total, gzipped`,
+    `${bytes(budget).padStart(width)}  budget`,
+  ];
+  return { total, budget, over: total > budget, lines };
+}
