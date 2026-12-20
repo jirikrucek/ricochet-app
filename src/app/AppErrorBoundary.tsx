@@ -1,6 +1,7 @@
 import type { ReactNode } from 'react';
 import { useTranslation } from 'react-i18next';
 import { Sentry } from '@/lib/sentry';
+import { Button } from '@/ui/button';
 
 function ErrorFallback() {
   const { t } = useTranslation();
@@ -9,13 +10,9 @@ function ErrorFallback() {
     <div className="flex min-h-screen flex-col items-center justify-center gap-base px-base text-center">
       <h1 className="type-display-sm">{t('errors.unexpectedTitle')}</h1>
       <p className="type-body-md">{t('errors.unexpectedDescription')}</p>
-      <button
-        type="button"
-        onClick={() => window.location.reload()}
-        className="type-button-md rounded-sm bg-primary-aa px-base py-sm text-primary-foreground"
-      >
+      <Button size="lg" onClick={() => window.location.reload()}>
         {t('errors.reload')}
-      </button>
+      </Button>
     </div>
   );
 }
