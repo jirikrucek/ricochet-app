@@ -249,7 +249,7 @@ The shape language is **soft**. Buttons are 8px radius (`{rounded.sm}`), larger 
 - **Body** (`{colors.body}` — #3f3f3f): A secondary running-text color used inside long-form copy where ink would feel too heavy.
 - **Muted** (`{colors.muted}` — #6a6a6a): Inactive nav-link labels, field labels, the pagination summary and the footer legal line.
 - **Muted Soft** (`{colors.muted-soft}` — #929292): Disabled link text. Used very sparingly.
-- **Star Rating** (`{colors.star-rating}` — #222222): The same ink token — a rating shows in ink rather than a yellow/gold color, which is a deliberate brand choice (yellow stars feel cheap in a sport context).
+- **Star Rating** (`{colors.star-rating}` — #222222): Reserved for a future rating. It is the same ink token, so a rating would show in ink rather than yellow/gold. No screen uses it today.
 - **On Primary** (`{colors.on-primary}` — #ffffff): White text on Crimson CTAs.
 
 ### Semantic
@@ -274,7 +274,7 @@ There is no separate display family. The variable font carries the entire scale.
 
 | Token | Size | Weight | Line Height | Letter Spacing | Use |
 | --- | --- | --- | --- | --- | --- |
-| `{typography.rating-display}` | 64px | 700 | 1.1 | -1px | A single large rating number ("4.81") |
+| `{typography.rating-display}` | 64px | 700 | 1.1 | -1px | Reserved; no screen uses it today |
 | `{typography.display-xl}` | 28px | 700 | 1.43 | 0 | Page h1 |
 | `{typography.display-lg}` | 22px | 500 | 1.18 | -0.44px | Quiet page h1 |
 | `{typography.display-md}` | 21px | 700 | 1.43 | 0 | Section heads |
@@ -297,7 +297,7 @@ There is no separate display family. The variable font carries the entire scale.
 
 Display weights stay modest. The page h1 at 28px / 700 is deliberately small, so content carries the visual hierarchy. The 22px / 500 `{typography.display-lg}` heading is quieter still.
 
-The single typographically loud moment in the system is the **rating display** (`{typography.rating-display}` — 64px / 700). That is the only place the system trusts type alone to carry hierarchy — rating numbers are a peak trust signal, so they get the loudest treatment.
+`{typography.rating-display}` (64px / 700) is a reserved token for a large rating number; no screen uses it today.
 
 ### Note on Font Substitutes
 
