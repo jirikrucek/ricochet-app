@@ -15,7 +15,11 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 - **Claude Code** asks the human, showing the hook's reason. A headless run (`claude -p`) has no one to answer, so the edit is refused.
 - **Codex** can't ask yet (it fails a hook that answers `ask`), so the hook denies, and its reason tells the agent to get the human's OK in chat. The hook keeps blocking that edit, so the human makes it.
 - **A Claude Code cloud session**, such as one `ready-for-agent` starts, sets `CLAUDE_CODE_REMOTE=true` and has no human to answer, so the hook lets the edit through there. Code-owner review of the PR catches a weakened test.
-- **What it can't catch**: an edit made through a shell command (`sed`, a heredoc, a script), which no edit hook sees. CI and code-owner review cover those.
+- **When the hook fails**, such as on input it can't read, it stops the edit too, and its reason says the hook couldn't check it.
+- **What it can't catch**, which CI and code-owner review cover:
+  1. An edit made through a shell command (`sed`, a heredoc, a script), which no edit hook sees.
+  2. An edit through another Claude Code tool than `Edit` and `Write`, such as `NotebookEdit`.
+  3. An edit to the hook itself: `.agents/hooks/`, `.claude/settings.json` and `.codex/hooks.json` pass without a prompt, and each agent runs the copy on its branch. Read a change to them in review as a change to the check.
 
 ### Codex setup
 

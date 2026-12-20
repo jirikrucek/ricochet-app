@@ -1,6 +1,14 @@
 import { describe, expect, it } from 'vitest';
 
-import { isTestFile, patchFiles, stopOutput, touchedFiles } from './testEdit.ts';
+import {
+  failureOutput,
+  hookOutput,
+  isTestFile,
+  patchFiles,
+  type Repo,
+  stopOutput,
+  touchedFiles,
+} from './testEdit.ts';
 
 describe('patchFiles', () => {
   it('lists the files a Codex patch touches, marking those it creates', () => {
@@ -26,6 +34,12 @@ describe('patchFiles', () => {
     ]);
   });
 
+  it('reads an indented header', () => {
+    expect(patchFiles('  *** Update File: src/a.unit.test.ts  ')).toEqual([
+      { path: 'src/a.unit.test.ts', creates: false },
+    ]);
+  });
+
   it('ignores a header line inside a hunk', () => {
     expect(patchFiles('+*** Update File: src/a.unit.test.ts')).toEqual([]);
   });
@@ -35,7 +49,6 @@ describe('touchedFiles', () => {
   it("reads Claude Code's file_path", () => {
     expect(
       touchedFiles('claude', {
-        tool_name: 'Edit',
         tool_input: { file_path: '/repo/src/a.unit.test.ts' },
       }),
     ).toEqual([{ path: '/repo/src/a.unit.test.ts', creates: false }]);
@@ -79,6 +92,81 @@ describe('isTestFile', () => {
     'src/x.spec.ts',
   ])('treats %s as not a test', (path) => {
     expect(isTestFile(path)).toBe(false);
+  });
+});
+
+// A repository at /repo whose origin/main has the files in `onMain`.
+function fakeRepo(onMain: string[]): Repo {
+  return {
+    cwd: '/repo',
+    locate: (file) =>
+      file.startsWith('/repo/')
+        ? { root: '/repo', relative: file.slice('/repo/'.length) }
+        : undefined,
+    onMain: ({ relative }) => onMain.includes(relative),
+  };
+}
+
+const edit = (file_path: string) => ({ tool_input: { file_path } });
+
+describe('hookOutput', () => {
+  const repo = fakeRepo(['src/a.unit.test.ts', 'src/a.ts']);
+
+  it('stops an edit to a test on origin/main', () => {
+    expect(
+      hookOutput('claude', edit('/repo/src/a.unit.test.ts'), repo, false),
+    ).toEqual(stopOutput('claude', ['src/a.unit.test.ts']));
+  });
+
+  it('resolves a Codex path against the input cwd, then the repo cwd', () => {
+    const patch = '*** Update File: a.unit.test.ts';
+
+    expect(
+      hookOutput(
+        'codex',
+        { cwd: '/repo/src', tool_input: { command: patch } },
+        repo,
+        false,
+      ),
+    ).toEqual(stopOutput('codex', ['src/a.unit.test.ts']));
+    expect(
+      hookOutput(
+        'codex',
+        { tool_input: { command: `*** Update File: src/a.unit.test.ts` } },
+        repo,
+        false,
+      ),
+    ).toEqual(stopOutput('codex', ['src/a.unit.test.ts']));
+  });
+
+  it.each([
+    ['claude', 'a test the branch creates', edit('/repo/src/b.unit.test.ts')],
+    ['claude', 'a file that is not a test', edit('/repo/src/a.ts')],
+    ['claude', 'a file outside the repository', edit('/elsewhere/a.unit.test.ts')],
+    [
+      'codex',
+      'a patch that adds a test whose name origin/main has',
+      { tool_input: { command: '*** Add File: /repo/src/a.unit.test.ts' } },
+    ],
+  ] as const)('%s lets through %s', (agent, _, input) => {
+    expect(hookOutput(agent, input, repo, false)).toBeUndefined();
+  });
+
+  it('lets everything through in a cloud session', () => {
+    expect(
+      hookOutput('claude', edit('/repo/src/a.unit.test.ts'), repo, true),
+    ).toBeUndefined();
+  });
+});
+
+describe('failureOutput', () => {
+  it('stops the edit and names the error', () => {
+    const output = failureOutput('claude', new SyntaxError('Unexpected end'));
+
+    expect(output.hookSpecificOutput.permissionDecision).toBe('ask');
+    expect(output.hookSpecificOutput.permissionDecisionReason).toContain(
+      "couldn't check this edit (Unexpected end)",
+    );
   });
 });
 

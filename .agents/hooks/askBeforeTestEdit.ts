@@ -1,33 +1,28 @@
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync } from 'node:fs';
+import { existsSync, readFileSync, realpathSync } from 'node:fs';
 import path from 'node:path';
 
 import {
   type Agent,
+  failureOutput,
   type HookInput,
-  isTestFile,
-  stopOutput,
-  touchedFiles,
+  hookOutput,
+  type Repo,
 } from './testEdit.ts';
 
 // A PreToolUse hook that stops an agent's edit to a test file that exists on
 // origin/main, so the agent says first whether the test or the app is wrong
 // (docs/guides/hooks-guide.md). `--agent claude` asks the human; `--agent
-// codex` denies, since Codex can't ask. A Claude Code cloud session
-// (CLAUDE_CODE_REMOTE=true) has no human to answer, so it passes there.
-// Reads the hook input on stdin, prints nothing to let the edit through.
+// codex` denies, since Codex can't ask. Reads the hook input on stdin, and
+// prints nothing to let the edit through.
 
-const agentArg = process.argv[process.argv.indexOf('--agent') + 1];
+const flag = process.argv.indexOf('--agent');
+const agentArg = flag === -1 ? undefined : process.argv[flag + 1];
 if (agentArg !== 'claude' && agentArg !== 'codex') {
   console.error('Usage: askBeforeTestEdit.ts --agent claude|codex');
   process.exit(1);
 }
 const agent: Agent = agentArg;
-
-if (process.env.CLAUDE_CODE_REMOTE === 'true') process.exit(0);
-
-const input = JSON.parse(readFileSync(0, 'utf8')) as HookInput;
-const cwd = input.cwd ?? process.cwd();
 
 const git = (dir: string, ...args: string[]) =>
   execFileSync('git', ['-C', dir, ...args], {
@@ -43,38 +38,57 @@ function existingDir(file: string) {
   return dir;
 }
 
-// The file's path relative to its repository's root, or undefined outside a
-// repository. Each worktree is its own root.
-function repoPath(file: string) {
-  try {
-    const root = git(existingDir(file), 'rev-parse', '--show-toplevel');
-    const relative = path.relative(root, file);
-    return relative.startsWith('..') ? undefined : relative.split(path.sep).join('/');
-  } catch {
-    return undefined;
-  }
+// The file's real path, with symlinks resolved as git resolves the root.
+function realPath(file: string) {
+  if (existsSync(file)) return realpathSync(file);
+  const dir = existingDir(file);
+  return path.join(realpathSync(dir), path.relative(dir, file));
 }
 
-// Whether origin/main has the file. When git can't tell, as without an
-// origin/main, it answers yes, so the hook asks rather than lets through.
-function onMain(file: string, relative: string) {
-  try {
-    return git(existingDir(file), 'ls-tree', '--full-tree', '--name-only', 'origin/main', '--', relative) !== '';
-  } catch {
-    return true;
-  }
-}
+const repo: Repo = {
+  cwd: process.cwd(),
+  // Each worktree is its own root.
+  locate(file) {
+    try {
+      const real = realPath(file);
+      const root = git(existingDir(real), 'rev-parse', '--show-toplevel');
+      const relative = path.relative(root, real);
+      const outside =
+        relative === '' ||
+        relative === '..' ||
+        relative.startsWith(`..${path.sep}`) ||
+        path.isAbsolute(relative);
+      return outside
+        ? undefined
+        : { root, relative: relative.split(path.sep).join('/') };
+    } catch {
+      return undefined;
+    }
+  },
+  // When git can't tell, as without an origin/main, it answers yes, so the
+  // hook asks rather than lets the edit through.
+  onMain({ root, relative }) {
+    try {
+      return (
+        git(root, 'ls-tree', '--name-only', 'origin/main', '--', relative) !==
+        ''
+      );
+    } catch {
+      return true;
+    }
+  },
+};
 
-const existingTests = touchedFiles(agent, input)
-  .filter((file) => !file.creates)
-  .map((file) => path.resolve(cwd, file.path))
-  .flatMap((file) => {
-    const relative = repoPath(file);
-    return relative && isTestFile(relative) && onMain(file, relative)
-      ? [relative]
-      : [];
-  });
-
-if (existingTests.length > 0) {
-  console.log(JSON.stringify(stopOutput(agent, existingTests)));
+let result;
+try {
+  const input = JSON.parse(readFileSync(0, 'utf8')) as HookInput;
+  result = hookOutput(
+    agent,
+    input,
+    repo,
+    process.env.CLAUDE_CODE_REMOTE === 'true',
+  );
+} catch (error) {
+  result = failureOutput(agent, error);
 }
+if (result) console.log(JSON.stringify(result));
