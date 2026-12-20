@@ -26,9 +26,9 @@ In the Production Sentry project, create one metric alert per row of the [perfor
 
 ### Chunk-load alert
 
-In the Production Sentry project, create one issue-frequency alert on events tagged `failure:chunk-load`, with the threshold, window and severity below, as the [Alerting](../standards/observability-standard.md#alerting) rules require. Link this section as its runbook. Preview has no such alert.
+In the Production Sentry project, create one metric alert on the count of events tagged `failure:chunk-load` in the `production` environment, so events that Sentry groups into different issues add up, with the threshold, window and severity below, as the [Alerting](../standards/observability-standard.md#alerting) rules require. Link this section as its runbook. Preview has no such alert.
 
-1. **Threshold and window**: more than 20 events in 1 hour. A deploy always produces a few from stale tabs, so a few right after one is expected and a sustained spike is not.
+1. **Threshold and window**: more than 20 events in 1 hour. A deploy usually produces a few from stale tabs, so a few right after one is expected and a sustained spike is not.
 2. **Severity**: ticket (act this week).
 
 **What it means**: more than 20 `failure:chunk-load` warnings arrived in 1 hour, so a deploy may have left visitors unable to load pages.
