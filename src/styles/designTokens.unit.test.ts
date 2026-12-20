@@ -76,9 +76,14 @@ describe('.type-* classes match the DESIGN.md typography', () => {
     ([, name, body]) => ({ name, body }),
   );
 
-  // 0px, 0 and 0.00px all mean the same value, as do 1.20 and 1.2.
-  const normalize = (value: string | number | undefined) =>
-    value === undefined ? value : Number.parseFloat(String(value));
+  // 1.20 and 1.2 are the same value, and so are 0, 0px and 0.00px. Any other
+  // unit stays in the value, so -0.18px and -0.18em differ.
+  function normalize(value: string | number | undefined) {
+    const match = String(value).match(/^(-?\d*\.?\d+)([a-z%]*)$/);
+    if (!match) return value;
+    const number = Number(match[1]);
+    return number === 0 ? '0' : `${number}${match[2]}`;
+  }
 
   function declaration(body: string, property: string) {
     return body
