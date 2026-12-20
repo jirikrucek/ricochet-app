@@ -1,6 +1,6 @@
 ---
 name: assess-code-health
-description: "Assess the code health of the work so far through three lenses (quality, simplicity, security), run in parallel sub-agents. Use at the end of each slice while implementing a change, and on the whole branch before concluding it."
+description: "Assess the code health of the work so far through three lenses (quality, simplicity, security), run in parallel sub-agents. Use at the end of each slice while implementing a change, on the whole branch before concluding it, and on the changes since a previous run."
 argument-hint: "[fixed point] [Focus: <what to look for>]"
 ---
 
@@ -41,4 +41,4 @@ Dispatch one sub-agent per lens that step 1 didn't skip, each on the model and t
 
 Done when every dispatched lens has reported, or a failed lens is named as failed. Present one `## <Lens>` section per lens, in table order, verbatim or lightly cleaned. On a diff with no code, the simplicity and security sections each say in one line that the lens was skipped because the diff has no code. The lenses stay separate: merging or reranking across them would let a loud lens mask a quiet one.
 
-End with a count of critical findings for each dispatched lens and the single worst finding _within each lens_.
+End with a count of critical findings for each dispatched lens, the single worst finding _within each lens_, and the run's **assessed point**: `HEAD`'s SHA, which a later run passes as its fixed point to assess only the changes since this one. When the diff held uncommitted edits or new files, say that the assessed point leaves them out.

@@ -79,7 +79,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 6. Production readiness
 
 - **Taken by**: all but `docs` and `harness`
-- **Do**: Run `/assess-production-readiness` with `origin/main` as the fixed point, and fix its critical findings. After any code change it leads to, run the Definition of Done again.
+- **Do**: Commit the work, run `/assess-production-readiness` with `origin/main` as the fixed point, and fix its critical findings. Run it again after a fix, and at Review (step 9), as a [repeat run](#phase-1-code-health). After any code change it leads to, run the Definition of Done again.
 - **Done when**: no critical findings remain.
 
 ### 7. Verify
@@ -144,7 +144,7 @@ Run the phases in order before concluding any change to the repository's files, 
 
 ### Phase 1: Code health
 
-- **Do**: Run `/assess-code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.`
+- **Do**: Commit the work, run `/assess-code-health` with `origin/main` as the fixed point, and fix its critical findings. For it, the files the `docs` type covers in the [Triage Guide](docs/guides/triage-guide.md#type) are prose, and every other file is code. For an OpenSpec change, add the focus after the fixed point: `Focus: Each slice, one commit, was already reviewed alone; look for problems across slices, such as duplication between slices, inconsistent patterns, and gaps two slices create together.` This whole-branch run is the branch's first, before Pull request (step 8). A **repeat run**, the same skill again on the same branch, assesses only the changes since its previous run: commit the work, then pass the previous run's **assessed point**, the SHA the skill ends on, as the fixed point, followed by `Focus: Look for conditions, checks or qualifiers that these changes dropped or weakened.` in place of any other focus.
 - **Done when**: no critical findings remain.
 
 ### Phase 2: Standards
