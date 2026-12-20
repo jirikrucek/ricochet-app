@@ -31,8 +31,8 @@ import {
 // git worktree, and prints each package's bytes in <ref>, in the current tree,
 // and the difference. The worktree gets the checkout's `.env*` files and its
 // dependencies, so only the tracked code differs between the two builds. It is
-// removed afterwards, also when a build fails, and the checkout, its index and
-// its stash are not touched. Name a ref you trust: the build runs its
+// removed afterwards, also when a build fails, and the checkout's tracked
+// files, index and stash are not touched. Name a ref you trust: the build runs its
 // `vite.config.ts` and plugins, with the copied `.env*` files at hand.
 
 const root = findRepoRoot(import.meta.dirname);
