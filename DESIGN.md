@@ -294,7 +294,7 @@ There is no separate display family. The variable font carries the entire scale.
 | `{typography.badge}` | 11px | 600 | 1.18 | 0 | Badge text |
 | `{typography.micro-label}` | 12px | 700 | 1.33 | 0 | Micro-labels |
 | `{typography.uppercase-tag}` | 8px | 700 | 1.25 | 0.32px (uppercase) | Reserved; no screen uses it today |
-| `{typography.button-md}` | 16px | 500 | 1.25 | 0 | Primary CTA button labels |
+| `{typography.button-md}` | 16px | 500 | 1.25 | 0 | Large button labels |
 | `{typography.button-sm}` | 14px | 500 | 1.29 | 0 | Default button labels |
 | `{typography.link}` | 14px | 400 | 1.43 | 0 | Reserved; no screen uses it today |
 | `{typography.nav-link}` | 16px | 600 | 1.25 | 0 | Top-nav labels (Players, Tournaments) |
