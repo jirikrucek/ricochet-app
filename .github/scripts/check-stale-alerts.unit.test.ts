@@ -72,7 +72,7 @@ describe('check-stale-alerts', () => {
       `::error title=Dependabot alert open over 3 days::#9: ${alertUrl(9)}`,
     ]);
     expect(run.stdout).toContain(
-      '2 open Dependabot alert(s) older than 3 days.',
+      "2 open Dependabot alert(s) older than 3 days, all listed in this step's log.",
     );
     expect(run.stdout).not.toContain('left-pad');
     expect(run.stdout).not.toContain('high');
