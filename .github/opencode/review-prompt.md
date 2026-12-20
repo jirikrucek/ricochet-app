@@ -13,7 +13,7 @@ Report problems the pull request introduces or makes worse, in this order of imp
 3. **Rules of this repository**: `AGENTS.md`, the standards in `docs/standards/` and the accepted ADRs in `docs/adr/` (see `docs/adr/README.md`). Read the standard or ADR whose area the change touches before claiming a violation, and cite it.
 4. **Tests**: behavior the change adds or alters with no test, or tests that cannot fail.
 
-Before reporting a finding, read the code around it, and the callers or definitions it depends on, to confirm it. Report only findings you are confident are real. Leave out style and formatting, anything typecheck, ESLint or Prettier would catch, and speculation. Fewer, verified findings are better than many uncertain ones. When the pull request has no problems, return no comments.
+Before reporting a finding, read the code around it, and the callers or definitions it depends on, to confirm it. Report only findings you are confident are real. Leave out style and formatting, anything typecheck, ESLint or Prettier would catch, and speculation. A size, timing or count that a CI check measures, such as bundle size, is speculation unless the checkout's files settle it: leave it to that check. Fewer, verified findings are better than many uncertain ones. When the pull request has no problems, return no comments.
 
 ## Output
 
