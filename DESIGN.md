@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Ricochet App Design System
-description: A warm, generous app anchored on a clean white canvas and the brand primary (#ff385c), the single color voltage that carries every primary CTA. Inter display headings use weights 500, 600, and 700 at 20–28px. Generous whitespace supports the type hierarchy. Two sections (Players, Tournaments) sit in the top nav. Softly rounded controls (`{rounded.sm}` 8px buttons, `{rounded.md}` 14px and `{rounded.lg}` 20px surfaces, `{rounded.full}` pills) read as friendly and human.
+description: A warm, generous app anchored on a clean white canvas and the brand primary (#ff385c), the single color voltage that carries every primary CTA. Inter display headings use weights 500, 600, and 700 at 20–28px. Generous whitespace supports the type hierarchy. Two sections (Players, Tournaments) sit in the top nav. Softly rounded controls (`{rounded.lg}` 20px buttons and surfaces, `{rounded.md}` 14px surfaces, `{rounded.full}` pills) read as friendly and human.
 
 colors:
   primary: '#ff385c'
@@ -163,25 +163,31 @@ components:
   button-primary:
     backgroundColor: '{colors.primary-aa}'
     textColor: '{colors.on-primary}'
-    typography: '{typography.button-md}'
-    rounded: '{rounded.sm}'
-    padding: 14px 24px
-    height: 48px
-  button-primary-active:
-    backgroundColor: '{colors.primary-active}'
+    typography: '{typography.button-sm}'
+    rounded: '{rounded.lg}'
+    padding: 0 12px
+    height: 32px
+  button-primary-lg:
+    backgroundColor: '{colors.primary-aa}'
     textColor: '{colors.on-primary}'
-    rounded: '{rounded.sm}'
-  button-primary-disabled:
-    backgroundColor: '{colors.primary-disabled}'
-    textColor: '{colors.ink}'
-    rounded: '{rounded.sm}'
+    typography: '{typography.button-md}'
+    rounded: '{rounded.lg}'
+    padding: 0 12px
+    height: 36px
   button-secondary:
+    backgroundColor: '{colors.surface-soft}'
+    textColor: '{colors.ink}'
+    typography: '{typography.button-sm}'
+    rounded: '{rounded.lg}'
+    padding: 0 12px
+    height: 32px
+  button-outline:
     backgroundColor: '{colors.canvas}'
     textColor: '{colors.ink}'
-    typography: '{typography.button-md}'
-    rounded: '{rounded.sm}'
-    padding: 13px 23px
-    height: 48px
+    typography: '{typography.button-sm}'
+    rounded: '{rounded.lg}'
+    padding: 0 12px
+    height: 32px
   top-nav:
     backgroundColor: '{colors.canvas}'
     textColor: '{colors.ink}'
@@ -209,7 +215,7 @@ The Ricochet App design system is a clean, human-scaled interface built on a whi
 
 Type runs **Inter**, a variable font self-hosted through `@fontsource-variable/inter` and imported in `src/styles/globals.css`, with a system stack underneath. The display scale includes the 700-weight page and section headings shown in the type-scale table. Generous whitespace supports these headings.
 
-The shape language is **soft**. Buttons are 8px radius (`{rounded.sm}`), larger surfaces are 14px (`{rounded.md}`) or 20px (`{rounded.lg}`), and pills and circles are fully rounded (`{rounded.full}`). There is essentially no hard corner anywhere except the body grid itself — every interactive element is rounded.
+The shape language is **soft**. Buttons are 20px radius (`{rounded.lg}`), larger surfaces are 14px (`{rounded.md}`) or 20px (`{rounded.lg}`), and pills and circles are fully rounded (`{rounded.full}`). There is essentially no hard corner anywhere except the body grid itself — every interactive element is rounded.
 
 **Key Characteristics:**
 
@@ -226,8 +232,8 @@ The shape language is **soft**. Buttons are 8px radius (`{rounded.sm}`), larger 
 ### Brand & Accent
 
 - **Crimson** (`{colors.primary}` — #ff385c): The single brand color. Used for primary CTA backgrounds and inline brand links.
-- **Crimson Active** (`{colors.primary-active}` — #e00b41): The press / pointer-down variant — slightly more saturated. Used on `{component.button-primary-active}`.
-- **Crimson Disabled** (`{colors.primary-disabled}` — #ffd1da): A pale tint used on disabled CTAs.
+- **Crimson Active** (`{colors.primary-active}` — #e00b41): Reserved: a slightly more saturated press variant. No screen uses it today.
+- **Crimson Disabled** (`{colors.primary-disabled}` — #ffd1da): Reserved: a pale tint for disabled CTAs. No screen uses it today.
 - **Luxe Purple** (`{colors.luxe}` — #460479): Reserved sub-brand accent. No screen uses it today; it never appears in mainline views.
 - **Plus Magenta** (`{colors.plus}` — #92174d): Reserved sub-brand accent, scoped like Luxe.
 
@@ -241,7 +247,7 @@ The shape language is **soft**. Buttons are 8px radius (`{rounded.sm}`), larger 
 
 - **Hairline** (`{colors.hairline}` — #dddddd): The default 1px border tone — the top nav's bottom border and the footer's top border.
 - **Hairline Soft** (`{colors.hairline-soft}` — #ebebeb): Reserved: a lighter divider for long-scrolling body separators. No screen uses it today.
-- **Border Strong** (`{colors.border-strong}` — #c1c1c1): A heavier stroke used on disabled outline buttons and form input outlines after focus.
+- **Border Strong** (`{colors.border-strong}` — #c1c1c1): Reserved: a heavier stroke for form input outlines after focus. No screen uses it today.
 
 ### Text
 
@@ -332,13 +338,15 @@ There are no progressive elevation tiers — the system either has the overlay s
 
 ### Buttons
 
-**`button-primary`** — Crimson fill, white text, 8px radius, 14×24px padding, 48px height, weight 500. The most common CTA.
+**`button-primary`** — The default button. `{colors.primary-aa}` fill (the AA-contrast Crimson), white text in `{typography.button-sm}`, 20px radius (`{rounded.lg}`), 12px horizontal padding, 32px height. On hover the fill drops to 80% opacity.
 
-**`button-primary-active`** — The press state. Background flips to `{colors.primary-active}`. No transform, no shadow change.
+**`button-primary-lg`** — The large size of `button-primary`: `{typography.button-md}` text and 36px height. The apply-filters button on the players list stretches it to 56px with 24px horizontal padding.
 
-**`button-primary-disabled`** — Pale Crimson tint at #ffd1da with ink text. Cursor not-allowed.
+**`button-secondary`** — `{colors.surface-soft}` fill, ink text, same shape and size as `button-primary`. On hover the fill becomes `{colors.surface-strong}`.
 
-**`button-secondary`** — White fill with ink text and a 1px ink outline. 8px radius. Used for secondary actions and inverse CTAs over Crimson surfaces.
+**`button-outline`** — Canvas fill, ink text, 1px `{colors.hairline}` border, same shape and size as `button-primary`. Used for the retry button of an error message. On hover the fill becomes `{colors.surface-strong}`.
+
+**All buttons** — A disabled button drops to 50% opacity and ignores pointer events. A pressed button moves 1px down, with no color change. A keyboard-focused button shows a 3px ink focus ring at 50% opacity. The `ghost`, `destructive` and `link` variants and the smaller and icon-only sizes share the same focus ring, press and disabled behavior.
 
 ### Top Navigation
 
@@ -363,7 +371,7 @@ Content width caps at 1280px on every page; the gutters absorb the rest.
 
 ### Touch Targets
 
-- Primary CTAs at minimum 48×48px (above WCAG AAA).
+- A button is 32px high by default and 36px at the large size, so the apply-filters button, stretched to 56px, is the only button that reaches 48px.
 - The menu and close buttons in the top nav are 48×48px circles.
 
 ### Collapsing Strategy
