@@ -380,7 +380,8 @@ Content width caps at 1280px on every page; the gutters absorb the rest.
 
 ## Known Gaps
 
-- **Hover state colors:** intentionally not documented per the global no-hover policy — precise values are not yet specified.
+- **Hover state colors:** documented for the buttons only; the hover of other controls, such as the nav links, is not specified.
+- **Crash screen:** its reload button (`src/app/AppErrorBoundary.tsx`) is hand-styled with 8px radius and `{typography.button-md}` text, not the `Button` component, so it matches no button recipe above (#539).
 - **Loading states / skeleton screens:** not specified.
 - **Form input error states:** error text color (`{colors.primary-error-text}`) is documented, but the full input outline + helper-text combination on validation failure is not specified.
 - **Sub-brand palettes:** Luxe (`{colors.luxe}`) and Plus (`{colors.plus}`) are documented as tokens, but their full sub-system (typography overrides, surface treatment) is not specified.
