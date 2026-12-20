@@ -76,8 +76,9 @@ jobs:
 
       # Every check runs even if an earlier one fails, so a PR shows all failures at once.
 
-      # Runs first: the TanStack Router plugin generates the gitignored
-      # src/routeTree.gen.ts that Typecheck needs.
+      # Runs first: the TanStack Router plugin and the cn plugin generate the
+      # gitignored src/routeTree.gen.ts and src/ui/cnTables.gen.ts that
+      # Typecheck needs.
       - name: Build
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}
         run: npm run build
