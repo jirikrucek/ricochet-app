@@ -1,7 +1,7 @@
 import { ChevronDownIcon } from 'lucide-react';
 import { useRef, useState, type ComponentType, type RefObject } from 'react';
 import { useTranslation } from 'react-i18next';
-import type { z } from 'zod';
+import type * as z from 'zod/mini';
 
 import { useIsTablet } from '@/shared/ui/useIsTablet';
 import { cn } from '@/ui/cn';
@@ -31,7 +31,7 @@ type ListFiltersProps<TValues extends Record<string, string>> = {
   filters: FilterDefinition[];
   // The applied filters, one value per filter name.
   values: TValues;
-  schema: z.ZodType<TValues>;
+  schema: z.ZodMiniType<TValues>;
   // The list's route, for the form's GET `action`.
   action: string;
   onApply: (values: TValues) => void;
@@ -63,7 +63,7 @@ function FiltersOverlay<TValues extends Record<string, string>>({
   appliedCount: number;
   filters: FilterDefinition[];
   values: TValues;
-  schema: z.ZodType<TValues>;
+  schema: z.ZodMiniType<TValues>;
   action: string;
   onApply: (values: TValues) => void;
 }) {

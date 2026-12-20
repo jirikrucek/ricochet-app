@@ -8,7 +8,7 @@ import {
   within,
 } from '@testing-library/react';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import i18n from '@/lib/i18n';
 import { mockMatchMedia } from '@/shared/ui/matchMediaMocks';

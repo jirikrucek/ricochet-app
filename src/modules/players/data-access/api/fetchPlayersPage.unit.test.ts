@@ -1,6 +1,6 @@
 import type { SupabaseClient } from '@supabase/supabase-js';
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
-import { ZodError } from 'zod';
+import { $ZodError } from 'zod/v4/core';
 
 import type { Database } from '@/db/supabase.types';
 import {
@@ -232,7 +232,7 @@ describe('fetchPlayersPage failures', () => {
 
     const result = expect(
       fetchPlayersPage(view(), 'en'),
-    ).rejects.toBeInstanceOf(ZodError);
+    ).rejects.toBeInstanceOf($ZodError);
     await vi.runAllTimersAsync();
     await result;
 

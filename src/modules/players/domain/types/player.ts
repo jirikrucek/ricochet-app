@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 // Mirrors the `nationality` check constraint on public.players. Adding a
 // country is deliberate: a migration, a flag asset, and six translations.
@@ -16,11 +16,11 @@ export type Sex = z.infer<typeof sexSchema>;
 // plain text in Postgres) is rejected instead of rendered. No surname prefix
 // or suffix means the key is absent, never an empty string.
 export const playerSchema = z.object({
-  id: z.number().int(),
-  firstName: z.string().min(1),
-  surname: z.string().min(1),
-  surnamePrefix: z.string().min(1).optional(),
-  surnameSuffix: z.string().min(1).optional(),
+  id: z.int(),
+  firstName: z.string().check(z.minLength(1)),
+  surname: z.string().check(z.minLength(1)),
+  surnamePrefix: z.optional(z.string().check(z.minLength(1))),
+  surnameSuffix: z.optional(z.string().check(z.minLength(1))),
   nationality: nationalitySchema,
   sex: sexSchema,
 });
