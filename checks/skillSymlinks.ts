@@ -5,7 +5,7 @@
 
 import { execFileSync } from 'node:child_process';
 
-export const CLAUDE_SKILLS = '.claude/skills';
+const CLAUDE_SKILLS = '.claude/skills';
 
 /** A tracked path under .claude/skills/, as git lists it. */
 export type SkillLink = {
@@ -65,18 +65,19 @@ export function findSkillLinkProblems(
 // than the name, or a file, counts as not a symlink. The target is the
 // symlink blob's text.
 export function readSkillLinks(root: string): SkillLink[] {
-  const git = (args: string[], input?: string) =>
+  const git = (args: string[]) =>
     execFileSync('git', ['-C', root, ...args], {
       encoding: 'utf8',
       maxBuffer: 64 * 1024 * 1024,
-      input,
     });
 
   const entries = git(['ls-files', '-s', '-z', '--', `${CLAUDE_SKILLS}/`])
     .split('\0')
     .filter(Boolean)
     .map((entry) => {
-      const [info, file] = entry.split('\t') as [string, string];
+      const tab = entry.indexOf('\t');
+      const info = entry.slice(0, tab);
+      const file = entry.slice(tab + 1);
       const [mode, sha] = info.split(' ') as [string, string];
       const [name = ''] = file.slice(CLAUDE_SKILLS.length + 1).split('/');
       const direct = file === `${CLAUDE_SKILLS}/${name}`;
@@ -88,7 +89,8 @@ export function readSkillLinks(root: string): SkillLink[] {
     const target = symlink
       ? git(['cat-file', 'blob', sha]).replace(/\n$/, '')
       : undefined;
-    // One entry per name, a symlink only when it is the name's sole path.
+    // One entry per name: a folder's many paths collapse into one entry that
+    // isn't a symlink, and git can't track a symlink beside paths below it.
     links.set(name, { name, symlink, target });
   }
   return [...links.values()];

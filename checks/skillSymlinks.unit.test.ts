@@ -39,11 +39,11 @@ describe('findSkillLinkProblems', () => {
     ]);
   });
 
-  it('names a symlink that dangles', () => {
+  it('names a symlink that points at nothing', () => {
     expect(problemsOf(['a'], [link('a', '../../.agents/skills/typo')])).toEqual(
       [
-        '.claude/skills/a points at ../../.agents/skills/typo, not ../../.agents/skills/a',
-      ].map((problem) => `a: ${problem}`),
+        'a: .claude/skills/a points at ../../.agents/skills/typo, not ../../.agents/skills/a',
+      ],
     );
   });
 
