@@ -78,6 +78,8 @@ Each worktree gets a slot from 1 to 9, the lowest no other worktree holds (two r
 
 The main checkout has no such file, so it keeps the `ricochet-app` stack, its ports in `supabase/config.toml`, and `4173`.
 
+Start each command you run in a worktree with `cd <worktree path> &&`, because a shell that resets its working directory between calls, as the Bash tool of a coding agent does, returns to the main checkout, and a command without the `cd` then works on the main checkout and its `main` branch.
+
 Remove a worktree with:
 
 ```sh
