@@ -3,8 +3,14 @@ import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
+import { cnTables } from './tools/vite/cnTables.ts';
+
 const config: UserConfig = {
-  plugins: [tanstackRouter({ autoCodeSplitting: true }), tailwindcss()],
+  plugins: [
+    tanstackRouter({ autoCodeSplitting: true }),
+    tailwindcss(),
+    cnTables(),
+  ],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
@@ -64,7 +70,7 @@ const config: UserConfig = {
 
 // The headers Vercel serves, so the E2E suite runs under the production
 // Content Security Policy (tools/vite/previewHeaders.ts). Loaded only for
-// `vite preview`, so a build never depends on them or on tools/.
+// `vite preview`, so a build never depends on them.
 async function vercelHeaders(mode: string) {
   const { previewHeaders, readVercelConfig } =
     await import('./tools/vite/previewHeaders');

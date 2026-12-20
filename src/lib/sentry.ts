@@ -22,6 +22,18 @@ export function initSentry(
     integrations: [Sentry.tanstackRouterBrowserTracingIntegration(router)],
     tracesSampleRate: 1.0,
   });
+
+  // After a deploy, a tab still running the previous build asks for a route chunk
+  // the new deployment no longer has. TanStack Router reloads the page once and
+  // reports nothing, so this is the only report of it. Vite rethrows the error
+  // unless the event is cancelled, so don't call preventDefault(): the router's
+  // reload depends on that rethrow.
+  window.addEventListener('vite:preloadError', (event) => {
+    Sentry.captureException(event.payload, {
+      level: 'warning',
+      tags: { failure: 'chunk-load' },
+    });
+  });
 }
 
 export { Sentry };

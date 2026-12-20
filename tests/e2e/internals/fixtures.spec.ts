@@ -77,15 +77,15 @@ test.describe('The page error fixture', () => {
     test.fail();
     await page.goto('/');
 
-    await page.evaluate(() => {
-      setTimeout(() => {
-        throw new Error('thrown on purpose');
-      });
-    });
-    // Let the timer fire before the test ends.
-    await page.evaluate(
-      () => new Promise((resolve) => setTimeout(resolve, 50)),
-    );
+    // Wait for the page error, so the test ends only after the timer fired.
+    await Promise.all([
+      page.waitForEvent('pageerror'),
+      page.evaluate(() => {
+        setTimeout(() => {
+          throw new Error('thrown on purpose');
+        });
+      }),
+    ]);
   });
 
   test('fails on the expected Content Security Policy violation even when an allow pattern matches it', async ({

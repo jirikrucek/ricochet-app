@@ -15,6 +15,7 @@ Rules:
 - **Don't add error reporting to a component just so a failure is seen.** A query or mutation failure is already reported; component-level error UI is only for user-facing messaging.
 - **Report unrecovered failures.** Rethrow an unrecovered error so the shared handler can report it, or call `Sentry.captureException` when no shared handler sees the error. A successful recovery, such as serving page 1 for an out-of-range player overview request, does not report a query failure.
 - **The first element of every query key is the table or RPC name it reads, followed by any ids or filters** (`['players']`, `['players', id]`). The shared `onError` attaches the key to the Sentry event, so the key is what tells you which Supabase table a failure came from and lets you find the request in Supabase's own logs; there is no custom request-id header.
+- **A route chunk that fails to load is reported as a warning.** `initSentry` listens for Vite's `vite:preloadError` event and reports its error with the tag `failure: chunk-load`. The listener never calls `preventDefault()`, because TanStack Router's one-time reload of a stale page depends on Vite rethrowing the error. The event also fires for a failed hover preload and a failed CSS preload, so a warning doesn't always mean a visitor was reloaded.
 - **Session Replay is not enabled.** If it is added, keep the SDK's default text and input masking on.
 
 ## Structured logging
