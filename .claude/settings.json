@@ -7,5 +7,18 @@
     "dataviz": "off",
     "plugin-authoring": "off",
     "claude-api": "user-invocable-only"
+  },
+  "hooks": {
+    "PreToolUse": [
+      {
+        "matcher": "Edit|Write",
+        "hooks": [
+          {
+            "type": "command",
+            "command": "node \"$CLAUDE_PROJECT_DIR/.agents/hooks/askBeforeTestEdit.ts\" --agent claude"
+          }
+        ]
+      }
+    ]
   }
 }
