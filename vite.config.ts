@@ -4,7 +4,7 @@ import tailwindcss from '@tailwindcss/vite';
 import path from 'path';
 
 const config: UserConfig = {
-  plugins: [tanstackRouter(), tailwindcss()],
+  plugins: [tanstackRouter({ autoCodeSplitting: true }), tailwindcss()],
   resolve: {
     alias: {
       '@': path.resolve(import.meta.dirname, './src'),
@@ -30,15 +30,21 @@ const config: UserConfig = {
         defaultHandler(warning);
       },
       output: {
+        // Named chunks only for libraries every page loads, so they stay
+        // cached across deploys. Any other dependency is left to the bundler,
+        // which ships it with the route chunk that uses it, so a page never
+        // downloads a library only another route needs.
         manualChunks(id) {
           if (!id.includes('node_modules')) {
             return;
           }
+          // Whole package names: includes('react') would also catch
+          // react-hook-form, lucide-react and other route-only libraries.
+          if (/node_modules\/(react|react-dom|scheduler)\//.test(id)) {
+            return 'react';
+          }
           if (id.includes('@sentry')) {
             return 'sentry';
-          }
-          if (id.includes('@supabase')) {
-            return 'supabase';
           }
           if (id.includes('@tanstack')) {
             return 'tanstack';
@@ -49,7 +55,7 @@ const config: UserConfig = {
           if (id.includes('@base-ui') || id.includes('lucide-react')) {
             return 'ui';
           }
-          return 'vendor';
+          return;
         },
       },
     },
