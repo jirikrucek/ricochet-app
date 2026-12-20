@@ -19,6 +19,8 @@
     "prepare": "is-ci || husky",
     "worktree:add": "node tools/git/worktree.ts add",
     "worktree:remove": "node tools/git/worktree.ts remove",
+    "checklist:tick": "node tools/github/tickChecklist.ts",
+    "pr:checks": "node tools/github/readPrChecks.ts",
     "supabase:start": "supabase start",
     "supabase:stop": "supabase stop",
     "supabase:status": "supabase status",

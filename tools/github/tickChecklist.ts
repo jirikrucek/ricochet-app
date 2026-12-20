@@ -1,0 +1,64 @@
+// `npm run checklist:tick -- <issue> <step> [note]` ticks one numbered line of
+// the issue's newest workflow checklist and appends the note, and
+// `npm run checklist:tick -- <issue> <step> --untick` unticks it
+// (docs/guides/issue-tracker-guide.md#workflow-checklist).
+import { parseArgs } from 'node:util';
+
+import { ghApi, ghJsonLines, REPO } from './gh.ts';
+import {
+  type IssueComment,
+  newestChecklist,
+  setChecklistLine,
+} from './workflowChecklist.ts';
+
+const USAGE =
+  'Usage: npm run checklist:tick -- <issue number> <step number> [note] [--untick]';
+
+const { positionals, values } = parseArgs({
+  allowPositionals: true,
+  options: { untick: { type: 'boolean', default: false } },
+});
+const [issueArg, stepArg, note, ...extra] = positionals;
+const issue = Number(issueArg);
+const step = Number(stepArg);
+if (
+  !Number.isInteger(issue) ||
+  !Number.isInteger(step) ||
+  extra.length > 0 ||
+  (values.untick && note !== undefined)
+) {
+  console.error(USAGE);
+  process.exit(2);
+}
+
+const comments = ghJsonLines<IssueComment>([
+  '--paginate',
+  `repos/${REPO}/issues/${issue}/comments`,
+  '--jq',
+  '.[] | {id, author_association, body}',
+]);
+const checklist = newestChecklist(comments);
+const body = setChecklistLine(checklist.body, step, {
+  checked: !values.untick,
+  note,
+});
+
+if (body === checklist.body) {
+  console.log(`Step ${step} already reads as asked; nothing to change.`);
+} else {
+  // The body goes in on stdin as a JSON field, so no shell or temporary file
+  // touches it.
+  ghApi(
+    [
+      '-X',
+      'PATCH',
+      `repos/${REPO}/issues/comments/${checklist.id}`,
+      '--input',
+      '-',
+    ],
+    JSON.stringify({ body }),
+  );
+  console.log(
+    `${values.untick ? 'Unticked' : 'Ticked'} step ${step} of the workflow checklist on #${issue}.`,
+  );
+}
