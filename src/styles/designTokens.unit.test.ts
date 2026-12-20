@@ -9,7 +9,8 @@ import { parse } from 'yaml';
 // (docs/standards/design-system-standard.md). globals.css may define more
 // (the shadcn aliases, layout sizes); every DESIGN.md token must be in it
 // with the same value. The .type-* classes repeat each typography token's
-// weight, line height and letter spacing by hand, so they are compared too.
+// size, weight, line height and letter spacing by hand, so they are compared
+// too.
 const root = path.resolve(import.meta.dirname, '../..');
 const designMd = readFileSync(path.join(root, 'DESIGN.md'), 'utf8');
 const css = readFileSync(path.join(root, 'src/styles/globals.css'), 'utf8');
@@ -67,10 +68,10 @@ describe('globals.css matches DESIGN.md', () => {
   });
 });
 
-// A .type-<name> class repeats typography.<name> of DESIGN.md. The check above
-// compares the --text-* variables, not a class's own font-size, which this one
-// leaves out too (#534). A class may not exist without its token; a token may
-// exist without a class (none is used yet).
+// A .type-<name> class repeats typography.<name> of DESIGN.md. Its font-size
+// must be var(--text-<name>), whose value the check above compares (#534). A
+// class may not exist without its token; a token may exist without a class
+// (none is used yet).
 describe('.type-* classes match the DESIGN.md typography', () => {
   const classes = [...css.matchAll(/\.type-([\w-]+)\s*\{([^}]*)\}/g)].map(
     ([, name, body]) => ({ name, body }),
@@ -103,11 +104,13 @@ describe('.type-* classes match the DESIGN.md typography', () => {
     const token = frontMatter.typography[name];
     expect(token).toBeDefined();
     const actual = {
+      'font-size': declaration(body, 'font-size'),
       'font-weight': normalize(declaration(body, 'font-weight')),
       'line-height': normalize(declaration(body, 'line-height')),
       'letter-spacing': normalize(declaration(body, 'letter-spacing')),
     };
     const expected = {
+      'font-size': `var(--text-${name})`,
       'font-weight': normalize(token.fontWeight),
       'line-height': normalize(token.lineHeight),
       'letter-spacing': normalize(token.letterSpacing),
