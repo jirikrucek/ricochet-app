@@ -1,7 +1,7 @@
 import { zodResolver } from '@hookform/resolvers/zod';
 import { Controller, useForm, type FieldValues } from 'react-hook-form';
 import { useTranslation } from 'react-i18next';
-import type { z } from 'zod';
+import type * as z from 'zod/mini';
 
 import { Button } from '@/ui/button';
 import { cn } from '@/ui/cn';
@@ -11,7 +11,7 @@ type FiltersFormProps<TValues extends Record<string, string>> = {
   filters: FilterDefinition[];
   // The applied filters, which the draft starts from.
   values: TValues;
-  schema: z.ZodType<TValues>;
+  schema: z.ZodMiniType<TValues>;
   // Control names equal the URL search params, so the markup is a truthful GET
   // form; React submits it through onApply instead of loading the page.
   action: string;
@@ -31,7 +31,7 @@ export function FiltersForm<TValues extends Record<string, string>>({
   const { t } = useTranslation();
   const form = useForm<FieldValues, unknown, TValues>({
     defaultValues: values,
-    resolver: zodResolver(schema as z.ZodType<TValues, FieldValues>),
+    resolver: zodResolver(schema as z.ZodMiniType<TValues, FieldValues>),
   });
 
   return (

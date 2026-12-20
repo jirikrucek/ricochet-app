@@ -1,4 +1,4 @@
-import { z } from 'zod';
+import * as z from 'zod/mini';
 
 import { nationalitySchema, sexSchema } from './player';
 
@@ -12,7 +12,7 @@ export type SortDirection = (typeof sortDirections)[number];
 export const all = 'all';
 export type OrAll<TValue> = TValue | typeof all;
 
-const orAll = <TSchema extends z.ZodType>(schema: TSchema) =>
+const orAll = <TSchema extends z.ZodMiniType>(schema: TSchema) =>
   z.union([schema, z.literal(all)]);
 
 export const playerOverviewSearchDefaults = {
@@ -23,31 +23,34 @@ export const playerOverviewSearchDefaults = {
 } as const satisfies Record<string, unknown>;
 
 export const playerOverviewSearchSchema = z.object({
-  sort: z
-    .enum(sortDirections)
-    .default(playerOverviewSearchDefaults.sort)
-    .catch(playerOverviewSearchDefaults.sort),
-  nationality: orAll(nationalitySchema)
-    .default(playerOverviewSearchDefaults.nationality)
-    .catch(playerOverviewSearchDefaults.nationality),
-  sex: orAll(sexSchema)
-    .default(playerOverviewSearchDefaults.sex)
-    .catch(playerOverviewSearchDefaults.sex),
+  sort: z.catch(
+    z._default(z.enum(sortDirections), playerOverviewSearchDefaults.sort),
+    playerOverviewSearchDefaults.sort,
+  ),
+  nationality: z.catch(
+    z._default(
+      orAll(nationalitySchema),
+      playerOverviewSearchDefaults.nationality,
+    ),
+    playerOverviewSearchDefaults.nationality,
+  ),
+  sex: z.catch(
+    z._default(orAll(sexSchema), playerOverviewSearchDefaults.sex),
+    playerOverviewSearchDefaults.sex,
+  ),
   // An out-of-range page is valid here; fetchPlayersPage falls back to page 1
   // once the backend knows the total.
-  page: z
-    .number()
-    .int()
-    .positive()
-    .default(playerOverviewSearchDefaults.page)
-    .catch(playerOverviewSearchDefaults.page),
+  page: z.catch(
+    z._default(z.int().check(z.positive()), playerOverviewSearchDefaults.page),
+    playerOverviewSearchDefaults.page,
+  ),
 });
 
 export type PlayerOverviewView = z.output<typeof playerOverviewSearchSchema>;
 
 // The two filters on their own: what the filters panel's form holds, validated
 // the same way as the URL, so the form and the URL agree on what a filter is.
-export const playerFiltersSchema = playerOverviewSearchSchema.pick({
+export const playerFiltersSchema = z.pick(playerOverviewSearchSchema, {
   nationality: true,
   sex: true,
 });
