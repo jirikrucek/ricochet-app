@@ -1,6 +1,6 @@
 # ADRs Guide
 
-Use the `/author-adr` skill to decide whether a decision needs an ADR, and to write, edit or supersede one. It holds the tests, the template, the statuses and the rules for changing an ADR. This guide holds the conventions it takes from this repository.
+Use the `/write-adr` skill to decide whether a decision needs an ADR, and to write, edit or supersede one. It holds the tests, the template, the statuses and the rules for changing an ADR. This guide holds the conventions it takes from this repository.
 
 ## Files
 

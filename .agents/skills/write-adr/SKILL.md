@@ -1,5 +1,5 @@
 ---
-name: author-adr
+name: write-adr
 description: "Use when deciding whether a decision needs an ADR, or writing, editing, or superseding one."
 metadata:
   credits:

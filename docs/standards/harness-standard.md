@@ -4,7 +4,7 @@ This standard applies to the skills in `.agents/skills/` and to the lines of `AG
 
 ## Naming
 
-- **A repo-local skill's name starts with a verb** that says what the skill does, such as `author-adr` or `audit-harness`, so the name reads as the task it does. Vendored and OpenSpec-generated skills keep their upstream names.
+- **A repo-local skill's name starts with a verb** that says what the skill does, such as `write-adr` or `audit-harness`, so the name reads as the task it does. Vendored and OpenSpec-generated skills keep their upstream names.
 
 ## Editing skills
 

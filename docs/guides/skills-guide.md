@@ -7,7 +7,7 @@ Every skill in `.agents/skills/`, by kind of task, to help pick one. The [Change
 | Task | Skill | Reach for it when | Started by | Origin |
 | --- | --- | --- | --- | --- |
 | Maintain the glossary | `/glossary` | you want terms taken from a doc or change into `glossary/`, or a doc brought in line with them; ask for the skill by name | human, agent | [intent-driven-dev/intent-driven-template](https://github.com/intent-driven-dev/intent-driven-template) |
-| Record a decision | `/author-adr` | you decide whether a decision needs an ADR, or draft, edit or supersede one | human, agent | repo-local |
+| Record a decision | `/write-adr` | you decide whether a decision needs an ADR, or draft, edit or supersede one | human, agent | repo-local |
 | Draw C4 diagrams | `/c4-diagrams` | you want to explain the existing architecture, or sketch a new system before its detailed design, in ASCII or Mermaid | human, agent | [intent-driven-dev/intent-driven-template](https://github.com/intent-driven-dev/intent-driven-template) |
 | Write Gherkin | `/gherkin-authoring` | you draft or review scenarios, such as those in a spec or in acceptance criteria | human, agent | [intent-driven-dev/intent-driven-template](https://github.com/intent-driven-dev/intent-driven-template) |
 
