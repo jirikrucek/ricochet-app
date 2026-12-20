@@ -6,6 +6,7 @@ import {
   readdirSync,
   readFileSync,
   rmSync,
+  statSync,
   symlinkSync,
 } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -138,9 +139,10 @@ function measureCommit(sha: string): Map<string, number> {
 
     for (const entry of readdirSync(root, { withFileTypes: true })) {
       if (
-        entry.isFile() &&
         /^\.env(\..+)?$/.test(entry.name) &&
-        entry.name !== '.env.example'
+        entry.name !== '.env.example' &&
+        // statSync follows a link, so a linked secrets file is copied too.
+        statSync(path.join(root, entry.name)).isFile()
       ) {
         // Unlink first, so a link the ref tracks at this path is replaced,
         // not written through.
