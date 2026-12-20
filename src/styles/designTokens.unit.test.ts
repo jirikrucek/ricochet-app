@@ -8,7 +8,8 @@ import { parse } from 'yaml';
 // DESIGN.md is the source of the tokens and globals.css must match it
 // (docs/standards/design-system-standard.md). globals.css may define more
 // (the shadcn aliases, layout sizes); every DESIGN.md token must be in it
-// with the same value.
+// with the same value. The .type-* classes repeat each typography token's
+// weight, line height and letter spacing by hand, so they are compared too.
 const root = path.resolve(import.meta.dirname, '../..');
 const designMd = readFileSync(path.join(root, 'DESIGN.md'), 'utf8');
 const css = readFileSync(path.join(root, 'src/styles/globals.css'), 'utf8');
@@ -17,7 +18,15 @@ const frontMatter = parse(designMd.split('---')[1]) as {
   colors: Record<string, string>;
   spacing: Record<string, string>;
   rounded: Record<string, string>;
-  typography: Record<string, { fontSize: string }>;
+  typography: Record<
+    string,
+    {
+      fontSize: string;
+      fontWeight: number;
+      lineHeight: number;
+      letterSpacing: string;
+    }
+  >;
 };
 
 function cssValue(property: string) {
@@ -53,6 +62,56 @@ describe('globals.css matches DESIGN.md', () => {
         String(value).toLowerCase(),
       ]),
     );
+
+    expect(actual).toEqual(expected);
+  });
+});
+
+// A .type-<name> class repeats typography.<name> of DESIGN.md. The check above
+// compares the --text-* variables, not a class's own font-size, which this one
+// leaves out too (#534). A class may not exist without its token; a token may
+// exist without a class (none is used yet).
+describe('.type-* classes match the DESIGN.md typography', () => {
+  const classes = [...css.matchAll(/\.type-([\w-]+)\s*\{([^}]*)\}/g)].map(
+    ([, name, body]) => ({ name, body }),
+  );
+
+  // 1.20 and 1.2 are the same value, and so are 0, 0px and 0.00px. Any other
+  // unit stays in the value, so -0.18px and -0.18em differ.
+  function normalize(value: string | number | undefined) {
+    const match = String(value).match(/^(-?\d*\.?\d+)([a-z%]*)$/);
+    if (!match) return value;
+    const number = Number(match[1]);
+    return number === 0 ? '0' : `${number}${match[2]}`;
+  }
+
+  function declaration(body: string, property: string) {
+    return body
+      .match(new RegExp(`(?<![\\w-])${property}:\\s*([^;]+);`))?.[1]
+      .trim();
+  }
+
+  it('has classes to check', () => {
+    expect(classes.length).toBeGreaterThan(0);
+  });
+
+  it.each(classes)('.type-$name has a typography token', ({ name }) => {
+    expect(Object.keys(frontMatter.typography)).toContain(name);
+  });
+
+  it.each(classes)('.type-$name matches its token', ({ name, body }) => {
+    const token = frontMatter.typography[name];
+    expect(token).toBeDefined();
+    const actual = {
+      'font-weight': normalize(declaration(body, 'font-weight')),
+      'line-height': normalize(declaration(body, 'line-height')),
+      'letter-spacing': normalize(declaration(body, 'letter-spacing')),
+    };
+    const expected = {
+      'font-weight': normalize(token.fontWeight),
+      'line-height': normalize(token.lineHeight),
+      'letter-spacing': normalize(token.letterSpacing),
+    };
 
     expect(actual).toEqual(expected);
   });
