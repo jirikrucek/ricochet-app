@@ -444,8 +444,8 @@ export default tseslint.config(
     },
   },
   {
-    // Pixel baselines are OS- and renderer-specific, so e2e tests must not
-    // use them (ADR 0009).
+    // E2E-only bans: skipped tests, pixel baselines (OS- and renderer-specific,
+    // ADR 0009) and fixed-time waits (flaky).
     files: ['tests/e2e/**/*.ts'],
     rules: {
       'no-restricted-syntax': [
@@ -460,6 +460,11 @@ export default tseslint.config(
             'CallExpression[callee.property.name=/^(toHaveScreenshot|toMatchSnapshot)$/]',
           message:
             'Pixel snapshots are not allowed in e2e tests: they differ per OS. Assert structure instead (ADR 0009).',
+        },
+        {
+          selector: 'CallExpression[callee.property.name="waitForTimeout"]',
+          message:
+            'Do not wait a fixed time in an e2e test: a fixed wait is flaky. Wait for a condition instead: a locator, a response or a URL.',
         },
       ],
     },
