@@ -11,11 +11,12 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 
 `.agents/hooks/askBeforeTestEdit.ts` stops an agent's edit to an existing test, so the agent says first whether the test or the app is wrong: editing a failing test until it passes weakens a check, a material decision ([Plan Deviations](../../AGENTS.md#plan-deviations)). Both agents run the same script; `--agent` picks the answer each one understands.
 
-- **What counts as a test**: a file of the **Test levels and their data** table in the [Testing Standard](../standards/testing-standard.md#test-levels-and-their-data) that exists on `origin/main`. A test the branch creates, and any file that is not a test, pass without a prompt. When git can't tell, as without an `origin/main`, the hook treats the file as existing.
+- **What counts as a test**: a file of the **Test levels and their data** table in the [Testing Standard](../standards/testing-standard.md#test-levels-and-their-data) that exists on `origin/main`. A test the branch creates, and any file that is not a test, pass without a prompt. When git can't tell whether `origin/main` has the file, as without an `origin/main`, the hook treats it as existing.
 - **Claude Code** asks the human, showing the hook's reason. A headless run (`claude -p`) has no one to answer, so the edit is refused.
 - **Codex** can't ask yet (it fails a hook that answers `ask`), so the hook denies, and its reason tells the agent to get the human's OK in chat. The hook keeps blocking that edit, so the human makes it.
 - **A Claude Code cloud session**, such as one `ready-for-agent` starts, sets `CLAUDE_CODE_REMOTE=true` and has no human to answer, so the hook lets the edit through there. Code-owner review of the PR catches a weakened test.
-- **When the hook fails**, such as on input it can't read, it stops the edit too, and its reason says the hook couldn't check it.
+- **When the hook fails**, such as on input it can't read or a git error other than a file outside any repository, it stops the edit too, and its reason says the hook couldn't check it. A usage error exits with code 2, which Claude Code treats as blocking.
+- **Node**: the agent runs the script with the `node` on its `PATH`, which needs Node 22.18 or newer to run TypeScript directly. An older Node fails to start it, and Claude Code then lets the edit through, so run agents in the dev container or on a host with a current Node.
 - **What it can't catch**, which CI and code-owner review cover:
   1. An edit made through a shell command (`sed`, a heredoc, a script), which no edit hook sees.
   2. An edit through another Claude Code tool than `Edit` and `Write`, such as `NotebookEdit`.

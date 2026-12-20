@@ -14,20 +14,22 @@ import {
 // origin/main, so the agent says first whether the test or the app is wrong
 // (docs/guides/hooks-guide.md). `--agent claude` asks the human; `--agent
 // codex` denies, since Codex can't ask. Reads the hook input on stdin, and
-// prints nothing to let the edit through.
+// prints nothing to let the edit through. An error stops the edit too:
+// failureOutput names what went wrong, and a usage error exits with code 2,
+// which Claude Code treats as blocking.
 
 const flag = process.argv.indexOf('--agent');
 const agentArg = flag === -1 ? undefined : process.argv[flag + 1];
 if (agentArg !== 'claude' && agentArg !== 'codex') {
   console.error('Usage: askBeforeTestEdit.ts --agent claude|codex');
-  process.exit(1);
+  process.exit(2);
 }
 const agent: Agent = agentArg;
 
 const git = (dir: string, ...args: string[]) =>
   execFileSync('git', ['-C', dir, ...args], {
     encoding: 'utf8',
-    stdio: ['ignore', 'pipe', 'ignore'],
+    stdio: ['ignore', 'pipe', 'pipe'],
   }).trim();
 
 // The nearest existing folder of a file, since a file the edit creates may
@@ -47,23 +49,29 @@ function realPath(file: string) {
 
 const repo: Repo = {
   cwd: process.cwd(),
-  // Each worktree is its own root.
+  // Each worktree is its own root. Only a file outside any repository is
+  // undefined; any other error, such as git refusing a repository it doesn't
+  // trust, throws to failureOutput.
   locate(file) {
+    const real = realPath(file);
+    let root;
     try {
-      const real = realPath(file);
-      const root = git(existingDir(real), 'rev-parse', '--show-toplevel');
-      const relative = path.relative(root, real);
-      const outside =
-        relative === '' ||
-        relative === '..' ||
-        relative.startsWith(`..${path.sep}`) ||
-        path.isAbsolute(relative);
-      return outside
-        ? undefined
-        : { root, relative: relative.split(path.sep).join('/') };
-    } catch {
-      return undefined;
+      root = git(existingDir(real), 'rev-parse', '--show-toplevel');
+    } catch (error) {
+      if (String((error as { stderr?: unknown }).stderr).includes('not a git repository')) {
+        return undefined;
+      }
+      throw error;
     }
+    const relative = path.relative(root, real);
+    const outside =
+      relative === '' ||
+      relative === '..' ||
+      relative.startsWith(`..${path.sep}`) ||
+      path.isAbsolute(relative);
+    return outside
+      ? undefined
+      : { root, relative: relative.split(path.sep).join('/') };
   },
   // When git can't tell, as without an origin/main, it answers yes, so the
   // hook asks rather than lets the edit through.
