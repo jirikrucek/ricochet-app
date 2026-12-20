@@ -42,7 +42,7 @@ try {
   }
 
   // A chunk with no sourcemap, such as the bundler's runtime, is all unmapped.
-  const bytes = chunks.map((chunk) =>
+  const bytesByChunk = chunks.map((chunk) =>
     attributeBytes(
       readFileSync(chunk, 'utf8'),
       existsSync(`${chunk}.map`)
@@ -52,7 +52,8 @@ try {
   );
 
   console.log('Minified JavaScript of the build, in bytes, by package:');
-  for (const line of reportLines(mergeBytes(bytes))) console.log(`  ${line}`);
+  for (const line of reportLines(mergeBytes(bytesByChunk)))
+    console.log(`  ${line}`);
 } finally {
   rmSync(out, { recursive: true, force: true });
 }

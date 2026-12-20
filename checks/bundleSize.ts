@@ -4,7 +4,7 @@
 
 /**
  * The most gzipped JavaScript bytes `dist/index.html` may load: the total
- * measured after #479, rounded up to the next 10 KB (1 KB is 1,000 bytes).
+ * measured when it was set, rounded up to the next 10 KB (1 KB is 1,000 bytes).
  * Raise it, or lower it after a change that shrinks the total, only as the
  * Dependencies Standard says.
  */
@@ -30,6 +30,19 @@ function attribute(attributes: string, name: string): string | undefined {
   return match?.[1] ?? match?.[2] ?? match?.[3];
 }
 
+/** The JavaScript file that a `<script>` or `<link>` tag loads at first, if any. */
+function loadedFile(tag: string, attributes: string): string | undefined {
+  if (tag.toLowerCase() === 'script') {
+    return attribute(attributes, 'type')?.toLowerCase() === 'module'
+      ? attribute(attributes, 'src')
+      : undefined;
+  }
+  const rel = attribute(attributes, 'rel')?.toLowerCase().split(/\s+/);
+  return rel?.includes('modulepreload')
+    ? attribute(attributes, 'href')
+    : undefined;
+}
+
 /**
  * The JavaScript files a page loads at first: the `src` of each
  * `<script type="module">` and the `href` of each `<link rel="modulepreload">`
@@ -40,23 +53,13 @@ export function bundleFiles(html: string): string[] {
   for (const [, tag, attributes] of html.matchAll(
     /<(script|link)\b([^>]*)>/gi,
   )) {
-    const file =
-      tag.toLowerCase() === 'script'
-        ? attribute(attributes, 'type') === 'module'
-          ? attribute(attributes, 'src')
-          : undefined
-        : attribute(attributes, 'rel')
-              ?.toLowerCase()
-              .split(/\s+/)
-              .includes('modulepreload')
-          ? attribute(attributes, 'href')
-          : undefined;
+    const file = loadedFile(tag, attributes);
     if (file && !files.includes(file)) files.push(file);
   }
   return files;
 }
 
-const bytes = (count: number) => count.toLocaleString('en-US');
+const formatBytes = (count: number) => count.toLocaleString('en-US');
 
 /**
  * The total of `files`, compared with `budget`, and the lines that print them:
@@ -67,15 +70,15 @@ export function checkBundleSize(
   budget: number,
 ): BundleSize {
   const total = files.reduce((sum, { bytes }) => sum + bytes, 0);
-  const width = bytes(Math.max(total, budget)).length;
+  const width = formatBytes(Math.max(total, budget)).length;
   const lines = [
     ...[...files]
       .sort((a, b) => b.bytes - a.bytes)
       .map(
-        ({ file, bytes: size }) => `${bytes(size).padStart(width)}  ${file}`,
+        ({ file, bytes }) => `${formatBytes(bytes).padStart(width)}  ${file}`,
       ),
-    `${bytes(total).padStart(width)}  total, gzipped`,
-    `${bytes(budget).padStart(width)}  budget`,
+    `${formatBytes(total).padStart(width)}  total, gzipped`,
+    `${formatBytes(budget).padStart(width)}  budget`,
   ];
   return { total, budget, over: total > budget, lines };
 }

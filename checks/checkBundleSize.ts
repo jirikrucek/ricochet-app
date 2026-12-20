@@ -26,13 +26,19 @@ if (names.length === 0) {
   process.exit(1);
 }
 
-const { total, budget, over, lines } = checkBundleSize(
-  names.map((file) => ({
-    file,
-    bytes: gzipSync(readFileSync(path.join(dist, file))).length,
-  })),
-  BUDGET_BYTES,
-);
+const sizes = names.map((file) => {
+  try {
+    return {
+      file,
+      bytes: gzipSync(readFileSync(path.join(dist, file))).length,
+    };
+  } catch {
+    console.error(`dist/index.html loads ${file}, which is not in dist/.`);
+    return process.exit(1);
+  }
+});
+
+const { total, budget, over, lines } = checkBundleSize(sizes, BUDGET_BYTES);
 
 console.log('JavaScript that dist/index.html loads at first, in bytes:');
 for (const line of lines) console.log(`  ${line}`);
