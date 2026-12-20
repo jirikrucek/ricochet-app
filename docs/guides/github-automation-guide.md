@@ -13,7 +13,7 @@ What runs on GitHub, when it runs and how its parts fit together: the workflows 
 | [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Weekly, on Sunday; by hand | Minor and patch npm updates, after a release-age cooldown, and removal of overrides nothing needs | `check-overrides.mjs`, `open-update-pr.sh` |
 | [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand | Moves `@fission-ai/openspec` to a new release and refreshes its skills | `open-update-pr.sh` |
 | [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand | Updates the agent skills in `skills-lock.json` from their upstream repositories | `open-update-pr.sh` |
-| [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday | Updates the GitHub Actions the workflows pin to a commit, and nothing else | npm dependencies are `update-dependencies.yml`'s |
+| [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday, for the GitHub Actions; a security alert on an npm package | Updates the GitHub Actions the workflows pin to a commit, and opens npm security updates only | npm version updates are `update-dependencies.yml`'s |
 | **Agents** | | | |
 | [opencode-review.yml](../../.github/workflows/opencode-review.yml) | A PR opened, updated, reopened or marked ready for review | A read-only AI review, posted as one review comment | `.github/opencode/`, `extract-review.mjs`, `post-review.sh` |
 | [claude-code-implement.yml](../../.github/workflows/claude-code-implement.yml) | `ready-for-agent` added to an issue | Starts a Claude Code cloud session that implements the issue | `.github/claude/implement-prompt.md` |
