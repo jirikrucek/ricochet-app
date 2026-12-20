@@ -8,6 +8,20 @@
     "plugin-authoring": "off",
     "claude-api": "user-invocable-only"
   },
+  "permissions": {
+    "deny": [
+      "Bash(gh pr merge*)",
+      "Bash(gh api *pulls/*/merge*)",
+      "Bash(gh api graphql *mergePullRequest*)",
+      "Bash(gh api graphql *enablePullRequestAutoMerge*)",
+      "Bash(git * --hard*)",
+      "Bash(git clean*)",
+      "Bash(git checkout -- *)",
+      "Bash(git restore*)",
+      "Bash(git stash drop*)",
+      "Bash(git stash clear*)"
+    ]
+  },
   "hooks": {
     "PreToolUse": [
       {
