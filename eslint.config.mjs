@@ -442,8 +442,8 @@ export default tseslint.config(
     },
   },
   {
-    // Pixel baselines are OS- and renderer-specific, so e2e tests must not
-    // use them (ADR 0009).
+    // E2E-only bans: skipped tests, pixel baselines (OS- and renderer-specific,
+    // ADR 0009) and fixed-time waits (flaky).
     files: ['tests/e2e/**/*.ts'],
     rules: {
       'no-restricted-syntax': [
