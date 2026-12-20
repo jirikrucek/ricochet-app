@@ -36,5 +36,5 @@ Each gap is on purpose:
 
 - The repo sets no `engine-strict`: the Claude Code cloud sessions run Node 22 with npm 10, and a failed `npm ci` there ends the session (`.github/claude/implement-prompt.md`). Those sessions install without the check, and print an `EBADENGINE` warning for `node` and for `npm`.
 - The Vercel build doesn't use the pinned npm: it ignores `packageManager` unless Corepack is switched on there, and the repo doesn't switch it on. It runs the npm its Node ships.
-- The Node version of the Vercel build comes from `engines.node` in `package.json` ([Deployment Guide](deployment-guide.md#node-version)), so it is Node 24. `npm ci` there enforces the check only on npm 11.18 or newer, which Node 24 ships.
+- The Node version of the Vercel build comes from `engines.node` in `package.json` ([Deployment Guide](deployment-guide.md#node-version)), so it is Node 24. `npm ci` there enforces the check only on npm 11.18 or newer, which Node 24.21 and newer ship (see **npm version** above).
 - The `opencode-review` job doesn't enable Corepack: it holds a secret and checks out the pull request's head, so it keeps the npm its Node ships.
