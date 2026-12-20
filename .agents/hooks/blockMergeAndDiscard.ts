@@ -2,9 +2,9 @@ import { existsSync, readFileSync } from 'node:fs';
 
 import { hookOutput } from './mergeAndDiscard.ts';
 
-// A PreToolUse hook for the Bash tool of Claude Code and Codex that denies a command that
-// merges a pull request or discards uncommitted work, which AGENTS.md leaves
-// to the human (docs/guides/hooks-guide.md). It denies in a cloud session too,
+// A PreToolUse hook for the Bash tool of Claude Code and Codex that denies a
+// command that merges a pull request or discards uncommitted work, which
+// AGENTS.md leaves to the human (docs/guides/hooks-guide.md). It denies in a cloud session too,
 // which has no human to ask. Reads the hook input on stdin, and prints nothing
 // to let the command through.
 
