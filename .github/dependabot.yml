@@ -28,8 +28,8 @@ updates:
     # Dependabot requires a schedule, which only version updates follow.
     schedule:
       interval: weekly
-    # Opens no version update PRs; security updates, which the repository's
-    # settings turn on, still use this entry's commit message and labels.
+    # Security updates, turned on in the repository's settings, still use this
+    # entry's commit message and labels.
     open-pull-requests-limit: 0
     commit-message:
       prefix: chore

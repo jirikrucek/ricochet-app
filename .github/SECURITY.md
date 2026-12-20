@@ -10,8 +10,8 @@ Include what you can of:
 2. the steps to reproduce it;
 3. the impact you expect, such as the data an attacker could read or change.
 
-The report stays private between you and the maintainer until a fix is released and an advisory is published.
+The report stays private between you and the maintainer. If the vulnerability is confirmed, an advisory is published once its fix ships.
 
 ## Supported versions
 
-Only the app deployed from the `main` branch is supported. A fix lands on `main` and ships from there.
+Only the app deployed from the `main` branch is supported, and fixes ship from there.
