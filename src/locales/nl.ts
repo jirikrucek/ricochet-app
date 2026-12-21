@@ -56,7 +56,7 @@ const nl = {
       nationality: 'Nationaliteit',
     },
   },
-  countries: {
+  nationalities: {
     CZ: 'Tsjechië',
     DE: 'Duitsland',
     HU: 'Hongarije',

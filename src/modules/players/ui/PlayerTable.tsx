@@ -107,11 +107,11 @@ export function PlayerTable({
   );
 }
 
-// A flag only, named by the localized country name. Focusable, so the tooltip
+// A flag only, named by the localized nationality name. Focusable, so the tooltip
 // opens on keyboard focus as well as on hover.
 function NationalityFlag({ nationality }: { nationality: Nationality }) {
   const { t } = useTranslation();
-  const countryName = t(`countries.${nationality}`);
+  const nationalityName = t(`nationalities.${nationality}`);
 
   return (
     <Tooltip>
@@ -119,7 +119,7 @@ function NationalityFlag({ nationality }: { nationality: Nationality }) {
         render={
           <span
             role="img"
-            aria-label={countryName}
+            aria-label={nationalityName}
             // eslint-disable-next-line jsx-a11y-x/no-noninteractive-tabindex -- the tooltip trigger must take keyboard focus
             tabIndex={0}
             className="inline-flex rounded-full outline-none focus-visible:ring-3 focus-visible:ring-ring/50"
@@ -132,7 +132,7 @@ function NationalityFlag({ nationality }: { nationality: Nationality }) {
           className="size-5 shrink-0"
         />
       </TooltipTrigger>
-      <TooltipContent>{countryName}</TooltipContent>
+      <TooltipContent>{nationalityName}</TooltipContent>
     </Tooltip>
   );
 }

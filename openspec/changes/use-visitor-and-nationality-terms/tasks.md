@@ -20,11 +20,11 @@
 
 ## 4. Slice: the locale keys and component names say nationality
 
-- [ ] 4.1 In `src/locales/en.ts` only, rename `countries` to `nationalities`. Run `npx vitest run --project unit src/locales/resources.unit.test.ts` and confirm it fails on the five locale files that still hold `countries`. Run the E2E tests of `tests/e2e/players/nationality-flags.spec.ts` and confirm "Flag named in the current UI language" fails, since the lookup reads the old key.
-- [ ] 4.2 Rename `countries` to `nationalities` in `src/locales/{cs,de,hu,nl,pl}.ts`.
-- [ ] 4.3 In `src/modules/players/ui/PlayerFilters.tsx`, read `nationalities.${nationality}` and rename the `countries` list to `nationalityOptions`. In `src/modules/players/ui/PlayerTable.tsx`, read `nationalities.${nationality}`, rename `countryName` to `nationalityName` and change the comment "localized country name" to "localized nationality name". Leave `countryCode`, `data-country` and the flag modules as they are.
-- [ ] 4.4 Run the locale unit test and the E2E tests under `tests/e2e/players/`, and confirm they pass. Run `grep -rn "countries\|countryName" src tests` and confirm it finds nothing.
-- [ ] 4.5 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+- [x] 4.1 In `src/locales/en.ts` only, rename `countries` to `nationalities`. Run `npx vitest run --project unit src/locales/resources.unit.test.ts` and confirm it fails on the five locale files that still hold `countries`. Run the E2E tests of `tests/e2e/players/nationality-flags.spec.ts` and confirm "Tooltip shows the nationality name" fails, since the English lookup reads the old key. "Flag named in the current UI language" still passes, because it reads the Czech file.
+- [x] 4.2 Rename `countries` to `nationalities` in `src/locales/{cs,de,hu,nl,pl}.ts`.
+- [x] 4.3 In `src/modules/players/ui/PlayerFilters.tsx`, read `nationalities.${nationality}` and rename the `countries` list to `nationalityOptions`. In `src/modules/players/ui/PlayerTable.tsx`, read `nationalities.${nationality}`, rename `countryName` to `nationalityName` and change the comment "localized country name" to "localized nationality name". Leave `countryCode`, `data-country` and the flag modules as they are.
+- [x] 4.4 Run the locale unit test and the E2E tests under `tests/e2e/players/`, and confirm they pass. Run `grep -rn "countries\|countryName" src tests` and confirm it finds nothing.
+- [x] 4.5 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
 ## 5. Slice: the glossary says where country is still right
 
