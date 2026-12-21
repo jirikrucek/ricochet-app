@@ -4,7 +4,7 @@ import { DESKTOP, openOverview, useUiLanguage } from './overview';
 
 test.use({ viewport: DESKTOP });
 
-test.describe('Nationality is shown as a flag with a localized country name', () => {
+test.describe('Nationality is shown as a flag with a localized nationality name', () => {
   test('Flag named in the current UI language', async ({ page }) => {
     await useUiLanguage(page, 'cs');
     await openOverview(page, 'nationality=DE');
@@ -14,7 +14,7 @@ test.describe('Nationality is shown as a flag with a localized country name', ()
     ).toBeVisible();
   });
 
-  test('Tooltip shows the country name', async ({ page }) => {
+  test('Tooltip shows the nationality name', async ({ page }) => {
     await useUiLanguage(page, 'en');
     await openOverview(page, 'nationality=HU');
     const flag = page

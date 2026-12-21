@@ -56,7 +56,7 @@ const hu = {
       nationality: 'Nemzetiség',
     },
   },
-  countries: {
+  nationalities: {
     CZ: 'Csehország',
     DE: 'Németország',
     HU: 'Magyarország',

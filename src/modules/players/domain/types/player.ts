@@ -1,7 +1,7 @@
 import * as z from 'zod/mini';
 
 // Mirrors the `nationality` check constraint on public.players. Adding a
-// country is deliberate: a migration, a flag asset, and six translations.
+// nationality is deliberate: a migration, a flag asset, and six translations.
 export const nationalities = ['CZ', 'DE', 'HU', 'PL', 'NL', 'GB'] as const;
 export const nationalitySchema = z.enum(nationalities);
 export type Nationality = z.infer<typeof nationalitySchema>;

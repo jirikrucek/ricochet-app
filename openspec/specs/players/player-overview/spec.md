@@ -34,8 +34,8 @@ The system SHALL show the **player overview** at `/players` as a table with thre
 - **THEN** the player is shown in the table
 - **AND** the page does not scroll horizontally
 
-### Requirement: Nationality is shown as a flag with a localized country name
-The system SHALL show a **player**'s **nationality** as a flag only. Each flag SHALL have an accessible name and a tooltip, both giving the country name in the current UI language.
+### Requirement: Nationality is shown as a flag with a localized nationality name
+The system SHALL show a **player**'s **nationality** as a flag only. Each flag SHALL have an accessible name and a tooltip, both giving the nationality name in the current UI language.
 
 #### Scenario: Flag named in the current UI language
 - **GIVEN** the active UI language is Czech
@@ -43,7 +43,7 @@ The system SHALL show a **player**'s **nationality** as a flag only. Each flag S
 - **WHEN** a screen reader reaches that player's flag
 - **THEN** it announces "Německo"
 
-#### Scenario: Tooltip shows the country name
+#### Scenario: Tooltip shows the nationality name
 - **GIVEN** the active UI language is English
 - **AND** a player with nationality HU exists
 - **WHEN** the visitor hovers over or focuses that player's flag
@@ -104,7 +104,7 @@ The system SHALL let the **visitor** switch the sort direction by activating the
 - **AND** the Surname header reports `aria-sort="ascending"`
 
 ### Requirement: Visitor can filter players by nationality
-The system SHALL offer a single-select **nationality** filter in the **filters panel**. Its first option SHALL be "All", which is the default. Its other options SHALL show a flag with the country name in the current UI language, and SHALL offer the **nationalities** of existing **players** and nothing else, apart from the **nationality** that is applied, which stays offered even when no **player** has it, so that it can always be seen and removed.
+The system SHALL offer a single-select **nationality** filter in the **filters panel**. Its first option SHALL be "All", which is the default. Its other options SHALL show a flag with the nationality name in the current UI language, and SHALL offer the **nationalities** of existing **players** and nothing else, apart from the **nationality** that is applied, which stays offered even when no **player** has it, so that it can always be seen and removed.
 
 #### Scenario: Filtering by one nationality
 - **GIVEN** players with the nationalities CZ, DE, and PL exist
@@ -114,7 +114,7 @@ The system SHALL offer a single-select **nationality** filter in the **filters p
 #### Scenario: Only nationalities present among players are offered
 - **GIVEN** players exist only with the nationalities CZ and NL
 - **WHEN** the visitor opens the nationality filter in the filters panel
-- **THEN** the options are All, Czechia, and Netherlands, each country with its flag
+- **THEN** the options are All, Czechia, and Netherlands, each nationality with its flag
 
 #### Scenario: An applied nationality that no player has stays offered
 - **GIVEN** players exist only with the nationalities CZ and NL
@@ -250,7 +250,7 @@ The **filters button** SHALL be reachable and operable with the keyboard and SHA
 - **THEN** focus moves to the first control in the filters panel
 
 ### Requirement: Applied filters are shown beside the filters button
-The **filters button** SHALL show how many **filters** are applied whenever at least one is. Each **applied filter** SHALL be shown as a chip beside the **filters button**, and the **nationality** chip SHALL show the flag and the country name. Activating a chip SHALL remove that **applied filter**. When no **filter** is applied, no count and no chip SHALL be shown.
+The **filters button** SHALL show how many **filters** are applied whenever at least one is. Each **applied filter** SHALL be shown as a chip beside the **filters button**, and the **nationality** chip SHALL show the flag and the nationality name. Activating a chip SHALL remove that **applied filter**. When no **filter** is applied, no count and no chip SHALL be shown.
 
 #### Scenario: No filter applied
 - **GIVEN** players exist
@@ -531,7 +531,7 @@ The system SHALL show a loading state while **players** are being fetched. If fe
 - **AND** players of every nationality and sex are listed on page 1
 
 ### Requirement: Player overview is translated into every supported UI language
-The system SHALL show all **player overview** text, including headings, column headers, the **filters button**, the **filters panel** and its labels and options, **applied filter** chips, Clear all filters, the live announcements, country names, **sex** labels, pagination, summaries, and state messages, in each of the six supported UI languages.
+The system SHALL show all **player overview** text, including headings, column headers, the **filters button**, the **filters panel** and its labels and options, **applied filter** chips, Clear all filters, the live announcements, nationality names, **sex** labels, pagination, summaries, and state messages, in each of the six supported UI languages.
 
 #### Scenario: Page text follows the UI language
 - **GIVEN** the active UI language is <language>

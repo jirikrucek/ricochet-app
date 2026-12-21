@@ -52,7 +52,7 @@ test.describe("Top nav bar displays the Ricochet logo as the app's identity", ()
   });
 });
 
-test.describe('Logo takes the user to the home page', () => {
+test.describe('Logo takes the visitor to the home page', () => {
   test('Returning home from another section', async ({ page }) => {
     await openAt(page, DESKTOP, '/tournaments');
 

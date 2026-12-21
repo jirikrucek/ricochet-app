@@ -114,6 +114,6 @@ The system SHALL give the menu button an accessible name in the active UI langua
 - **THEN** it announces the button's name in Czech
 
 #### Scenario: Keyboard focus stays in the open menu
-- **GIVEN** a keyboard user on a phone-width viewport has opened the menu
-- **WHEN** the user tabs past the last item in the menu
+- **GIVEN** a keyboard visitor on a phone-width viewport has opened the menu
+- **WHEN** the visitor tabs past the last item in the menu
 - **THEN** focus moves back to the first focusable item in the menu, not to the page behind it

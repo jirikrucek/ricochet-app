@@ -52,10 +52,10 @@ export function PlayerFilters({
         ? nationalities
         : [...nationalities, values.nationality];
 
-    const countries = offered
+    const nationalityOptions = offered
       .map((nationality) => ({
         nationality,
-        name: t(`countries.${nationality}`),
+        name: t(`nationalities.${nationality}`),
       }))
       .sort((a, b) => collator.compare(a.name, b.name))
       .map(({ nationality, name }) => {
@@ -77,7 +77,7 @@ export function PlayerFilters({
         name: 'nationality',
         label: t('players.filters.nationality'),
         allValue: all,
-        options: [allOption, ...countries],
+        options: [allOption, ...nationalityOptions],
       },
       {
         name: 'sex',
