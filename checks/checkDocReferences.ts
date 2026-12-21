@@ -89,7 +89,7 @@ try {
   base = git('merge-base', '--end-of-options', 'HEAD', baseRef).trim();
 } catch {
   console.error(
-    `No merge base of HEAD with ${baseRef}, so copied passages can't be told from old ones. Fetch the base branch from origin, or name it in BASE_REF.`,
+    `No merge base of HEAD with ${baseRef}, so copied passages can't be told from old ones. Fetch it (git fetch origin ${baseRef.replace(/^origin\//, '')}), or name the base branch in BASE_REF.`,
   );
   process.exit(1);
 }
@@ -156,7 +156,7 @@ if (copied.length > 0) {
 
 if (exceptionProblems.length > 0) {
   console.error(
-    `${exceptionProblems.length} duplicate-ok exception(s) don't hold. Remove the copy, or renew the exception with a human's approval:`,
+    `${exceptionProblems.length} duplicate-ok exception(s) don't hold. Remove the copy, or renew the exception in a PR the code owner reviews:`,
   );
   for (const { file, line, reason } of exceptionProblems) {
     console.error(`  ${file}:${line}  ${reason}`);
