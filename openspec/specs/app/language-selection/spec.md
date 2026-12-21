@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets users pick the app's UI language from a selector whose labels stay recognizable no matter which language is currently active.
+Lets visitors pick the app's UI language from a selector whose labels stay recognizable no matter which language is currently active.
 
 ## Requirements
 

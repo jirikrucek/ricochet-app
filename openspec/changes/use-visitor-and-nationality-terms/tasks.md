@@ -7,9 +7,9 @@
 
 ## 2. Slice: the purpose lines say visitor
 
-- [ ] 2.1 In `openspec/specs/app/branding/spec.md` and `openspec/specs/app/language-selection/spec.md`, change "users" to "visitors" in the purpose line of each.
-- [ ] 2.2 Run `grep -rnw users openspec/specs` and confirm it finds no purpose line. The word "user" left in a requirement or scenario of `openspec/specs/` is the one the deltas of this change replace at archive.
-- [ ] 2.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+- [x] 2.1 In `openspec/specs/app/branding/spec.md` and `openspec/specs/app/language-selection/spec.md`, change "users" to "visitors" in the purpose line of each.
+- [x] 2.2 Run `grep -rnw users openspec/specs` and confirm it finds no purpose line. The word "user" left in a requirement or scenario of `openspec/specs/` is the one the deltas of this change replace at archive.
+- [x] 2.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
 ## 3. Slice: the nationality's name is shown under a requirement that says nationality
 
