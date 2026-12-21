@@ -11,7 +11,7 @@ What runs on GitHub, when it runs and how its parts fit together: the workflows 
 | [pr-title.yml](../../.github/workflows/pr-title.yml) | A PR opened, reopened, updated or its title edited | The PR title follows Conventional Commits | `checks/checkPrTitle.ts` |
 | **Scheduled updates** | | | |
 | [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Weekly, on Sunday; by hand | Minor and patch npm updates, after a release-age cooldown, and removal of overrides nothing needs; fails on a Dependabot alert left open | `check-overrides.mjs`, `open-update-pr.sh`, `check-stale-alerts.mjs` |
-| [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand | Moves `@fission-ai/openspec` to a new release and refreshes its skills | `open-update-pr.sh` |
+| [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand | Moves `@fission-ai/openspec` to a release that is at least 7 days old and refreshes its skills | `open-update-pr.sh` |
 | [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand | Updates the agent skills in `skills-lock.json` from their upstream repositories | `open-update-pr.sh` |
 | [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday, for the GitHub Actions; a security alert on an npm package | Updates the GitHub Actions the workflows pin to a commit, and opens npm security updates only | npm version updates are `update-dependencies.yml`'s; a failed security update is caught as [Stale Dependabot alerts](#stale-dependabot-alerts) says |
 | **Agents** | | | |
@@ -102,7 +102,7 @@ What differs per workflow:
 | Workflow | Update step |
 | --- | --- |
 | `update-dependencies` | `ncu` for minor and patch versions after a release-age cooldown, `npm install --ignore-scripts`, then `check-overrides.mjs --fix` |
-| `update-openspec` | Reads the latest OpenSpec release, bumps the dependency when it is newer, runs `openspec update` |
+| `update-openspec` | Reads the latest OpenSpec release, bumps the dependency when it is newer and at least 7 days old (`npm install --min-release-age=7`), runs `openspec update` |
 | `update-skills` | `skills update --project --yes` |
 
 Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the paths its patch may change (`BRANCH`, `ALLOWED_PATHS`).
