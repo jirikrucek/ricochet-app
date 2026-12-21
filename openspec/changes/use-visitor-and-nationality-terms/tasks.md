@@ -1,9 +1,9 @@
 ## 1. Slice: the logo requirement says visitor
 
-- [ ] 1.1 Run `npm run spec:coverage` and confirm it fails: the delta's requirement "Logo takes the visitor to the home page" has no E2E test titled with it.
-- [ ] 1.2 In `tests/e2e/app/branding.spec.ts`, rename the `test.describe` "Logo takes the user to the home page" to "Logo takes the visitor to the home page".
-- [ ] 1.3 Run `npm run spec:coverage` and the E2E tests of `tests/e2e/app/branding.spec.ts`, and confirm they pass.
-- [ ] 1.4 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+- [x] 1.1 Run `npm run spec:coverage` and confirm it fails: the delta's requirement "Logo takes the visitor to the home page" has no E2E test titled with it.
+- [x] 1.2 In `tests/e2e/app/branding.spec.ts`, rename the `test.describe` "Logo takes the user to the home page" to "Logo takes the visitor to the home page".
+- [x] 1.3 Run `npm run spec:coverage` and the E2E tests of `tests/e2e/app/branding.spec.ts`, and confirm they pass.
+- [x] 1.4 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
 ## 2. Slice: the purpose lines say visitor
 
