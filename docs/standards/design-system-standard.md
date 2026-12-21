@@ -6,7 +6,9 @@ For all UI work:
 
 - Use the color tokens exactly as specified in DESIGN.md. No custom hex values.
 - Apply the type scale to all text elements
-- Use the spacing scale for margins, padding, and gaps. Use the named tokens (`p-base`, `gap-sm`), not numeric utilities (`p-4`, `gap-2`) or arbitrary values.
+- Use the spacing scale for margins, padding, gaps, sizes, insets and widths. Use the named tokens (`p-base`, `gap-sm`, `size-base`, `top-md`), not numeric utilities (`p-4`, `gap-2`, `size-4`, `top-3`) or arbitrary values. [Numeric exceptions](#numeric-exceptions) lists what stays numeric.
+- Use the one breakpoint DESIGN.md lists, `tablet` (744px). Don't use Tailwind's `sm:` to `2xl:` variants.
+- Set no raw font weight (`font-medium`); a text style's weight comes from its `type-*` primitive.
 - Do not introduce new design decisions without a reason
 
 ## User-facing text
@@ -22,6 +24,16 @@ The "no custom hex values" rule governs UI styling. Vendored artwork rendered as
 - The DESIGN.md tokens, the typography primitives and the app-level base styles live in `src/styles/globals.css`, the only stylesheet (the project has one frontend surface).
 - The rules above apply to the Shadcn primitives in `src/ui/` too: after `shadcn add` or an update, replace numeric spacing and `text-xs`/`text-sm` with the nearest token. Where no token matches a size (for example 6px or 10px), round up to the next token.
 - In this theme `muted` is a text colour (`--color-muted`, `#6a6a6a`), and no background `muted` exists, so `bg-muted` renders as that gray. After `shadcn add` or an update, replace `bg-muted` in `src/ui/` with `bg-accent`, the hover fill; a unit test fails on `bg-muted` there.
+
+### Numeric exceptions
+
+The named-token rule covers every spacing utility, those of margins, padding, gaps, sizes (`size-*`, `h-*`, `w-*`), insets (`top-*`, `right-*`, `inset-*`) and widths (`min-w-*`, `max-w-*`) among them, and transforms (`translate-*`). Where a token matches the value exactly, use it. These stay numeric, and a new one is added here:
+
+1. **A value no token matches, for a size, inset or width**: the Shadcn control heights and icon sizes between two tokens (`h-7`, `h-9`, `h-10`, `size-3.5`, `size-7`, `size-9`) and the select popup's `min-w-36`. Rounding to the next token, as margins and padding do, would resize the control or merge two sizes of it.
+2. **An overlay's animation distance**: the `translate-*` distance a sheet slides in from (`translate-y-[2.5rem]`) and the tw-animate-css `slide-in-from-*` distance.
+3. **A tooltip arrow's geometry**: the size and offsets of the rotated square (`size-2.5`, `-left-1`, `top-1`, `-bottom-2.5`, `translate-y-[calc(-50%-2px)]`).
+4. **A one-pixel nudge**: `translate-y-px`, the pressed button's shift.
+5. **A zero, a fraction or a keyword**: `inset-0`, `top-0`, `w-3/4`, `top-1/2`, `-translate-y-1/2`, `h-full`, which no token replaces.
 
 ## Token naming convention
 

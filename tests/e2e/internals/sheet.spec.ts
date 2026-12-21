@@ -2,21 +2,25 @@
 // of the shared Sheet component (src/ui/sheet.tsx), a design-system detail no
 // spec scenario states. It guards the bug in
 // https://github.com/jirikrucek/ricochet-app/issues/92, where a sheet without
-// a width override collapsed to 8px at the sm breakpoint and wider. The tests
-// open the mobile menu, a side sheet, to get one on screen.
+// a width override collapsed to 8px at the sm breakpoint and wider. The sheet's
+// width rules now start at the tablet breakpoint (744px), where the menu button
+// is hidden, so the tests open the mobile menu, a side sheet, below it and then
+// widen the viewport with the sheet still open.
 
 import { expect, test } from '../fixtures';
 import { boxOf, menu, openAt, openMenu } from '../app/shell';
 
-test.describe('Sheet width at the sm breakpoint and wider', () => {
-  // Wide enough for the sm breakpoint (640px), narrow enough that the menu
-  // button is still shown (the tablet breakpoint is 744px).
-  const SM_VIEWPORT = { width: 700, height: 800 };
+test.describe('Sheet width at the tablet breakpoint and wider', () => {
+  // Narrow enough that the menu button is still shown (the tablet breakpoint
+  // is 744px), then widened to the tablet breakpoint with the menu open.
+  const MENU_VIEWPORT = { width: 700, height: 800 };
+  const TABLET_VIEWPORT = { width: 800, height: 800 };
 
   test('Menu keeps its own width', async ({ page }) => {
-    await openAt(page, SM_VIEWPORT);
+    await openAt(page, MENU_VIEWPORT);
 
     await openMenu(page);
+    await page.setViewportSize(TABLET_VIEWPORT);
 
     await expect.poll(async () => (await boxOf(menu(page))).width).toBe(320);
   });
@@ -30,15 +34,19 @@ test.describe('Sheet width at the sm breakpoint and wider', () => {
     test(`Sheet without a width override is 384px wide on the ${side}`, async ({
       page,
     }) => {
-      await openAt(page, SM_VIEWPORT);
+      await openAt(page, MENU_VIEWPORT);
       await openMenu(page);
+      await page.setViewportSize(TABLET_VIEWPORT);
       await menu(page).evaluate((element, sheetSide) => {
-        element.classList.remove('max-w-80', 'data-[side=right]:sm:max-w-80');
-        element.classList.add(`data-[side=${sheetSide}]:sm:max-w-sm`);
+        element.classList.remove(
+          'max-w-80',
+          'data-[side=right]:tablet:max-w-80',
+        );
+        element.classList.add(`data-[side=${sheetSide}]:tablet:max-w-sm`);
         element.setAttribute('data-side', sheetSide);
       }, side);
 
-      // The sheet is 75% of the viewport (525px) capped at 24rem. A cap
+      // The sheet is 75% of the viewport (600px) capped at 24rem. A cap
       // resolved against the 8px spacing token would leave it 8px wide.
       await expect.poll(async () => (await boxOf(menu(page))).width).toBe(384);
     });
