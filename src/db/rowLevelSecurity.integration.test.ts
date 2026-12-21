@@ -40,9 +40,9 @@ const functionsSql = `
   where n.nspname = 'public'
   order by 1`;
 
-// Supabase grants `anon` and `authenticated` every privilege on a new table or
-// view in `public`; a migration revokes them, so the browser's roles can never
-// write whatever a policy says. One row per write privilege a role still has,
+// Supabase grants `anon` and `authenticated` every privilege on a new table,
+// view or foreign table in `public`; a migration revokes them, so the
+// browser's roles can never write whatever a policy says. One row per write privilege a role still has,
 // on the whole relation or on any one column (`has_any_column_privilege`).
 const writeGrantsSql = `
   select c.relname as relation_name, r.rolname as role_name, p.privilege
@@ -50,7 +50,7 @@ const writeGrantsSql = `
   join pg_namespace n on n.oid = c.relnamespace
   cross join (values ('anon'), ('authenticated')) as r (rolname)
   cross join (values ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE')) as p (privilege)
-  where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm')
+  where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm', 'f')
     and case
       when p.privilege in ('INSERT', 'UPDATE')
         then has_any_column_privilege(r.rolname, c.oid, p.privilege)
@@ -167,7 +167,7 @@ describe('row-level security', () => {
     ).toEqual([]);
   }, 30_000);
 
-  it('grants anon and authenticated no write privilege on any table or view in the public schema', () => {
+  it('grants anon and authenticated no write privilege on any table, view, materialized view or foreign table in the public schema', () => {
     expect(
       queryLocal<WriteGrantRow>(writeGrantsSql).map(
         (grant) =>
