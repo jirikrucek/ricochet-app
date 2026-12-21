@@ -39,12 +39,17 @@ jobs:
           corepack enable npm
           npm -v
 
+      # A release is taken once it is a week old, like .github/dependabot.yml
+      # and update-dependencies.yml, so a compromised one is likely pulled
+      # before it runs here.
       - name: Detect new OpenSpec release
         id: detect
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          latest=$(gh release view --repo Fission-AI/OpenSpec --json tagName --jq .tagName)
+          release=$(gh release view --repo Fission-AI/OpenSpec --json tagName,publishedAt --jq '.tagName + " " + .publishedAt')
+          latest="${release%% *}"
+          published="${release#* }"
           latest="${latest#v}"
           # The tag name comes from another repository: accept only a plain
           # x.y.z version before it reaches logs, outputs, branch names or PRs.
@@ -52,25 +57,41 @@ jobs:
             echo "::error::Unexpected OpenSpec release tag, expected x.y.z"
             exit 1
           fi
+          if ! [[ "$published" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]+Z$ ]] || ! published_at=$(date -u -d "$published" +%s); then
+            echo "::error::Unexpected OpenSpec release date, expected an ISO 8601 UTC timestamp"
+            exit 1
+          fi
           current=$(node -p "require('./package.json').devDependencies?.['@fission-ai/openspec'] ?? require('./package.json').dependencies['@fission-ai/openspec']")
           current="${current#^}"
-          echo "latest=$latest current=$current"
+          echo "latest=$latest current=$current published=$published"
           echo "latest=$latest" >> "$GITHUB_OUTPUT"
           highest=$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n1)
-          if [ "$latest" != "$current" ] && [ "$highest" = "$latest" ]; then
-            echo "changed=true" >> "$GITHUB_OUTPUT"
-          else
+          if [ "$latest" = "$current" ] || [ "$highest" != "$latest" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
             echo "OpenSpec $current is the latest release." >> "$GITHUB_STEP_SUMMARY"
+          elif [ $(( $(date -u +%s) - published_at )) -lt $(( 7 * 86400 )) ]; then
+            echo "changed=false" >> "$GITHUB_OUTPUT"
+            echo "OpenSpec $latest was published less than 7 days ago, so no pull request is opened. It is taken once it is a week old." >> "$GITHUB_STEP_SUMMARY"
+          else
+            echo "changed=true" >> "$GITHUB_OUTPUT"
           fi
 
+      # --min-release-age keeps npm from installing a release under 7 days
+      # old, new transitive dependencies included. An install script still
+      # needs allowScripts in package.json (strict-allow-scripts, .npmrc).
       - name: Update @fission-ai/openspec
         if: steps.detect.outputs.changed == 'true'
         env:
           VERSION: ${{ steps.detect.outputs.latest }}
         run: |
+          # An older npm ignores --min-release-age without a word.
+          npm_version=$(npm --version)
+          if [ "$(printf '%s\n11.10.0\n' "$npm_version" | sort -V | head -n 1)" != 11.10.0 ]; then
+            echo "::error::npm $npm_version ignores --min-release-age, which needs npm 11.10 or later"
+            exit 1
+          fi
           npm pkg set "devDependencies.@fission-ai/openspec=^${VERSION}"
-          npm install
+          npm install --min-release-age=7
 
       - name: Update OpenSpec skills
         if: steps.detect.outputs.changed == 'true'

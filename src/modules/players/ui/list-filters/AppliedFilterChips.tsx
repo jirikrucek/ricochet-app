@@ -75,7 +75,7 @@ export function AppliedFilterChips<TValues extends Record<string, string>>({
               {label}
               <XIcon
                 aria-hidden="true"
-                className="size-4 text-muted-foreground"
+                className="size-base text-muted-foreground"
               />
             </FilterLink>
           </li>

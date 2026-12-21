@@ -51,11 +51,13 @@ jobs:
           package-manager-cache: false
 
       # From its own lockfile, so the version and its hash are pinned, and
-      # outside the checkout the agent reads.
+      # outside the checkout the agent reads. Its .npmrc comes along, so the
+      # install fails on a script that allowScripts in its package.json
+      # doesn't approve (docs/guides/dependencies-guide.md).
       - name: Install OpenCode
         run: |
           mkdir "$RUNNER_TEMP/opencode"
-          cp .github/opencode/package.json .github/opencode/package-lock.json "$RUNNER_TEMP/opencode/"
+          cp .github/opencode/.npmrc .github/opencode/package.json .github/opencode/package-lock.json "$RUNNER_TEMP/opencode/"
           npm ci --prefix "$RUNNER_TEMP/opencode" --no-fund --no-audit
           echo "$RUNNER_TEMP/opencode/node_modules/.bin" >> "$GITHUB_PATH"
 

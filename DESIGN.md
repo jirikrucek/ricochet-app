@@ -1,7 +1,7 @@
 ---
 version: alpha
 name: Ricochet App Design System
-description: A warm, generous app anchored on a clean white canvas and the brand primary (#ff385c), the single color voltage that carries every primary CTA. Inter display headings use weights 500, 600, and 700 at 20–28px. Generous whitespace supports the type hierarchy. Two sections (Players, Tournaments) sit in the top nav. Softly rounded controls (`{rounded.lg}` 20px default buttons and surfaces, `{rounded.md}` 14px surfaces, `{rounded.full}` pills) read as friendly and human.
+description: A warm, generous app anchored on a clean white canvas and the brand primary (#ff385c), the single color voltage; its AA-contrast variant (#c9003b) fills every primary CTA and the brand itself colors the inline links. Inter display headings use weights 500, 600, and 700 at 20–28px. Generous whitespace supports the type hierarchy. Two sections (Players, Tournaments) sit in the top nav. Softly rounded controls (`{rounded.lg}` 20px default buttons and surfaces, `{rounded.md}` 14px surfaces, `{rounded.full}` pills) read as friendly and human.
 
 colors:
   primary: '#ff385c'
@@ -158,6 +158,9 @@ spacing:
   xl: 32px
   xxl: 48px
   section: 64px
+  control-lg: 56px
+  nav-height: 80px
+  form-field: 240px
 
 components:
   button-primary:
@@ -211,7 +214,7 @@ components:
 
 ## Overview
 
-The Ricochet App design system is a clean, human-scaled interface built on a white canvas. The base is **pure white** (`{colors.canvas}` — #ffffff) with deep near-black ink (`{colors.ink}` — #222222) for headlines and body, and a single voltage of **Crimson** (`{colors.primary}` — #ff385c) carrying every primary CTA and inline brand link. There is no secondary brand color in mainline views — the **Luxe purple** (`{colors.luxe}` — #460479) and **Plus magenta** (`{colors.plus}` — #92174d) tokens are reserved sub-brand accents that no screen uses today.
+The Ricochet App design system is a clean, human-scaled interface built on a white canvas. The base is **pure white** (`{colors.canvas}` — #ffffff) with deep near-black ink (`{colors.ink}` — #222222) for headlines and body, and a single voltage of **Crimson** (`{colors.primary}` — #ff385c) carrying the inline brand link and, as its AA-contrast variant `{colors.primary-aa}` (#c9003b), every primary CTA. There is no secondary brand color in mainline views — the **Luxe purple** (`{colors.luxe}` — #460479) and **Plus magenta** (`{colors.plus}` — #92174d) tokens are reserved sub-brand accents that no screen uses today.
 
 Type runs **Inter**, a variable font self-hosted through `@fontsource-variable/inter` and imported in `src/styles/globals.css`, with a system stack underneath. The display scale includes the 700-weight page and section headings shown in the type-scale table. Generous whitespace supports these headings.
 
@@ -219,7 +222,7 @@ The shape language is **soft**. The default and large buttons are 20px radius (`
 
 **Key Characteristics:**
 
-- Single accent color: `{colors.primary}` (#ff385c — "Crimson") carries every primary CTA and inline brand link. Used scarcely — most pages are 90% white + ink with one or two Crimson moments.
+- Single accent color: `{colors.primary}` (#ff385c — "Crimson") carries the inline brand link, and `{colors.primary-aa}` (#c9003b, the AA-contrast Crimson) fills every primary CTA. Used scarcely — most pages are 90% white + ink with one or two Crimson moments.
 - Custom variable type: `Inter`. Display weights sit at 500–700, body at 400. Modest weight is intentional — the system trusts content for visual heft.
 - Two-section top nav: Players, Tournaments — each link uses an underline rule on the active state (`{component.nav-link-active}`). Below 744px the links and the language picker move into a menu sheet.
 - The language picker is a select in the top nav (`{component.language-select}`).
@@ -231,7 +234,8 @@ The shape language is **soft**. The default and large buttons are 20px radius (`
 
 ### Brand & Accent
 
-- **Crimson** (`{colors.primary}` — #ff385c): The single brand color. Used for primary CTA backgrounds and inline brand links.
+- **Crimson** (`{colors.primary}` — #ff385c): The single brand color. Used for inline brand links; its white text contrast is below AA, so it doesn't fill a CTA.
+- **Crimson AA** (`{colors.primary-aa}` — #c9003b): The AA-contrast Crimson. Fills primary CTA backgrounds and the preview badge, with `{colors.on-primary}` text.
 - **Crimson Active** (`{colors.primary-active}` — #e00b41): Reserved: a slightly more saturated press variant. No screen uses it today.
 - **Crimson Disabled** (`{colors.primary-disabled}` — #ffd1da): Reserved: a pale tint for disabled CTAs. No screen uses it today.
 - **Luxe Purple** (`{colors.luxe}` — #460479): Reserved sub-brand accent. No screen uses it today; it never appears in mainline views.
@@ -256,7 +260,7 @@ The shape language is **soft**. The default and large buttons are 20px radius (`
 - **Muted** (`{colors.muted}` — #6a6a6a): Inactive nav-link labels, field labels, the pagination summary and the footer legal line.
 - **Muted Soft** (`{colors.muted-soft}` — #929292): Disabled link text. Used very sparingly.
 - **Star Rating** (`{colors.star-rating}` — #222222): Reserved for a future rating. It is the same ink token, so a rating would show in ink rather than yellow/gold. No screen uses it today.
-- **On Primary** (`{colors.on-primary}` — #ffffff): White text on Crimson CTAs.
+- **On Primary** (`{colors.on-primary}` — #ffffff): White text on Crimson AA CTAs.
 
 ### Semantic
 
@@ -315,6 +319,7 @@ Inter is used at its default metrics across the full type scale — no line-heig
 
 - **Base unit:** 4px (with 2px micro-step).
 - **Tokens:** `{spacing.xxs}` 2px · `{spacing.xs}` 4px · `{spacing.sm}` 8px · `{spacing.md}` 12px · `{spacing.base}` 16px · `{spacing.lg}` 24px · `{spacing.xl}` 32px · `{spacing.xxl}` 48px · `{spacing.section}` 64px.
+- **Layout tokens:** `{spacing.control-lg}` 56px, the height of the large form control (the apply-filters button, the filters trigger and the large select); `{spacing.nav-height}` 80px, the top nav's height and the scroll margin that keeps a scrolled-to table clear of it; `{spacing.form-field}` 240px, the width of a filter field (`--container-form-field`).
 - **Section padding (vertical):** `{spacing.section}` (64px) for major page bands.
 - **Gutters:** `{spacing.base}` (16px) between filter fields; `{spacing.lg}` (24px) between the links of the mobile menu.
 
@@ -330,9 +335,9 @@ The system gives page bands 64px of vertical breathing room and keeps lists comp
 
 ## Elevation
 
-The system is essentially **flat**. Body, header and footer carry no shadow; the top nav and footer are separated from the page by 1px hairlines. Overlays (the menu sheet, select and popover menus) carry the one elevated look through Shadcn's shadow utilities, over the **modal scrim** (`{colors.scrim}` at 50% opacity) for the sheet.
+The system is essentially **flat**. Body, header and footer carry no shadow; the top nav and footer are separated from the page by 1px hairlines. Overlays carry a shadow through Shadcn's shadow utilities: the select and popover menus a medium one (`shadow-md`, with a 1px ink ring at 10% opacity), the menu sheet a larger one (`shadow-lg`) over the **modal scrim** (`{colors.scrim}` at 50% opacity).
 
-There are no progressive elevation tiers — the system either has the overlay shadow or none. Depth comes from the white-on-white surface separation and rounded-corner clipping rather than from layered shadows.
+There are no progressive elevation tiers beyond that — a floating menu has its medium shadow, a sheet its larger one, and everything else none. Depth comes from the white-on-white surface separation and rounded-corner clipping rather than from layered shadows.
 
 ## Components
 
