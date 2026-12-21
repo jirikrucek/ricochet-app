@@ -58,6 +58,20 @@ const writeGrantsSql = `
     end
   order by c.relname, r.rolname, p.privilege`;
 
+// A materialized view or a foreign table can't use RLS, and Supabase grants
+// `anon` and `authenticated` `SELECT` on a new one in `public`, which would let
+// the browser's publishable key read its rows and skip the RLS of the tables
+// it reads. One row per role that can read it, on the whole relation or on any
+// one column (`has_any_column_privilege`).
+const unprotectedReadGrantsSql = `
+  select c.relname as relation_name, r.rolname as role_name
+  from pg_class c
+  join pg_namespace n on n.oid = c.relnamespace
+  cross join (values ('anon'), ('authenticated')) as r (rolname)
+  where n.nspname = 'public' and c.relkind in ('m', 'f')
+    and has_any_column_privilege(r.rolname, c.oid, 'SELECT')
+  order by c.relname, r.rolname`;
+
 // Exceptions to invoker and search-path rules by exact regprocedure signature.
 // The Security Standard requires maintainer approval in an accepted ADR and
 // a reason in the migration. The separate PUBLIC grant check covers all functions.
@@ -71,6 +85,7 @@ type FunctionRow = {
   empty_search_path: boolean;
   public_can_execute: boolean;
 };
+type ReadGrantRow = { relation_name: string; role_name: string };
 type WriteGrantRow = {
   relation_name: string;
   role_name: string;
@@ -157,6 +172,14 @@ describe('row-level security', () => {
       queryLocal<WriteGrantRow>(writeGrantsSql).map(
         (grant) =>
           `${grant.role_name} ${grant.privilege} on ${grant.relation_name}`,
+      ),
+    ).toEqual([]);
+  }, 30_000);
+
+  it('grants anon and authenticated no read privilege on any materialized view or foreign table in the public schema', () => {
+    expect(
+      queryLocal<ReadGrantRow>(unprotectedReadGrantsSql).map(
+        (grant) => `${grant.role_name} SELECT on ${grant.relation_name}`,
       ),
     ).toEqual([]);
   }, 30_000);
