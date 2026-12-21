@@ -22,6 +22,10 @@ export default defineConfig({
   testDir: './tests/e2e',
   globalSetup: './tests/support/playwrightLocalSupabase.ts',
   fullyParallel: true,
+  // A committed test.only fails the run instead of silently skipping the rest.
+  forbidOnly: true,
+  // A flaky test is a bug, never retried (docs/standards/testing-standard.md).
+  retries: 0,
   // Playwright's default of half the CPU cores overloads a dev container:
   // tests time out at random, while 7 workers pass and finish sooner. CI runs
   // on a 4-vCPU GitHub runner that also hosts Supabase and the web server, so
@@ -31,7 +35,9 @@ export default defineConfig({
   use: {
     channel: undefined,
     baseURL,
-    trace: 'on-first-retry',
+    // Retries are 0, so only a trace kept on failure can show why a test
+    // failed. The HTML report holds it.
+    trace: 'retain-on-failure',
   },
   webServer: {
     // A production build served by `vite preview`, not the dev server: every
