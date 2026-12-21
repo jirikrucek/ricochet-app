@@ -7,10 +7,11 @@
 // or glob: `$X` stays the text `$X`.
 
 /**
- * A simple command: its words, quotes removed, and the text it reads on stdin
- * from a heredoc or a here-string.
+ * A simple command: its words, quotes removed, the text it reads on stdin
+ * from a heredoc or a here-string, and the files its redirections name, when
+ * it has any.
  */
-export type SimpleCommand = { words: string[]; stdin: string[] };
+export type SimpleCommand = { words: string[]; stdin: string[]; files?: string[] };
 
 /** A command line the reader can't split, such as one with an open quote. */
 export class ShellParseError extends Error {}
@@ -46,7 +47,9 @@ class Scanner {
   }
 
   private endCommand() {
-    if (this.current.words.length > 0) this.out.push(this.current);
+    if (this.current.words.length > 0 || this.current.files) {
+      this.out.push(this.current);
+    }
     this.current = { words: [], stdin: [] };
   }
 
@@ -89,8 +92,9 @@ class Scanner {
     this.readHeredocs();
   }
 
-  // Reads a redirection and its target, which is not a word of the command.
-  // A heredoc's body is read at the end of its line.
+  // Reads a redirection and its target, which is not a word of the command
+  // but, unless it is a heredoc, a here-string or a file descriptor, a file
+  // of it. A heredoc's body is read at the end of its line.
   private redirection() {
     REDIRECTION.lastIndex = this.pos;
     const match = REDIRECTION.exec(this.src);
@@ -113,6 +117,8 @@ class Scanner {
       });
     } else if (op === '<<<') {
       this.current.stdin.push(target);
+    } else if (!(op.endsWith('&') && /^(\d+|-)$/.test(target))) {
+      (this.current.files ??= []).push(target);
     }
     return true;
   }

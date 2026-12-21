@@ -1,12 +1,17 @@
 import path from 'node:path';
 
+import {
+  hostedSupabaseAction,
+  productionDataPath,
+  supabaseArgs,
+} from './productionData.ts';
 import { type SimpleCommand, simpleCommands } from './shellCommands.ts';
 
 // The core of the block-merge-and-discard hook (docs/guides/hooks-guide.md):
-// which simple command of a Bash command line merges a pull request or
-// discards uncommitted work, and the PreToolUse answer that denies it.
-// blockMergeAndDiscard.ts feeds it the hook input and a Host backed by the
-// file system.
+// which simple command of a Bash command line merges a pull request, discards
+// uncommitted work or reads production data, and the PreToolUse answer that
+// denies it. blockMergeAndDiscard.ts feeds it the hook input and a Host backed
+// by the file system.
 
 /** What the hook asks the file system. Both take an absolute path. */
 export type Host = {
@@ -59,7 +64,11 @@ const MERGE_MUTATION =
   /\b(mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\b/;
 // The verbs of the commands the hook denies, for a command it can't read.
 const VERBS =
-  /merge|enqueuePullRequest|graphql|\b(auth|reset|clean|restore|stash|checkout|switch|worktree|rm)\b/i;
+  /merge|enqueuePullRequest|graphql|\b(auth|reset|clean|restore|stash|checkout|switch|worktree|rm|supabase)\b/i;
+
+/** A rule of the hook: what its denied commands do. */
+type Rule = 'merge-or-discard' | 'production-data';
+type Blocked = { action: string; rule: Rule };
 
 /** The words of a command from its name on, past assignments and wrappers. */
 function commandWords(words: string[]): string[] {
@@ -292,19 +301,7 @@ function checkGh(args: string[], dir: string, host: Host) {
     : undefined;
 }
 
-function checkCommand(
-  [name, ...args]: string[],
-  command: SimpleCommand,
-  dir: string,
-  host: Host,
-): string | undefined {
-  if (SHELLS.has(name)) {
-    for (const script of shellScripts(args, command.stdin)) {
-      const found = blockedAction(script, dir, host);
-      if (found) return found;
-    }
-    return undefined;
-  }
+function mergeOrDiscardAction([name, ...args]: string[], dir: string, host: Host) {
   if (name === 'git') return checkGit(args, dir, host);
   if (name === 'gh') return checkGh(args, dir, host);
   return name === 'curl' && args.some((arg) => MERGE_ENDPOINT.test(arg))
@@ -312,29 +309,63 @@ function checkCommand(
     : undefined;
 }
 
+function checkCommand(
+  words: string[],
+  command: SimpleCommand,
+  dir: string,
+  host: Host,
+): Blocked | undefined {
+  const dataPath = productionDataPath([...command.words, ...(command.files ?? [])], dir);
+  if (dataPath !== undefined) {
+    return { action: `\`${dataPath}\` is under supabase/data/`,
+      rule: 'production-data' };
+  }
+  if (words.length === 0) return undefined;
+  if (SHELLS.has(words[0])) {
+    for (const script of shellScripts(words.slice(1), command.stdin)) {
+      const found = findBlocked(script, dir, host);
+      if (found) return found;
+    }
+    return undefined;
+  }
+  const cliArgs = supabaseArgs(words);
+  const hosted = cliArgs && hostedSupabaseAction(cliArgs);
+  if (hosted) return { action: hosted, rule: 'production-data' };
+  const action = mergeOrDiscardAction(words, dir, host);
+  return action ? { action, rule: 'merge-or-discard' } : undefined;
+}
+
 /**
- * The first action in a Bash command line that merges a pull request or
- * discards uncommitted work, or undefined. `cwd` is where the command runs;
- * a `cd` moves it for the commands after it. Throws when it can't read the
- * command line, or a file the command reads its GraphQL query from.
+ * The first action in a Bash command line that the hook denies, and its
+ * rule, or undefined. `cwd` is where the command runs; a `cd` moves it for
+ * the commands after it. Throws when it can't read the command line, or a
+ * file the command reads its GraphQL query from.
+ */
+function findBlocked(commandLine: string, cwd: string, host: Host): Blocked | undefined {
+  let dir = cwd;
+  for (const command of simpleCommands(commandLine)) {
+    const words = commandWords(command.words);
+    const found = checkCommand(words, command, dir, host);
+    if (found) return found;
+    if (words[0] === 'cd') {
+      const target = words.slice(1).find((word) => !word.startsWith('-'));
+      if (target !== undefined) dir = path.resolve(dir, target);
+    }
+  }
+  return undefined;
+}
+
+/**
+ * The first action in a Bash command line that merges a pull request,
+ * discards uncommitted work or reads production data, or undefined, as
+ * findBlocked finds it.
  */
 export function blockedAction(
   commandLine: string,
   cwd: string,
   host: Host,
 ): string | undefined {
-  let dir = cwd;
-  for (const command of simpleCommands(commandLine)) {
-    const words = commandWords(command.words);
-    if (words[0] === 'cd') {
-      const target = words.slice(1).find((word) => !word.startsWith('-'));
-      if (target !== undefined) dir = path.resolve(dir, target);
-      continue;
-    }
-    const found = words.length > 0 && checkCommand(words, command, dir, host);
-    if (found) return found;
-  }
-  return undefined;
+  return findBlocked(commandLine, cwd, host)?.action;
 }
 
 const deny = (reason: string) => ({
@@ -349,7 +380,7 @@ function unreadable(text: string, error: unknown) {
   if (!VERBS.test(text)) return undefined;
   const message = error instanceof Error ? error.message : String(error);
   return deny(
-    `The block-merge-and-discard hook couldn't read this command (${message}), and it names a verb of a command that merges a pull request or discards uncommitted work, so the hook denies it. Rewrite it so the hook can read it, or leave it to the human; see docs/guides/hooks-guide.md.`,
+    `The block-merge-and-discard hook couldn't read this command (${message}), and it names a verb of a command that merges a pull request, discards uncommitted work or reaches a hosted Supabase project, so the hook denies it. Rewrite it so the hook can read it, or leave it to the human; see docs/guides/hooks-guide.md.`,
   );
 }
 
@@ -382,15 +413,16 @@ export function hookOutput(stdin: string, cwd: string, host: Host) {
     return unreadable(JSON.stringify(command), 'the command is neither text nor words');
   }
   const dir = typeof input?.cwd === 'string' ? input.cwd : cwd;
-  let action;
+  let found;
   try {
-    action = blockedAction(command, dir, host);
+    found = findBlocked(command, dir, host);
   } catch (error) {
     return unreadable(command, error);
   }
-  return action === undefined
-    ? undefined
-    : deny(
-        `This command runs ${action}, which merges a pull request or discards uncommitted work. AGENTS.md (Rules) leaves both to the human: don't get it done another way; ask the human to run it.`,
-      );
+  if (found === undefined) return undefined;
+  return deny(
+    found.rule === 'merge-or-discard'
+      ? `This command runs ${found.action}, which merges a pull request or discards uncommitted work. AGENTS.md (Rules) leaves both to the human: don't get it done another way; ask the human to run it.`
+      : `This command reaches production data, which is personal data that agents must not read, since what they read goes to their model provider (.devcontainer/devcontainer.json): ${found.action}. Don't get it done another way; ask the human to run it.`,
+  );
 }
