@@ -1,0 +1,36 @@
+# Supabase CLI commands that reach a hosted project, whose production data
+# agents must not read; see
+# docs/guides/hooks-guide.md#keep-out-of-production-data. A prefix can't match
+# `--remote` or `--linked` anywhere in a command, so the hook alone denies those.
+
+prefix_rule(
+    pattern = ["supabase", "link"],
+    decision = "forbidden",
+    justification = "`supabase link` reaches a hosted project, whose production data agents must not read (.devcontainer/devcontainer.json). Ask the human to run it.",
+    match = ["supabase link --project-ref abcdefghijklmnopqrst"],
+    not_match = ["supabase start"],
+)
+
+prefix_rule(
+    pattern = ["supabase", "db", "push"],
+    decision = "forbidden",
+    justification = "`supabase db push` reaches a hosted project, whose production data agents must not read (.devcontainer/devcontainer.json). Ask the human to run it.",
+    match = ["supabase db push"],
+    not_match = ["supabase db reset"],
+)
+
+prefix_rule(
+    pattern = ["npx", "supabase", "link"],
+    decision = "forbidden",
+    justification = "`supabase link` reaches a hosted project, whose production data agents must not read (.devcontainer/devcontainer.json). Ask the human to run it.",
+    match = ["npx supabase link --project-ref abcdefghijklmnopqrst"],
+    not_match = ["npx supabase start"],
+)
+
+prefix_rule(
+    pattern = ["npx", "supabase", "db", "push"],
+    decision = "forbidden",
+    justification = "`supabase db push` reaches a hosted project, whose production data agents must not read (.devcontainer/devcontainer.json). Ask the human to run it.",
+    match = ["npx supabase db push"],
+    not_match = ["npx supabase db reset"],
+)
