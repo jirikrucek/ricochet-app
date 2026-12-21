@@ -5,7 +5,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 | Hook | Runs | Config | Does |
 | --- | --- | --- | --- |
 | Ask before a test edit | Claude Code and Codex, before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Stops an edit to a test file that exists on `origin/main` |
-| Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR or discards uncommitted work |
+| Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, or [reaches production data](#keep-out-of-production-data) |
 | Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the turn left changes in the working tree, and continues the turn on a failure |
 | Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged` |
 
@@ -67,6 +67,21 @@ To see what it answers, pipe it a hook input, as the agent would. It prints the 
 echo '{"cwd":"'"$PWD"'","tool_name":"Bash","tool_input":{"command":"git -C . clean -fd"}}' \
   | node .agents/hooks/blockMergeAndDiscard.ts
 ```
+
+### Keep out of production data
+
+The dev container can mount the hosted production data, which is personal data, at `supabase/data/` (`.devcontainer/devcontainer.json`), and the Preview and Production Supabase projects hold it too ([ADR 0013](../adr/ADR0013-preview-and-production-use-separate-supabase-projects.md)). What an agent reads goes to its model provider, so the same hook, with deny rules beside it, keeps agents from reading either. The release steps in the [Deployment Guide](deployment-guide.md#releasing-a-database-change) are left to the human.
+
+- **What it denies**, in `.agents/hooks/productionData.ts`:
+  1. A command with a word or a redirection target that names a path in `supabase/data/`, resolved from the folder the command runs in, also after a `=` or a leading `@`, as in `--file=<path>` or `-F body=@<path>`.
+  2. A Supabase CLI command, run as `supabase` or through `npx`, `npm exec`, `pnpm`, `yarn` or `bunx`, that reaches a hosted project: `link`, `db push`, `--linked`, and `--remote` unless its value is a database URL whose host is `127.0.0.1` or `localhost`, since a bare `--remote` targets the linked project and `--remote=<ref|branch>` a hosted one. Read-only queries count too: they read the data.
+- **The rules beside it**: in `.claude/settings.json`, a `Read(/supabase/data/**)` deny rule, which also refuses the Grep and Glob tools there, and `Bash` deny rules for `supabase db push`, `supabase link`, `--linked` and a bare `--remote`. In Codex, the `keep-out-of-production-data` permissions profile in `.codex/config.toml`, which denies the sandbox any read of `supabase/data/`, and the `forbidden` prefix rules in `.codex/rules/production-data.rules` for `supabase link` and `supabase db push`, with or without `npx`. A text rule can't tell a local `--remote=<url>` from a hosted one, so the hook alone denies `--remote=<value>`.
+- **What it denies by mistake**: a command that only spells such a path, such as `grep -n supabase/data docs`; quote a pattern that doesn't, such as `'supabase/dat[a]'`. The `Bash` deny rules match text anywhere, so they also refuse a commit message that names one of their commands.
+- **What it can't catch**:
+  1. A path the command doesn't spell: a glob (`cat supabase/dat*`), a variable, a symlink, or a recursive read from a parent folder (`grep -r x supabase`), and a script or interpreter that opens the file itself.
+  2. A hosted project reached another way: `--db-url` or `psql` with a hosted URL, the CLI's Management API commands (`projects`, `branches`, `secrets`, `functions`, `storage`), and a runner other than those above. The `supabase link` login in the container's home volume makes those work.
+  3. On Codex, a command it runs outside the sandbox, which the profile doesn't cover, and a session started with another sandbox or permissions profile. Codex loads the project's `.codex/config.toml` only once you trust the project, as for its rules ([Codex setup](#codex-setup)).
+  4. An agent that reads neither `.claude/` nor `.codex/`, and an edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
 
 ## Run the fast checks
 

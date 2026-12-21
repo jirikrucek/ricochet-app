@@ -56,7 +56,7 @@ describe('simpleCommands', () => {
       "cat <<'EOF' > f\ngit reset --hard\nEOF\nnext",
     );
     expect(commands).toEqual([
-      { words: ['cat'], stdin: ['git reset --hard'] },
+      { words: ['cat'], stdin: ['git reset --hard'], files: ['f'] },
       { words: ['next'], stdin: [] },
     ]);
   });

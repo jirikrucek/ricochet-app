@@ -21,7 +21,13 @@
       "Bash(git checkout * -- *)",
       "Bash(git restore*)",
       "Bash(git stash drop*)",
-      "Bash(git stash clear*)"
+      "Bash(git stash clear*)",
+      "Read(/supabase/data/**)",
+      "Bash(*supabase db push*)",
+      "Bash(*supabase link*)",
+      "Bash(*supabase * --linked*)",
+      "Bash(*supabase * --remote)",
+      "Bash(*supabase * --remote *)"
     ]
   },
   "hooks": {
