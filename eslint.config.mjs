@@ -458,11 +458,13 @@ export default tseslint.config(
       'no-restricted-properties': [
         'error',
         ...['it', 'describe', 'test'].flatMap((object) =>
-          ['skip', 'only', 'fixme', 'todo', 'skipIf'].map((property) => ({
-            object,
-            property,
-            message: disabledTestMessage,
-          })),
+          ['skip', 'only', 'fixme', 'todo', 'skipIf', 'runIf'].map(
+            (property) => ({
+              object,
+              property,
+              message: disabledTestMessage,
+            }),
+          ),
         ),
       ],
     },
