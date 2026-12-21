@@ -190,6 +190,15 @@ const noUntranslatedJsx = {
   message: 'Use a translation key with t(...) for user-facing text.',
 };
 
+// Tests that run fewer tests than the file holds, or none: a committed one
+// hides every test it leaves out (docs/standards/testing-standard.md).
+const disabledTestMessage =
+  'Do not commit skipped, focused, todo or conditional tests.';
+const noDisabledTestCall = {
+  selector: 'CallExpression[callee.name=/^(xit|xdescribe)$/]',
+  message: disabledTestMessage,
+};
+
 export default tseslint.config(
   {
     ignores: [
@@ -261,6 +270,19 @@ export default tseslint.config(
     rules: {
       'no-restricted-syntax': ['error', noDarkClasses, noUntranslatedJsx],
     },
+  },
+  {
+    // A rule's options replace the earlier ones, so a test file repeats the
+    // selectors above that apply to it.
+    files: ['src/**/*.test.{ts,tsx}'],
+    rules: {
+      'no-restricted-syntax': ['error', noDarkClasses, noDisabledTestCall],
+    },
+  },
+  {
+    files: ['**/*.test.{ts,tsx}'],
+    ignores: ['src/**'],
+    rules: { 'no-restricted-syntax': ['error', noDisabledTestCall] },
   },
   {
     // route files export `Route` next to a local page component by design
@@ -435,16 +457,20 @@ export default tseslint.config(
     rules: {
       'no-restricted-properties': [
         'error',
-        ...['it', 'describe', 'test'].map((object) => ({
-          object,
-          property: 'skip',
-          message: 'Do not commit skipped tests.',
-        })),
+        ...['it', 'describe', 'test'].flatMap((object) =>
+          ['skip', 'only', 'fixme', 'todo', 'skipIf', 'runIf'].map(
+            (property) => ({
+              object,
+              property,
+              message: disabledTestMessage,
+            }),
+          ),
+        ),
       ],
     },
   },
   {
-    // E2E-only bans: skipped tests, pixel baselines (OS- and renderer-specific,
+    // E2E-only bans: disabled tests, pixel baselines (OS- and renderer-specific,
     // ADR 0009) and fixed-time waits (flaky).
     files: ['tests/e2e/**/*.ts'],
     rules: {
@@ -452,9 +478,10 @@ export default tseslint.config(
         'error',
         {
           selector:
-            'MemberExpression[object.object.name="test"][object.property.name="describe"]:matches([property.name="skip"], [property.value="skip"])',
-          message: 'Do not commit skipped tests.',
+            'MemberExpression[object.object.name="test"][object.property.name="describe"]:matches([property.name=/^(skip|only|fixme)$/], [property.value=/^(skip|only|fixme)$/])',
+          message: disabledTestMessage,
         },
+        noDisabledTestCall,
         {
           selector:
             'CallExpression[callee.property.name=/^(toHaveScreenshot|toMatchSnapshot)$/]',
