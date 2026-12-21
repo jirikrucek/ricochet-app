@@ -25,7 +25,7 @@ The system SHALL display the official Ricochet logo at the start of the top nav 
 - **WHEN** the visitor goes to the Tournaments page
 - **THEN** the top nav bar still shows the same Ricochet logo
 
-### Requirement: Logo takes the user to the home page
+### Requirement: Logo takes the visitor to the home page
 The system SHALL make the logo in the top nav bar a link to the home page.
 
 #### Scenario: Returning home from another section
