@@ -28,9 +28,9 @@
 
 ## 5. Slice: the glossary says where country is still right
 
-- [ ] 5.1 In `glossary/business.md`, change the Nationality entry's avoid column to "country (except for flag artwork, and when quoting the source ranking list)". Leave its definition as it is.
-- [ ] 5.2 Run `npm run docs:check` and confirm it passes.
-- [ ] 5.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+- [x] 5.1 In `glossary/business.md`, change the Nationality entry's avoid column to "country (except for flag artwork, and when quoting the source ranking list)". Leave its definition as it is.
+- [x] 5.2 Run `npm run docs:check` and confirm it passes.
+- [x] 5.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
 ## 6. Wrap-up
 
