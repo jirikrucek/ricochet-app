@@ -40,6 +40,6 @@
 
 ## 7. Wrap-up
 
-- [ ] 7.1 Run `openspec validate use-visitor-and-nationality-terms --type change --strict` and `npm run spec:validate`, and confirm both pass.
-- [ ] 7.2 Confirm no requirement or scenario in the change's deltas says "user" for a person using the app, or "country" for a nationality: `grep -rniw "user\|country" openspec/changes/use-visitor-and-nationality-terms/specs` finds only the glossary reference files, the `RENAMED` FROM line of "Logo takes the user to the home page", "a country flag icon" in the `language-selection` delta, and the `REMOVED` requirement's name and reason in the `player-overview` delta.
+- [x] 7.1 Run `openspec validate use-visitor-and-nationality-terms --type change --strict` and `npm run spec:validate`, and confirm both pass.
+- [x] 7.2 Confirm no requirement or scenario in the change's deltas says "user" for a person using the app, or "country" for a nationality: `grep -rniw "user\|country" openspec/changes/use-visitor-and-nationality-terms/specs` finds only the glossary reference files, the `RENAMED` FROM line of "Logo takes the user to the home page", "a country flag icon" in the `language-selection` delta, and the `REMOVED` requirement's name and reason in the `player-overview` delta.
 - [ ] 7.3 Run the branch check from `AGENTS.md`.
