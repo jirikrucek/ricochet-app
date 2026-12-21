@@ -72,7 +72,7 @@ export function PlayerTable({
             <button
               type="button"
               onClick={onToggleSort}
-              className="-mx-xs inline-flex items-center gap-xs rounded-xs px-xs text-left font-medium outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
+              className="-mx-xs inline-flex items-center gap-xs rounded-xs px-xs text-left outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
             >
               {t('players.columns.surname')}
               <SortIcon

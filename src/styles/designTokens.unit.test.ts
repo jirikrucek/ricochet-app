@@ -34,9 +34,24 @@ function cssValue(property: string) {
   return match?.[1].trim().toLowerCase();
 }
 
+// DESIGN.md lists the layout widths under `spacing`, but globals.css defines
+// these as --container-* tokens, as Tailwind names a width.
+const containerTokens = ['form-field'];
+const spacingTokens = Object.fromEntries(
+  Object.entries(frontMatter.spacing).filter(
+    ([key]) => !containerTokens.includes(key),
+  ),
+);
+const widthTokens = Object.fromEntries(
+  Object.entries(frontMatter.spacing).filter(([key]) =>
+    containerTokens.includes(key),
+  ),
+);
+
 const categories = [
   ['colors', '--color', frontMatter.colors],
-  ['spacing', '--spacing', frontMatter.spacing],
+  ['spacing', '--spacing', spacingTokens],
+  ['container widths', '--container', widthTokens],
   ['rounded', '--radius', frontMatter.rounded],
   [
     'typography font sizes',
