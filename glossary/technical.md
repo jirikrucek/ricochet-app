@@ -1,7 +1,7 @@
 | Term | Definition | Use When | Avoid |
 | --- | --- | --- | --- |
 | Seed data | Fictional rows loaded by `supabase/seed.sql` into local and CI databases, used by local development, integration tests, and E2E tests. | Describing the database content tests and local development run against. | fixture data, test data, real data |
-| Mock data | Fictional in-code fixtures used only by unit tests, never stored in a database. | Describing data a unit test builds or imports instead of querying Supabase. | seed data, stub data |
+| Mock data | Fictional in-code fixtures that a unit test builds or imports, or that an E2E test returns for an intercepted Supabase request, never stored in a database. | Describing data a test builds in code instead of reading it from Supabase or the seed. | seed data, stub data |
 | Production data | Real rows that exist only in the hosted Preview and Production Supabase projects, loaded by hand with a script kept outside Git. | Describing real players or any other data that must not reach local, CI, or the repo. | seed data, migration data |
 | Domain | The racket sport Ricochet as a whole, whose terms are kept in this glossary and apply to every module. | Describing what the whole app is about, or what a module's `domain/` folder represents in code. | business area, subject area |
 | Module | A business area of the domain with its own folder under `src/modules/`, such as players or tournaments. | Describing where code lives or which code may import which. | feature, slice, bounded context |
