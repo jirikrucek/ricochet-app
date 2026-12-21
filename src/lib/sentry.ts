@@ -18,7 +18,9 @@ export function initSentry(
 
   Sentry.init({
     dsn,
-    environment: import.meta.env.MODE,
+    // Vercel builds Preview and Production alike, so MODE is production in
+    // both. VITE_VERCEL_ENV tells them apart, and is empty outside Vercel.
+    environment: import.meta.env.VITE_VERCEL_ENV || import.meta.env.MODE,
     integrations: [Sentry.tanstackRouterBrowserTracingIntegration(router)],
     tracesSampleRate: 1.0,
   });

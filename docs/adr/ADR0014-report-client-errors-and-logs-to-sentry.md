@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-10-28
-- Updated: 2026-12-07
+- Updated: 2026-12-21
 
 ## Context
 
@@ -25,7 +25,7 @@ Report client errors, traces and structured logs to Sentry through `@sentry/reac
 
 - No error reporting tool. Rejected: with no server, client errors would never reach the team.
 - No DSN in Preview. Rejected: errors found while reviewing a Preview deployment would go unreported.
-- One Sentry project for Preview and Production. Rejected: both are Vite production builds, so the SDK's `environment` tag is `production` for both, and Preview errors would mix into Production's issues.
+- One Sentry project for Preview and Production. Rejected: Preview errors would mix into Production's issues and alerts, kept apart only where a view or an alert filters on the `environment` tag.
 
 ## Consequences
 
