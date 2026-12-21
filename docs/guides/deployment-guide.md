@@ -42,7 +42,7 @@ Preview deployments show a "Preview" badge next to the logo in the top nav. The 
 
 Each environment's `SENTRY_AUTH_TOKEN` comes from a Sentry service account of its own, which reaches only that environment's Sentry project. Vercel builds every branch as a Preview, including Dependabot's, so the Preview token runs with code no one has reviewed yet. An organization auth token would reach the Production project too, since it covers every project in the organization.
 
-1. In Sentry, under Settings, Service Accounts, create one account per environment (a Manager or Owner can). Set its Project Access to Specific projects, with only the environment's project; its Release permission to Admin; its Project permission to Read & Write; and every other permission to No Access.
+1. In Sentry, under Settings, Service Accounts, create one account per environment (a Manager or Owner can). Set its Project Access to Specific projects, with only the environment's project; its Project permission to Read & Write; and every other permission, Release included, to No Access.
 2. Under the account's Access Tokens, create a token with all available scopes and an expiry of one year, so a leaked token stops working within a year.
 3. Set it as `SENTRY_AUTH_TOKEN` for that environment in Vercel, and redeploy. A wrong token, permission or slug shows as a `sentry-vite-plugin` warning in the build log.
 4. Before the token expires, create a new one, replace it in Vercel and delete the old one.
