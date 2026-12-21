@@ -33,5 +33,3 @@ Ricochet App is licensed under the [GNU Affero General Public License v3.0](LICE
    OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
    SOFTWARE.
    ```
-
-2. **Logo and favicon**: `src/assets/brand/ricochet-logo.svg` and `public/favicon.svg` derive from the image attached to [issue #36](https://github.com/jirikrucek/ricochet-app/issues/36). No license or permission has been granted for their use.
