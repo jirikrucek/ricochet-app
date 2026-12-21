@@ -84,6 +84,30 @@ it('tags events with the Vite mode outside Vercel', async () => {
   );
 });
 
+it('sends the deployed commit as the release', async () => {
+  vi.stubEnv('VITE_SENTRY_DSN', 'https://public@example.test/1');
+  vi.stubEnv('VITE_SENTRY_RELEASE', '0123abc');
+  const { initSentry } = await import('./sentry');
+
+  initSentry({} as Parameters<typeof initSentry>[0]);
+
+  expect(init).toHaveBeenCalledWith(
+    expect.objectContaining({ release: '0123abc' }),
+  );
+});
+
+it('sends no release outside a Vercel build', async () => {
+  vi.stubEnv('VITE_SENTRY_DSN', 'https://public@example.test/1');
+  vi.stubEnv('VITE_SENTRY_RELEASE', '');
+  const { initSentry } = await import('./sentry');
+
+  initSentry({} as Parameters<typeof initSentry>[0]);
+
+  expect(init).toHaveBeenCalledWith(
+    expect.objectContaining({ release: undefined }),
+  );
+});
+
 it('reports a route chunk that fails to load as a warning tagged as a chunk-load failure', async () => {
   vi.stubEnv('VITE_SENTRY_DSN', 'https://public@example.test/1');
   const { initSentry } = await import('./sentry');

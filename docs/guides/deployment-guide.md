@@ -25,15 +25,18 @@ Client-side routes are rewritten to `index.html` via `vercel.json`, so direct na
 
 ## Environment variables
 
-Set these in the Vercel project settings for both Preview and Production. Preview and Production use separate Supabase projects (ADR 0013) and separate Sentry projects (ADR 0014), so each environment gets its own project's values. Vite inlines them at build time, so a change needs a redeploy.
+Set these in the Vercel project settings for both Preview and Production. Preview and Production use separate Supabase projects (ADR 0013) and separate Sentry projects (ADR 0014), so each environment gets its own project's values. The build reads them, Vite inlining the `VITE_` ones into the app, so a change needs a redeploy.
 
 | Variable | Required | Value |
 | --- | --- | --- |
 | `VITE_SUPABASE_URL` | Yes | The URL of the environment's Supabase project. |
 | `VITE_SUPABASE_PUBLISHABLE_KEY` | Yes | The publishable key (`sb_publishable_…`) from the Supabase dashboard, under API keys. The app fails at start-up without it. |
 | `VITE_SENTRY_DSN` | Yes | The DSN of the environment's Sentry project. Without it, errors in that environment aren't reported (see `docs/standards/observability-standard.md`). |
+| `SENTRY_AUTH_TOKEN` | Yes | An organization auth token from Sentry's settings, under Auth Tokens; mark it Sensitive in Vercel. With it, the build uploads hidden source maps to the environment's Sentry project and removes them from `dist/` (`vite.config.ts`). Without it, as locally and in CI, the build emits no source maps and uploads nothing, so that environment's errors show minified stack traces. A failed upload warns in the build log and doesn't fail the deploy. |
+| `SENTRY_ORG` | Yes | The slug of the Sentry organization, for the source map upload. |
+| `SENTRY_PROJECT` | Yes | The slug of the environment's Sentry project, for the source map upload. |
 
-Preview deployments show a "Preview" badge next to the logo in the top nav. The build takes it from Vercel's own `VERCEL_ENV` (see `vite.config.ts`), so there is nothing to configure.
+Preview deployments show a "Preview" badge next to the logo in the top nav. The build takes it from Vercel's own `VERCEL_ENV` (see `vite.config.ts`), so there is nothing to configure. Likewise, the Sentry release of an error is the deployed commit, which the build takes from Vercel's own `VERCEL_GIT_COMMIT_SHA`.
 
 ## Releasing a database change
 

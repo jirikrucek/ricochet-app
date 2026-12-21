@@ -1,15 +1,38 @@
 import { defineConfig, loadEnv, type UserConfig } from 'vite';
 import { tanstackRouter } from '@tanstack/router-plugin/vite';
 import tailwindcss from '@tailwindcss/vite';
+import { sentryVitePlugin } from '@sentry/vite-plugin';
 import path from 'path';
 
 import { cnTables } from './tools/vite/cnTables.ts';
+
+// Vercel sets VERCEL_GIT_COMMIT_SHA to the deployed commit at build time.
+const release = process.env.VERCEL_GIT_COMMIT_SHA ?? '';
+// Set only in the Vercel project settings, so local and CI builds emit no
+// source maps and upload nothing.
+const uploadSourceMaps = Boolean(process.env.SENTRY_AUTH_TOKEN);
 
 const config: UserConfig = {
   plugins: [
     tanstackRouter({ autoCodeSplitting: true }),
     tailwindcss(),
     cnTables(),
+    // Reads SENTRY_AUTH_TOKEN, SENTRY_ORG and SENTRY_PROJECT from the
+    // environment (docs/guides/deployment-guide.md).
+    sentryVitePlugin({
+      disable: !uploadSourceMaps,
+      telemetry: false,
+      // Sentry.init sends the release (src/lib/sentry.ts), so the plugin only
+      // names it for the upload.
+      release: { name: release || undefined, inject: false },
+      // Removes every source map from dist/, even when the upload fails, so a
+      // deployment never serves one.
+      sourcemaps: { delete: true },
+      // A failed upload warns instead of failing the deploy.
+      errorHandler: (error) => {
+        console.warn(error);
+      },
+    }),
   ],
   resolve: {
     alias: {
@@ -21,12 +44,15 @@ const config: UserConfig = {
     'import.meta.env.VITE_VERCEL_ENV': JSON.stringify(
       process.env.VERCEL_ENV ?? '',
     ),
+    'import.meta.env.VITE_SENTRY_RELEASE': JSON.stringify(release),
   },
   server: {
     host: '0.0.0.0',
     port: 5173,
   },
   build: {
+    // Hidden: no sourceMappingURL comment points at a map the deploy removes.
+    sourcemap: uploadSourceMaps ? 'hidden' : false,
     rollupOptions: {
       // 'use client' directives in deps (e.g. @base-ui) only matter for RSC; this is a CSR SPA.
       onwarn(warning, defaultHandler) {
