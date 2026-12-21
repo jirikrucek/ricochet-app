@@ -1,0 +1,39 @@
+## 1. Slice: the logo requirement says visitor
+
+- [ ] 1.1 Run `npm run spec:coverage` and confirm it fails: the delta's requirement "Logo takes the visitor to the home page" has no E2E test titled with it.
+- [ ] 1.2 In `tests/e2e/app/branding.spec.ts`, rename the `test.describe` "Logo takes the user to the home page" to "Logo takes the visitor to the home page".
+- [ ] 1.3 Run `npm run spec:coverage` and the E2E tests of `tests/e2e/app/branding.spec.ts`, and confirm they pass.
+- [ ] 1.4 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+
+## 2. Slice: the purpose lines say visitor
+
+- [ ] 2.1 In `openspec/specs/app/branding/spec.md` and `openspec/specs/app/language-selection/spec.md`, change "users" to "visitors" in the purpose line of each.
+- [ ] 2.2 Run `grep -rnw users openspec/specs` and confirm it finds no purpose line. The word "user" left in a requirement or scenario of `openspec/specs/` is the one the deltas of this change replace at archive.
+- [ ] 2.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+
+## 3. Slice: the nationality's name is shown under a requirement that says nationality
+
+- [ ] 3.1 Run `npm run spec:coverage` and confirm it fails: the delta's requirement "Nationality is shown as a flag with a localized nationality name" and its scenario "Tooltip shows the nationality name" have no E2E test titled with them.
+- [ ] 3.2 In `tests/e2e/players/nationality-flags.spec.ts`, rename the `test.describe` to "Nationality is shown as a flag with a localized nationality name" and the test "Tooltip shows the country name" to "Tooltip shows the nationality name".
+- [ ] 3.3 Run `npm run spec:coverage` and the E2E tests of `tests/e2e/players/nationality-flags.spec.ts`, and confirm they pass.
+- [ ] 3.4 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+
+## 4. Slice: the locale keys and component names say nationality
+
+- [ ] 4.1 In `src/locales/en.ts` only, rename `countries` to `nationalities`. Run `npx vitest run --project unit src/locales/resources.unit.test.ts` and confirm it fails on the five locale files that still hold `countries`. Run the E2E tests of `tests/e2e/players/nationality-flags.spec.ts` and confirm "Flag named in the current UI language" fails, since the lookup reads the old key.
+- [ ] 4.2 Rename `countries` to `nationalities` in `src/locales/{cs,de,hu,nl,pl}.ts`.
+- [ ] 4.3 In `src/modules/players/ui/PlayerFilters.tsx`, read `nationalities.${nationality}` and rename the `countries` list to `nationalityOptions`. In `src/modules/players/ui/PlayerTable.tsx`, read `nationalities.${nationality}`, rename `countryName` to `nationalityName` and change the comment "localized country name" to "localized nationality name". Leave `countryCode`, `data-country` and the flag modules as they are.
+- [ ] 4.4 Run the locale unit test and the E2E tests under `tests/e2e/players/`, and confirm they pass. Run `grep -rn "countries\|countryName" src tests` and confirm it finds nothing.
+- [ ] 4.5 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+
+## 5. Slice: the glossary says where country is still right
+
+- [ ] 5.1 In `glossary/business.md`, change the Nationality entry's avoid column to "country (except for flag artwork, and when quoting the source ranking list)". Leave its definition as it is.
+- [ ] 5.2 Run `npm run docs:check` and confirm it passes.
+- [ ] 5.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+
+## 6. Wrap-up
+
+- [ ] 6.1 Run `openspec validate use-visitor-and-nationality-terms --type change --strict` and `npm run spec:validate`, and confirm both pass.
+- [ ] 6.2 Confirm no requirement or scenario in the change's deltas says "user" for a person using the app, or "country" for a nationality: `grep -rniw "user\|country" openspec/changes/use-visitor-and-nationality-terms/specs` finds only "a country flag icon" in the `language-selection` delta and the `REMOVED` requirement's name and reason in the `player-overview` delta.
+- [ ] 6.3 Run the branch check from `AGENTS.md`.
