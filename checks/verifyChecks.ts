@@ -35,7 +35,8 @@ export const verifyChecks = [
   // copied into another since the merge base with main.
   'docs:check',
   // The skills lockfile, references, repo-local folder boundaries, and
-  // skills guide agree with the installed skills.
+  // skills guide agree with the installed skills, and each cell of the
+  // AGENTS.md Rules table keeps its word budget.
   'harness:check',
   // The branch name follows Conventional Branch, and its commit messages
   // follow Conventional Commits.

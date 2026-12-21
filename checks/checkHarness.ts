@@ -19,6 +19,7 @@ import {
   SKILLS_GUIDE,
 } from './repositoryReferences.ts';
 import { findRepoRoot } from './repoRoot.ts';
+import { findOverlongCells } from './rulesTable.ts';
 import { findSkillLinkProblems, readSkillLinks } from './skillSymlinks.ts';
 import { findSkillsGuideProblems } from './skillsGuide.ts';
 import {
@@ -262,8 +263,20 @@ report(
   linkProblems.map(({ name, problem }) => `  /${name}  ${problem}`),
 );
 
+const overlongCells = findOverlongCells(
+  readFileSync(path.join(root, 'AGENTS.md'), 'utf8'),
+);
+
+report(
+  `${overlongCells.length} cell(s) of the AGENTS.md Rules table run over their word budget in RULE_CELL_BUDGET in checks/rulesTable.ts. Shorten the cell, and point to the guide, standard or check that holds the detail rather than restating it:`,
+  overlongCells.map(
+    ({ line, rule, column, words, budget }) =>
+      `  AGENTS.md:${line}  ${column}: ${words} words, budget ${budget}  (${rule} …)`,
+  ),
+);
+
 if (!printed) {
   console.log(
-    `All ${hashes.size} vendored skills match their lockfile hashes. Skill references and repo-local folder boundaries pass (${EXCEPTIONS.length} reference exceptions and ${OUTSIDE_REFERENCES_EXEMPT.size} exempt skills), every repo-local skill name starts with a verb, and every skill has its .claude/skills symlink. The skills guide covers all ${skillTexts.size} skills.`,
+    `All ${hashes.size} vendored skills match their lockfile hashes. Skill references and repo-local folder boundaries pass (${EXCEPTIONS.length} reference exceptions and ${OUTSIDE_REFERENCES_EXEMPT.size} exempt skills), every repo-local skill name starts with a verb, and every skill has its .claude/skills symlink. Every Rules table cell in AGENTS.md is within its word budget. The skills guide covers all ${skillTexts.size} skills.`,
   );
 }
