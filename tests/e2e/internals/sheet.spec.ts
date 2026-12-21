@@ -54,7 +54,13 @@ test.describe('Sheet width at the tablet breakpoint and wider', () => {
       );
       await page.setViewportSize(TABLET_VIEWPORT);
       await page.evaluate(
-        ([sheetClasses, sheetSide]) => {
+        ({
+          sheetClasses,
+          sheetSide,
+        }: {
+          sheetClasses: string[];
+          sheetSide: string;
+        }) => {
           const probe = document.createElement('div');
           probe.id = 'sheet-probe';
           probe.className = sheetClasses
@@ -68,7 +74,7 @@ test.describe('Sheet width at the tablet breakpoint and wider', () => {
           probe.setAttribute('data-side', sheetSide);
           document.body.append(probe);
         },
-        [classes, side] as const,
+        { sheetClasses: classes, sheetSide: side },
       );
 
       // The sheet is 75% of the viewport (600px) capped at 24rem. A cap
