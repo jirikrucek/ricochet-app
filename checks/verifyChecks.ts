@@ -30,8 +30,9 @@ export const verifyChecks = [
   // DESIGN.md is a well-formed design file, such as with no broken token
   // reference. Warnings, such as low contrast, don't fail it.
   'design:lint',
-  // General docs and specs reference existing paths, and the triage guide's
-  // Covers column matches every tracked file.
+  // General docs and specs reference existing paths, the triage guide's
+  // Covers column matches every tracked file, and no passage of the docs is
+  // copied into another since the merge base with main.
   'docs:check',
   // The skills lockfile, references, repo-local folder boundaries, and
   // skills guide agree with the installed skills.
