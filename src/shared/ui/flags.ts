@@ -6,7 +6,7 @@ import nl from '@/assets/flags/nl.svg';
 import pl from '@/assets/flags/pl.svg';
 
 // Keyed by lowercase ISO 3166-1 alpha-2 code. Shared by the language selector
-// and anything else that shows a country, such as a player's nationality.
+// and anything else that shows a flag, such as a player's nationality.
 export const flagsByCountryCode: Record<string, string> = {
   gb,
   cz,

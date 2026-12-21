@@ -34,9 +34,9 @@
 
 ## 6. Slice: the code comments say nationality or flag
 
-- [ ] 6.1 In `src/modules/players/domain/types/player.ts`, change the comment "Adding a country is deliberate" to "Adding a nationality is deliberate". In `src/shared/ui/flags.ts`, change the comment "anything else that shows a country, such as a player's nationality" to "anything else that shows a flag, such as a player's nationality". Leave `flagsByCountryCode`, `countryCode` and `data-country` as they are.
-- [ ] 6.2 Run `grep -rn -i country src` and confirm it finds only `countryCode`, `flagsByCountryCode` and `data-country`. Run `npx prettier --check src`, `npm run lint` and `npm run typecheck`, and confirm they pass.
-- [ ] 6.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+- [x] 6.1 In `src/modules/players/domain/types/player.ts`, change the comment "Adding a country is deliberate" to "Adding a nationality is deliberate". In `src/shared/ui/flags.ts`, change the comment "anything else that shows a country, such as a player's nationality" to "anything else that shows a flag, such as a player's nationality". Leave `flagsByCountryCode`, `countryCode` and `data-country` as they are.
+- [x] 6.2 Run `grep -rn -i country src` and confirm it finds only `countryCode`, `flagsByCountryCode` and `data-country`. Run `npx prettier --check src`, `npm run lint` and `npm run typecheck`, and confirm they pass.
+- [x] 6.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
 ## 7. Wrap-up
 
