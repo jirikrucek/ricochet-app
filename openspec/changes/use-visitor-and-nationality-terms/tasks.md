@@ -8,7 +8,7 @@
 ## 2. Slice: the purpose lines say visitor
 
 - [x] 2.1 In `openspec/specs/app/branding/spec.md` and `openspec/specs/app/language-selection/spec.md`, change "users" to "visitors" in the purpose line of each.
-- [x] 2.2 Run `grep -rnw users openspec/specs` and confirm it finds no purpose line. The word "user" left in a requirement or scenario of `openspec/specs/` is the one the deltas of this change replace at archive.
+- [x] 2.2 Run `grep -rnw "user\|users" openspec/specs` and confirm that no hit is a purpose line, and run `grep -n visitors openspec/specs/app/branding/spec.md openspec/specs/app/language-selection/spec.md` and confirm that line 5 of both files is a hit. The word "user" left in a requirement or scenario of `openspec/specs/` is the one the deltas of this change replace at archive.
 - [x] 2.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
 ## 3. Slice: the nationality's name is shown under a requirement that says nationality
@@ -29,7 +29,7 @@
 ## 5. Slice: the glossary says where country is still right
 
 - [x] 5.1 In `glossary/business.md`, change the Nationality entry's avoid column to "country (except for flag artwork, and when quoting the source ranking list)". Leave its definition as it is.
-- [x] 5.2 Run `npm run docs:check` and confirm it passes.
+- [x] 5.2 Run `npm run docs:check` and confirm it passes, and run `grep -c "except for flag artwork, and when quoting the source ranking list" glossary/business.md` and confirm it prints 1.
 - [x] 5.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
 ## 6. Slice: the code comments say nationality or flag

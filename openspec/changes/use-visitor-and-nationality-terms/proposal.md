@@ -12,7 +12,7 @@
 
 No app behavior changes: a **visitor** sees and hears the same names, flags and tooltips.
 
-The purpose-line, glossary and comment edits are wording, not behavior, so they sit under What Changes only and not under Below the Spec: no test could prove them. Tasks 2.2, 5.2 and 6.2 check them once, with a grep or `npm run docs:check`.
+The purpose-line, glossary and comment edits are wording, not behavior, so they sit under What Changes only and not under Below the Spec: no spec scenario and no E2E, unit or integration test covers them. Tasks 2.2, 5.2 and 6.2 check each of them once, with a grep.
 
 ## Capabilities
 
