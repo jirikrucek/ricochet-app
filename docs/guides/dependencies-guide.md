@@ -26,6 +26,10 @@ A dependency's install script runs on `npm ci` and `npm install` only when `allo
 
 The approval names the exact version (`unrs-resolver@1.12.2`), so a version bump that keeps the script needs a new approval.
 
+**OpenCode's own manifest**: the `opencode-review` job installs `.github/opencode/package.json` in a prefix outside the checkout, so the root `.npmrc` and `allowScripts` don't reach it. `.github/opencode/` has its own `.npmrc` with `strict-allow-scripts=true`, the job copies it with the manifest, and the manifest's `allowScripts` approves `@opencode/cli`'s exact version. Bumping `@opencode/cli` needs a new approval after you read the new version's install script.
+
+**Release age**: an automated install of a new release takes it only once it is 7 days old, as `.github/dependabot.yml` does. `update-dependencies.yml` passes `--cooldown 7` to `ncu` and `--min-release-age=7` to `npm install`. `update-openspec.yml` opens no pull request for an OpenSpec release published less than 7 days ago, says so in its run summary, and installs with `--min-release-age=7`. Both fail on an npm older than 11.10, which ignores the option without a message.
+
 **npm version**: `strict-allow-scripts` needs npm 11.18 or newer; an older npm ignores it without a message, and its install runs every script. `engines.npm` in `package.json` says `>=11.18.0`, so an older npm prints an `EBADENGINE` warning. Node 24.21 and newer, which CI and the dev container install, ship npm 11.19 or newer. Before you rely on the check in a new environment, run `npm -v`.
 
 **npm pin**: `packageManager` in `package.json` names the npm version the repo is built with, and `corepack enable npm` makes `npm` run it, in the dev container image and in the CI jobs the [Dependencies Standard](../standards/dependencies-standard.md#ci-jobs) names. The value has no `+sha512` hash, so Corepack trusts the registry's signature for that version; a hash would need a new value on every npm bump.
@@ -38,3 +42,5 @@ Each gap is on purpose:
 - The Vercel build doesn't use the pinned npm: it ignores `packageManager` unless Corepack is switched on there, and the repo doesn't switch it on. It runs the npm its Node ships.
 - The Node version of the Vercel build comes from `engines.node` in `package.json` ([Deployment Guide](deployment-guide.md#node-version)), so it is Node 24. `npm ci` there enforces the check only on npm 11.18 or newer, which Node 24.21 and newer ship (see **npm version** above).
 - The `opencode-review` job doesn't enable Corepack: it holds a secret and checks out the pull request's head, so it keeps the npm its Node ships.
+- The dev container's `updateNpmClis` (`.devcontainer/devcontainer.json`) installs the latest `@openai/codex`, `@opencode/cli` and `@github/copilot` at once on every start, with no release-age wait: the maintainer keeps these CLIs current over the week's wait that the other installs take. The CLIs run with the developer's logins, so a compromised release would reach them at once.
+- The dev container's base image (`.devcontainer/Dockerfile`) isn't pinned by digest, and `.github/dependabot.yml` has no `docker` or `devcontainers` entry, so the image changes with each rebuild.

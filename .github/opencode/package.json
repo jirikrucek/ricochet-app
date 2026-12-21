@@ -1,7 +1,10 @@
 {
   "private": true,
-  "description": "OpenCode for .github/workflows/opencode-review.yml, installed with npm ci from the lockfile. Bump it with: npm install --prefix .github/opencode --save-exact @opencode/cli@<version>",
+  "description": "OpenCode for .github/workflows/opencode-review.yml, installed with npm ci from the lockfile. Bump it with: npm install --prefix .github/opencode --save-exact @opencode/cli@<version>, then read the new version's install script and update its approval in allowScripts.",
   "dependencies": {
     "@opencode/cli": "2.4.1"
+  },
+  "allowScripts": {
+    "@opencode/cli@2.4.1": true
   }
 }
