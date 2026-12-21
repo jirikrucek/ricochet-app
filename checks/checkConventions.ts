@@ -1,5 +1,6 @@
 import { execFileSync } from 'node:child_process';
 
+import { resolveBaseRef } from './baseRef.ts';
 import { branchProblem, commitProblem } from './conventions.ts';
 
 // Fails when the branch name breaks Conventional Branch, or a commit on it
@@ -13,17 +14,7 @@ import { branchProblem, commitProblem } from './conventions.ts';
 const git = (...args: string[]) =>
   execFileSync('git', args, { encoding: 'utf8' }).trim();
 
-function refExists(ref: string) {
-  try {
-    git('rev-parse', '--verify', '--quiet', '--end-of-options', ref);
-    return true;
-  } catch {
-    return false;
-  }
-}
-
-const baseName = process.env.BASE_REF || 'main';
-const base = refExists(`origin/${baseName}`) ? `origin/${baseName}` : baseName;
+const base = resolveBaseRef(process.cwd());
 const head = process.env.HEAD_REF || 'HEAD';
 const branch = process.env.BRANCH || git('rev-parse', '--abbrev-ref', 'HEAD');
 
