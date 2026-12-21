@@ -8,6 +8,7 @@
 - **Nationality**: the player overview spec says the **nationality**'s localized name where it said "country name": in the requirement "Nationality is shown as a flag with a localized country name" (removed and added again as "...localized nationality name", with its scenario "Tooltip shows the country name" renamed to "Tooltip shows the nationality name"), in the **nationality** filter, in the **applied filter** chip and in the translation requirement. The matching E2E titles are renamed.
 - **Locale keys and names**: the `countries.*` locale keys become `nationalities.*` in all six locale files, and the `countries` and `countryName` names in `PlayerFilters.tsx` and `PlayerTable.tsx` become nationality names.
 - **Glossary**: the **nationality** entry allows "country" for flag artwork, as well as when quoting the source ranking list. A flag stays a country's flag: `Flag.tsx`, `flags.ts`, the `countryCode` props and the `data-country` attribute, and the language selector's "country flag icon" wording ([ADR 0006](../../../docs/adr/ADR0006-language-selector-uses-native-labels-and-flags.md)) do not change.
+- **Comments**: the three code comments that say "country" for a **nationality** now say nationality or flag: `FilterField.tsx:13`, `player.ts:4` and `flags.ts:9`.
 
 No app behavior changes: a **visitor** sees and hears the same names, flags and tooltips.
 
@@ -29,12 +30,13 @@ None.
 - **Purpose lines say "visitor"** (fails test 3: a product owner would not keep a purpose line as a scenario): the purpose lines of `app/branding` and `app/language-selection` are not requirements, so the deltas cannot carry them; they are edited in `openspec/specs/`, and `grep -rnw user openspec/specs` proves it.
 - **The locale keys and code names say nationality** (fails test 2: a visitor does not perceive a key or a variable name): proven by the locale unit test `src/locales/resources.unit.test.ts`, which fails when a renamed key is missing from one of the six locale files, and by the E2E tests "Flag named in the current UI language" and "Tooltip shows the nationality name", which fail when a lookup still reads the old key.
 - **The glossary's nationality entry allows "country" for flag artwork** (fails test 1: a visitor never meets a glossary): proven by reading the entry; no test covers it.
+- **Code comments say nationality or flag** (fails test 1: a visitor never reads a code comment): proven by `grep -rn -i country src`, which finds only identifiers that name flag artwork (`countryCode`, `flagsByCountryCode`, `data-country`); no test covers it.
 
 ## Impact
 
 - **Specs:** `openspec/specs/app/branding/spec.md`, `openspec/specs/app/language-selection/spec.md`, `openspec/specs/app/navigation/spec.md` and `openspec/specs/players/player-overview/spec.md`, through the deltas in this change, and the purpose lines of the first two directly.
 - **Tests:** `tests/e2e/app/branding.spec.ts` and `tests/e2e/players/nationality-flags.spec.ts` (renamed `test.describe` and test titles).
-- **App code:** `src/locales/{en,cs,de,pl,nl,hu}.ts`, `src/modules/players/ui/PlayerFilters.tsx` and `src/modules/players/ui/PlayerTable.tsx`.
+- **App code:** `src/locales/{en,cs,de,pl,nl,hu}.ts`, `src/modules/players/ui/PlayerFilters.tsx`, `src/modules/players/ui/PlayerTable.tsx`, and the comments in `src/modules/players/ui/list-filters/FilterField.tsx`, `src/modules/players/domain/types/player.ts` and `src/shared/ui/flags.ts`.
 - **Glossary:** `glossary/business.md`.
 - **Dependencies:** none.
 

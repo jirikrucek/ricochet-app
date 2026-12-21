@@ -22,7 +22,7 @@
 
 - [x] 4.1 In `src/locales/en.ts` only, rename `countries` to `nationalities`. Run `npx vitest run --project unit src/locales/resources.unit.test.ts` and confirm it fails on the five locale files that still hold `countries`. Run the E2E tests of `tests/e2e/players/nationality-flags.spec.ts` and confirm "Tooltip shows the nationality name" fails, since the English lookup reads the old key. "Flag named in the current UI language" still passes, because it reads the Czech file.
 - [x] 4.2 Rename `countries` to `nationalities` in `src/locales/{cs,de,hu,nl,pl}.ts`.
-- [x] 4.3 In `src/modules/players/ui/PlayerFilters.tsx`, read `nationalities.${nationality}` and rename the `countries` list to `nationalityOptions`. In `src/modules/players/ui/PlayerTable.tsx`, read `nationalities.${nationality}`, rename `countryName` to `nationalityName` and change the comment "localized country name" to "localized nationality name". Leave `countryCode`, `data-country` and the flag modules as they are.
+- [x] 4.3 In `src/modules/players/ui/PlayerFilters.tsx`, read `nationalities.${nationality}` and rename the `countries` list to `nationalityOptions`. In `src/modules/players/ui/PlayerTable.tsx`, read `nationalities.${nationality}`, rename `countryName` to `nationalityName` and change the comment "localized country name" to "localized nationality name". Change the comment "such as a flag with a country name" in `src/modules/players/ui/list-filters/FilterField.tsx` to "such as a flag with a nationality name". Leave `countryCode`, `data-country` and the flag modules as they are.
 - [x] 4.4 Run the locale unit test and the E2E tests under `tests/e2e/players/`, and confirm they pass. Run `grep -rn "countries\|countryName" src tests` and confirm it finds nothing.
 - [x] 4.5 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
@@ -32,8 +32,14 @@
 - [x] 5.2 Run `npm run docs:check` and confirm it passes.
 - [x] 5.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
-## 6. Wrap-up
+## 6. Slice: the code comments say nationality or flag
 
-- [x] 6.1 Run `openspec validate use-visitor-and-nationality-terms --type change --strict` and `npm run spec:validate`, and confirm both pass.
-- [x] 6.2 Confirm no requirement or scenario in the change's deltas says "user" for a person using the app, or "country" for a nationality: `grep -rniw "user\|country" openspec/changes/use-visitor-and-nationality-terms/specs` finds only the glossary reference files, the `RENAMED` FROM line of "Logo takes the user to the home page", "a country flag icon" in the `language-selection` delta, and the `REMOVED` requirement's name and reason in the `player-overview` delta.
-- [x] 6.3 Run the branch check from `AGENTS.md`.
+- [ ] 6.1 In `src/modules/players/domain/types/player.ts`, change the comment "Adding a country is deliberate" to "Adding a nationality is deliberate". In `src/shared/ui/flags.ts`, change the comment "anything else that shows a country, such as a player's nationality" to "anything else that shows a flag, such as a player's nationality". Leave `flagsByCountryCode`, `countryCode` and `data-country` as they are.
+- [ ] 6.2 Run `grep -rn -i country src` and confirm it finds only `countryCode`, `flagsByCountryCode` and `data-country`. Run `npx prettier --check src`, `npm run lint` and `npm run typecheck`, and confirm they pass.
+- [ ] 6.3 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+
+## 7. Wrap-up
+
+- [ ] 7.1 Run `openspec validate use-visitor-and-nationality-terms --type change --strict` and `npm run spec:validate`, and confirm both pass.
+- [ ] 7.2 Confirm no requirement or scenario in the change's deltas says "user" for a person using the app, or "country" for a nationality: `grep -rniw "user\|country" openspec/changes/use-visitor-and-nationality-terms/specs` finds only the glossary reference files, the `RENAMED` FROM line of "Logo takes the user to the home page", "a country flag icon" in the `language-selection` delta, and the `REMOVED` requirement's name and reason in the `player-overview` delta.
+- [ ] 7.3 Run the branch check from `AGENTS.md`.

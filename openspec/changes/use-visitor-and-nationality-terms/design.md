@@ -17,9 +17,10 @@ No ADR in force needs revisiting.
 
 **Goals:**
 
-- The specs call a person using the app a **visitor**, and the player overview spec, the locale keys and the two components call a player's country the **nationality**.
+- The specs call a person using the app a **visitor**, and the player overview spec, the locale keys and the two components call a player's country the **nationality**, comments included.
 - Each renamed requirement and scenario keeps an E2E test titled with its new name, verbatim.
 - The glossary says where "country" is still the right word: flag artwork.
+- No comment in `src` says "country" for a **nationality**.
 
 **Non-Goals:**
 
@@ -34,6 +35,7 @@ No ADR in force needs revisiting.
 - **The locale key is `nationalities.<CODE>`.** It names what the key translates, the **nationality**'s name, in the plural the old key used. Alternative: `nationality.<CODE>`, which would sit beside the existing `players.columns.nationality` string key. Rejected: one key would then be both a string and an object path in a different place, and the plural matches `nationalities` in `src/modules/players/domain/types/player.ts`.
 - **The component names are `nationalityOptions` and `nationalityName`.** `countries` in `PlayerFilters.tsx` holds the filter's options, not nationalities alone, so `nationalityOptions` says what the list is; `countryName` becomes `nationalityName`.
 - **The glossary entry keeps the "except when quoting the source ranking list" clause and adds "and for flag artwork".** The entry's definition, "The country a player represents", keeps "country" as the English word for what a nationality refers to: a definition may use it, and the avoid column is for the words a reader should not choose instead of the term.
+- **Three comments are reworded.** `FilterField.tsx:13` says "a flag with a nationality name". `player.ts:4` says "Adding a nationality is deliberate: a migration, a flag asset, and six translations." `flags.ts:9` says "anything else that shows a flag, such as a player's nationality", because the map holds flag artwork. The identifiers `flagsByCountryCode`, `countryCode` and `data-country` stay: they name a flag's country.
 
 ## Risks / Trade-offs
 
