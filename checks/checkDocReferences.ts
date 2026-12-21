@@ -8,6 +8,7 @@ import {
   repoLocalSkills,
   type ReferenceKinds,
 } from './docReferences.ts';
+import { resolveBaseRef } from './baseRef.ts';
 import {
   exceptionsIn,
   findCopiedPassages,
@@ -76,31 +77,19 @@ if (uncovered.length > 0) {
 }
 
 // Copied passages: docs of the working tree against the docs at the base,
-// the merge base of HEAD with BASE_REF (default main, preferring origin/main
-// when it exists), as checkConventions.ts finds it.
+// the merge base of HEAD with the base ref resolveBaseRef finds.
 const git = (...args: string[]) =>
   execFileSync('git', ['-C', root, ...args], {
     encoding: 'utf8',
     maxBuffer: 64 * 1024 * 1024,
   });
-const gitOk = (...args: string[]) => {
-  try {
-    git(...args);
-    return true;
-  } catch {
-    return false;
-  }
-};
-const baseName = process.env.BASE_REF || 'main';
-const baseRef = gitOk('rev-parse', '--verify', '--quiet', `origin/${baseName}`)
-  ? `origin/${baseName}`
-  : baseName;
+const baseRef = resolveBaseRef(root);
 let base: string;
 try {
-  base = git('merge-base', 'HEAD', baseRef).trim();
+  base = git('merge-base', '--end-of-options', 'HEAD', baseRef).trim();
 } catch {
   console.error(
-    `No merge base of HEAD with ${baseRef}, so copied passages can't be told from old ones. Fetch it (git fetch origin ${baseName}), or name the base branch in BASE_REF.`,
+    `No merge base of HEAD with ${baseRef}, so copied passages can't be told from old ones. Fetch the base branch from origin, or name it in BASE_REF.`,
   );
   process.exit(1);
 }
@@ -153,7 +142,7 @@ const copied = findCopiedPassages(
 
 if (copied.length > 0) {
   console.error(
-    `${copied.length} passage(s) of ${MIN_WORDS} or more words are copied between docs since ${base.slice(0, 7)} (${baseRef}). State each fact in one place and point to it from the other (AGENTS.md Rules). For text two skills share, make it a skill both name, as /pin-fixed-point is. To keep a copy, mark a line of it with <!-- duplicate-ok: <reason>; expires YYYY-MM-DD; approved-by <name> -->, approved by a human:`,
+    `${copied.length} passage(s) of ${MIN_WORDS} or more words are copied between docs since ${base.slice(0, 7)} (${baseRef}). State each fact in one place and point to it from the other (AGENTS.md Rules). For text two skills share, make it a skill both name, as /pin-fixed-point is. To keep a copy, mark a line of it with <!-- duplicate-ok: <reason>; expires YYYY-MM-DD; approved-by <name> -->. Nothing checks the approver: the code owner's review of the PR is the approval:`,
   );
   for (const { file, firstLine, lastLine, alsoIn, text } of copied) {
     const words = text.split(' ');

@@ -92,6 +92,8 @@ export function duplicatedRuns(
 /**
  * An approved copy, marked on a line of the passage as
  * `<!-- duplicate-ok: <reason>; expires YYYY-MM-DD; approved-by <name> -->`.
+ * Nothing checks the approver: the code owner's review of the PR that adds
+ * the marker is the approval.
  */
 export type LineException = {
   file: string;

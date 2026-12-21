@@ -32,8 +32,9 @@ const wordCount = (cell: string) => cell.split(/\s+/).filter(Boolean).length;
 
 /**
  * The cells over budget in the first table under the `## Rules` heading of
- * an AGENTS.md text. Throws when the heading or its table is missing, so a
- * renamed section can't turn the check off.
+ * an AGENTS.md text. Throws when the heading, its table or a budgeted
+ * column is missing, so a renamed section or column can't turn the check
+ * off.
  */
 export function findOverlongCells(
   agentsText: string,
@@ -52,6 +53,14 @@ export function findOverlongCells(
     throw new Error('The "## Rules" section of AGENTS.md has no table.');
   }
   const columns = cellsOf(lines[start]!);
+  const missing = Object.keys(budget).filter(
+    (column) => !columns.includes(column),
+  );
+  if (missing.length > 0) {
+    throw new Error(
+      `The Rules table in AGENTS.md has no ${missing.join(', ')} column for RULE_CELL_BUDGET in checks/rulesTable.ts. Rename the column back, or update the budget.`,
+    );
+  }
   const overlong: OverlongCell[] = [];
   for (let index = start + 2; index < lines.length; index++) {
     const row = lines[index]!;

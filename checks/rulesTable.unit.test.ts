@@ -67,4 +67,12 @@ describe('findOverlongCells', () => {
       findOverlongCells('## Rules\n\nNo table.\n\n## Next\n\n| a |\n'),
     ).toThrow(/no table/);
   });
+
+  it('fails loudly when a budgeted column is renamed', () => {
+    expect(() =>
+      findOverlongCells(
+        '## Rules\n\n| Rule | Reason | Enforced by |\n| --- | --- | --- |\n| Must a | b | c |\n',
+      ),
+    ).toThrow(/no Why column/);
+  });
 });
