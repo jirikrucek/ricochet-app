@@ -13,10 +13,10 @@
 
 ## 3. Slice: the nationality's name is shown under a requirement that says nationality
 
-- [ ] 3.1 Run `npm run spec:coverage` and confirm it fails: the delta's requirement "Nationality is shown as a flag with a localized nationality name" and its scenario "Tooltip shows the nationality name" have no E2E test titled with them.
-- [ ] 3.2 In `tests/e2e/players/nationality-flags.spec.ts`, rename the `test.describe` to "Nationality is shown as a flag with a localized nationality name" and the test "Tooltip shows the country name" to "Tooltip shows the nationality name".
-- [ ] 3.3 Run `npm run spec:coverage` and the E2E tests of `tests/e2e/players/nationality-flags.spec.ts`, and confirm they pass.
-- [ ] 3.4 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
+- [x] 3.1 Run `npm run spec:coverage` and confirm it fails: the delta's requirement "Nationality is shown as a flag with a localized nationality name" and its scenario "Tooltip shows the nationality name" have no E2E test titled with them.
+- [x] 3.2 In `tests/e2e/players/nationality-flags.spec.ts`, rename the `test.describe` to "Nationality is shown as a flag with a localized nationality name" and the test "Tooltip shows the country name" to "Tooltip shows the nationality name".
+- [x] 3.3 Run `npm run spec:coverage` and the E2E tests of `tests/e2e/players/nationality-flags.spec.ts`, and confirm they pass.
+- [x] 3.4 Run `/assess-code-health` on this slice alone, with `HEAD` as the fixed point, and fix its critical findings before the slice is committed.
 
 ## 4. Slice: the locale keys and component names say nationality
 
