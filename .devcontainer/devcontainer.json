@@ -55,9 +55,8 @@
   // bind mount and a name as a volume, while a mount's type is fixed, and a localEnv default can't
   // hold another variable such as ${localEnv:HOME}, so a per-user fallback folder isn't possible.
   // Production data is personal data: coding agents in the container can read it, and what they
-  // read goes to their model provider. A guard keeps Claude Code and Codex out of this folder
-  // (docs/guides/hooks-guide.md#keep-out-of-production-data); leave the variable unset when the
-  // data isn't needed.
+  // read goes to their model provider. Keep them out of this folder, and leave the variable unset
+  // when the data isn't needed.
   "runArgs": [
     "--volume",
     "${localEnv:RICOCHET_APP_SUPABASE_DATA:ricochet-app-supabase-data}:${containerWorkspaceFolder}/supabase/data"
