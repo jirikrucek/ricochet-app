@@ -12,6 +12,8 @@
 
 No app behavior changes: a **visitor** sees and hears the same names, flags and tooltips.
 
+The purpose-line, glossary and comment edits are wording, not behavior, so they sit under What Changes only and not under Below the Spec: no test could prove them. Tasks 2.2, 5.2 and 6.2 check them once, with a grep or `npm run docs:check`.
+
 ## Capabilities
 
 ### New Capabilities
@@ -27,10 +29,7 @@ None.
 
 ## Below the Spec
 
-- **Purpose lines say "visitor"** (fails test 3: a product owner would not keep a purpose line as a scenario): the purpose lines of `app/branding` and `app/language-selection` are not requirements, so the deltas cannot carry them; they are edited in `openspec/specs/`, and `grep -rnw user openspec/specs` proves it.
 - **The locale keys and code names say nationality** (fails test 2: a visitor does not perceive a key or a variable name): proven by the locale unit test `src/locales/resources.unit.test.ts`, which fails when a renamed key is missing from one of the six locale files, and by the E2E tests "Flag named in the current UI language" and "Tooltip shows the nationality name", which fail when a lookup still reads the old key.
-- **The glossary's nationality entry allows "country" for flag artwork** (fails test 1: a visitor never meets a glossary): proven by reading the entry; no test covers it.
-- **Code comments say nationality or flag** (fails test 1: a visitor never reads a code comment): proven by `grep -rn -i country src`, which finds only identifiers that name flag artwork (`countryCode`, `flagsByCountryCode`, `data-country`); no test covers it.
 
 ## Impact
 
