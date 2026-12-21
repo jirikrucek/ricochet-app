@@ -119,7 +119,7 @@ jobs:
           git add package.json package-lock.json
           if git diff --cached --quiet; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "All dependencies are up to date (excluding major bumps and releases under 7 days old)." >> "$GITHUB_STEP_SUMMARY"
+            echo "All dependencies are up to date (excluding major bumps, releases under 7 days old and updates a peer range holds back)." >> "$GITHUB_STEP_SUMMARY"
           else
             git diff --cached --binary > "$RUNNER_TEMP/update.patch"
             echo "changed=true" >> "$GITHUB_OUTPUT"
@@ -159,7 +159,7 @@ jobs:
           BRANCH: ${{ needs.update.outputs.branch }}
           PATCH: ${{ runner.temp }}/update/update.patch
           TITLE: 'chore(deps): update dependencies'
-          BODY: Automated dependency update (major version bumps and releases less than 7 days old are skipped, what is skipped is listed in the summary of run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Overrides in package.json that no dependency needs any more are removed, and the same run summary lists each one with its reason, so check every removal before merging. Typecheck, Lint, Build and Tests run in the Verification checks workflow.
+          BODY: Automated dependency update (major version bumps, releases less than 7 days old and updates a peer range holds back are skipped, what is skipped is listed in the summary of run ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}). Overrides in package.json that no dependency needs any more are removed, and the same run summary lists each one with its reason, so check every removal before merging. Typecheck, Lint, Build and Tests run in the Verification checks workflow.
           ALLOWED_PATHS: package.json package-lock.json
         run: bash .github/scripts/open-update-pr.sh
 
