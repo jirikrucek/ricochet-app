@@ -101,7 +101,7 @@ What differs per workflow:
 
 | Workflow | Update step |
 | --- | --- |
-| `update-dependencies` | `ncu` for minor and patch versions after a release-age cooldown, `npm install --ignore-scripts`, then `check-overrides.mjs --fix` |
+| `update-dependencies` | `ncu` for minor and patch versions after a release-age cooldown and within the peer ranges of the installed packages, `npm install --ignore-scripts`, then `check-overrides.mjs --fix` |
 | `update-openspec` | Reads the latest OpenSpec release, bumps the dependency when it is newer and at least 7 days old (`npm install --min-release-age=7`), runs `openspec update` |
 | `update-skills` | `skills update --project --yes` |
 
@@ -109,7 +109,7 @@ Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the
 
 `open-update-pr.sh` refuses to touch a branch that already exists. When it has a PR, both are left as they are and the run succeeds. When it has none, an earlier run failed after its push, so this run fails until a human opens a PR for the branch or deletes it.
 
-`update-dependencies.yml` also writes a run summary that lists the updates it skipped (major versions and releases still in the cooldown) and each override it removed with its reason. Read it before merging the PR. The [Dependencies Guide](dependencies-guide.md) covers how a dependency's install script is approved.
+`update-dependencies.yml` also writes a run summary that lists the updates it skipped (major versions, releases still in the cooldown and updates a peer range holds back) and each override it removed with its reason. Read it before merging the PR. The [Dependencies Guide](dependencies-guide.md) covers how a dependency's install script is approved.
 
 ### Stale Dependabot alerts
 
