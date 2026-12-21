@@ -56,6 +56,34 @@ it('can enable Sentry with an isolated DSN stub', async () => {
   expect(init).toHaveBeenCalledWith(expect.objectContaining({ dsn }));
 });
 
+it.each(['preview', 'production'])(
+  'tags events with the %s Vercel environment',
+  async (vercelEnv) => {
+    vi.stubEnv('VITE_SENTRY_DSN', 'https://public@example.test/1');
+    vi.stubEnv('VITE_VERCEL_ENV', vercelEnv);
+    const { initSentry } = await import('./sentry');
+
+    initSentry({} as Parameters<typeof initSentry>[0]);
+
+    expect(init).toHaveBeenCalledWith(
+      expect.objectContaining({ environment: vercelEnv }),
+    );
+  },
+);
+
+it('tags events with the Vite mode outside Vercel', async () => {
+  vi.stubEnv('VITE_SENTRY_DSN', 'https://public@example.test/1');
+  vi.stubEnv('VITE_VERCEL_ENV', '');
+  vi.stubEnv('MODE', 'development');
+  const { initSentry } = await import('./sentry');
+
+  initSentry({} as Parameters<typeof initSentry>[0]);
+
+  expect(init).toHaveBeenCalledWith(
+    expect.objectContaining({ environment: 'development' }),
+  );
+});
+
 it('reports a route chunk that fails to load as a warning tagged as a chunk-load failure', async () => {
   vi.stubEnv('VITE_SENTRY_DSN', 'https://public@example.test/1');
   const { initSentry } = await import('./sentry');
