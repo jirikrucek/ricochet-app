@@ -40,9 +40,9 @@ const functionsSql = `
   where n.nspname = 'public'
   order by 1`;
 
-// Supabase grants `anon` and `authenticated` every privilege on a new table or
-// view in `public`; a migration revokes them, so the browser's roles can never
-// write whatever a policy says. One row per write privilege a role still has,
+// Supabase grants `anon` and `authenticated` every privilege on a new table,
+// view or foreign table in `public`; a migration revokes them, so the
+// browser's roles can never write whatever a policy says. One row per write privilege a role still has,
 // on the whole relation or on any one column (`has_any_column_privilege`).
 const writeGrantsSql = `
   select c.relname as relation_name, r.rolname as role_name, p.privilege
@@ -50,13 +50,27 @@ const writeGrantsSql = `
   join pg_namespace n on n.oid = c.relnamespace
   cross join (values ('anon'), ('authenticated')) as r (rolname)
   cross join (values ('INSERT'), ('UPDATE'), ('DELETE'), ('TRUNCATE')) as p (privilege)
-  where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm')
+  where n.nspname = 'public' and c.relkind in ('r', 'p', 'v', 'm', 'f')
     and case
       when p.privilege in ('INSERT', 'UPDATE')
         then has_any_column_privilege(r.rolname, c.oid, p.privilege)
       else has_table_privilege(r.rolname, c.oid, p.privilege)
     end
   order by c.relname, r.rolname, p.privilege`;
+
+// A materialized view or a foreign table can't use RLS, and Supabase grants
+// `anon` and `authenticated` `SELECT` on a new one in `public`, which would let
+// the browser's publishable key read its rows and skip the RLS of the tables
+// it reads. One row per role that can read it, on the whole relation or on any
+// one column (`has_any_column_privilege`).
+const unprotectedReadGrantsSql = `
+  select c.relname as relation_name, r.rolname as role_name
+  from pg_class c
+  join pg_namespace n on n.oid = c.relnamespace
+  cross join (values ('anon'), ('authenticated')) as r (rolname)
+  where n.nspname = 'public' and c.relkind in ('m', 'f')
+    and has_any_column_privilege(r.rolname, c.oid, 'SELECT')
+  order by c.relname, r.rolname`;
 
 // Exceptions to invoker and search-path rules by exact regprocedure signature.
 // The Security Standard requires maintainer approval in an accepted ADR and
@@ -71,6 +85,7 @@ type FunctionRow = {
   empty_search_path: boolean;
   public_can_execute: boolean;
 };
+type ReadGrantRow = { relation_name: string; role_name: string };
 type WriteGrantRow = {
   relation_name: string;
   role_name: string;
@@ -152,11 +167,19 @@ describe('row-level security', () => {
     ).toEqual([]);
   }, 30_000);
 
-  it('grants anon and authenticated no write privilege on any table or view in the public schema', () => {
+  it('grants anon and authenticated no write privilege on any table, view, materialized view or foreign table in the public schema', () => {
     expect(
       queryLocal<WriteGrantRow>(writeGrantsSql).map(
         (grant) =>
           `${grant.role_name} ${grant.privilege} on ${grant.relation_name}`,
+      ),
+    ).toEqual([]);
+  }, 30_000);
+
+  it('grants anon and authenticated no read privilege on any materialized view or foreign table in the public schema', () => {
+    expect(
+      queryLocal<ReadGrantRow>(unprotectedReadGrantsSql).map(
+        (grant) => `${grant.role_name} SELECT on ${grant.relation_name}`,
       ),
     ).toEqual([]);
   }, 30_000);
