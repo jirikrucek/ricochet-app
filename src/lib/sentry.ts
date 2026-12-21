@@ -21,6 +21,9 @@ export function initSentry(
     // Vercel builds Preview and Production alike, so MODE is production in
     // both. VITE_VERCEL_ENV tells them apart, and is empty outside Vercel.
     environment: import.meta.env.VITE_VERCEL_ENV || import.meta.env.MODE,
+    // The deployed commit, set at build time from Vercel's VERCEL_GIT_COMMIT_SHA,
+    // so an error names the deploy it came from. Empty outside Vercel.
+    release: import.meta.env.VITE_SENTRY_RELEASE || undefined,
     integrations: [Sentry.tanstackRouterBrowserTracingIntegration(router)],
     tracesSampleRate: 1.0,
   });

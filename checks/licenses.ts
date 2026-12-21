@@ -44,6 +44,8 @@ export const REVIEWED: Readonly<Record<string, string>> = {
     'Apache-2.0 in its LICENSE file; its package.json declares none',
   'format@0.2.2':
     'MIT in its Readme.md; its package.json uses the old `licenses` field',
+  'sentry@0.50.0':
+    'FSL-1.1-Apache-2.0 in its LICENSE.md, Apache-2.0 two years after release; @sentry/vite-plugin uploads source maps with it at build time, and it never ships in the app. The owner accepted it in #567',
 };
 
 /**
