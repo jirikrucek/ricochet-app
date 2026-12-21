@@ -78,7 +78,7 @@ export function PlayerTable({
               <SortIcon
                 aria-hidden="true"
                 data-sort-indicator={ariaSort}
-                className="size-4 shrink-0"
+                className="size-base shrink-0"
               />
             </button>
           </TableHead>

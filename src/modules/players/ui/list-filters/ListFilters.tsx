@@ -91,7 +91,7 @@ function FiltersOverlay<TValues extends Record<string, string>>({
       <ChevronDownIcon
         aria-hidden="true"
         className={cn(
-          'size-4 text-muted-foreground transition-transform',
+          'size-base text-muted-foreground transition-transform',
           'group-data-popup-open/filters:rotate-180',
         )}
       />

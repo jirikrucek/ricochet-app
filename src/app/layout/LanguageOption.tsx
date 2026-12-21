@@ -14,7 +14,7 @@ export function LanguageOption({
       <Flag
         countryCode={countryCode}
         aria-hidden="true"
-        className="size-4 shrink-0"
+        className="size-base shrink-0"
       />
       {nativeName}
     </>

@@ -64,7 +64,7 @@ export function PlayerFilters({
             <Flag
               countryCode={nationality}
               aria-hidden="true"
-              className="size-4 shrink-0"
+              className="size-base shrink-0"
             />
             {name}
           </>
