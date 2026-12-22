@@ -191,6 +191,18 @@ describe('blockedAction', () => {
     'https://api.github.com/graphql',
     'https://api.github.com/graphql?x=1',
     'graphql#f',
+    'graphql/',
+    'graphql//',
+    'GraphQL',
+    './graphql',
+    'https://api.github.com/./graphql',
+    'x/../graphql',
+    '%67raphql',
+    'graph%71l',
+    '%2e/graphql',
+    'https://api.github.com/graphql/?x=1',
+    'https://github.example.com/api/graphql',
+    'https://github.example.com/api/graphql/',
   ])('treats %s as the GraphQL endpoint', (endpoint) => {
     expect(
       blocked(
@@ -208,6 +220,16 @@ describe('blockedAction', () => {
   it('does not take another path ending in graphql for the GraphQL endpoint', () => {
     expect(blocked('gh api R/issues/1 -F body=@missing.md')).toBeUndefined();
     expect(blocked('gh api R/graphql-notes -F body=@missing.md')).toBeUndefined();
+    expect(blocked('gh api R/graphql/notes -F body=@missing.md')).toBeUndefined();
+  });
+
+  it('ends the host of an endpoint at a query or a fragment', () => {
+    expect(
+      blocked('gh api https://api.github.com?x=/graphql -F body=@missing.md'),
+    ).toBeUndefined();
+    expect(
+      blocked('gh api https://api.github.com#/graphql -F body=@missing.md'),
+    ).toBeUndefined();
   });
 
   it('throws when it cannot read a query file', () => {
