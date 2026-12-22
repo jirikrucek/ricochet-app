@@ -60,6 +60,13 @@ const GH_API_VALUED = new Set([
 ]);
 
 const MERGE_ENDPOINT = /(^|\/)pulls\/[^/?#]+\/merge(?=$|[/?#])/;
+// The endpoint's path as gh api resolves it: without a `https://<host>/`
+// prefix, a leading `/`, a `?query` or a `#fragment`.
+const endpointPath = (endpoint: string) =>
+  endpoint
+    .replace(/^https?:\/\/[^/]*\//i, '')
+    .replace(/[?#].*$/, '')
+    .replace(/^\/+/, '');
 const MERGE_MUTATION =
   /\b(mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\b/;
 // The verbs of the commands the hook denies, for a command it can't read.
@@ -280,7 +287,9 @@ function checkGhApi(args: string[], dir: string, host: Host) {
   if (endpoint !== undefined && MERGE_ENDPOINT.test(endpoint)) {
     return '`gh api` on the pull request merge endpoint';
   }
-  return endpoint === 'graphql' && texts.some((text) => MERGE_MUTATION.test(text))
+  return endpoint !== undefined &&
+    endpointPath(endpoint) === 'graphql' &&
+    texts.some((text) => MERGE_MUTATION.test(text))
     ? '`gh api graphql` with a merge mutation'
     : undefined;
 }
