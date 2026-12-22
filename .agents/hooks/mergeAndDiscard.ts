@@ -60,6 +60,13 @@ const GH_API_VALUED = new Set([
 ]);
 
 const MERGE_ENDPOINT = /(^|\/)pulls\/[^/?#]+\/merge(?=$|[/?#])/;
+// The endpoint's path as gh api resolves it: without a `https://<host>/`
+// prefix, a leading `/`, a `?query` or a `#fragment`.
+const endpointPath = (endpoint: string) =>
+  endpoint
+    .replace(/^https?:\/\/[^/]*\//i, '')
+    .replace(/[?#].*$/, '')
+    .replace(/^\/+/, '');
 const MERGE_MUTATION =
   /\b(mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\b/;
 // The verbs of the commands the hook denies, for a command it can't read.
@@ -246,15 +253,6 @@ function readArgFile(file: string, dir: string, host: Host) {
   return host.readFile(path.resolve(dir, file));
 }
 
-// Whether a `gh api` endpoint is the GraphQL one, however `gh` accepts it
-// spelled: `graphql`, `/graphql` or `https://<host>/graphql`, with or without
-// a query string or fragment.
-const isGraphqlEndpoint = (endpoint: string) =>
-  endpoint
-    .replace(/^https?:\/\/[^/]+/i, '')
-    .replace(/[?#].*$/, '')
-    .replace(/^\/+/, '') === 'graphql';
-
 function checkGhApi(args: string[], dir: string, host: Host) {
   let endpoint: string | undefined;
   const texts: string[] = [];
@@ -287,7 +285,9 @@ function checkGhApi(args: string[], dir: string, host: Host) {
   if (endpoint !== undefined && MERGE_ENDPOINT.test(endpoint)) {
     return '`gh api` on the pull request merge endpoint';
   }
-  if (endpoint === undefined || !isGraphqlEndpoint(endpoint)) return undefined;
+  if (endpoint === undefined || endpointPath(endpoint) !== 'graphql') {
+    return undefined;
+  }
   // Only a GraphQL query can hold a merge mutation, so only it reads the files.
   texts.push(...files.map((file) => readArgFile(file, dir, host)));
   return texts.some((text) => MERGE_MUTATION.test(text))
