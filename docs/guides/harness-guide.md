@@ -93,3 +93,11 @@ sequenceDiagram
    cdn.playwright.dev
    ```
 3. **Repository**: the `claude-code-implement` environment, with `main` as its only deployment branch; the task's token as its `CLAUDE_IMPLEMENT_ROUTINE_TOKEN` secret; and the task's `trig_` ID as the `CLAUDE_IMPLEMENT_ROUTINE_ID` variable of that environment, next to the token.
+
+## Reaching a session's record
+
+`/retro` reads the record of the session that made a change, so step 12 of the [Change Workflow](../../AGENTS.md#change-workflow) runs it where that record is:
+
+- **In the session itself**, while it is open.
+- **From any session**, for a local session, by naming the session that made the change.
+- **On claude.ai**, for a cloud session: its record isn't on the local machine, so open the session there and type `/retro` in it.

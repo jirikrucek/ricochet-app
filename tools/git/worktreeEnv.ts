@@ -1,7 +1,7 @@
 // The settings that give a git worktree its own local Supabase stack and E2E
 // port, kept in its gitignored supabase/.env.local, and the rules
 // `npm run worktree:add` and `worktree:remove` follow
-// (docs/guides/testing-guide.md#worktrees).
+// (docs/guides/git-guide.md#worktrees).
 import { createHash } from 'node:crypto';
 import { existsSync, readFileSync } from 'node:fs';
 import path from 'node:path';
@@ -103,7 +103,7 @@ export function e2ePort(
 export function worktreeEnvFile(env: Record<string, string>): string {
   return [
     "# This worktree's own local Supabase stack and E2E port, written by",
-    '# `npm run worktree:add` (docs/guides/testing-guide.md#worktrees).',
+    '# `npm run worktree:add` (docs/guides/git-guide.md#worktrees).',
     ...Object.entries(env).map(([key, value]) => `${key}=${value}`),
     '',
   ].join('\n');
