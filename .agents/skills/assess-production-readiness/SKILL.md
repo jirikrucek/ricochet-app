@@ -6,7 +6,7 @@ argument-hint: "[fixed point] [Focus: <what to look for>]"
 
 Assess the diff between `HEAD` and a fixed point through two **lenses**: load `/assess-through-lenses`, which reads the lens table below and the user's arguments.
 
-| Lens          | Skill                               | Tier       |
-| ------------- | ----------------------------------- | ---------- |
+| Lens | Skill | Tier |
+| --- | --- | --- |
 | Observability | `observability-and-instrumentation` | `standard` |
-| Launch        | `shipping-and-launch`               | `standard` |
+| Launch | `shipping-and-launch` | `standard` |

@@ -6,10 +6,10 @@ argument-hint: "[fixed point] [Focus: <what to look for>]"
 
 Assess the diff between `HEAD` and a fixed point through three **lenses** by passing the user's arguments to `/assess-through-lenses`, which works from the lens table below.
 
-| Lens       | Skill                     | Tier       |
-| ---------- | ------------------------- | ---------- |
-| Quality    | `code-review-and-quality` | `standard` |
-| Simplicity | `code-simplification`     | `standard` |
-| Security   | `security-and-hardening`  | `session`  |
+| Lens | Skill | Tier |
+| --- | --- | --- |
+| Quality | `code-review-and-quality` | `standard` |
+| Simplicity | `code-simplification` | `standard` |
+| Security | `security-and-hardening` | `session` |
 
 A diff with **no code** gets only the quality lens: the simplicity and security lenses have nothing to assess in prose, and each section says in one line that the lens was skipped because the diff has no code. The diff has no code when the project's agent instructions name every changed file as prose; when they name no files as prose, every file is code.
