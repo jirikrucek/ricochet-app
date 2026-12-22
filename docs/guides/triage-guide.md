@@ -82,7 +82,7 @@ The turn names who acts next on an open issue.
 | `ready-for-human` | A human acts next (HITL, human in the loop): implement, give information, decide or review | `006b75` |
 | `ready-for-agent` | An agent acts next (AFK, away from keyboard): work on it unattended | `0e8a16` |
 
-A new issue opens with `ready-for-human`, since the maintainer triages it next. Adding `ready-for-agent` to an issue opened by the repository's owner or a collaborator starts a Claude Code cloud session that implements it, at once and on the maintainer's Claude plan: see [Ready-for-agent issues](issue-tracker-guide.md#ready-for-agent-issues).
+A new issue opens with `ready-for-human`, since the maintainer triages it next. Adding `ready-for-agent` to an issue opened by the repository's owner or a collaborator starts a Claude Code cloud session that implements it, at once and on the maintainer's Claude plan: see [Ready-for-agent cloud sessions](harness-guide.md#ready-for-agent-cloud-sessions).
 
 ### Keeping GitHub in sync
 

@@ -45,3 +45,51 @@ The repo-local skills that dispatch sub-agents, or give `assess-through-lenses` 
 | `grilling` | the fact lookup | `light` |
 | `improve-codebase-architecture` | the codebase explorer | `session` |
 | `codebase-design` | the design-it-twice agents | `session` |
+
+## Ready-for-agent cloud sessions
+
+Adding `ready-for-agent` to an issue runs `.github/workflows/claude-code-implement.yml`, which starts a Claude Code cloud session for it and comments the session's link on the issue ([ADR 0029](../adr/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md)). The session follows [`.github/claude/implement-prompt.md`](../../.github/claude/implement-prompt.md) up to an open PR and watches the PR until it is merged or closed. The workflow does no more than start the session: what the session does, and every instruction it follows, is in that prompt. Why it is built this way: ADR 0029 and the ADRs it builds on, [ADR 0026](../adr/ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md), [ADR 0027](../adr/ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) and [ADR 0028](../adr/ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md). ADR 0029 also explains the two guards on the task's token, the issue's author and the `claude-code-implement` environment: keep both.
+
+```mermaid
+sequenceDiagram
+    autonumber
+    actor M as Maintainer
+    participant I as Issue
+    participant W as claude-code-implement.yml (start job)
+    participant T as Scheduled task on claude.ai
+    participant C as Cloud session
+    participant PR as Pull request
+
+    M->>I: Add ready-for-agent
+    I->>W: labeled event
+    W->>W: Run only for an open issue by the owner or a collaborator
+    W->>I: Resolve the label-add event and look for a claim with its ID
+    W->>I: Claim the unclaimed event in a comment
+    W->>T: POST to the fire endpoint, once
+    T->>C: Start the session
+    W->>I: Update the comment with the session link
+    C->>I: Read the issue, check author and status
+    C->>C: Follow implement-prompt.md and the Change Workflow
+    C->>PR: Open the pull request
+    C->>I: Swap ready-for-agent for ready-for-human
+    C->>PR: Watch checks and reviews until merged or closed
+```
+
+- **Who can start one**: only an issue opened by the repository's owner or a collaborator starts a session, because its title and body become the agent's specification. To hand someone else's issue to the agent, open a new issue with the content you've checked, and close theirs as a duplicate. Sessions act as the owner, so their issues would pass too: they open issues with `ready-for-human` and leave `ready-for-agent` to you.
+- **Before labelling**: move the issue to Todo. A session that finds its issue in Backlog says so, swaps `ready-for-agent` for `ready-for-human`, and ends without starting the Change Workflow.
+- **Cost**: every labelled issue starts its own session at once, on the maintainer's Claude plan, and the scheduled task takes at most 30 starts an hour. Label a batch one issue at a time.
+- **Continue or retry**: remove and add `ready-for-agent` again. A new session continues from the issue's workflow checklist.
+- **Edit a running issue**: a session reads the issue again before each step of the Change Workflow, so an edit reaches it at its next step, with no relabelling. To redo work it has already finished, tell the session.
+- **Spot a stuck session**: the trigger's comment says when a start couldn't be confirmed. A session that stopped later leaves the issue or its PR with no new checklist tick, commit or reply. A session renames itself to `#<number> <issue title>`, so the list at claude.ai/code shows which issue it works on. One that couldn't keeps the scheduled task's name and says so on the issue. When the trigger's newest comment on the issue has a link (a `cse_` session ID), that link is the sure way to find the session for that issue. Without one, look in the scheduled task's runs on claude.ai. Open the session to see why it stopped, and continue or retry.
+- **Turn it off**: `gh variable delete CLAUDE_IMPLEMENT_ROUTINE_ID --env claude-code-implement`, after which the workflow skips with a warning, or `gh workflow disable claude-code-implement.yml`. Stop a running session from its page on claude.ai, and pause the scheduled task or delete its API token at claude.ai/code/routines.
+
+### Set it up
+
+1. **Scheduled task** at claude.ai/code/routines: this repository; model Sonnet 5.5 with effort High; the Claude_Code_Remote connector; the "Auto-fix pull requests" behavior turned on, so the platform watches every PR a session opens, as does the session's own subscription where it has the tool; and the saved prompt "Read `.github/claude/implement-prompt.md` on `main` and follow it for the issue named in the `<routine-fire-payload>` block." Add an API trigger and generate its token.
+2. **Cloud environment** of the task: one of its own, named `ricochet-app`, chosen in the scheduled task's settings, so a new or renamed environment has to be selected there too, with network access Limited, Allow package managers checked and these allowed domains, which serve the ghcr.io and public.ecr.aws image layers and the Playwright browser:
+   ```
+   pkg-containers.githubusercontent.com
+   d2glxqk2uabbnd.cloudfront.net
+   cdn.playwright.dev
+   ```
+3. **Repository**: the `claude-code-implement` environment, with `main` as its only deployment branch; the task's token as its `CLAUDE_IMPLEMENT_ROUTINE_TOKEN` secret; and the task's `trig_` ID as the `CLAUDE_IMPLEMENT_ROUTINE_ID` variable of that environment, next to the token.
