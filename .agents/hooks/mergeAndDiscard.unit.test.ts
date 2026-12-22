@@ -168,6 +168,48 @@ describe('blockedAction', () => {
     expect(blocked('sh script.sh <<EOF\ngit clean -f\nEOF')).toBeUndefined();
   });
 
+  it('reads no field or input file of a REST call', () => {
+    expect(blocked('gh api R/issues/1 -X PATCH -F body=@missing.md')).toBeUndefined();
+    expect(blocked('gh api R/issues/1/comments --input missing.json')).toBeUndefined();
+    expect(blocked('gh api R/issues/1/comments --input -')).toBeUndefined();
+    expect(blocked('gh api R/issues/1/comments -F body=@-')).toBeUndefined();
+  });
+
+  it('still denies the merge endpoint when a field file is missing', () => {
+    expect(blocked('gh api -X PUT R/pulls/1/merge -F body=@missing.md')).toBeDefined();
+  });
+
+  it('reads a query file of gh api graphql wherever the endpoint stands', () => {
+    expect(blocked('gh api -F query=@merge.graphql graphql')).toBeDefined();
+    expect(blocked('gh api graphql --input merge.graphql')).toBeDefined();
+    expect(() => blocked('gh api graphql --input missing.json')).toThrow('ENOENT');
+    expect(() => blocked('gh api -F query=@missing.graphql graphql')).toThrow('ENOENT');
+  });
+
+  it.each([
+    '/graphql',
+    'https://api.github.com/graphql',
+    'https://api.github.com/graphql?x=1',
+    'graphql#f',
+  ])('treats %s as the GraphQL endpoint', (endpoint) => {
+    expect(
+      blocked(
+        `gh api ${endpoint} -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'`,
+      ),
+    ).toBeDefined();
+    expect(blocked(`gh api ${endpoint} -F query=@merge.graphql`)).toBeDefined();
+    expect(blocked(`gh api ${endpoint} --input merge.graphql`)).toBeDefined();
+    expect(blocked(`gh api ${endpoint} -F query=@read.graphql`)).toBeUndefined();
+    expect(() => blocked(`gh api ${endpoint} -F query=@missing.graphql`)).toThrow(
+      'ENOENT',
+    );
+  });
+
+  it('does not take another path ending in graphql for the GraphQL endpoint', () => {
+    expect(blocked('gh api R/issues/1 -F body=@missing.md')).toBeUndefined();
+    expect(blocked('gh api R/graphql-notes -F body=@missing.md')).toBeUndefined();
+  });
+
   it('throws when it cannot read a query file', () => {
     expect(() => blocked('gh api graphql -F query=@missing.graphql')).toThrow(
       'ENOENT',
@@ -213,6 +255,20 @@ describe('hookOutput', () => {
     expect(
       hookOutput(input('gh api graphql -F query=@missing.graphql'), CWD, host),
     ).toBeDefined();
+  });
+
+  it('lets through a REST call that posts a body file its own command writes', () => {
+    const command =
+      "mkdir -p /tmp/x1 && cat > /tmp/x1/body.md <<'EOF'\nMerge step\nEOF\n" +
+      'gh api R/issues/596 -X PATCH -F body=@/tmp/x1/body.md';
+    expect(hookOutput(input(command), CWD, host)).toBeUndefined();
+  });
+
+  it('denies a URL-spelled GraphQL call whose query file its own command writes', () => {
+    const command =
+      "cat > /tmp/x1/q.graphql <<'EOF'\nmutation { mergePullRequest(input: {}) { clientMutationId } }\nEOF\n" +
+      'gh api https://api.github.com/graphql --input /tmp/x1/q.graphql';
+    expect(hookOutput(input(command), CWD, host)).toBeDefined();
   });
 
   it('lets a command it cannot read through when it names no verb', () => {

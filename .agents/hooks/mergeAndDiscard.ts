@@ -246,8 +246,8 @@ function checkGit(args: string[], cwd: string, host: Host) {
   }
 }
 
-// Reads a `-F key=@file` field or an `--input` file; `-` is stdin, which the
-// hook can't read, so it throws, as a missing file does.
+// Reads a `-F key=@file` field or an `--input` file of `gh api graphql`; `-` is
+// stdin, which the hook can't read, so it throws, as a missing file does.
 function readArgFile(file: string, dir: string, host: Host) {
   if (file === '-') throw new Error('the query comes from stdin');
   return host.readFile(path.resolve(dir, file));
@@ -256,6 +256,7 @@ function readArgFile(file: string, dir: string, host: Host) {
 function checkGhApi(args: string[], dir: string, host: Host) {
   let endpoint: string | undefined;
   const texts: string[] = [];
+  const files: string[] = [];
   for (let i = 0; i < args.length; i++) {
     const arg = args[i];
     let flag = arg;
@@ -273,23 +274,23 @@ function checkGhApi(args: string[], dir: string, host: Host) {
     }
     value ??= args[++i] ?? '';
     if (flag === '--input') {
-      texts.push(readArgFile(value, dir, host));
+      files.push(value);
     } else if (['-f', '--raw-field', '-F', '--field'].includes(flag)) {
       const fieldValue = value.slice(value.indexOf('=') + 1);
       const typed = flag === '-F' || flag === '--field';
-      texts.push(
-        typed && fieldValue.startsWith('@')
-          ? readArgFile(fieldValue.slice(1), dir, host)
-          : fieldValue,
-      );
+      if (typed && fieldValue.startsWith('@')) files.push(fieldValue.slice(1));
+      else texts.push(fieldValue);
     }
   }
   if (endpoint !== undefined && MERGE_ENDPOINT.test(endpoint)) {
     return '`gh api` on the pull request merge endpoint';
   }
-  return endpoint !== undefined &&
-    endpointPath(endpoint) === 'graphql' &&
-    texts.some((text) => MERGE_MUTATION.test(text))
+  if (endpoint === undefined || endpointPath(endpoint) !== 'graphql') {
+    return undefined;
+  }
+  // Only a GraphQL query can hold a merge mutation, so only it reads the files.
+  texts.push(...files.map((file) => readArgFile(file, dir, host)));
+  return texts.some((text) => MERGE_MUTATION.test(text))
     ? '`gh api graphql` with a merge mutation'
     : undefined;
 }
