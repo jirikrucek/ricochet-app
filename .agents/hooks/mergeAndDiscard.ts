@@ -60,13 +60,9 @@ const GH_API_VALUED = new Set([
 ]);
 
 const MERGE_ENDPOINT = /(^|\/)pulls\/[^/?#]+\/merge(?=$|[/?#])/;
-// Whether a gh api endpoint can reach the GraphQL endpoint. GitHub documents no
-// rule for which spellings it routes there, so the hook fails closed: it
-// takes the path without a `https://<host>` prefix (which stops at `/`, `?`
-// or `#`), a `?query` or a `#fragment`, with its `%XX` escapes decoded, its
-// case folded, its `.` and `..` segments resolved and its trailing slashes
-// dropped, and reads it as GraphQL when its last segment is `graphql`, which
-// covers a GitHub Enterprise `https://<host>/api/graphql` too.
+// Whether a gh api endpoint can reach the GraphQL endpoint, by the rule in
+// docs/guides/hooks-guide.md (What it denies, item 2): GitHub documents none
+// for its spellings, so the hook reads every spelling it lists as GraphQL.
 const isGraphqlEndpoint = (endpoint: string) => {
   const raw = endpoint
     .replace(/^https?:\/\/[^/?#]*/i, '')
