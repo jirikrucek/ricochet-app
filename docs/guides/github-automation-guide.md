@@ -1,6 +1,6 @@
 # GitHub Automation Guide
 
-What runs on GitHub, when it runs and how its parts fit together: the workflows in `.github/workflows/`, the scripts in `.github/scripts/`, and the prompts and config of the two agents in `.github/claude/` and `.github/opencode/`. Most workflows carry a header comment that says why they are written the way they are; this guide shows how they relate. Deploys are not here: Vercel builds the app from the repository, see the [Deployment Guide](deployment-guide.md).
+What runs on GitHub, when it runs and how its parts fit together: the workflows in `.github/workflows/` and the scripts in `.github/scripts/`. How the two agents they start are set up, with the prompts and config in `.github/claude/` and `.github/opencode/`, is in the [Harness Guide](harness-guide.md). Most workflows carry a header comment that says why they are written the way they are; this guide shows how they relate. Deploys are not here: Vercel builds the app from the repository, see the [Deployment Guide](deployment-guide.md).
 
 ## Overview
 
@@ -119,36 +119,7 @@ A security update Dependabot can't make opens no PR, and shows its error only on
 
 `claude-code-implement.yml` starts a Claude Code cloud session for an issue: how the session is started, set up and run is in the [Harness Guide](harness-guide.md#ready-for-agent-cloud-sessions).
 
-### OpenCode review
-
-```mermaid
-sequenceDiagram
-    autonumber
-    participant GH as GitHub
-    participant R as review job (contents read)
-    participant X as extract-review.mjs
-    participant A as Artifact opencode-review
-    participant P as post job (pull-requests write)
-    participant S as post-review.sh
-
-    GH->>R: PR opened, updated or ready for review
-    R->>R: Check out the head commit, install OpenCode from its own lockfile
-    R->>R: Delete symlinks, write pr.diff
-    R->>R: opencode run with review-agent.json and review-prompt.md
-    R->>X: events.jsonl
-    X->>R: review.json
-    R->>R: Fail when review.json contains the API key
-    R->>A: review.json and pr.diff
-    A->>P: Download
-    P->>S: Run
-    S->>S: Validate the reply, keep comments on lines the diff shows
-    S->>GH: One review, event COMMENT
-```
-
-- The agent is given read, glob and grep only, by `review-agent.json`. That file, the prompt, `extract-review.mjs`, the OpenCode lockfile and this workflow file all come from the PR's head commit, next to the `OPENCODE_API_KEY` secret. What keeps the key from outsiders is that only PRs from branches of this repository run the review, and those need write access ([#229](https://github.com/jirikrucek/ricochet-app/issues/229) records why running these files from the base commit was not planned).
-- The review job deletes every symlink from the checkout before the agent runs, because the agent could follow one to the process environment, and it searches the reply for the key before uploading it. The search catches a verbatim copy only.
-- The model comes from the `OPENCODE_MODEL` variable, with a default in the workflow.
-- Set `DRY_RUN=true` to make `post-review.sh` print the review instead of posting it.
+`opencode-review.yml` reviews a PR with OpenCode: its steps, what the agent may read, how its API key is protected and its settings are in the [Harness Guide](harness-guide.md#opencode-review).
 
 ## Scripts
 
