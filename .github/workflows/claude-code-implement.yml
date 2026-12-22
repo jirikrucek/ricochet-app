@@ -51,7 +51,7 @@ jobs:
           ROUTINE_TOKEN: ${{ secrets.CLAUDE_IMPLEMENT_ROUTINE_TOKEN }}
         run: |
           if [ -z "$ROUTINE_ID" ]; then
-            echo "::warning::The CLAUDE_IMPLEMENT_ROUTINE_ID variable of the claude-code-implement environment is not set, so no session starts (see docs/guides/issue-tracker-guide.md)."
+            echo "::warning::The CLAUDE_IMPLEMENT_ROUTINE_ID variable of the claude-code-implement environment is not set, so no session starts (see docs/guides/harness-guide.md#ready-for-agent-cloud-sessions)."
             exit 0
           fi
           [[ "$ROUTINE_ID" =~ ^trig_[A-Za-z0-9]+$ ]] || { echo "::error::CLAUDE_IMPLEMENT_ROUTINE_ID must be the scheduled task's trig_ ID"; exit 1; }
