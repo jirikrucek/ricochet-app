@@ -16,6 +16,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **issue tracker**: when creating, reading, updating, or triaging an issue or PR, or writing a comment on one, read `docs/guides/issue-tracker-guide.md` first
 - **triage**: when applying, creating, or changing an issue label, or changing an issue's status, read `docs/guides/triage-guide.md` first
 - **ADRs**: when deciding whether a decision needs an ADR, or writing, editing, or superseding one, read `docs/guides/adrs-guide.md` first
+- **git**: when creating, working in or removing a git worktree, read `docs/guides/git-guide.md` first
 - **testing**: when writing, running, or debugging tests, or driving Playwright outside a test (screenshots, checking a page), read `docs/guides/testing-guide.md` first
 - **hooks**: when adding, changing or debugging a hook, or when one stops an edit or a commit, read `docs/guides/hooks-guide.md` first
 - **observability**: when verifying instrumentation or setting up Sentry alerts, read `docs/guides/observability-guide.md` first
@@ -55,7 +56,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 2. Branch
 
 - **Taken by**: all
-- **Do**: Create a Conventional Branch off `main`, named `<type>/<issue number>-<short-description>`, e.g. `chore/276-push-workflow-branch`, with the `<type>` the [Triage Guide](docs/guides/triage-guide.md#type) maps the issue's type label to. A local session creates it in a new git worktree outside the checkout with `npm run worktree:add -- <branch>` and works there for the rest of the workflow ([Testing Guide](docs/guides/testing-guide.md#worktrees)); a cloud session keeps the branch it was given. Push it with `git push -u origin <branch>`, and link it in the workflow checklist. Set the issue's status to In progress.
+- **Do**: Create a Conventional Branch off `main`, named `<type>/<issue number>-<short-description>`, e.g. `chore/276-push-workflow-branch`, with the `<type>` the [Triage Guide](docs/guides/triage-guide.md#type) maps the issue's type label to. A local session creates it in a new git worktree outside the checkout with `npm run worktree:add -- <branch>` and works there for the rest of the workflow ([Git Guide](docs/guides/git-guide.md#worktrees)); a cloud session keeps the branch it was given. Push it with `git push -u origin <branch>`, and link it in the workflow checklist. Set the issue's status to In progress.
 - **Done when**: `HEAD` is on the new branch, in a worktree of its own for a local session, it exists on `origin`, the workflow checklist links it, and the issue's status is In progress or later.
 
 ### 3. OpenSpec change
@@ -109,13 +110,13 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 11. Merge _(human only)_
 
 - **Taken by**: all
-- **Do**: Merge the PR into `main`. When a local session worked in a worktree, then, from the main checkout, remove it with `npm run worktree:remove -- <branch>`, which also deletes its Supabase stack, and delete the branch with `git branch -D <branch>` ([Testing Guide](docs/guides/testing-guide.md#worktrees)).
+- **Do**: Merge the PR into `main`. When a local session worked in a worktree, then remove it and its branch from the main checkout as the [Git Guide](docs/guides/git-guide.md#worktrees) says.
 - **Done when**: the PR shows as merged, the issue's status is Done, and the change's worktree and local branch are gone.
 
 ### 12. Retrospective _(human only)_
 
 - **Taken by**: an issue whose [retrospective decision](#retrospective-decision) is `needed`
-- **Do**: After Merge, run `/retro` on the session that made the change: in that session, or, for a local session, from any session by naming it. A cloud session's record isn't on the local machine, so open it on claude.ai and type `/retro` there. Make each improvement you accept a follow-up issue with `/write-issue`, usually `harness`, instead of editing directly, so it goes through the Change Workflow itself. Then tick the step's workflow checklist line, linking the follow-up issues.
+- **Do**: After Merge, run `/retro` on the session that made the change ([how to reach it](docs/guides/harness-guide.md#reaching-a-sessions-record)). Make each improvement you accept a follow-up issue with `/write-issue`, usually `harness`, instead of editing directly, so it goes through the Change Workflow itself. Then tick the step's workflow checklist line, linking the follow-up issues.
 - **Done when**: `/retro` has presented its candidates for improvement, every improvement the human accepts is a follow-up issue, and the step's workflow checklist line is ticked with a link to each of them, or says that none was accepted.
 
 ### Plan Deviations

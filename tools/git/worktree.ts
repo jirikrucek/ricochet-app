@@ -1,6 +1,6 @@
 // `npm run worktree:add -- <branch>` and `npm run worktree:remove -- <branch>`:
 // git worktree add and remove, plus what a worktree needs to run
-// `npm run verify` beside other checkouts (docs/guides/testing-guide.md#worktrees).
+// `npm run verify` beside other checkouts (docs/guides/git-guide.md#worktrees).
 import { execFileSync } from 'node:child_process';
 import {
   existsSync,
