@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-12-07
-- Updated: 2026-12-07
+- Updated: 2026-12-22
 - Supersedes: ADR 0023
 
 ## Context
@@ -13,7 +13,7 @@ The app has one frontend surface. Its earlier shared npm workspace contained onl
 
 Keep the app in one root npm package with one `src/` and no npm workspaces. Code shared between modules lives in `src/shared/` under [ADR 0016](ADR0016-modules-own-their-code-by-default.md). The [Project Structure Standard](../standards/project-structure-standard.md) defines the folder layout. ESLint enforces folder boundaries under [ADR 0024](ADR0024-folder-boundaries-are-enforced-by-eslint.md), and [ADR 0025](ADR0025-type-check-app-and-node-code-with-separate-configs.md) defines the TypeScript split.
 
-A CI tool may have an isolated npm manifest and lockfile when its install is independent of the app. The OpenCode review workflow copies both files to its runner temporary directory and runs `npm ci` there. See the [GitHub Automation Guide](../guides/github-automation-guide.md#opencode-review).
+A CI tool may have an isolated npm manifest and lockfile when its install is independent of the app. The OpenCode review workflow copies both files to its runner temporary directory and runs `npm ci` there. See the [Harness Guide](../guides/harness-guide.md#opencode-review).
 
 ## Alternatives Considered
 
