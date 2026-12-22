@@ -37,7 +37,7 @@ Each harness orders its models, which the rules below use:
 
 ### Tier of a vendored skill's sub-agents
 
-The repo-local skills that dispatch sub-agents, `assess-code-health`, `assess-production-readiness`, `audit-codebase` and `validate-docs`, name their own tiers. A vendored skill names none, because an update overwrites its edits ([Harness Standard](../standards/harness-standard.md#editing-skills)), so its sub-agents take the tier here:
+The repo-local skills that dispatch sub-agents, or give `assess-through-lenses` a lens table to dispatch them from, `assess-code-health`, `assess-production-readiness`, `audit-codebase` and `validate-docs`, name their own tiers. A vendored skill names none, because an update overwrites its edits ([Harness Standard](../standards/harness-standard.md#editing-skills)), so its sub-agents take the tier here:
 
 | Skill | Sub-agent | Tier |
 | --- | --- | --- |
