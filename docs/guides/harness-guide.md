@@ -100,4 +100,4 @@ sequenceDiagram
 
 - **In the session itself**, while it is open.
 - **From any session**, for a local session, by naming the session that made the change.
-- **On claude.ai**, for a cloud session: its record isn't on the local machine, so open the session at claude.ai/code and type `/retro` there.
+- **On claude.ai**, for a cloud session: its record isn't on the local machine, so open the session there and type `/retro` in it.
