@@ -7,7 +7,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 | Ask before a test edit | Claude Code and Codex, before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Stops an edit to a test file that exists on `origin/main` |
 | Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, or [reaches production data](#keep-out-of-production-data) |
 | Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the turn left changes in the working tree, and continues the turn on a failure |
-| Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged` |
+| Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged`, then runs `docs:check` and `harness:check` |
 
 ## Ask before a test edit
 
@@ -104,4 +104,10 @@ echo '{"cwd":"'"$PWD"'"}' | node .agents/hooks/runFastChecks.ts; echo "exit $?"
 
 ## Pre-commit
 
-Husky installs the git hook on `npm install` (the `prepare` script). It runs `lint-staged`, which formats and lints only the staged files the patterns in `.lintstagedrc.json` match. A new folder of TypeScript outside those patterns is committed unformatted and unlinted until you add it. CI runs the full `npm run verify` either way.
+Husky installs the git hook on `npm install` (the `prepare` script). It runs three commands one after the other, and the first that fails stops the commit:
+
+1. `npx lint-staged` formats and lints only the staged files the patterns in `.lintstagedrc.json` match. A new folder of TypeScript outside those patterns is committed unformatted and unlinted until you add it.
+2. `npm run docs:check` stops a commit that leaves a doc reference pointing at nothing, a file no label of the [Triage Guide](triage-guide.md#type) covers, or a passage of 12 or more words copied between docs, so a copied sentence stops at commit time, not at Phase 4 of the Definition of Done.
+3. `npm run harness:check` stops a commit that breaks the agent setup the [Harness Standard](../standards/harness-standard.md#enforcement) names, such as a vendored skill's hash, a skill's references or name, its `.claude/skills` symlink, or a [Skills Guide](skills-guide.md) row.
+
+`lint-staged` can't run the two checks: it appends the staged file names to each command, and `docs:check` reads its first argument as the repository root. So they run with no file arguments, on the working tree, which can hold unstaged edits the commit doesn't. Each takes about 0.3 s. `docs:check` compares the docs with those at the merge base of `HEAD` and `origin/main`, so in a clone with no `origin/main` it stops the commit with the `git fetch origin main` command that fixes it. CI runs the full `npm run verify` either way.
