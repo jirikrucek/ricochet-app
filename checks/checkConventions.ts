@@ -4,7 +4,7 @@ import { resolveBaseRef } from './baseRef.ts';
 import { branchProblem, commitProblem } from './conventions.ts';
 
 // Fails when the branch name breaks Conventional Branch, or a commit on it
-// breaks Conventional Commits (AGENTS.md). Checks the commits from BASE_REF
+// breaks Conventional Commits (Git Guide). Checks the commits from BASE_REF
 // (default main, preferring origin/main when it exists) to HEAD_REF (default
 // HEAD), merges left out. BRANCH names the branch when HEAD is detached, as
 // in CI, where the checkout is a pull request's merge commit.
@@ -51,7 +51,7 @@ const problems = [
 
 if (problems.length > 0) {
   console.error(
-    `The branch or its commits break the conventions in AGENTS.md. Rename the branch (git branch -m) or reword the commits (git rebase), then push again:`,
+    `The branch or its commits break the conventions in docs/guides/git-guide.md. Rename the branch (git branch -m) or reword the commits (git rebase), then push again:`,
   );
   for (const problem of problems) console.error(`  ${problem}`);
   process.exit(1);

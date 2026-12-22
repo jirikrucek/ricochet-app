@@ -1,7 +1,8 @@
 // The pure core of the conventions check: whether a branch name follows
 // Conventional Branch (https://conventionalbranch.org/) and a commit subject
-// follows Conventional Commits (https://www.conventionalcommits.org/), as
-// AGENTS.md requires. checkConventions.ts feeds it the branch and its commits.
+// follows Conventional Commits (https://www.conventionalcommits.org/), as the
+// Git Guide (docs/guides/git-guide.md) requires. checkConventions.ts feeds it
+// the branch and its commits.
 
 const TRUNK_BRANCHES = ['main', 'master', 'develop'];
 

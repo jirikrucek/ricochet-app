@@ -1,7 +1,7 @@
 import { commitProblem } from './conventions.ts';
 
 // Fails when the pull request title (PR_TITLE) breaks Conventional Commits
-// (AGENTS.md): a squash merge can make it the commit message on main. Runs
+// (Git Guide): a squash merge can make it the commit message on main. Runs
 // in .github/workflows/pr-title.yml, which runs again whenever the title is
 // edited.
 
