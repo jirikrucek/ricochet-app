@@ -117,6 +117,8 @@ A security update Dependabot can't make opens no PR, and shows its error only on
 
 ## Agents
 
+`claude-code-implement.yml` starts a Claude Code cloud session for an issue: how the session is started, set up and run is in the [Harness Guide](harness-guide.md#ready-for-agent-cloud-sessions).
+
 ### OpenCode review
 
 ```mermaid
@@ -147,37 +149,6 @@ sequenceDiagram
 - The review job deletes every symlink from the checkout before the agent runs, because the agent could follow one to the process environment, and it searches the reply for the key before uploading it. The search catches a verbatim copy only.
 - The model comes from the `OPENCODE_MODEL` variable, with a default in the workflow.
 - Set `DRY_RUN=true` to make `post-review.sh` print the review instead of posting it.
-
-### Claude Code implements a ready-for-agent issue
-
-```mermaid
-sequenceDiagram
-    autonumber
-    actor M as Maintainer
-    participant I as Issue
-    participant W as claude-code-implement.yml (start job)
-    participant T as Scheduled task on claude.ai
-    participant C as Cloud session
-    participant PR as Pull request
-
-    M->>I: Add ready-for-agent
-    I->>W: labeled event
-    W->>W: Run only for an open issue by the owner or a collaborator
-    W->>I: Resolve the label-add event and look for a claim with its ID
-    W->>I: Claim the unclaimed event in a comment
-    W->>T: POST to the fire endpoint, once
-    T->>C: Start the session
-    W->>I: Update the comment with the session link
-    C->>I: Read the issue, check author and status
-    C->>C: Follow implement-prompt.md and the Change Workflow
-    C->>PR: Open the pull request
-    C->>I: Swap ready-for-agent for ready-for-human
-    C->>PR: Watch checks and reviews until merged or closed
-```
-
-The workflow does no more than start the session. What the session does, and every instruction it follows, is in [`.github/claude/implement-prompt.md`](../../.github/claude/implement-prompt.md). The ADR explains the two guards on the task's token, the issue's author and the `claude-code-implement` environment: keep both.
-
-Why it is built this way, who can start a session, how to set it up, continue or stop one: [ADR 0029](../adr/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md), and the ADRs it builds on, [ADR 0026](../adr/ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md), [ADR 0027](../adr/ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) and [ADR 0028](../adr/ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md), and the [Issue Tracker Guide's Ready-for-agent issues](issue-tracker-guide.md#ready-for-agent-issues).
 
 ## Scripts
 
