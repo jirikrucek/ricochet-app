@@ -1,6 +1,6 @@
 # Harness Rejected Findings
 
-`/audit-harness` remembers across runs what it vetted and rejected, and so does a triaged run of Claude Code's `/doctor prompt-audit` on the harness. Each `/audit-harness` run reads this file before it vets its findings and leaves out every finding listed here. How the file is kept, and the meaning of each column, are as in [`codebase-rejected-findings.md`](codebase-rejected-findings.md), with two differences: **Evidence** cites harness files, and a row holds only counts and the names of this repository's files, skills and settings, as `/audit-harness` says, never a quoted prompt, log line or path outside the repository.
+`/audit-harness` remembers across runs what it vetted and rejected. Rows judged at `aa850cd` are the findings of Claude Code's `/doctor prompt-audit` that the triage on #554 rejected, kept here so `/audit-harness` doesn't propose them either. Each `/audit-harness` run reads this file before it vets its findings and leaves out every finding listed here. How the file is kept, and the meaning of each column, are as in [`codebase-rejected-findings.md`](codebase-rejected-findings.md), with two differences: **Evidence** cites harness files, and a row holds only counts and the names of this repository's files, skills and settings, as `/audit-harness` says, never a quoted prompt, log line or path outside the repository.
 
 ## Entries
 
