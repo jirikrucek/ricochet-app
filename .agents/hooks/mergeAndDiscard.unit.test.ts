@@ -217,7 +217,7 @@ describe('blockedAction', () => {
     );
   });
 
-  it('does not take another path ending in graphql for the GraphQL endpoint', () => {
+  it('does not take a path whose segment only contains graphql for the GraphQL endpoint', () => {
     expect(blocked('gh api R/issues/1 -F body=@missing.md')).toBeUndefined();
     expect(blocked('gh api R/graphql-notes -F body=@missing.md')).toBeUndefined();
     expect(blocked('gh api R/graphql/notes -F body=@missing.md')).toBeUndefined();
