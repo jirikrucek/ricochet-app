@@ -1,6 +1,6 @@
 # Harness Guide
 
-How the agent harnesses, Claude Code and Codex, are set up to run the repository's agents.
+How the agent harnesses, Claude Code, Codex and OpenCode, are set up to run the repository's agents.
 
 ## Sub-agent models
 
@@ -45,6 +45,14 @@ The repo-local skills that dispatch sub-agents, or give `assess-through-lenses` 
 | `grilling` | the fact lookup | `light` |
 | `improve-codebase-architecture` | the codebase explorer | `session` |
 | `codebase-design` | the design-it-twice agents | `session` |
+
+## Codex setup
+
+What the repository's hooks and rules need in Codex before they work. What each one does is in the [Hooks Guide](hooks-guide.md).
+
+- **Trust**: Codex runs a project hook only after you trust it. Review and trust it with `/hooks` in the Codex CLI, once per change to the hook.
+- **Rules**: Codex loads the rules in `.codex/rules/` only once you trust the project. Test a command against them with `codex execpolicy check --rules .codex/rules/merge-and-discard.rules -- <command>`, which prints `forbidden` for a command they block.
+- **Worktrees**: in a git worktree, Codex reads `.codex/hooks.json` from the main checkout, not from the worktree. A change to that file takes effect in every worktree once the main checkout has it. Each hook's command finds its script from the session's folder, so each worktree runs its own copy of the script.
 
 ## Ready-for-agent cloud sessions
 
@@ -93,6 +101,39 @@ sequenceDiagram
    cdn.playwright.dev
    ```
 3. **Repository**: the `claude-code-implement` environment, with `main` as its only deployment branch; the task's token as its `CLAUDE_IMPLEMENT_ROUTINE_TOKEN` secret; and the task's `trig_` ID as the `CLAUDE_IMPLEMENT_ROUTINE_ID` variable of that environment, next to the token.
+
+## OpenCode review
+
+[`opencode-review.yml`](../../.github/workflows/opencode-review.yml) runs OpenCode on a PR and posts its findings as one review. Which PRs it runs on, and why it has two jobs, is in the [GitHub Automation Guide](github-automation-guide.md).
+
+```mermaid
+sequenceDiagram
+    autonumber
+    participant GH as GitHub
+    participant R as review job (contents read)
+    participant X as extract-review.mjs
+    participant A as Artifact opencode-review
+    participant P as post job (pull-requests write)
+    participant S as post-review.sh
+
+    GH->>R: PR opened, updated or ready for review
+    R->>R: Check out the head commit, install OpenCode from its own lockfile
+    R->>R: Delete symlinks, write pr.diff
+    R->>R: opencode run with review-agent.json and review-prompt.md
+    R->>X: events.jsonl
+    X->>R: review.json
+    R->>R: Fail when review.json contains the API key
+    R->>A: review.json and pr.diff
+    A->>P: Download
+    P->>S: Run
+    S->>S: Validate the reply, keep comments on lines the diff shows
+    S->>GH: One review, event COMMENT
+```
+
+- The agent is given read, glob and grep only, by `review-agent.json`. That file, the prompt, `extract-review.mjs`, the OpenCode lockfile and the workflow file all come from the PR's head commit, next to the `OPENCODE_API_KEY` secret. What keeps the key from outsiders is that only PRs from branches of this repository run the review, and those need write access ([#229](https://github.com/jirikrucek/ricochet-app/issues/229) records why running these files from the base commit was not planned).
+- The review job deletes every symlink from the checkout before the agent runs, because the agent could follow one to the process environment, and it searches the reply for the key before uploading it. The search catches a verbatim copy only.
+- The model comes from the `OPENCODE_MODEL` variable, with a default in the workflow.
+- Set `DRY_RUN=true` to make `post-review.sh` print the review instead of posting it.
 
 ## Reaching a session's record
 

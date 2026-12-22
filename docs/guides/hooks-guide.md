@@ -15,7 +15,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 
 - **What counts as a test**: a file of the **Test levels and their data** table in the [Testing Standard](../standards/testing-standard.md#test-levels-and-their-data) that exists on `origin/main`. A test the branch creates, and any file that is not a test, pass without a prompt. When git can't tell whether `origin/main` has the file, as without an `origin/main`, the hook treats it as existing.
 - **Claude Code** asks the human, showing the hook's reason. A headless run (`claude -p`) has no one to answer, so the edit is refused.
-- **Codex** can't ask yet (it fails a hook that answers `ask`), so the hook denies, and its reason tells the agent to get the human's OK in chat. The hook keeps blocking that edit, so the human makes it.
+- **Codex** can't ask yet (it fails a hook that answers `ask`), so the hook denies, and its reason tells the agent to get the human's OK in chat. The hook keeps blocking that edit, so the human makes it. Set it up as [Codex setup](harness-guide.md#codex-setup) says.
 - **A Claude Code cloud session**, such as one `ready-for-agent` starts, sets `CLAUDE_CODE_REMOTE=true` and has no human to answer, so the hook lets the edit through there. Code-owner review of the PR catches a weakened test.
 - **When the hook fails**, such as on input it can't read or a git error other than a file outside any repository, it stops the edit too, and its reason says the hook couldn't check it. A usage error exits with code 2, which Claude Code treats as blocking.
 - **Node**: the agent runs the script with the `node` on its `PATH`, which needs Node 22.18 or newer to run TypeScript directly. An older Node fails to start it, and Claude Code then lets the edit through, so run agents in the dev container or on a host with a current Node.
@@ -23,12 +23,6 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
   1. An edit made through a shell command (`sed`, a heredoc, a script), which no edit hook sees.
   2. An edit through another Claude Code tool than `Edit` and `Write`, such as `NotebookEdit`.
   3. An edit to the hook itself: `.agents/hooks/`, `.claude/settings.json` and `.codex/hooks.json` pass without a prompt, and each agent runs the copy on its branch. Read a change to them in review as a change to the check.
-
-### Codex setup
-
-- **Trust**: Codex runs a project hook only after you trust it. Review and trust it with `/hooks` in the Codex CLI, once per change to the hook.
-- **Rules**: Codex loads the rules in `.codex/rules/` only once you trust the project. Test a command against them with `codex execpolicy check --rules .codex/rules/merge-and-discard.rules -- <command>`, which prints `forbidden` for a command they block.
-- **Worktrees**: in a git worktree, Codex reads `.codex/hooks.json` from the main checkout, not from the worktree. A change to that file takes effect in every worktree once the main checkout has it. The hook's command finds the script from the session's folder, so each worktree runs its own copy of the script.
 
 ### Change or debug it
 
@@ -54,7 +48,7 @@ It prints the JSON answer when it stops the edit, and nothing when it lets it th
 - **When it can't read the command**, such as an open quote, or the query file of a `gh api graphql` call that it can't read (it reads a field or input file only for `gh api graphql`, never for a REST call), it denies the command when it names one of those verbs, and its reason says it couldn't read it. A command without them passes.
 - **Everywhere**: it denies in a cloud session too, since one that `ready-for-agent` starts has no human to ask. Its reason tells the agent to leave the action to the human.
 - **Node**: as for [the test-edit hook](#ask-before-a-test-edit), the script needs a `node` on the `PATH` that runs TypeScript directly, and Claude Code lets the command through when the hook can't start. Node's type stripping rejects TypeScript-only syntax such as parameter properties; `blockMergeAndDiscard.unit.test.ts` runs the script with `node` to catch it.
-- **Codex**: set it up as [Codex setup](#codex-setup) says.
+- **Codex**: set it up as [Codex setup](harness-guide.md#codex-setup) says.
 - **What it can't catch**, which the `main` ruleset's required review and code-owner review cover for merging:
   1. A script or interpreter that merges or discards on its own, such as `python -c`, `node -e`, `npm run`, `eval`, or a file the agent wrote and runs, and text piped into a shell (`echo … | sh`).
   2. A command name or a GraphQL query from a variable or a substitution (`$GIT clean -f`, `gh api graphql -f query="$Q"`), an alias of git or gh, `env -S`, and wrappers other than those above, such as `xargs`, `timeout` or `find -exec`.
@@ -80,7 +74,7 @@ The dev container can mount the hosted production data, which is personal data, 
 - **What it can't catch**:
   1. A path the command doesn't spell as a word: a glob (`cat supabase/dat*`), a variable, a symlink, a path glued to a short option (`-fsupabase/data/x.sql`), or a recursive read from a parent folder (`grep -r x supabase`), and a script or interpreter that opens the file itself.
   2. A hosted project reached another way: `db diff --from` or `--to` naming one, `--db-url` or `psql` with a hosted URL, a local `--remote=<url>` that is a tunnel to one, the CLI's Management API commands (`projects`, `branches`, `secrets`, `functions`, `storage`), and a runner other than those above. The `supabase link` login in the container's home volume makes those work.
-  3. On Codex, a command it runs outside the sandbox, which the profile doesn't cover, and a session started with another sandbox or permissions profile. Codex loads the project's `.codex/config.toml` only once you trust the project, as for its rules ([Codex setup](#codex-setup)).
+  3. On Codex, a command it runs outside the sandbox, which the profile doesn't cover, and a session started with another sandbox or permissions profile. Codex loads the project's `.codex/config.toml` only once you trust the project, as for its rules ([Codex setup](harness-guide.md#codex-setup)).
   4. An agent that reads neither `.claude/` nor `.codex/`, and an edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
 
 ## Run the fast checks
@@ -94,7 +88,7 @@ The dev container can mount the hosted production data, which is personal data, 
 - **Node**: as for [the test-edit hook](#ask-before-a-test-edit), the script needs a `node` on the `PATH` that runs TypeScript directly.
 - **What it trusts**: it runs the working tree's own scripts and configs (`package.json`, `vite.config.ts`, the ESLint config, the tests) with no permission prompt, so an edit to one runs at the end of the turn. The agent already has that reach when it runs `npm`.
 - **What it doesn't run**: integration and E2E tests, which need Docker and take minutes. `npm run verify` and CI cover them.
-- **Codex**: trust the hook, and expect it to read `.codex/hooks.json` from the main checkout in a worktree, as [Codex setup](#codex-setup) says for the test-edit hook.
+- **Codex**: trust the hook, and expect it to read `.codex/hooks.json` from the main checkout in a worktree, as [Codex setup](harness-guide.md#codex-setup) says.
 
 To see what it answers, pipe it a hook input, as the agent would. It prints nothing and exits 0 when the checks pass or have nothing to run:
 
