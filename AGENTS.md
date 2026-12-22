@@ -16,7 +16,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **issue tracker**: when creating, reading, updating, or triaging an issue or PR, or writing a comment on one, read `docs/guides/issue-tracker-guide.md` first
 - **triage**: when applying, creating, or changing an issue label, or changing an issue's status, read `docs/guides/triage-guide.md` first
 - **ADRs**: when deciding whether a decision needs an ADR, or writing, editing, or superseding one, read `docs/guides/adrs-guide.md` first
-- **git**: when creating, working in or removing a git worktree, read `docs/guides/git-guide.md` first
+- **git**: when creating a commit, a branch or a PR title, or creating, working in or removing a git worktree, read `docs/guides/git-guide.md` first
 - **testing**: when writing, running, or debugging tests, or driving Playwright outside a test (screenshots, checking a page), read `docs/guides/testing-guide.md` first
 - **hooks**: when adding, changing or debugging a hook, or when one stops an edit or a commit, read `docs/guides/hooks-guide.md` first
 - **observability**: when verifying instrumentation or setting up Sentry alerts, read `docs/guides/observability-guide.md` first
@@ -56,7 +56,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 2. Branch
 
 - **Taken by**: all
-- **Do**: Create a Conventional Branch off `main`, named `<type>/<issue number>-<short-description>`, e.g. `chore/276-push-workflow-branch`, with the `<type>` the [Triage Guide](docs/guides/triage-guide.md#type) maps the issue's type label to. A local session creates it in a new git worktree outside the checkout with `npm run worktree:add -- <branch>` and works there for the rest of the workflow ([Git Guide](docs/guides/git-guide.md#worktrees)); a cloud session keeps the branch it was given. Push it with `git push -u origin <branch>`, and link it in the workflow checklist. Set the issue's status to In progress.
+- **Do**: Create a branch off `main`, named as the [Git Guide](docs/guides/git-guide.md#branches) says. A local session creates it in a new git worktree outside the checkout with `npm run worktree:add -- <branch>` and works there for the rest of the workflow ([Git Guide](docs/guides/git-guide.md#worktrees)); a cloud session keeps the branch it was given. Push it with `git push -u origin <branch>`, and link it in the workflow checklist. Set the issue's status to In progress.
 - **Done when**: `HEAD` is on the new branch, in a worktree of its own for a local session, it exists on `origin`, the workflow checklist links it, and the issue's status is In progress or later.
 
 ### 3. OpenSpec change
@@ -182,8 +182,6 @@ Each rule says why it exists and names what enforces it. A rule enforced by noth
 | Rule | Why | Enforced by |
 | --- | --- | --- |
 | Must use English language when authoring | Everyone who reads the repository, its issues and its PRs, humans and agents alike, can review and search text written in one shared language. | nothing |
-| Must use Conventional Commits when creating commit messages | The history and the PR list show each change's type and scope in their first words, in a form tools can filter. | `npm run conventions:check`, and `.github/workflows/pr-title.yml` for the PR title |
-| Must use Conventional Branch when creating branches | A branch's name shows its change's type and issue, so it leads back to its issue without opening it. | `npm run conventions:check`, except on Dependabot's branches |
 | Must rewrite the issue body with /write-issue before changing code when the human changes the issue's scope in the session: move the item between **Proposal** and **Out of scope**, and add or remove its acceptance criteria | The issue body is the plan the agent implements and the human reviews against, so a scope change left only in the session is lost to both. | nothing |
 | Must name the command of a _(human only)_ skill to the user and wait when you reach one: it starts only when a human types it | A _(human only)_ skill holds a decision or an action reserved for the human, so an agent that moves on without them takes it away from them. | `disable-model-invocation`, which blocks the invocation; nothing enforces the rest |
 | Must leave merging a PR and discarding uncommitted work (`git reset --hard`, `git clean`, `git checkout -- <path>`, `git checkout .`, `git checkout <ref> -- <path>`, `git restore`, `git stash drop` and `git stash clear`) to the human | A merge no human reviewed lands unchecked code on `main`, and discarded uncommitted work can't be reverted or brought back. | `.claude/settings.json` deny rules, `.codex/rules/merge-and-discard.rules` and the block-merging-and-discarding hook, all of which some commands still get past ([Hooks Guide](docs/guides/hooks-guide.md#block-merging-and-discarding)) |

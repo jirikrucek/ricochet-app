@@ -2,6 +2,14 @@
 
 How to work with git in this repository.
 
+## Commits
+
+Every commit message follows [Conventional Commits](https://www.conventionalcommits.org/): the history and the PR list then show each change's type and scope in their first words, in a form tools can filter. `npm run conventions:check` checks each commit of the branch, and `.github/workflows/pr-title.yml` checks the PR title.
+
+## Branches
+
+Every branch follows [Conventional Branch](https://conventionalbranch.org/), so its name shows its change's type and issue and leads back to its issue without opening it. Name a change's branch `<type>/<issue number>-<short-description>`, e.g. `chore/276-push-workflow-branch`, with the `<type>` the [Triage Guide](triage-guide.md#type) maps the issue's type label to. `npm run conventions:check` checks the name, except on Dependabot's branches.
+
 ## Worktrees
 
 A local session works in a git worktree of its own ([AGENTS.md](../../AGENTS.md#2-branch)), so several sessions can each keep their own branch and run `npm run verify` at the same time. Create one, on a new branch off `origin/main`, with:
