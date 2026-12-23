@@ -97,7 +97,7 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
    }
    ```
 
-2. **Codex**: add this to `~/.codex/config.toml`, with `network_proxy` in the `[features]` table it may already have, and start a new session. Keep the profile's name: these entries merge into the profile of that name in `.codex/config.toml`, whose `default_permissions` wins over a user-level one, so a profile with another name has no effect here.
+2. **Codex**: add this to `~/.codex/config.toml`, with `network_proxy` in the `[features]` table it may already have, and start a new session. Keep the profile's name: once you [trust the project](#codex-setup), these entries merge into the profile of that name in `.codex/config.toml`, whose `default_permissions` wins over a user-level one, so a profile with another name has no effect here.
 
    ```toml
    [features]
@@ -131,9 +131,10 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
 | --- | --- |
 | `npm run verify`, `npm run test:integration`, `npm run test:e2e`, `npx supabase start` | No access to the Docker socket |
 | `git push` | No access to the socket of VS Code's GitHub login |
-| `npm run worktree:add`, `npm run worktree:remove`, and `git fetch`, `git add` and `git commit` in a worktree the session didn't start in | A read-only git folder |
+| `npm run worktree:add`, `npm run worktree:remove` | A read-only git folder |
+| `git fetch`, `git add`, `git commit`: in Claude Code only in a worktree the session didn't start in, in Codex in every checkout | A read-only git folder |
 
-- **Claude Code** runs the commands of `excludedCommands` outside the sandbox, but only when every command of the call is on that list: `cd <worktree path> && git push` and `git push | tail` stay inside and fail. Claude Code then repeats the call with `dangerouslyDisableSandbox`, which goes through the normal permission check.
+- **Claude Code** runs the commands of `excludedCommands` outside the sandbox, but only when every command of the call is on that list: `cd <worktree path> && git push` and `git push | tail` stay inside and fail. Claude Code then repeats the call with `dangerouslyDisableSandbox`, which goes through the normal permission check; in auto mode that check can approve it without asking you.
 - **Codex** asks to run a command outside the sandbox. Don't add an `allow` rule for one to `~/.codex/rules/`: it would run there without asking.
 - **Placeholders**: while a command runs in Claude Code's sandbox, the working folder shows files that aren't there, such as `.zshrc` and `.vscode`. Stage files by name, never with `git add -A`.
 - **`format:check` and `test:unit` fail in Claude Code's sandbox** on a change that is fine: Prettier can't read the placeholders, and `post-review.unit.test.ts` fails for a cause not traced. Judge both by a run outside it, such as `npm run verify`.
@@ -141,8 +142,8 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
 ### What the sandboxes don't cover
 
 1. **What runs outside them**: MCP servers in both agents, and in Claude Code also hooks and the Read, Edit and Write tools, which follow the permission rules instead. Codex's documentation doesn't say whether its hooks run inside.
-2. **An exempted or approved command**, which has no file or network limits. `npm run verify` runs scripts the agent can edit, and access to Docker amounts to control of the dev container.
-3. **The GitHub CLI's login**, which stays readable because `gh api` needs it, while `github.com` is a host that data can be sent to.
+2. **An exempted or approved command**, which has no file or network limits. `npm run verify`, like the [fast checks](hooks-guide.md#run-the-fast-checks) hook in Claude Code, runs scripts the agent can edit, and access to Docker amounts to control of the dev container. `npx supabase` is exempt with every subcommand, those that reach a hosted project included.
+3. **Every file the settings don't name**, which stays readable, such as `~/.claude.json` and the GitHub CLI's login, which `gh api` needs. `github.com` is an allowed host, so data can be sent there.
 4. **OpenCode and GitHub Copilot CLI**, which these settings don't reach.
 
 So they stop an accidental read or an unexpected host, not an agent set on getting out. Keep the [hooks and deny rules](hooks-guide.md#keep-out-of-production-data) beside them.
