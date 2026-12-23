@@ -51,7 +51,7 @@ The repo-local skills that dispatch sub-agents, or give `assess-through-lenses` 
 What the repository's hooks and rules need in Codex before they work. What each one does is in the [Hooks Guide](hooks-guide.md).
 
 - **Trust**: Codex runs a project hook only after you trust it. Review and trust it with `/hooks` in the Codex CLI, once per change to the hook.
-- **Rules**: Codex loads the rules in `.codex/rules/` only once you trust the project. Test a command against them with `codex execpolicy check --rules .codex/rules/merge-and-discard.rules -- <command>`, which prints `forbidden` for a command they block.
+- **Rules and config**: Codex loads the rules in `.codex/rules/` and `.codex/config.toml` only once you trust the project. Test a command against them with `codex execpolicy check --rules .codex/rules/merge-and-discard.rules -- <command>`, which prints `forbidden` for a command they block.
 - **Worktrees**: in a git worktree, Codex reads `.codex/hooks.json` from the main checkout, not from the worktree. A change to that file takes effect in every worktree once the main checkout has it. Each hook's command finds its script from the session's folder, so each worktree runs its own copy of the script.
 
 ## Agent sandboxes
@@ -143,7 +143,7 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
 
 1. **What runs outside them**: MCP servers in both agents, and in Claude Code also hooks and the Read, Edit and Write tools, which follow the permission rules instead. Codex's documentation doesn't say whether its hooks run inside.
 2. **An exempted or approved command**, which has no file or network limits. `npm run verify`, like the [fast checks](hooks-guide.md#run-the-fast-checks) hook in Claude Code, runs scripts the agent can edit, and access to Docker amounts to control of the dev container. `npx supabase` is exempt with every subcommand, those that reach a hosted project included.
-3. **Every file the settings don't name**, which stays readable, such as `~/.claude.json` and the GitHub CLI's login, which `gh api` needs. `github.com` is an allowed host, so data can be sent there.
+3. **Most files the settings don't name**, which stay readable, such as `~/.claude.json` and the GitHub CLI's login, which `gh api` needs. Claude Code also hides some login folders by default, such as `~/.ssh` and `~/.aws`. `github.com` is an allowed host, so data can be sent there.
 4. **OpenCode and GitHub Copilot CLI**, which these settings don't reach.
 
 So they stop an accidental read or an unexpected host, not an agent set on getting out. Keep the [hooks and deny rules](hooks-guide.md#keep-out-of-production-data) beside them.
