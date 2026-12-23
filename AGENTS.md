@@ -23,7 +23,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **deployment**: when touching `vercel.json`, build/deploy config, or debugging a deploy, read `docs/guides/deployment-guide.md` first
 - **GitHub automation**: when changing or debugging a workflow or script under `.github/`, or asked how they fit together, read `docs/guides/github-automation-guide.md` first
 - **dependencies**: when `npm run licenses:check` fails, or an install script needs approval or fails an install, read `docs/guides/dependencies-guide.md` first
-- **harness**: when dispatching a sub-agent or choosing its model, setting up Codex, starting or managing a `ready-for-agent` cloud session, or changing or debugging the OpenCode review, read `docs/guides/harness-guide.md` first
+- **harness**: when dispatching a sub-agent or choosing its model, setting up Codex or an agent's sandbox, fixing a command that fails in a sandbox, starting or managing a `ready-for-agent` cloud session, or changing or debugging the OpenCode review, read `docs/guides/harness-guide.md` first
 - **skills**: when the human asks which skill fits a task, or before suggesting one to them, read `docs/guides/skills-guide.md` first
 
 ### Standards

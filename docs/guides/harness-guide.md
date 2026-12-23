@@ -54,6 +54,99 @@ What the repository's hooks and rules need in Codex before they work. What each 
 - **Rules**: Codex loads the rules in `.codex/rules/` only once you trust the project. Test a command against them with `codex execpolicy check --rules .codex/rules/merge-and-discard.rules -- <command>`, which prints `forbidden` for a command they block.
 - **Worktrees**: in a git worktree, Codex reads `.codex/hooks.json` from the main checkout, not from the worktree. A change to that file takes effect in every worktree once the main checkout has it. Each hook's command finds its script from the session's folder, so each worktree runs its own copy of the script.
 
+## Agent sandboxes
+
+Claude Code and Codex each run their shell commands in a sandbox: the operating system limits which files a command and its child processes read and write, and which hosts they reach, whatever the command's text says. The settings are per user, in the home folder and not in the repository. Claude Code cloud sessions don't read the home folder, so the settings never reach them. The [trial on #623](https://github.com/jirikrucek/ricochet-app/issues/623#issuecomment-8007041707) has the measurements behind this section.
+
+### Set up the sandboxes
+
+In the dev container, which has the `bubblewrap` and `socat` that the sandboxes need:
+
+1. **Claude Code**: add this to `~/.claude/settings.json`. An open session picks it up too.
+
+   ```json
+   "sandbox": {
+     "enabled": true,
+     "failIfUnavailable": true,
+     "excludedCommands": [
+       "npm run verify",
+       "npm run test:integration *",
+       "npm run test:e2e *",
+       "npx supabase *",
+       "git push *",
+       "npm run worktree:add *",
+       "npm run worktree:remove *"
+     ],
+     "filesystem": {
+       "allowWrite": ["/workspaces"],
+       "denyRead": [
+         "/workspaces/ricochet-app/supabase/data",
+         "~/.claude/.credentials.json",
+         "~/.codex",
+         "~/.config/opencode",
+         "~/.copilot",
+         "~/.docker/config.json",
+         "~/.local/share/opencode",
+         "~/.supabase"
+       ]
+     },
+     "network": {
+       "strictAllowlist": true,
+       "allowedDomains": ["api.github.com", "github.com", "registry.npmjs.org"]
+     }
+   }
+   ```
+
+2. **Codex**: add this to `~/.codex/config.toml`, with `network_proxy` in the `[features]` table it may already have, and start a new session. Keep the profile's name: these entries merge into the profile of that name in `.codex/config.toml`, whose `default_permissions` wins over a user-level one, so a profile with another name has no effect here.
+
+   ```toml
+   [features]
+   network_proxy = true
+
+   [permissions.keep-out-of-production-data.filesystem]
+   "/workspaces/ricochet-app/supabase/data" = "deny"
+   "~/.claude/.credentials.json" = "deny"
+   "~/.codex/auth.json" = "deny"
+   "~/.config/opencode" = "deny"
+   "~/.copilot" = "deny"
+   "~/.docker/config.json" = "deny"
+   "~/.local/share/opencode" = "deny"
+   "~/.npm" = "write"
+   "~/.supabase" = "deny"
+
+   [permissions.keep-out-of-production-data.network]
+   enabled = true
+
+   [permissions.keep-out-of-production-data.network.domains]
+   "api.github.com" = "allow"
+   "github.com" = "allow"
+   "registry.npmjs.org" = "allow"
+   ```
+
+### Commands that need to leave the sandbox
+
+`npm ci` and `gh api` work inside. These don't:
+
+| Command | Blocked by |
+| --- | --- |
+| `npm run verify`, `npm run test:integration`, `npm run test:e2e`, `npx supabase start` | No access to the Docker socket |
+| `git push` | No access to the socket of VS Code's GitHub login |
+| `npm run worktree:add`, `npm run worktree:remove`, and `git fetch`, `git add` and `git commit` in a worktree the session didn't start in | A read-only git folder |
+
+- **Claude Code** runs the commands of `excludedCommands` outside the sandbox, but only when every command of the call is on that list: `cd <worktree path> && git push` and `git push | tail` stay inside and fail. Claude Code then repeats the call with `dangerouslyDisableSandbox`, which goes through the normal permission check.
+- **Codex** asks to run a command outside the sandbox. Don't add an `allow` rule for one to `~/.codex/rules/`: it would run there without asking.
+- **Placeholders**: while a command runs in Claude Code's sandbox, the working folder shows files that aren't there, such as `.zshrc` and `.vscode`. Stage files by name, never with `git add -A`.
+- **`format:check` and `test:unit` fail in Claude Code's sandbox** on a change that is fine: Prettier can't read the placeholders, and `post-review.unit.test.ts` fails for a cause not traced. Judge both by a run outside it, such as `npm run verify`.
+
+### What the sandboxes don't cover
+
+1. **What runs outside them**: MCP servers in both agents, and in Claude Code also hooks and the Read, Edit and Write tools, which follow the permission rules instead. Codex's documentation doesn't say whether its hooks run inside.
+2. **An exempted or approved command**, which has no file or network limits. `npm run verify` runs scripts the agent can edit, and access to Docker amounts to control of the dev container.
+3. **The GitHub CLI's login**, which stays readable because `gh api` needs it, while `github.com` is a host that data can be sent to.
+4. **OpenCode and GitHub Copilot CLI**, which these settings don't reach.
+
+So they stop an accidental read or an unexpected host, not an agent set on getting out. Keep the [hooks and deny rules](hooks-guide.md#keep-out-of-production-data) beside them.
+
 ## Ready-for-agent cloud sessions
 
 Adding `ready-for-agent` to an issue runs `.github/workflows/claude-code-implement.yml`, which starts a Claude Code cloud session for it and comments the session's link on the issue ([ADR 0029](../adr/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md)). The session follows [`.github/claude/implement-prompt.md`](../../.github/claude/implement-prompt.md) up to an open PR and watches the PR until it is merged or closed. The workflow does no more than start the session: what the session does, and every instruction it follows, is in that prompt. Why it is built this way: ADR 0029 and the ADRs it builds on, [ADR 0026](../adr/ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md), [ADR 0027](../adr/ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) and [ADR 0028](../adr/ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md). ADR 0029 also explains the two guards on the task's token, the issue's author and the `claude-code-implement` environment: keep both.
