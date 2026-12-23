@@ -51,7 +51,7 @@ The repo-local skills that dispatch sub-agents, or give `assess-through-lenses` 
 What the repository's hooks and rules need in Codex before they work. What each one does is in the [Hooks Guide](hooks-guide.md).
 
 - **Trust**: Codex runs a project hook only after you trust it. Review and trust it with `/hooks` in the Codex CLI, once per change to the hook.
-- **Rules and config**: Codex loads the rules in `.codex/rules/` and `.codex/config.toml` only once you trust the project. Test a command against them with `codex execpolicy check --rules .codex/rules/merge-and-discard.rules -- <command>`, which prints `forbidden` for a command they block.
+- **Rules and config**: Codex loads the rules in `.codex/rules/` and `.codex/config.toml` only once you trust the project. Test a command against a rules file with `codex execpolicy check --rules .codex/rules/merge-and-discard.rules -- <command>`, which prints `forbidden` for a command they block.
 - **Worktrees**: in a git worktree, Codex reads `.codex/hooks.json` from the main checkout, not from the worktree. A change to that file takes effect in every worktree once the main checkout has it. Each hook's command finds its script from the session's folder, so each worktree runs its own copy of the script.
 
 ## Agent sandboxes
@@ -97,11 +97,16 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
    }
    ```
 
-2. **Codex**: add this to `~/.codex/config.toml`, with `network_proxy` in the `[features]` table it may already have, and start a new session. Keep the profile's name: once you [trust the project](#codex-setup), these entries merge into the profile of that name in `.codex/config.toml`, whose `default_permissions` wins over a user-level one, so a profile with another name has no effect here.
+2. **Codex**: merge this into `~/.codex/config.toml`, with `default_permissions` above the first table and `network_proxy` in the `[features]` table it may already have, and start a new session. Keep the profile's name: in this repository, once you [trust the project](#codex-setup), the entries merge into the profile of that name in `.codex/config.toml`, whose `default_permissions` wins, so a profile with another name has no effect here. Keep `default_permissions` too: without it Codex can't load its configuration outside the repository.
 
    ```toml
+   default_permissions = "keep-out-of-production-data"
+
    [features]
    network_proxy = true
+
+   [permissions.keep-out-of-production-data]
+   extends = ":workspace"
 
    [permissions.keep-out-of-production-data.filesystem]
    "/workspaces/ricochet-app/supabase/data" = "deny"

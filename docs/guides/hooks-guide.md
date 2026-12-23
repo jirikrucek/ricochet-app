@@ -74,7 +74,7 @@ The dev container can mount the hosted production data, which is personal data, 
 - **What it can't catch**. The per-user [agent sandboxes](harness-guide.md#agent-sandboxes) stop the reads of item 1, except by a command that runs outside them:
   1. A path the command doesn't spell as a word: a glob (`cat supabase/dat*`), a variable, a symlink, a path glued to a short option (`-fsupabase/data/x.sql`), or a recursive read from a parent folder (`grep -r x supabase`), and a script or interpreter that opens the file itself.
   2. A hosted project reached another way: `db diff --from` or `--to` naming one, `--db-url` or `psql` with a hosted URL, a local `--remote=<url>` that is a tunnel to one, the CLI's Management API commands (`projects`, `branches`, `secrets`, `functions`, `storage`), and a runner other than those above. The `supabase link` login in the container's home volume makes those work.
-  3. On Codex, a command it runs outside the sandbox, which the profile doesn't cover, and a session started with another sandbox or permissions profile. Codex loads the project's `.codex/config.toml` only once you trust the project, as for its rules ([Codex setup](harness-guide.md#codex-setup)).
+  3. On Codex, a command it runs outside the sandbox, which the profile doesn't cover, a session started with another sandbox or permissions profile, and a project you haven't trusted yet ([Codex setup](harness-guide.md#codex-setup)).
   4. An agent that reads neither `.claude/` nor `.codex/`, and an edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
 
 ## Run the fast checks
