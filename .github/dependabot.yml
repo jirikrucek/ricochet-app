@@ -1,6 +1,7 @@
-# Dependabot keeps the GitHub Actions current: the workflows pin each action
-# to a commit, which nothing else updates. For npm it opens only security
-# updates; .github/workflows/update-dependencies.yml makes the version updates.
+# Dependabot keeps the GitHub Actions and the dev container's base image and
+# features current: each is pinned, and nothing else updates it. For npm it
+# opens only security updates; .github/workflows/update-dependencies.yml makes
+# the version updates.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -22,6 +23,36 @@ updates:
       include: scope
     # Replaces Dependabot's default labels, which include ones that
     # docs/guides/triage-guide.md does not list.
+    labels: [chore]
+  # The base image's digest in the Dockerfile.
+  - package-ecosystem: docker
+    directory: /.devcontainer
+    schedule:
+      interval: weekly
+      day: saturday
+      time: '05:13'
+      timezone: Etc/UTC
+    # Has no effect yet: docs/guides/dependencies-guide.md (Known gaps).
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [chore]
+  # The features in .devcontainer/devcontainer.json and its lockfile.
+  - package-ecosystem: devcontainers
+    directory: /
+    schedule:
+      interval: weekly
+      day: saturday
+      time: '05:13'
+      timezone: Etc/UTC
+    # Has no effect yet: docs/guides/dependencies-guide.md (Known gaps).
+    cooldown:
+      default-days: 7
+    commit-message:
+      prefix: chore
+      include: scope
     labels: [chore]
   - package-ecosystem: npm
     directory: /
