@@ -72,7 +72,10 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
        "npm run verify",
        "npm run test:integration *",
        "npm run test:e2e *",
-       "npx supabase *",
+       "npx supabase start *",
+       "npx supabase stop *",
+       "npx supabase status *",
+       "npx supabase db reset",
        "git push *",
        "npm run worktree:add *",
        "npm run worktree:remove *"
@@ -97,7 +100,7 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
    }
    ```
 
-2. **Codex**: merge this into `~/.codex/config.toml`, with `default_permissions` above the first table and `network_proxy` in the `[features]` table it may already have, and start a new session. Keep the profile's name: in this repository, once you [trust the project](#codex-setup), the entries merge into the profile of that name in `.codex/config.toml`, whose `default_permissions` wins, so a profile with another name has no effect here. Keep `default_permissions` too: without it Codex can't load its configuration outside the repository.
+2. **Codex**: merge this into `~/.codex/config.toml`, with `default_permissions` above the first table and `network_proxy` in the `[features]` table it may already have, and start a new session. Keep the profile's name: in this repository, once you [trust the project](#codex-setup), the entries merge into the profile of that name in `.codex/config.toml`, whose `default_permissions` wins, so a profile with another name has no effect here. Keep `default_permissions` too: without it Codex can't load its configuration outside the repository, or in it before you trust the project.
 
    ```toml
    default_permissions = "keep-out-of-production-data"
@@ -134,20 +137,20 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
 
 | Command | Blocked by |
 | --- | --- |
-| `npm run verify`, `npm run test:integration`, `npm run test:e2e`, `npx supabase start` | No access to the Docker socket |
+| `npm run verify`, `npm run test:integration`, `npm run test:e2e`, `npx supabase start`, `stop`, `status` and `db reset` | No access to the Docker socket |
 | `git push` | No access to the socket of VS Code's GitHub login |
 | `npm run worktree:add`, `npm run worktree:remove` | A read-only git folder |
 | `git fetch`, `git add`, `git commit`: in Claude Code only in a worktree the session didn't start in, in Codex in every checkout | A read-only git folder |
 
-- **Claude Code** runs the commands of `excludedCommands` outside the sandbox, but only when every command of the call is on that list: `cd <worktree path> && git push` and `git push | tail` stay inside and fail. Claude Code then repeats the call with `dangerouslyDisableSandbox`, which goes through the normal permission check; in auto mode that check can approve it without asking you.
+- **Claude Code** runs the commands of `excludedCommands` outside the sandbox, but only when every command of the call is on that list: `cd <worktree path> && git push` and `git push | tail` stay inside and fail. The list names only the Supabase CLI commands that work on the local stack, with `db reset` only without options, since options can point it at a hosted project. Claude Code repeats a call that failed inside with `dangerouslyDisableSandbox`, which goes through the normal permission check; in auto mode that check can approve it without asking you.
 - **Codex** asks to run a command outside the sandbox. Don't add an `allow` rule for one to `~/.codex/rules/`: it would run there without asking.
-- **Placeholders**: while a command runs in Claude Code's sandbox, the working folder shows files that aren't there, such as `.zshrc` and `.vscode`. Stage files by name, never with `git add -A`.
+- **Placeholders**: while a command runs in Claude Code's sandbox, the working folder shows files that aren't there, such as `.zshrc` and `.vscode`. Codex leaves an empty file at `supabase/data` in a worktree, which `git status` then lists as untracked. Stage files by name, never with `git add -A`.
 - **`format:check` and `test:unit` fail in Claude Code's sandbox** on a change that is fine: Prettier can't read the placeholders, and `post-review.unit.test.ts` fails for a cause not traced. Judge both by a run outside it, such as `npm run verify`.
 
 ### What the sandboxes don't cover
 
 1. **What runs outside them**: MCP servers in both agents, and in Claude Code also hooks and the Read, Edit and Write tools, which follow the permission rules instead. Codex's documentation doesn't say whether its hooks run inside.
-2. **An exempted or approved command**, which has no file or network limits. `npm run verify`, like the [fast checks](hooks-guide.md#run-the-fast-checks) hook in Claude Code, runs scripts the agent can edit, and access to Docker amounts to control of the dev container. `npx supabase` is exempt with every subcommand, those that reach a hosted project included.
+2. **An exempted or approved command**, which has no file or network limits. `npm run verify`, like the [fast checks](hooks-guide.md#run-the-fast-checks) hook in Claude Code, runs scripts the agent can edit, and access to Docker amounts to control of the dev container.
 3. **Most files the settings don't name**, which stay readable, such as `~/.claude.json` and the GitHub CLI's login, which `gh api` needs. Claude Code also hides some login folders by default, such as `~/.ssh` and `~/.aws`. `github.com` is an allowed host, so data can be sent there.
 4. **OpenCode and GitHub Copilot CLI**, which these settings don't reach.
 
