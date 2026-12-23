@@ -27,15 +27,7 @@
       "Bash(*supabase link*)",
       "Bash(*supabase * --linked*)",
       "Bash(*supabase * --remote)",
-      "Bash(*supabase * --remote *)",
-      "mcp__supabase-preview__execute_sql",
-      "mcp__supabase-preview__query_logs",
-      "mcp__supabase-preview__run_notebook",
-      "mcp__supabase-preview__get_notebook",
-      "mcp__supabase-production__execute_sql",
-      "mcp__supabase-production__query_logs",
-      "mcp__supabase-production__run_notebook",
-      "mcp__supabase-production__get_notebook"
+      "Bash(*supabase * --remote *)"
     ]
   },
   "hooks": {
