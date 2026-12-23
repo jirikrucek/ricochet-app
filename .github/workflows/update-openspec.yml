@@ -39,9 +39,10 @@ jobs:
           corepack enable npm
           npm -v
 
-      # A release is taken once it is a week old, like the GitHub Actions
-      # entry of .github/dependabot.yml and update-dependencies.yml, so a
-      # compromised one is likely pulled before it runs here.
+      # A release is taken once it is a week old, like in
+      # update-dependencies.yml and the GitHub Actions entry of
+      # .github/dependabot.yml, so a compromised one is likely pulled before it
+      # runs here.
       - name: Detect new OpenSpec release
         id: detect
         env:
