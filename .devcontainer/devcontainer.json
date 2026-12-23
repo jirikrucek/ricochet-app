@@ -35,8 +35,10 @@
   // ~/.copilot) survive a rebuild. Docker fills a new volume from the image's /home/vscode,
   // ownership included, so no chown is needed. It's filled only once: dotfiles the image changes
   // later reach the container only after the volume is deleted.
-  // ${devcontainerId} is stable across rebuilds and unique per workspace, so clones don't share a
-  // home: code run in one clone can't read or change the logins of another.
+  // ${devcontainerId} is stable across rebuilds and unique per workspace, which keeps clones from
+  // sharing a home by accident. It is not a security boundary: the docker-in-docker feature runs the
+  // container privileged, with access to the disk of the VM that holds every clone's volumes, so
+  // hostile code in one clone can reach the logins of another.
   "mounts": [
     "source=ricochet-app-home-${devcontainerId},target=/home/vscode,type=volume"
   ],

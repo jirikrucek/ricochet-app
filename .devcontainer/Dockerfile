@@ -1,4 +1,6 @@
-FROM mcr.microsoft.com/devcontainers/base:resolute
+# Pinned to the digest of the tag's multi-platform index, which covers amd64 and arm64, so every build
+# of a commit starts from the same image. Dependabot updates the digest (.github/dependabot.yml).
+FROM mcr.microsoft.com/devcontainers/base:resolute@sha256:e15941f70f26542ef9b0ef4bb64f88b8ecdfe8c3372e730ab6e405792805e742
 
 # GitHub CLI, Claude Code and Node.js come from their vendors' apt repositories, not dev container
 # features, so the container can upgrade the CLIs with apt on every start (see postStartCommand in
