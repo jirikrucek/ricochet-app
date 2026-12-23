@@ -45,9 +45,9 @@ jobs:
       # npm-check-updates is a devDependency, so package-lock.json pins the
       # version that runs (--no-install never downloads another), and
       # --reject keeps the update from bumping it: its upgrade is a reviewed
-      # change. The 7-day cooldown matches .github/dependabot.yml: a release
-      # is taken only once it is a week old, so a compromised one is likely
-      # pulled before it runs here. ncu applies it to the ranges it writes
+      # change. The 7-day cooldown matches the GitHub Actions entry of
+      # .github/dependabot.yml: a release is taken only once it is a week old,
+      # so a compromised one is likely pulled before it runs here. ncu applies it to the ranges it writes
       # and npm (11.10 or later, which Node 24 ships) to the versions it
       # installs, transitive ones included; npm runs no lifecycle scripts.
       # --peer holds back an update outside a peer range of an installed
