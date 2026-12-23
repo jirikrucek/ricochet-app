@@ -51,8 +51,110 @@ The repo-local skills that dispatch sub-agents, or give `assess-through-lenses` 
 What the repository's hooks and rules need in Codex before they work. What each one does is in the [Hooks Guide](hooks-guide.md).
 
 - **Trust**: Codex runs a project hook only after you trust it. Review and trust it with `/hooks` in the Codex CLI, once per change to the hook.
-- **Rules**: Codex loads the rules in `.codex/rules/` only once you trust the project. Test a command against them with `codex execpolicy check --rules .codex/rules/merge-and-discard.rules -- <command>`, which prints `forbidden` for a command they block.
+- **Rules and config**: Codex loads the rules in `.codex/rules/` and `.codex/config.toml` only once you trust the project. Test a command against a rules file with `codex execpolicy check --rules .codex/rules/merge-and-discard.rules -- <command>`, which prints `forbidden` for a command they block.
 - **Worktrees**: in a git worktree, Codex reads `.codex/hooks.json` from the main checkout, not from the worktree. A change to that file takes effect in every worktree once the main checkout has it. Each hook's command finds its script from the session's folder, so each worktree runs its own copy of the script.
+
+## Agent sandboxes
+
+Claude Code and Codex each run their shell commands in a sandbox: the operating system limits which files a command and its child processes read and write, and which hosts they reach, whatever the command's text says. The settings are per user, in the home folder and not in the repository. Claude Code cloud sessions don't read the home folder, so the settings never reach them. The [trial on #623](https://github.com/jirikrucek/ricochet-app/issues/623#issuecomment-8007041707) has the measurements behind this section.
+
+### Set up the sandboxes
+
+In the dev container, which has the `bubblewrap` and `socat` that the sandboxes need:
+
+1. **Claude Code**: add this to `~/.claude/settings.json`. An open session picks it up too.
+
+   ```json
+   "sandbox": {
+     "enabled": true,
+     "failIfUnavailable": true,
+     "excludedCommands": [
+       "npm run verify",
+       "npm run test:integration *",
+       "npm run test:e2e *",
+       "npx supabase start *",
+       "npx supabase stop *",
+       "npx supabase status *",
+       "npx supabase db reset",
+       "git push *",
+       "npm run worktree:add *",
+       "npm run worktree:remove *"
+     ],
+     "filesystem": {
+       "allowWrite": ["/workspaces"],
+       "denyRead": [
+         "/workspaces/ricochet-app/supabase/data",
+         "~/.claude/.credentials.json",
+         "~/.codex",
+         "~/.config/opencode",
+         "~/.copilot",
+         "~/.docker/config.json",
+         "~/.local/share/opencode",
+         "~/.supabase"
+       ]
+     },
+     "network": {
+       "strictAllowlist": true,
+       "allowedDomains": ["api.github.com", "github.com", "registry.npmjs.org"]
+     }
+   }
+   ```
+
+2. **Codex**: merge this into `~/.codex/config.toml`, with `default_permissions` above the first table and `network_proxy` in the `[features]` table it may already have, and start a new session. Keep the profile's name: in this repository, once you [trust the project](#codex-setup), the entries merge into the profile of that name in `.codex/config.toml`, whose `default_permissions` wins, so a profile with another name has no effect here. Keep `default_permissions` too: without it Codex can't load its configuration outside the repository, or in it before you trust the project.
+
+   ```toml
+   default_permissions = "keep-out-of-production-data"
+
+   [features]
+   network_proxy = true
+
+   [permissions.keep-out-of-production-data]
+   extends = ":workspace"
+
+   [permissions.keep-out-of-production-data.filesystem]
+   "/workspaces/ricochet-app/supabase/data" = "deny"
+   "~/.claude/.credentials.json" = "deny"
+   "~/.codex/auth.json" = "deny"
+   "~/.config/opencode" = "deny"
+   "~/.copilot" = "deny"
+   "~/.docker/config.json" = "deny"
+   "~/.local/share/opencode" = "deny"
+   "~/.npm" = "write"
+   "~/.supabase" = "deny"
+
+   [permissions.keep-out-of-production-data.network]
+   enabled = true
+
+   [permissions.keep-out-of-production-data.network.domains]
+   "api.github.com" = "allow"
+   "github.com" = "allow"
+   "registry.npmjs.org" = "allow"
+   ```
+
+### Commands that need to leave the sandbox
+
+`npm ci` and `gh api` work inside. These don't:
+
+| Command | Blocked by |
+| --- | --- |
+| `npm run verify`, `npm run test:integration`, `npm run test:e2e`, `npx supabase start`, `stop`, `status` and `db reset` | No access to the Docker socket |
+| `git push` | No access to the socket of VS Code's GitHub login |
+| `npm run worktree:add`, `npm run worktree:remove` | A read-only git folder |
+| `git fetch`, `git add`, `git commit`: in Claude Code only in a worktree the session didn't start in, in Codex in every checkout | A read-only git folder |
+
+- **Claude Code** runs the commands of `excludedCommands` outside the sandbox, but only when every command of the call is on that list: `cd <worktree path> && git push` and `git push | tail` stay inside and fail. The list names only the Supabase CLI commands that work on the local stack, with `db reset` only without options, since options can point it at a hosted project. Claude Code repeats a call that failed inside with `dangerouslyDisableSandbox`, which goes through the normal permission check; in auto mode that check can approve it without asking you.
+- **Codex** asks to run a command outside the sandbox. Don't add an `allow` rule for one to `~/.codex/rules/`: it would run there without asking.
+- **Placeholders**: while a command runs in Claude Code's sandbox, the working folder shows files that aren't there, such as `.zshrc` and `.vscode`. Codex leaves an empty file at `supabase/data` in a worktree, which `git status` then lists as untracked. Stage files by name, never with `git add -A`.
+- **`format:check` and `test:unit` fail in Claude Code's sandbox** on a change that is fine: Prettier can't read the placeholders, and `post-review.unit.test.ts` fails for a cause not traced. Judge both by a run outside it, such as `npm run verify`.
+
+### What the sandboxes don't cover
+
+1. **What runs outside them**: MCP servers in both agents, and in Claude Code also hooks and the Read, Edit and Write tools, which follow the permission rules instead. Codex's documentation doesn't say whether its hooks run inside.
+2. **An exempted or approved command**, which has no file or network limits. `npm run verify`, like the [fast checks](hooks-guide.md#run-the-fast-checks) hook in Claude Code, runs scripts the agent can edit, and access to Docker amounts to control of the dev container.
+3. **Most files the settings don't name**, which stay readable, such as `~/.claude.json` and the GitHub CLI's login, which `gh api` needs. Claude Code also hides some login folders by default, such as `~/.ssh` and `~/.aws`. `github.com` is an allowed host, so data can be sent there.
+4. **OpenCode and GitHub Copilot CLI**, which these settings don't reach.
+
+So they stop an accidental read or an unexpected host, not an agent set on getting out. Keep the [hooks and deny rules](hooks-guide.md#keep-out-of-production-data) beside them.
 
 ## Ready-for-agent cloud sessions
 
