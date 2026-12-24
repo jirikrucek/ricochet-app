@@ -7,11 +7,11 @@ For all UI work:
 - Use the color tokens exactly as specified in DESIGN.md. No custom hex values.
 - Apply the type scale to all text elements
 - Use the spacing scale for margins, padding, gaps, sizes, insets and widths. Use the named tokens (`p-base`, `gap-sm`, `size-base`, `top-md`), not numeric utilities (`p-4`, `gap-2`, `size-4`, `top-3`) or arbitrary values. [Numeric exceptions](#numeric-exceptions) lists what stays numeric.
-- Use the one breakpoint DESIGN.md lists, `tablet` (744px). Don't use Tailwind's `sm:` to `2xl:` variants.
-- Set no raw font weight (`font-medium`); a text style's weight comes from its `type-*` primitive.
+- Use the one breakpoint DESIGN.md lists, `tablet` (744px). Don't use Tailwind's `sm:` to `2xl:` variants, their `max-` and `not-` forms, or an arbitrary `min-[…]:` or `max-[…]:` one.
+- Set no raw font weight (`font-medium`, `font-[600]`); a text style's weight comes from its `type-*` primitive.
 - Do not introduce new design decisions without a reason
 
-ESLint's `project/design-tokens` rule (`tools/eslint/designTokens.mjs`) enforces the bans above in the class names of `src/` string and template literals, tests excluded: a hex colour in an arbitrary value, a `sm:` to `2xl:` variant or its `max-` form, a named `font-*` weight (such as `font-medium`), `text-xs`, `text-sm`, a non-zero numeric or arbitrary length for a margin, padding or gap, one that equals a spacing token for a size, inset, width, height or translate, and [`bg-muted`](#where-things-live). The rest stays with review, Tailwind's default palette and whether a numeric value is listed under [Numeric exceptions](#numeric-exceptions) included.
+ESLint's `project/design-tokens` rule (`tools/eslint/designTokens.mjs`) enforces the bans above in the class names of `src/` string and template literals, tests excluded. `tools/eslint/designTokens.unit.test.ts` lists the forms it rejects and the ones it accepts. The rest stays with review, Tailwind's default palette and whether a numeric value is listed under [Numeric exceptions](#numeric-exceptions) included.
 
 ## User-facing text
 
@@ -29,7 +29,7 @@ The "no custom hex values" rule governs UI styling. Vendored artwork rendered as
 
 ### Numeric exceptions
 
-The named-token rule covers every spacing utility, those of margins, padding, gaps, sizes (`size-*`, `h-*`, `w-*`), insets (`top-*`, `right-*`, `inset-*`) and widths (`min-w-*`, `max-w-*`) among them, and transforms (`translate-*`). Where a token matches the value exactly, use it. These stay numeric, and a new one is added here:
+The named-token rule covers every spacing utility, those of margins, padding, gaps, sizes (`size-*`, `h-*`, `w-*`, `inline-*`, `block-*`), insets (`top-*`, `right-*`, `inset-*`) and widths (`min-w-*`, `max-w-*`, `min-inline-*`, `max-inline-*`) among them, and transforms (`translate-*`). Where a token matches the value exactly, use it. These stay numeric, and a new one is added here:
 
 1. **A value no token matches, for a size, inset or width**: the Shadcn control heights and icon sizes between two tokens (`h-7`, `h-9`, `h-10`, `size-3.5`, `size-7`, `size-9`) and the select popup's `min-w-36`. Rounding to the next token, as margins and padding do, would resize the control or merge two sizes of it.
 2. **An overlay's animation distance**: the `translate-*` distance a sheet slides in from (`translate-y-[2.5rem]`) and the tw-animate-css `slide-in-from-*` distance.
