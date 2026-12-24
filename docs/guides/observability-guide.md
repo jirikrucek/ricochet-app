@@ -39,9 +39,9 @@ In the Production Sentry project, create one metric alert per row of the [perfor
 
 In the Production Sentry project, create one metric alert on the count of events tagged `failure:chunk-load` in the `production` environment, so events that Sentry groups into different issues add up, with the threshold, window and severity below, as the [Alerting](../standards/observability-standard.md#alerting) rules require. Link this section as its runbook. Preview has no such alert.
 
-1. **Threshold and window**: more than 20 events in 1 hour. A deploy usually produces a few from stale tabs, so a few right after one is expected and a sustained spike is not.
+1. **Threshold and window**: more than 2 events in 24 hours, low enough for Production's few visits to reach. Stale tabs can produce a few after a deploy. Raise the threshold when they alone trip the alert.
 2. **Severity**: ticket (act this week).
 
-**What it means**: more than 20 `failure:chunk-load` warnings arrived in 1 hour, so a deploy may have left visitors unable to load pages.
+**What it means**: more than 2 `failure:chunk-load` warnings arrived in 24 hours, so a deploy may have left visitors unable to load pages.
 
 **First thing to check**: compare the alert's start with the latest deploy, then open a few of the events and see whether the failing chunk URLs belong to the old build (stale tabs, which clear on their own) or the new one (a broken deploy).
