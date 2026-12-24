@@ -31,6 +31,8 @@ A Claude Code session then moves into the worktree with `EnterWorktree`, passing
 
 Any other agent, and a Claude Code session that could not move, starts each command it runs in a worktree with `cd <worktree path> &&`, because a shell that resets its working directory between calls, as the Bash tool of a coding agent does, returns to the main checkout, and a command without the `cd` then works on the main checkout and its `main` branch. The hook still checks the folder the session runs in, which the `cd` doesn't change.
 
+In an agent's sandbox, some worktree commands fail: see the Harness Guide's [Commands that need to leave the sandbox](harness-guide.md#commands-that-need-to-leave-the-sandbox).
+
 Remove a worktree with:
 
 ```sh
