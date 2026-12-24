@@ -1,9 +1,10 @@
 /* Self-hosted, so loading the app never waits on a third-party font server. */
 @import '@fontsource-variable/inter/opsz.css';
 @import '@fontsource-variable/inter/opsz-italic.css';
-@import 'tailwindcss';
-/* Keeps the tool tests' sample class names from adding CSS: no page is built from them. */
-@source not '../../tools/**/*.test.ts';
+/* Tailwind reads class names from src/ only, so a doc, a skill or a tool that names a class never adds CSS. */
+@import 'tailwindcss' source('../');
+/* Keeps the tests' sample class names from adding CSS: no page is built from them. */
+@source not '../**/*.test.{ts,tsx}';
 /* Enter and exit animation classes (animate-in, fade-in-0, zoom-in-95, slide-in-from-*) that the Shadcn overlays use. */
 @import 'tw-animate-css';
 
