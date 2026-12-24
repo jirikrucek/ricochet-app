@@ -140,7 +140,7 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
 | `npm run verify`, `npm run test:integration`, `npm run test:e2e`, `npx supabase start`, `stop`, `status` and `db reset` | No access to the Docker socket |
 | `git push` | No access to the socket of VS Code's GitHub login |
 | `npm run worktree:add`, `npm run worktree:remove` | A read-only git folder |
-| `git fetch`, `git add`, `git commit`: in Claude Code only in a worktree the session didn't start in, in Codex in every checkout | A read-only git folder |
+| `git fetch`, `git add`, `git commit`: in Claude Code only in a worktree the session neither started in nor [entered](git-guide.md#worktrees), in Codex in every checkout | A read-only git folder |
 
 - **Claude Code** runs the commands of `excludedCommands` outside the sandbox, but only when every command of the call is on that list: `cd <worktree path> && git push` and `git push | tail` stay inside and fail. The list names only the Supabase CLI commands that work on the local stack, with `db reset` only without options, since options can point it at a hosted project. Claude Code repeats a call that failed inside with `dangerouslyDisableSandbox`, which goes through the normal permission check; in auto mode that check can approve it without asking you.
 - **Codex** asks to run a command outside the sandbox. Don't add an `allow` rule for one to `~/.codex/rules/`: it would run there without asking.
