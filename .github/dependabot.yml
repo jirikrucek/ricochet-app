@@ -21,9 +21,10 @@ updates:
     commit-message:
       prefix: ci
       include: scope
-    # Turns off Dependabot's default labels, which docs/guides/triage-guide.md
-    # does not list.
-    labels: []
+    # Replaces Dependabot's default labels, which docs/guides/triage-guide.md
+    # does not list. The list is not empty because an empty one does not turn
+    # them off: https://github.com/dependabot/dependabot-core/issues/11783
+    labels: [ready-for-human]
   # The base image's digest in the Dockerfile.
   - package-ecosystem: docker
     directory: /.devcontainer
@@ -38,7 +39,7 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    labels: []
+    labels: [ready-for-human]
   # The features in .devcontainer/devcontainer.json and its lockfile.
   - package-ecosystem: devcontainers
     directory: /
@@ -53,7 +54,7 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    labels: []
+    labels: [ready-for-human]
   - package-ecosystem: npm
     directory: /
     # Dependabot requires a schedule, which only version updates follow.
@@ -65,4 +66,4 @@ updates:
     commit-message:
       prefix: chore
       include: scope
-    labels: []
+    labels: [ready-for-human]
