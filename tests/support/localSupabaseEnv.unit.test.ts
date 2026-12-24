@@ -1,9 +1,12 @@
+import { EventEmitter } from 'node:events';
 import { beforeEach, describe, expect, it, vi } from 'vitest';
 
 const execFileSync = vi.fn();
+const spawn = vi.fn();
 
 vi.mock('node:child_process', () => ({
   execFileSync: (...args: unknown[]) => execFileSync(...args),
+  spawn: (...args: unknown[]) => spawn(...args),
 }));
 
 import {
@@ -160,16 +163,41 @@ describe('localSupabaseDbUrl', () => {
 describe('ensureLocalSupabaseRunning', () => {
   beforeEach(() => {
     execFileSync.mockReset();
+    spawn.mockReset();
+    vi.restoreAllMocks();
     vi.spyOn(console, 'log').mockImplementation(() => {});
+    vi.spyOn(process.stdout, 'write').mockImplementation(() => true);
+    vi.spyOn(process.stderr, 'write').mockImplementation(() => true);
   });
 
-  function commands() {
-    return execFileSync.mock.calls.map(([, args]) =>
-      (args as string[]).join(' '),
-    );
+  function supabaseIsDown() {
+    execFileSync.mockImplementation(() => {
+      throw Object.assign(new Error('Command failed: supabase status'), {
+        stderr: 'No such container: supabase_db_ricochet-app\nTry rerunning',
+      });
+    });
   }
 
-  it('does not start Supabase when it is already running', () => {
+  // `supabase start` as a child process that prints, then exits.
+  function startExits(
+    code: number,
+    { stdout = '', stderr = '' }: { stdout?: string; stderr?: string } = {},
+  ) {
+    spawn.mockImplementation(() => {
+      const child = Object.assign(new EventEmitter(), {
+        stdout: new EventEmitter(),
+        stderr: new EventEmitter(),
+      });
+      queueMicrotask(() => {
+        if (stdout) child.stdout.emit('data', Buffer.from(stdout));
+        if (stderr) child.stderr.emit('data', Buffer.from(stderr));
+        child.emit('close', code, null);
+      });
+      return child;
+    });
+  }
+
+  it('does not start Supabase when it is already running', async () => {
     execFileSync.mockReturnValue(
       statusOutput({
         API_URL: 'http://127.0.0.1:54321',
@@ -177,58 +205,100 @@ describe('ensureLocalSupabaseRunning', () => {
       }),
     );
 
-    ensureLocalSupabaseRunning();
+    await ensureLocalSupabaseRunning();
 
-    expect(commands()).toEqual(['--no-install supabase status -o json']);
+    expect(spawn).not.toHaveBeenCalled();
   });
 
-  it('starts Supabase when it is not running', () => {
-    execFileSync.mockImplementation((_command: string, args: string[]) => {
-      if (args.includes('status'))
-        throw Object.assign(new Error('Command failed: supabase status'), {
-          stderr: 'No such container: supabase_db_ricochet-app\nTry rerunning',
-        });
-      return '';
-    });
+  it('starts Supabase when it is not running and passes its output on', async () => {
+    supabaseIsDown();
+    startExits(0, { stdout: 'Started.', stderr: 'Starting database...' });
 
-    ensureLocalSupabaseRunning();
+    await ensureLocalSupabaseRunning();
 
     expect(console.log).toHaveBeenCalledWith(
       expect.stringContaining(
         '(supabase status: No such container: supabase_db_ricochet-app)',
       ),
     );
-
-    expect(commands()).toEqual([
-      '--no-install supabase status -o json',
-      '--no-install supabase start',
-    ]);
+    expect(spawn).toHaveBeenCalledWith(
+      'npx',
+      ['--no-install', 'supabase', 'start'],
+      { stdio: ['inherit', 'pipe', 'pipe'] },
+    );
+    expect(process.stdout.write).toHaveBeenCalledWith(Buffer.from('Started.'));
+    expect(process.stderr.write).toHaveBeenCalledWith(
+      Buffer.from('Starting database...'),
+    );
   });
 
-  it('fails with a clear message when Supabase cannot be started', () => {
-    execFileSync.mockImplementation(() => {
-      throw new Error('Cannot connect to the Docker daemon');
+  // Docker's wordings, as the CLI prints them: on stderr, or in JSON on
+  // stdout when it detects a coding agent.
+  it.each([
+    {
+      holder: 'a process or connection',
+      stderr:
+        'failed to start docker container "supabase_db_x": Error response from daemon: driver failed programming external connectivity on endpoint supabase_db_x (0fc3): failed to bind host port 0.0.0.0:54524/tcp: address already in use\n',
+    },
+    {
+      holder: 'a process or connection, in JSON',
+      stdout:
+        '{"_tag":"Error","error":{"code":"ContainerStartError","message":"failed to bind host port [::]:54524/tcp: address already in use\\nfailed to start containers: ee9b"}}\n',
+    },
+    {
+      holder: 'a process or connection, on Docker 28',
+      stderr:
+        'failed to bind host port for 0.0.0.0:54524:172.18.0.2:5432/tcp: address already in use\n',
+    },
+    {
+      holder: 'another container',
+      stderr:
+        'Error response from daemon: Bind for 0.0.0.0:54524 failed: port is already allocated\n',
+    },
+  ])('names the port held by $holder', async ({ stdout, stderr }) => {
+    supabaseIsDown();
+    startExits(1, { stdout, stderr });
+
+    await expect(ensureLocalSupabaseRunning()).rejects.toThrow(
+      /could not start the local Supabase: port 54524 is in use.*another process or connection holds it/is,
+    );
+  });
+
+  it('fails with a clear message when Supabase cannot be started', async () => {
+    supabaseIsDown();
+    startExits(1, { stderr: 'Cannot connect to the Docker daemon' });
+
+    await expect(ensureLocalSupabaseRunning()).rejects.toThrow(
+      /could not start the local Supabase\. .*check that Docker is running/is,
+    );
+  });
+
+  it('fails with the same message when npx cannot be run', async () => {
+    supabaseIsDown();
+    spawn.mockImplementation(() => {
+      const child = Object.assign(new EventEmitter(), {
+        stdout: new EventEmitter(),
+        stderr: new EventEmitter(),
+      });
+      queueMicrotask(() => child.emit('error', new Error('spawn npx ENOENT')));
+      return child;
     });
 
-    expect(() => ensureLocalSupabaseRunning()).toThrow(
-      /could not start the local Supabase.*check that Docker is running/is,
+    await expect(ensureLocalSupabaseRunning()).rejects.toThrow(
+      /check that Docker is running/i,
     );
-    expect(commands()).toEqual([
-      '--no-install supabase status -o json',
-      '--no-install supabase start',
-    ]);
   });
 
-  it('does not try to start Supabase when the CLI is not installed', () => {
+  it('does not try to start Supabase when the CLI is not installed', async () => {
     execFileSync.mockImplementation(() => {
       throw Object.assign(new Error('Command failed: npx'), {
         stderr: npxMissingCli,
       });
     });
 
-    expect(() => ensureLocalSupabaseRunning()).toThrow(
+    await expect(ensureLocalSupabaseRunning()).rejects.toThrow(
       /not installed.*npm ci/is,
     );
-    expect(commands()).toEqual(['--no-install supabase status -o json']);
+    expect(spawn).not.toHaveBeenCalled();
   });
 });

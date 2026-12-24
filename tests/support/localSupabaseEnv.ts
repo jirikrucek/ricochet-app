@@ -1,4 +1,4 @@
-import { execFileSync } from 'node:child_process';
+import { execFileSync, spawn } from 'node:child_process';
 
 // The only way a test reaches a database (docs/standards/testing-standard.md, ADR 0011).
 // Reads the running local Supabase from the CLI instead of from .env* files,
@@ -22,6 +22,18 @@ const NOT_INSTALLED_MESSAGE =
   'The Supabase CLI is not installed in node_modules. Run `npm ci`, then rerun the tests.';
 const START_FAILED_MESSAGE =
   'Could not start the local Supabase. Integration and E2E tests need it: check that Docker is running, read the `supabase start` output above for the reason, then rerun the tests (see docs/guides/testing-guide.md).';
+
+// Docker's two ways of naming a host port it couldn't publish: a process or a
+// connection has it, or another container does.
+const PORT_IN_USE =
+  /failed to bind host port (?:for )?\S*?:(\d+)\b.*?address already in use|Bind for \S*?:(\d+) failed: port is already allocated/;
+
+function startFailedMessage(output: string): string {
+  const match = PORT_IN_USE.exec(output);
+  if (!match) return START_FAILED_MESSAGE;
+  const port = match[1] ?? match[2];
+  return `Could not start the local Supabase: port ${port} is in use. Another process or connection holds it: free the port, or wait for the connection to close, then rerun the tests (see docs/guides/testing-guide.md).`;
+}
 
 class SupabaseCliNotInstalledError extends Error {}
 
@@ -116,21 +128,45 @@ function statusFailure(): string | undefined {
   }
 }
 
+// Runs `supabase start`, passing its output on as it arrives and keeping it to
+// say why a start failed. The CLI puts that reason on stderr, or, when it
+// detects a coding agent, in JSON on stdout.
+function startSupabase(): Promise<void> {
+  return new Promise((resolve, reject) => {
+    const child = spawn('npx', [...SUPABASE_CLI, 'start'], {
+      stdio: ['inherit', 'pipe', 'pipe'],
+    });
+    // Kept apart, so a chunk of one stream can't split a line of the other.
+    const output = { stdout: '', stderr: '' };
+    for (const name of ['stdout', 'stderr'] as const) {
+      child[name].on('data', (chunk: Buffer) => {
+        process[name].write(chunk);
+        output[name] += chunk.toString();
+      });
+    }
+    const fail = (cause: unknown) => {
+      const message = startFailedMessage(`${output.stdout}\n${output.stderr}`);
+      reject(new Error(message, { cause }));
+    };
+    child.on('error', fail);
+    child.on('close', (code, signal) => {
+      if (code === 0) resolve();
+      else fail(new Error(`supabase start exited with ${signal ?? code}`));
+    });
+  });
+}
+
 // Run by the test:integration and test:e2e scripts (startLocalSupabase.ts)
 // before their runner, so a fresh dev container needs no manual
 // `supabase start`. It runs outside the runners because Playwright starts its
 // web server, whose timeout a first start (image pulls) exceeds, before its
 // global setup.
-export function ensureLocalSupabaseRunning() {
+export async function ensureLocalSupabaseRunning() {
   const failure = statusFailure();
   if (failure === undefined) return;
 
   console.log(
     `Local Supabase is not running (supabase status: ${failure}). Starting it with \`npx supabase start\`; the first start downloads the images and can take several minutes.`,
   );
-  try {
-    execFileSync('npx', [...SUPABASE_CLI, 'start'], { stdio: 'inherit' });
-  } catch (error) {
-    throw new Error(START_FAILED_MESSAGE, { cause: error });
-  }
+  await startSupabase();
 }
