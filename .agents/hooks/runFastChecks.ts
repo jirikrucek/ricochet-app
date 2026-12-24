@@ -13,10 +13,11 @@ import {
 
 // A Stop hook that runs the fast checks when an agent ends a turn in a checkout
 // with uncommitted changes or commits that are not on origin/main, so a
-// regression shows up in that turn and not in CI (docs/guides/hooks-guide.md). Reads the hook input on stdin. Exit code
-// 0 lets the turn end. Exit code 2 with the failures on stderr makes Claude
-// Code and Codex continue the turn with that text as the prompt. Any other
-// error exits 1, which neither agent treats as blocking.
+// regression shows up in that turn and not in CI (docs/guides/hooks-guide.md).
+// Reads the hook input on stdin. Exit code 0 lets the turn end. Exit code 2
+// with the failures on stderr makes Claude Code and Codex continue the turn
+// with that text as the prompt. Any other error exits 1, which neither agent
+// treats as blocking.
 
 const git = (dir: string, ...args: string[]) =>
   execFileSync('git', ['-C', dir, ...args], {

@@ -27,7 +27,7 @@ Each worktree gets a slot from 1 to 9, the lowest no other worktree holds (two r
 
 The main checkout has no such file, so it keeps the `ricochet-app` stack, its ports in `supabase/config.toml`, and `4173`.
 
-A Claude Code session then moves into the worktree with `EnterWorktree`, passing its path, so its shell and its [fast checks hook](hooks-guide.md#run-the-fast-checks) work there. Claude Code asks you to approve entering a path outside `.claude/worktrees/`. A session already in another worktree leaves it first with `ExitWorktree` and `action: "keep"`, and does the same before it removes the worktree it is in.
+A Claude Code session then moves into the worktree with `EnterWorktree`, passing its path, so its shell works there and the [fast checks hook](hooks-guide.md#run-the-fast-checks) checks it. Claude Code asks you to approve entering a path outside `.claude/worktrees/`. A session already in another worktree leaves it first with `ExitWorktree` and `action: "keep"`, and does the same before it removes the worktree it is in.
 
 Any other agent starts each command it runs in a worktree with `cd <worktree path> &&`, because a shell that resets its working directory between calls, as the Bash tool of a coding agent does, returns to the main checkout, and a command without the `cd` then works on the main checkout and its `main` branch.
 
