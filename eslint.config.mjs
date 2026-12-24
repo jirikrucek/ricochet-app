@@ -9,6 +9,7 @@ import reactRefresh from 'eslint-plugin-react-refresh';
 import jsxA11y from 'eslint-plugin-jsx-a11y-x';
 import tseslint from 'typescript-eslint';
 
+import { designTokens } from './tools/eslint/designTokens.mjs';
 import {
   parentImportsMessage,
   sourceImports,
@@ -382,7 +383,14 @@ export default tseslint.config(
     // './', everything else under src/ with '@/'. Use Sentry.logger, not
     // console (docs/standards/observability-standard.md).
     files: ['src/**/*.{ts,tsx}'],
-    plugins: { project: { rules: { 'source-imports': sourceImports } } },
+    plugins: {
+      project: {
+        rules: {
+          'design-tokens': designTokens,
+          'source-imports': sourceImports,
+        },
+      },
+    },
     rules: {
       'no-console': 'error',
       'project/source-imports': 'error',
@@ -393,6 +401,13 @@ export default tseslint.config(
         },
       ],
     },
+  },
+  {
+    // docs/standards/design-system-standard.md: class names use the design
+    // tokens. Tests ship no class names.
+    files: ['src/**/*.{ts,tsx}'],
+    ignores: ['src/**/*.test.{ts,tsx}'],
+    rules: { 'project/design-tokens': 'error' },
   },
   {
     // docs/standards/project-structure-standard.md: the api folders talk to the
