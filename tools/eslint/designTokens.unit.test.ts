@@ -35,6 +35,7 @@ describe('the design token rule', () => {
     'text-[#FF385C]/80',
     'shadow-[0_0_0_1px_#000000]',
     '[color:#fff]',
+    'bg-[linear-gradient(90deg,#fff_0%,red)]',
     'p-4',
     '-mt-2',
     'gap-x-1.5',

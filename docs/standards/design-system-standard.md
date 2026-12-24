@@ -11,7 +11,7 @@ For all UI work:
 - Set no raw font weight (`font-medium`); a text style's weight comes from its `type-*` primitive.
 - Do not introduce new design decisions without a reason
 
-ESLint's `project/design-tokens` rule (`tools/eslint/designTokens.mjs`) enforces the bans above in the class names of `src/` string and template literals, tests excluded: a hex colour in an arbitrary value, a `sm:` to `2xl:` or `max-*` variant, a `font-*` weight, `text-xs`, `text-sm`, a non-zero numeric or arbitrary length for a margin, padding or gap, one that equals a spacing token for a size, inset, width, height or translate, and [`bg-muted`](#where-things-live). The rest stays with review, Tailwind's default palette and whether a numeric value is listed under [Numeric exceptions](#numeric-exceptions) included.
+ESLint's `project/design-tokens` rule (`tools/eslint/designTokens.mjs`) enforces the bans above in the class names of `src/` string and template literals, tests excluded: a hex colour in an arbitrary value, a `sm:` to `2xl:` variant or its `max-` form, a `font-thin` to `font-black` weight, `text-xs`, `text-sm`, a non-zero numeric or arbitrary length for a margin, padding or gap, one that equals a spacing token for a size, inset, width, height or translate, and [`bg-muted`](#where-things-live). The rest stays with review, Tailwind's default palette and whether a numeric value is listed under [Numeric exceptions](#numeric-exceptions) included.
 
 ## User-facing text
 
