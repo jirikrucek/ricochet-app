@@ -1,5 +1,5 @@
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const eslint = new ESLint();
 const component = 'src/modules/players/ui/PlayerTable.tsx';
@@ -12,6 +12,9 @@ async function lint(code: string, filePath = component) {
     .filter(({ ruleId }) => ruleId === 'project/design-tokens')
     .map(({ message }) => message);
 }
+
+// The first, type-aware lint can outlast a test's time limit in CI.
+beforeAll(() => lint(''), 30_000);
 
 const classes = (names: string) =>
   `export const names = ${JSON.stringify(names)};`;
