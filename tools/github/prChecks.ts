@@ -15,6 +15,9 @@ export type ChecksResult = {
   result: 'pass' | 'fail';
   // One line per check that doesn't pass: its name and why.
   failing: string[];
+  // The lines of `failing` whose check has finished. The rest are still running
+  // or not there yet.
+  failed: string[];
 };
 
 const PASSING_CONCLUSIONS = ['success', 'neutral', 'skipped'];
@@ -25,6 +28,11 @@ export function evaluateChecks(input: {
   statuses: CommitStatus[];
 }): ChecksResult {
   const failing: string[] = [];
+  const failed: string[] = [];
+  const addFailed = (line: string) => {
+    failing.push(line);
+    failed.push(line);
+  };
 
   for (const { context, integration_id } of input.required) {
     const present =
@@ -49,15 +57,19 @@ export function evaluateChecks(input: {
     if (run.status !== 'completed') {
       failing.push(`${run.name}: ${run.status}`);
     } else if (!PASSING_CONCLUSIONS.includes(run.conclusion ?? '')) {
-      failing.push(`${run.name}: ${run.conclusion}`);
+      addFailed(`${run.name}: ${run.conclusion}`);
     }
   }
 
   for (const status of input.statuses) {
-    if (status.state !== 'success') {
-      failing.push(`${status.context}: ${status.state}`);
+    const line = `${status.context}: ${status.state}`;
+    if (status.state === 'pending') {
+      failing.push(line);
+    } else if (status.state !== 'success') {
+      addFailed(line);
     }
   }
 
-  return { result: failing.length === 0 ? 'pass' : 'fail', failing };
+  const result = failing.length === 0 ? 'pass' : 'fail';
+  return { result, failing, failed };
 }

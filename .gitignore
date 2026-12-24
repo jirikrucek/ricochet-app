@@ -25,3 +25,5 @@ pnpm-debug.log*
 **/routeTree.gen.d.ts
 **/cnTables.gen.ts
 .claude/settings.local.json
+# The record of the last `npm run verify` (checks/verifyRecord.ts).
+.verify-record.json

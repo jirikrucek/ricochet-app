@@ -47,7 +47,7 @@ The workflow checklist is the record of where a change stands in the [Change Wor
 - **Read an issue**: `gh api R/issues/<number> --jq '{title, body, state, status: .status.name, user: .user.login, author_association, labels: [.labels[].name], pull_request}'`, where `pull_request` is non-null when the number is a PR (GitHub shares one number space across issues and PRs), and its comments with `gh api --paginate R/issues/<number>/comments --jq '.[] | {id, user: .user.login, author_association, html_url, created_at, updated_at, body}'`
 - **List issues**: `gh api --paginate 'R/issues?state=open&labels=<label>' --jq '[.[] | select(.pull_request | not) | {number, title, body, status: .status.name, user: .user.login, author_association, labels: [.labels[].name]}]'`, with `state` and `labels` as filters; the endpoint lists PRs too, which the `select` drops. Read each issue's comments with Read an issue.
 - **Comment on an issue or PR**: `gh api R/issues/<number>/comments -F body=@<file> --jq '{id, html_url}'`
-- **Tick the workflow checklist**: `npm run checklist:tick -- <issue number> <step number> '<note>'`, which ticks the numbered line of the issue's newest workflow checklist, one a trusted author posted ([Trust](#writing-an-issue)), appends the note and leaves every other line as it was, or `npm run checklist:tick -- <issue number> <step number> --untick`, which unticks the line and drops its note. It fails without editing when the checklist has no line, or more than one, for the step. Put the note in single quotes, so the shell expands nothing in it, writing an apostrophe in it as `'\''`.
+- **Tick the workflow checklist**: `npm run checklist:tick -- <issue number> <step number> '<note>'`, which ticks the numbered line of the issue's newest workflow checklist, one a trusted author posted ([Trust](#writing-an-issue)), appends the note and leaves every other line as it was, or `npm run checklist:tick -- <issue number> <step number> --untick`, which unticks the line and drops its note. It fails without editing when the checklist has no line, or more than one, for the step. Ticking step 5 (Implement) also needs a passing `npm run verify` of the current `HEAD`, started with no uncommitted changes to tracked files, so commit, then verify, then tick, in the same checkout. Without that, or with such changes now, the command says what is wrong and edits nothing. Put the note in single quotes, so the shell expands nothing in it, writing an apostrophe in it as `'\''`.
 - **Tick an acceptance criterion**: save the body with `gh api R/issues/<number> --jq .body > <file>`, change the criterion's `- [ ]` to `- [x]` in `<file>`, then `gh api -X PATCH R/issues/<number> -F body=@<file>`
 - **Set an issue's status**: `gh api -X PATCH R/issues/<number> -f status='<status>'`, with `Todo` (a human only), `In progress` or `In review` as the status, as the [Triage Guide's Status](triage-guide.md#status) says. A closed status comes from Close an issue.
 - **Add / remove a label**: `gh api R/issues/<number>/labels -f 'labels[]=<label>'` / `gh api -X DELETE R/issues/<number>/labels/<label>`
@@ -59,7 +59,7 @@ The workflow checklist is the record of where a change stands in the [Change Wor
 - **Reply to a review comment**: `gh api R/pulls/<number>/comments/<comment id>/replies -F body=@<file>`
 - **Read a PR's head commit**: `gh api R/pulls/<number> --jq .head.sha`
 - **Read a PR's checks**: `gh api --paginate "R/commits/<sha>/check-runs" --jq '.check_runs[] | {id, name, app_id: .app.id, status, conclusion, html_url}'`
-- **Read whether a PR's checks pass**: `npm run pr:checks -- <pr number>`, see [When a PR's checks pass](#when-a-prs-checks-pass).
+- **Read whether a PR's checks pass**: `npm run pr:checks -- <pr number>`, with `--wait` to wait until they finish, see [When a PR's checks pass](#when-a-prs-checks-pass).
 - **Read the repository's visibility**: `gh api R --jq .visibility`, which prints `public`, `private` or `internal`.
 
 ## When a PR's checks pass
@@ -69,6 +69,17 @@ A PR's checks are the check runs and commit statuses of its head commit. Read wh
 - every check that the `required_status_checks` rule of `main` (`gh api R/rules/branches/main`) names is there under its `context`: with an `integration_id`, as a check run whose `app_id` equals it, since a commit status names no app; without one, as a check run or a commit status;
 - for each check run name and `app_id`, the newest run, the one with the greatest `id`, is `completed` with the conclusion `success`, `neutral` or `skipped`. A `cancelled` or failed run stays listed after a newer one replaces it;
 - every commit status is `success`.
+
+To wait for a PR's checks, run `npm run pr:checks -- <pr number> --wait` as a background command, not a loop of your own: it can run longer than an agent may let a foreground command run. It reads them every 30 seconds, follows the PR's head when it moves, counts a required check that isn't there yet as not finished, and ends as soon as one of these holds:
+
+| Ends when | Prints | Exit code |
+| --- | --- | --- |
+| every check passes | `pass` | 0 |
+| a finished check doesn't pass, even while others still run | `fail` and a line for each such check | 1 |
+| the PR is merged or closed | which of the two, then the last result, as without `--wait` | 0 on `pass`, 1 on `fail` |
+| 30 minutes have passed | `timeout` and a line for each check still open | 3 |
+
+A failed `gh` call also exits 1, with its error message instead of `fail`.
 
 ## Whose comments to act on
 
