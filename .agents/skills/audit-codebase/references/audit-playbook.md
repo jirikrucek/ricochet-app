@@ -80,6 +80,7 @@ The goal is not a percentage: it's _which untested code is dangerous_.
 ## 7. DX, Tooling & Docs
 
 - Missing or broken: typecheck script, lint config, formatter, pre-commit hooks, editorconfig.
+- Rules left off: a valuable rule or preset that an installed tool offers and its config leaves off. Name the rules and the kind of bug they would catch in this codebase, citing code where that bug could occur; a general suggestion to add lint rules is not a finding.
 - Slow feedback loops: dev-server or test startup measured in minutes, no watch mode, CI without caching.
 - Onboarding friction: README setup steps that are wrong/incomplete, undocumented required env vars, no env example file.
 - Agent instructions: in a repository where agents implement the issues, missing or stale agent instructions are high-leverage.
@@ -110,11 +111,12 @@ The project's own written rules, checked against the code. The rules are each st
 - **Violation**: code, config, a test or a migration that breaks a rule in a standard or a decision in an accepted decision record. Check every rule of every document in scope, and quote the rule and its document in the evidence.
 - **Tool-enforced rules**: a rule that a tool enforces gets its verdict from the type-check and lint output the run collected (such as `typecheck` and `lint`), not from reading the code. When that tool failed to run, leave its rules unjudged.
 - **Wrong rules**: a rule the code can't follow, or one that contradicts another document, is not a violation. Report it as a finding whose fix sketch sends it to `/validate-docs`.
+- **Unenforced rules**: a standard's rule that nothing enforces but the code follows is not a finding here: any missing check belongs to `/validate-docs`.
 - **Glossary**: for each entry, report each of these, quoting the entry and its file in the evidence. A use counts only outside the glossary and outside archived or historical records, such as archived changes and audit memory, and outside companion glossary references, which list terms by design. An unused term and a drifted definition are wrong entries, not wrong code: their fix sketch removes or corrects the entry in the glossary.
   - **Unused term**: no code, spec or doc uses the term any more.
   - **Drifted definition**: the entry's Definition or Use When column names a path, folder, breakpoint, component or value the code no longer has, or no longer has in that form.
   - **Avoided word in use**: code, a spec, a doc or UI text uses a word from the entry's Avoid column for the entry's concept.
-- **Fix sketch**: the change that brings the code into line, unless a bullet above sends the finding elsewhere. When the fix departs from an accepted decision record, say so: it needs a new record that supersedes the old one.
+- **Fix sketch**: the change that brings the code into line, unless a bullet above sends the finding elsewhere. When the violated rule can be checked mechanically and nothing enforces it, also name the check that would prevent a repeat: a type or an existing rule of an installed tool, or a custom rule only when neither can express it. When the fix departs from an accepted decision record, say so: it needs a new record that supersedes the old one.
 
 ---
 
