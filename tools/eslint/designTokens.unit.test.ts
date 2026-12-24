@@ -73,7 +73,7 @@ describe('the design token rule', () => {
     'translate-x-[-2.5rem] translate-y-[calc(-50%-2px)]',
     'pb-[env(safe-area-inset-bottom)] p-[var(--spacing-2)]',
     'slide-in-from-top-2 ring-3 z-50 inset-ring-2 border-2',
-    'a[href="#add"]',
+    'a[href="#add"] fill-[url(#add_gradient)]',
   ])('accepts %s', async (names) => {
     expect(await lint(classes(names))).toEqual([]);
   });

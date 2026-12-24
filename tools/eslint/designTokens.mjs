@@ -22,9 +22,9 @@ const fontWeight =
 const smallText = /^text-(?:xs|sm)(?:\/.*)?$/;
 const mutedBackground = /^bg-muted(?:\/.*)?$/;
 // A hex colour where an arbitrary value holds one, not in a selector such as
-// a[href="#add"].
+// a[href="#add"] or a reference such as url(#add).
 const hexColour =
-  /\[(?:[^\]]*[:_,( ])?#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})(?![a-z\d-])/i;
+  /\[(?:[^\]]*[:_,( ])?(?<!url\()#(?:[\da-f]{8}|[\da-f]{6}|[\da-f]{3,4})(?![a-z\d-])/i;
 
 // A numeric or arbitrary value. A fraction, a keyword, a token name and a
 // (--variable) don't match.
