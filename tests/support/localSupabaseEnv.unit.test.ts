@@ -232,8 +232,7 @@ describe('ensureLocalSupabaseRunning', () => {
     );
   });
 
-  // Docker's wordings, as the CLI prints them: on stderr, or in JSON on
-  // stdout when it detects a coding agent.
+  // Docker's wordings, on the streams the CLI prints them to (startSupabase).
   it.each([
     {
       holder: 'a process or connection',

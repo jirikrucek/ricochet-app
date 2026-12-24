@@ -6,12 +6,11 @@ import { configPorts, MAX_SLOT, worktreeEnv } from '../tools/git/worktreeEnv';
 import { readJsonc } from './jsonc';
 import { findRepoRoot } from './repoRoot';
 
-// An outbound connection that Linux gives a port of the local Supabase keeps
-// the stack from starting (#639), so the dev container reserves those ports.
+// Keeps the range that .devcontainer/devcontainer.json reserves, and says why,
+// covering the Supabase ports of every checkout.
 const root = findRepoRoot(import.meta.dirname);
 
-// Linux's default net.ipv4.ip_local_port_range starts here, so it never picks
-// a lower port by itself.
+// Linux's default net.ipv4.ip_local_port_range starts here.
 const FIRST_PICKED_PORT = 32768;
 const SYSCTL = 'net.ipv4.ip_local_reserved_ports=';
 
