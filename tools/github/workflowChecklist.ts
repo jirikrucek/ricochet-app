@@ -9,6 +9,25 @@ export type IssueComment = {
 
 const CHECKLIST_HEADING = '## Workflow checklist';
 
+// Its done-when includes a passing `npm run verify` (AGENTS.md).
+const IMPLEMENT_STEP = 5;
+
+// Throws when the edit ticks the Implement step and `verifyProblem` finds no
+// verify pass. It is not called for any other edit.
+export function requireVerifyPass(
+  step: number,
+  checked: boolean,
+  verifyProblem: () => string | undefined,
+): void {
+  if (step !== IMPLEMENT_STEP || !checked) return;
+  const problem = verifyProblem();
+  if (problem) {
+    throw new Error(
+      `Step ${step} not ticked: ${problem}. Commit, run \`npm run verify\` in this checkout until it passes, then tick the step.`,
+    );
+  }
+}
+
 // A step line: `- [ ] 7. **Verify**` or `- [x] 7. **Verify**: 0 CRITICAL, [report](url)`.
 const STEP_LINE = /^- \[( |x)\] (\d+)\. (\*\*[^*]+\*\*)(.*)$/;
 
