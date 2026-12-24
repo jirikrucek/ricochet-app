@@ -41,8 +41,8 @@ function renderAnnouncement() {
   return { history, hook, request, show };
 }
 
-// A callback that returns nothing keeps act synchronous; the timer methods
-// return `vi`, which types act as a promise.
+// The timer methods return `vi`, which makes TypeScript type act's result as a
+// promise, so the callbacks here return nothing.
 const settle = () =>
   act(() => {
     vi.advanceTimersByTime(100);
