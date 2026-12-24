@@ -75,6 +75,8 @@ The labels say whose turn it is: an open issue has exactly one, naming who acts 
 
 A new issue opens with `ready-for-human`, since the maintainer triages it next. Adding `ready-for-agent` to an issue opened by the repository's owner or a collaborator starts a Claude Code cloud session that implements it, at once and on the maintainer's Claude plan: see [Ready-for-agent cloud sessions](harness-guide.md#ready-for-agent-cloud-sessions).
 
+Dependabot's pull requests carry `ready-for-human` too, set in [`.github/dependabot.yml`](../../.github/dependabot.yml), since a human reviews each one.
+
 ## Keeping GitHub in sync
 
 The tables with a **Color** column above are the source of truth for the GitHub issue types and labels: name, meaning (the GitHub description) and color. When GitHub differs from them, change GitHub to match. `R` and the `gh api` conventions are those of the [Issue Tracker Guide's Commands](issue-tracker-guide.md#commands); put a label's name in a URL percent-encoded.
