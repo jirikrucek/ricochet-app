@@ -6,8 +6,8 @@ import { configPorts, MAX_SLOT, worktreeEnv } from '../tools/git/worktreeEnv';
 import { readJsonc } from './jsonc';
 import { findRepoRoot } from './repoRoot';
 
-// Keeps the range that .devcontainer/devcontainer.json reserves, and says why,
-// covering the Supabase ports of every checkout.
+// Checks that the range .devcontainer/devcontainer.json reserves (it says why
+// there) covers every Supabase port of every checkout that Linux could pick.
 const root = findRepoRoot(import.meta.dirname);
 
 // Linux's default net.ipv4.ip_local_port_range starts here.

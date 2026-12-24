@@ -65,7 +65,7 @@
     // Linux gives outbound connections local ports from 32768 up, so one could take a port of the
     // local Supabase and keep the stack from starting (#639). This keeps it from picking any port
     // of the stacks, the main checkout's or a worktree's, while a server can still bind them.
-    // checks/devcontainerPorts.unit.test.ts fails when a port lies outside the range.
+    // checks/devcontainerPorts.unit.test.ts fails when a port Linux could pick lies outside it.
     "--sysctl",
     "net.ipv4.ip_local_reserved_ports=54320-55229"
   ],
