@@ -212,7 +212,9 @@ describe('PlayerOverview states', () => {
     expect(screen.getByRole('button', { name: 'Filters' })).toBe(
       document.activeElement,
     );
-    expect(screen.getByText('No players yet')).toBeTruthy();
+    // The filter status region repeats the result text a moment after the
+    // change, so name the empty view's paragraph, not any element with the text.
+    expect(screen.getByText('No players yet', { selector: 'p' })).toBeTruthy();
     expect(screen.queryByRole('navigation')).toBeNull();
   });
 });
