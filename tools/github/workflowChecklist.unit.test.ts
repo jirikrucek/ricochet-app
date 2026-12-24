@@ -1,6 +1,10 @@
-import { describe, expect, it } from 'vitest';
+import { describe, expect, it, vi } from 'vitest';
 
-import { newestChecklist, setChecklistLine } from './workflowChecklist.ts';
+import {
+  newestChecklist,
+  requireVerifyPass,
+  setChecklistLine,
+} from './workflowChecklist.ts';
 
 const checklist = [
   '## Workflow checklist',
@@ -108,5 +112,28 @@ describe('newestChecklist', () => {
     expect(() =>
       newestChecklist([comment(4, 'CONTRIBUTOR', '## Workflow checklist\nx')]),
     ).toThrow('No workflow checklist');
+  });
+});
+
+describe('requireVerifyPass', () => {
+  it('throws with the reason when the Implement step has no verify pass', () => {
+    expect(() => requireVerifyPass(5, true, () => 'the run failed')).toThrow(
+      'Step 5 not ticked: the run failed.',
+    );
+  });
+
+  it('lets the Implement step be ticked after a verify pass', () => {
+    expect(() => requireVerifyPass(5, true, () => undefined)).not.toThrow();
+  });
+
+  it.each([
+    ['ticking another step', 6, true],
+    ['unticking the Implement step', 5, false],
+  ])('needs no verify record when %s', (_, step, checked) => {
+    const verifyProblem = vi.fn(() => 'no record');
+
+    requireVerifyPass(step, checked, verifyProblem);
+
+    expect(verifyProblem).not.toHaveBeenCalled();
   });
 });

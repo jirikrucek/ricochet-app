@@ -1,13 +1,17 @@
 // `npm run checklist:tick -- <issue> <step> [note]` ticks one numbered line of
 // the issue's newest workflow checklist and appends the note, and
 // `npm run checklist:tick -- <issue> <step> --untick` unticks it
-// (docs/guides/issue-tracker-guide.md#workflow-checklist).
+// (docs/guides/issue-tracker-guide.md#workflow-checklist). Ticking the
+// Implement step needs a verify pass recorded in this checkout.
 import { parseArgs } from 'node:util';
 
+import { findRepoRoot } from '../../checks/repoRoot.ts';
+import { verifyRecordProblem } from '../../checks/verifyRecord.ts';
 import { ghApi, ghJsonLines, REPO, runCli } from './gh.ts';
 import {
   type IssueComment,
   newestChecklist,
+  requireVerifyPass,
   setChecklistLine,
 } from './workflowChecklist.ts';
 
@@ -32,6 +36,10 @@ if (
 }
 
 runCli(() => {
+  // Before the first `gh` call, so a refusal changes nothing on GitHub.
+  requireVerifyPass(step, !values.untick, () =>
+    verifyRecordProblem(findRepoRoot(import.meta.dirname)),
+  );
   const comments = ghJsonLines<IssueComment>([
     '--paginate',
     `repos/${REPO}/issues/${issue}/comments`,
