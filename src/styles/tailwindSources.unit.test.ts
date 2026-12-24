@@ -54,7 +54,7 @@ describe('the CSS holds only classes the app uses', () => {
     }
   });
 
-  it('skips every test file under src/', async () => {
+  it('skips the test files under src/ and no other file', async () => {
     const compiler = await sources();
     const skipped = new Set(
       compiler.sources
@@ -65,10 +65,16 @@ describe('the CSS holds only classes the app uses', () => {
           ),
         ),
     );
-    const testFiles = globSync('**/*.test.{ts,tsx}', { cwd: srcDir }).map(
-      (file) => path.join(srcDir, file),
+    const files = globSync('**/*.{ts,tsx}', { cwd: srcDir }).map((file) =>
+      path.join(srcDir, file),
     );
-    expect(testFiles.length).toBeGreaterThan(0);
-    expect(testFiles.filter((file) => !skipped.has(file))).toEqual([]);
+    const isTestFile = (file: string) => /\.test\.tsx?$/.test(file);
+    expect(files.some(isTestFile)).toBe(true);
+    expect(files.filter((file) => !isTestFile(file)).length).toBeGreaterThan(0);
+    // Both directions: a test file Tailwind scans adds sample classes, and a
+    // source file it skips drops the classes the app uses.
+    expect(
+      files.filter((file) => isTestFile(file) !== skipped.has(file)),
+    ).toEqual([]);
   });
 });
