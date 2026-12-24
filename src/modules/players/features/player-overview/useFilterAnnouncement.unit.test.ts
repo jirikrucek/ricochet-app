@@ -41,7 +41,12 @@ function renderAnnouncement() {
   return { history, hook, request, show };
 }
 
-const settle = () => act(() => vi.advanceTimersByTime(100));
+// The timer methods return `vi`, which makes TypeScript type act's result as a
+// promise, so the callbacks here return nothing.
+const settle = () =>
+  act(() => {
+    vi.advanceTimersByTime(100);
+  });
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -107,7 +112,9 @@ describe('useFilterAnnouncement', () => {
     settle();
     expect(hook.result.current.announcement).toBe(unfilteredResult);
 
-    act(() => vi.advanceTimersByTime(10_000));
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
     expect(hook.result.current.announcement).toBe('');
   });
 

@@ -256,6 +256,30 @@ export default tseslint.config(
     },
   },
   {
+    // These rules need type information, so they cover the files the
+    // TypeScript configs cover. The vendored skill assets are in neither.
+    files: ['**/*.{ts,mts,cts,tsx}'],
+    ignores: ['.agents/skills/**'],
+    languageOptions: {
+      parserOptions: {
+        projectService: true,
+        tsconfigRootDir: import.meta.dirname,
+      },
+    },
+    rules: {
+      '@typescript-eslint/no-floating-promises': 'error',
+      // An async handler as a JSX attribute, such as React Hook Form's
+      // handleSubmit on onSubmit, is allowed.
+      '@typescript-eslint/no-misused-promises': [
+        'error',
+        { checksVoidReturn: { attributes: false } },
+      ],
+      '@typescript-eslint/await-thenable': 'error',
+      '@typescript-eslint/only-throw-error': 'error',
+      '@typescript-eslint/switch-exhaustiveness-check': 'error',
+    },
+  },
+  {
     // Accessibility rules for JSX. Rendered pages are also checked with axe
     // in every E2E test (docs/standards/testing-standard.md).
     files: ['src/**/*.tsx'],

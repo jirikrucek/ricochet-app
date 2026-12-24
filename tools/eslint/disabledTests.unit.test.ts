@@ -8,12 +8,15 @@ import playwrightConfig from '../../playwright.config.ts';
 // silently, so a guard counts only once a test has watched it go red.
 
 const eslint = new ESLint();
+// Real files: type-aware parsing rejects a path that no tsconfig covers.
 const unitTest = 'src/modules/players/ui/pageRange.unit.test.ts';
-const toolTest = 'tools/eslint/sample.unit.test.ts';
-const e2eSpec = 'tests/e2e/players/sample.spec.ts';
+const toolTest = 'tools/eslint/designTokens.unit.test.ts';
+const e2eSpec = 'tests/e2e/players/listing.spec.ts';
 
 async function lint(code: string, filePath: string) {
   const [result] = await eslint.lintText(code, { filePath });
+  // A sample that doesn't parse would pass every "allows" case.
+  expect(result!.fatalErrorCount).toBe(0);
   return result!.messages.map(({ ruleId }) => ruleId);
 }
 
