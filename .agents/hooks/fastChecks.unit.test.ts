@@ -4,17 +4,25 @@ import { failureReport, shouldRun } from './fastChecks.ts';
 
 describe('shouldRun', () => {
   it('runs when the working tree has changes', () => {
-    expect(shouldRun({}, ' M src/a.ts\n')).toBe(true);
-    expect(shouldRun({ stop_hook_active: false }, '?? src/b.ts\n')).toBe(true);
+    expect(shouldRun({}, ' M src/a.ts\n', false)).toBe(true);
+    expect(
+      shouldRun({ stop_hook_active: false }, '?? src/b.ts\n', false),
+    ).toBe(true);
   });
 
-  it('runs nothing for a clean working tree', () => {
-    expect(shouldRun({}, '')).toBe(false);
-    expect(shouldRun({}, '\n')).toBe(false);
+  it('runs for a clean working tree with commits that are not on main', () => {
+    expect(shouldRun({}, '', true)).toBe(true);
+  });
+
+  it('runs nothing for a clean working tree with no commits of its own', () => {
+    expect(shouldRun({}, '', false)).toBe(false);
+    expect(shouldRun({}, '\n', false)).toBe(false);
   });
 
   it('runs nothing when the hook already asked the agent to continue', () => {
-    expect(shouldRun({ stop_hook_active: true }, ' M src/a.ts\n')).toBe(false);
+    expect(
+      shouldRun({ stop_hook_active: true }, ' M src/a.ts\n', true),
+    ).toBe(false);
   });
 });
 

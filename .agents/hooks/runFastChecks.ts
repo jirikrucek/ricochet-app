@@ -11,9 +11,9 @@ import {
   type StopInput,
 } from './fastChecks.ts';
 
-// A Stop hook that runs the fast checks when an agent ends a turn that left
-// changes in the working tree, so a regression shows up in that turn and not
-// in CI (docs/guides/hooks-guide.md). Reads the hook input on stdin. Exit code
+// A Stop hook that runs the fast checks when an agent ends a turn in a checkout
+// with uncommitted changes or commits that are not on origin/main, so a
+// regression shows up in that turn and not in CI (docs/guides/hooks-guide.md). Reads the hook input on stdin. Exit code
 // 0 lets the turn end. Exit code 2 with the failures on stderr makes Claude
 // Code and Codex continue the turn with that text as the prompt. Any other
 // error exits 1, which neither agent treats as blocking.
@@ -23,6 +23,16 @@ const git = (dir: string, ...args: string[]) =>
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
+
+// When git can't tell, as without an origin/main, it answers yes, so the hook
+// runs the checks rather than skips them.
+function hasCommitsNotOnMain(root: string) {
+  try {
+    return git(root, 'rev-list', '--max-count=1', 'origin/main..HEAD') !== '';
+  } catch {
+    return true;
+  }
+}
 
 function runScript(root: string, name: string): CheckResult {
   const run = spawnSync('npm', ['run', '--silent', name], {
@@ -41,7 +51,8 @@ function runScript(root: string, name: string): CheckResult {
 try {
   const input = JSON.parse(readFileSync(0, 'utf8')) as StopInput;
   const root = git(input.cwd ?? process.cwd(), 'rev-parse', '--show-toplevel').trim();
-  if (!shouldRun(input, git(root, 'status', '--porcelain'))) process.exit(0);
+  const status = git(root, 'status', '--porcelain');
+  if (!shouldRun(input, status, hasCommitsNotOnMain(root))) process.exit(0);
 
   const results: CheckResult[] = [];
   // The build writes the generated files `typecheck` needs. Its failure is the

@@ -6,7 +6,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 | --- | --- | --- | --- |
 | Ask before a test edit | Claude Code and Codex, before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Stops an edit to a test file that exists on `origin/main` |
 | Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, or [reaches production data](#keep-out-of-production-data) |
-| Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the turn left changes in the working tree, and continues the turn on a failure |
+| Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the checkout has [work to check](#run-the-fast-checks), and continues the turn on a failure |
 | Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged`, then runs `docs:check` and `harness:check` |
 
 ## Ask before a test edit
@@ -82,7 +82,9 @@ The dev container can mount the hosted production data, which is personal data, 
 `.agents/hooks/runFastChecks.ts` runs the fast checks when an agent ends a turn, so a regression from an early edit shows up in that turn, not at `npm run verify` or in CI. `npm run verify` needs Docker and runs the E2E suite, so it is too slow to run after every edit. Both agents run the same script.
 
 - **What it runs**: `npm run typecheck`, `npm run lint` and `npm run test:unit`, one after the other, about 12 s together, and it reports every one that failed. When `src/routeTree.gen.ts` or `src/ui/cnTables.gen.ts` is missing, as in a fresh worktree, it first runs `npm run build`, which writes both, because `typecheck` needs them; a failing build is then the only report.
-- **When it runs nothing**: when `git status --porcelain` is empty, so a turn that only answered a question costs nothing, and when the hook input has `stop_hook_active`, which each agent sets once a `Stop` hook has made it continue, so a check that keeps failing can't loop forever. A working tree that an earlier turn left changed runs the checks at every turn until it is committed.
+- **Which checkout it checks**: the one that holds the `cwd` of the hook input. A Claude Code session [working in a worktree](git-guide.md#worktrees) has the worktree there once it has entered it with `EnterWorktree`.
+- **Which work it checks**: uncommitted changes, and commits that are not on `origin/main`. It runs at every turn while the checkout has either, so on such a branch a turn that only answered a question runs the checks too. When git can't tell whether there are such commits, as without an `origin/main`, the hook runs them.
+- **When it runs nothing**: when the checkout has neither, and when the hook input has `stop_hook_active`, which each agent sets once a `Stop` hook has made it continue, so a check that keeps failing can't loop forever.
 - **On a failure** the hook exits with code 2 and prints each failed check's output on stderr, each cut to 8000 characters with both ends kept. Claude Code and Codex treat that as a request to continue the turn, with stderr as the prompt.
 - **When the hook can't run**, such as on input it can't read or a folder outside any git repository, it exits with code 1, which neither agent treats as blocking, so the turn ends with the error shown.
 - **Node**: as for [the test-edit hook](#ask-before-a-test-edit), the script needs a `node` on the `PATH` that runs TypeScript directly.
