@@ -232,6 +232,35 @@ describe('ensureLocalSupabaseRunning', () => {
     );
   });
 
+  it.each([
+    {
+      when: "the CLI's error follows them",
+      cliError: 'No such container: supabase_db_ricochet-app\n',
+      reason: 'No such container: supabase_db_ricochet-app',
+    },
+    {
+      when: 'nothing follows them',
+      cliError: '',
+      reason: 'Command failed: supabase status',
+    },
+  ])(
+    'does not quote an npm notice as the reason when $when',
+    async ({ cliError, reason }) => {
+      execFileSync.mockImplementation(() => {
+        throw Object.assign(new Error('Command failed: supabase status'), {
+          stderr: `npm notice run npx\nnpm notice run 'supabase' status -o json\n${cliError}`,
+        });
+      });
+      startExits(0);
+
+      await ensureLocalSupabaseRunning();
+
+      expect(console.log).toHaveBeenCalledWith(
+        expect.stringContaining(`(supabase status: ${reason})`),
+      );
+    },
+  );
+
   // Docker's wordings, on the streams the CLI prints them to (startSupabase).
   it.each([
     {
