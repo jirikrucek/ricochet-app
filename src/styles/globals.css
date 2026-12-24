@@ -2,6 +2,8 @@
 @import '@fontsource-variable/inter/opsz.css';
 @import '@fontsource-variable/inter/opsz-italic.css';
 @import 'tailwindcss';
+/* The tool tests hold sample class names, banned ones included, that no page uses: without this, each would ship as CSS. */
+@source not '../../tools/**/*.test.ts';
 /* Enter and exit animation classes (animate-in, fade-in-0, zoom-in-95, slide-in-from-*) that the Shadcn overlays use. */
 @import 'tw-animate-css';
 
