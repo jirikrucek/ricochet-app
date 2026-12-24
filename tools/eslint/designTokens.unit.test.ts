@@ -3,6 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 const eslint = new ESLint();
 const component = 'src/modules/players/ui/PlayerTable.tsx';
+const testFile = 'src/modules/players/ui/pageRange.unit.test.ts';
 
 async function lint(code: string, filePath = component) {
   const [result] = await eslint.lintText(code, { filePath });
@@ -13,8 +14,12 @@ async function lint(code: string, filePath = component) {
     .map(({ message }) => message);
 }
 
-// The first, type-aware lint can outlast a test's time limit in CI.
-beforeAll(() => lint(''), 30_000);
+// The first, type-aware lint can outlast a test's time limit in CI. The app and
+// the test files belong to two TypeScript projects, so warm up both.
+beforeAll(async () => {
+  await lint('');
+  await lint('', testFile);
+}, 30_000);
 
 const classes = (names: string) =>
   `export const names = ${JSON.stringify(names)};`;
@@ -101,11 +106,6 @@ describe('the design token rule', () => {
   });
 
   it('leaves test files alone', async () => {
-    expect(
-      await lint(
-        classes('size-4'),
-        'src/modules/players/ui/pageRange.unit.test.ts',
-      ),
-    ).toEqual([]);
+    expect(await lint(classes('size-4'), testFile)).toEqual([]);
   });
 });
