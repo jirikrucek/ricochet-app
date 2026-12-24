@@ -16,9 +16,13 @@ const spacingTokens = new Map(
   ),
 );
 
-const breakpoint = /^(?:max-)?(?:sm|md|lg|xl|2xl)$/;
+// A banned breakpoint, its max- and not- forms, or an arbitrary min-[…] or
+// max-[…] one. `tablet`, and its max- and not- forms, are the one allowed.
+const breakpoint =
+  /^(?:not-)?(?:(?:max-)?(?:sm|md|lg|xl|2xl)|(?:min|max)-\[.+\])$/;
+// A named weight, an arbitrary `font-[600]` or a `[font-weight:600]` property.
 const fontWeight =
-  /^font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black)$/;
+  /^font-(?:thin|extralight|light|normal|medium|semibold|bold|extrabold|black|\[\d+\])$|^\[font-weight:/;
 const smallText = /^text-(?:xs|sm)(?:\/.*)?$/;
 const mutedBackground = /^bg-muted(?:\/.*)?$/;
 // A hex colour where an arbitrary value holds one, not in a selector such as
@@ -36,12 +40,12 @@ const spacingUtility = new RegExp(
 );
 // Sizes, insets and transforms take a token only where one matches exactly.
 const sizeUtility = new RegExp(
-  String.raw`^(size|(?:(?:min|max)-)?[wh]|basis|inset(?:-(?:bs|be|[xyse]))?|top|right|bottom|left|start|end|translate(?:-[xyz])?)` +
+  String.raw`^(size|(?:(?:min|max)-)?(?:[wh]|inline|block)|basis|inset(?:-(?:bs|be|[xyse]))?|top|right|bottom|left|start|end|translate(?:-[xyz])?)` +
     value,
 );
 // Width utilities named xs to xl keep Tailwind's container scale (globals.css),
 // so a token of those names is written as a variable there.
-const containerUtility = /^(?:(?:min|max)-)?w$|^basis$/;
+const containerUtility = /^(?:(?:min|max)-)?(?:w|inline)$|^basis$/;
 const containerName = /^(?:xs|sm|md|lg|xl)$/;
 
 // The pixels of a value, or undefined for an expression such as calc().
