@@ -25,7 +25,7 @@ An agent creates an alert with the Sentry API, on the regional host `de.sentry.i
 3. **Set the environment.** A detector's data source needs an environment. The app's environment is Vercel's `VERCEL_ENV` (`src/lib/sentry.ts`), so it is `production` in the `ricochet-app` project and `preview` in the `ricochet-app-preview` project.
 4. **Query the right spans.** LCP is on `ui.webvital.lcp` spans and INP on `ui.interaction.click` spans, so the alert queries are `has:measurements.lcp` and `has:measurements.inp`.
 5. **Keep the window within 24 hours.** A metric alert's window is at most 24 hours.
-6. **Pick the priority and its email.** Sentry has only low and high priority: map a ticket alert to low and a page alert to high. Sentry's default alert emails only on high priority, so a low-priority alert needs its own email workflow.
+6. **Pick the priority and its email.** Sentry has only low and high priority: map a ticket alert to low and a page alert to high. Sentry's default alert emails only on high priority, so a low-priority alert needs its own email workflow, as does the [uptime monitor](#uptime-monitor).
 
 ### Web Vitals alerts
 
