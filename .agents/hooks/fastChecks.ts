@@ -1,7 +1,7 @@
 // The core of the run-fast-checks hook (docs/guides/hooks-guide.md): when a
 // turn's end runs the checks, which they are, and what a failure tells the
-// agent. runFastChecks.ts feeds it the hook input, git's status and the
-// results of the npm scripts.
+// agent. runFastChecks.ts feeds it the hook input, what git says of the work
+// and the results of the npm scripts.
 
 // The Stop hook input fields this hook reads. Claude Code and Codex both set
 // stop_hook_active when the turn is already continuing because a Stop hook
@@ -26,13 +26,33 @@ export type CheckResult = { name: string; ok: boolean; output: string };
 const MAX_OUTPUT = 8000;
 
 /**
- * Whether the turn's end runs the checks: not when this hook already asked
- * the agent to continue, so a check that keeps failing can't loop forever, and
- * not when `git status --porcelain` is empty, so a turn that changed nothing
- * runs nothing.
+ * Whether HEAD has commits that origin/main lacks, from a call that lists one.
+ * When the call fails, as without an origin/main, it answers yes, so the hook
+ * runs the checks rather than skips them.
  */
-export function shouldRun(input: StopInput, porcelainStatus: string): boolean {
-  return input.stop_hook_active !== true && porcelainStatus.trim() !== '';
+export function hasCommitsNotOnMain(listOne: () => string): boolean {
+  try {
+    return listOne() !== '';
+  } catch {
+    return true;
+  }
+}
+
+/**
+ * Whether the turn's end runs the checks: not when this hook already asked
+ * the agent to continue, so a check that keeps failing can't loop forever.
+ * Otherwise only when the checkout has work: uncommitted changes, which
+ * `git status --porcelain` lists, or commits that are not on origin/main.
+ */
+export function shouldRun(
+  input: StopInput,
+  porcelainStatus: string,
+  hasCommitsNotOnMain: boolean,
+): boolean {
+  return (
+    input.stop_hook_active !== true &&
+    (porcelainStatus.trim() !== '' || hasCommitsNotOnMain)
+  );
 }
 
 function trimOutput(output: string): string {

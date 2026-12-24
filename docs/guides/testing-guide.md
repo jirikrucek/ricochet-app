@@ -6,7 +6,7 @@ Which data each test level may use is set by `docs/standards/testing-standard.md
 
 An agent's edit to a test that exists on `origin/main` stops for the human first, and shell edits get past that check ([Hooks Guide](hooks-guide.md#ask-before-a-test-edit)).
 
-When an agent ends a turn that left changes in the working tree, a hook runs `npm run typecheck`, `npm run lint` and `npm run test:unit`, and the agent continues the turn on a failure; integration and E2E tests stay with `npm run verify` and CI ([Hooks Guide](hooks-guide.md#run-the-fast-checks)).
+When an agent ends a turn in a checkout with work to check, a hook runs `npm run typecheck`, `npm run lint` and `npm run test:unit`, and the agent continues the turn on a failure; integration and E2E tests stay with `npm run verify` and CI ([Hooks Guide](hooks-guide.md#run-the-fast-checks)).
 
 ## Driving Playwright outside the suite
 
