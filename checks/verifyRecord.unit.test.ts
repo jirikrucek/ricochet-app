@@ -60,6 +60,12 @@ describe('verifyRecordProblem', () => {
     expect(verifyRecordProblem(root)).toContain('no record');
   });
 
+  it('reads a record a killed run left half-written as no record', () => {
+    writeFileSync(path.join(root, VERIFY_RECORD_FILE), '{"commit":');
+
+    expect(verifyRecordProblem(root)).toContain('no record');
+  });
+
   it('names a failed run', () => {
     verify(false);
 

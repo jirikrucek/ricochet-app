@@ -2,7 +2,7 @@
 // writes and `npm run checklist:tick` reads before it ticks step 5
 // (docs/guides/issue-tracker-guide.md#commands).
 import { execFileSync } from 'node:child_process';
-import { existsSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
 
 // Gitignored, so each checkout and worktree has its own.
@@ -36,16 +36,24 @@ export function startVerifyRecord(root: string): (passed: boolean) => void {
   };
 }
 
+// A record a killed run left half-written reads like a missing one.
+function readVerifyRecord(file: string): VerifyRecord | undefined {
+  try {
+    return JSON.parse(readFileSync(file, 'utf8')) as VerifyRecord;
+  } catch {
+    return undefined;
+  }
+}
+
 /**
  * Why the checkout has no verify pass of its current commit, or nothing when
  * it has one.
  */
 export function verifyRecordProblem(root: string): string | undefined {
-  const file = path.join(root, VERIFY_RECORD_FILE);
-  if (!existsSync(file)) {
+  const record = readVerifyRecord(path.join(root, VERIFY_RECORD_FILE));
+  if (!record) {
     return 'this checkout has no record of a finished `npm run verify`';
   }
-  const record = JSON.parse(readFileSync(file, 'utf8')) as VerifyRecord;
   if (record.passed !== true) return 'the last `npm run verify` failed';
   const { commit, uncommitted } = readCheckoutState(root);
   if (record.commit !== commit) {
