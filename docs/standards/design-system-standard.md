@@ -11,6 +11,8 @@ For all UI work:
 - Set no raw font weight (`font-medium`); a text style's weight comes from its `type-*` primitive.
 - Do not introduce new design decisions without a reason
 
+ESLint's `project/design-tokens` rule (`tools/eslint/designTokens.mjs`) enforces the bans above in the class names of `src/` string and template literals, tests excluded: a hex colour in an arbitrary value, a `sm:` to `2xl:` or `max-*` variant, a `font-*` weight, `text-xs`, `text-sm`, a non-zero numeric or arbitrary length for a margin, padding or gap, one that equals a spacing token for a size, inset, width, height or translate, and [`bg-muted`](#where-things-live). The rest stays with review, Tailwind's default palette and whether a numeric value is listed under [Numeric exceptions](#numeric-exceptions) included.
+
 ## User-facing text
 
 Reference user-facing copy in components by translation key with `t(...)` from `useTranslation`. The language selector uses the locale-invariant native names defined by [ADR 0006](../adr/ADR0006-language-selector-uses-native-labels-and-flags.md). ESLint checks literal copy in JSX children and text attributes. A unit test checks that every locale in `src/locales/` has the same keys as English. See [ADR 0005](../adr/ADR0005-adopt-frontend-localization-with-i18next.md).
@@ -23,7 +25,7 @@ The "no custom hex values" rule governs UI styling. Vendored artwork rendered as
 
 - The DESIGN.md tokens, the typography primitives and the app-level base styles live in `src/styles/globals.css`, the only stylesheet (the project has one frontend surface).
 - The rules above apply to the Shadcn primitives in `src/ui/` too: after `shadcn add` or an update, replace numeric spacing and `text-xs`/`text-sm` with the nearest token. Where no token matches a text size, margin, padding or gap (for example 6px or 10px), round up to the next token. A size, inset or width that no token matches stays numeric, as [Numeric exceptions](#numeric-exceptions) says.
-- In this theme `muted` is a text colour (`--color-muted`, `#6a6a6a`), and no background `muted` exists, so `bg-muted` renders as that gray. After `shadcn add` or an update, replace `bg-muted` in `src/ui/` with `bg-accent`, the hover fill; a unit test fails on `bg-muted` there.
+- In this theme `muted` is a text colour (`--color-muted`, `#6a6a6a`), and no background `muted` exists, so `bg-muted` renders as that gray. After `shadcn add` or an update, replace `bg-muted` in `src/ui/` with `bg-accent`, the hover fill.
 
 ### Numeric exceptions
 
