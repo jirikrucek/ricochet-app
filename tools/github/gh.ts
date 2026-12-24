@@ -8,8 +8,14 @@ export const REPO = 'jirikrucek/ricochet-app';
 // cloud session. A `--paginate` call prints one JSON document per page, or one
 // per line with a `--jq` that emits objects, so every output is read as JSON
 // lines.
-export function ghApi(args: string[], input?: string): string {
-  return execFileSync('gh', ['api', ...args], { encoding: 'utf8', input });
+// `quiet` drops what a successful call writes to stderr; a failed call's error
+// message still holds it.
+export function ghApi(args: string[], input?: string, quiet = false): string {
+  return execFileSync('gh', ['api', ...args], {
+    encoding: 'utf8',
+    input,
+    stdio: quiet ? 'pipe' : undefined,
+  });
 }
 
 export function ghJsonLines<T>(args: string[]): T[] {

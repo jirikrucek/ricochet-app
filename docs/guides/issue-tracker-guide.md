@@ -59,7 +59,7 @@ The workflow checklist is the record of where a change stands in the [Change Wor
 - **Reply to a review comment**: `gh api R/pulls/<number>/comments/<comment id>/replies -F body=@<file>`
 - **Read a PR's head commit**: `gh api R/pulls/<number> --jq .head.sha`
 - **Read a PR's checks**: `gh api --paginate "R/commits/<sha>/check-runs" --jq '.check_runs[] | {id, name, app_id: .app.id, status, conclusion, html_url}'`
-- **Read whether a PR's checks pass**: `npm run pr:checks -- <pr number>`, see [When a PR's checks pass](#when-a-prs-checks-pass).
+- **Read whether a PR's checks pass**: `npm run pr:checks -- <pr number>`, with `--wait` to wait until they finish, see [When a PR's checks pass](#when-a-prs-checks-pass).
 - **Read the repository's visibility**: `gh api R --jq .visibility`, which prints `public`, `private` or `internal`.
 
 ## When a PR's checks pass
@@ -69,6 +69,17 @@ A PR's checks are the check runs and commit statuses of its head commit. Read wh
 - every check that the `required_status_checks` rule of `main` (`gh api R/rules/branches/main`) names is there under its `context`: with an `integration_id`, as a check run whose `app_id` equals it, since a commit status names no app; without one, as a check run or a commit status;
 - for each check run name and `app_id`, the newest run, the one with the greatest `id`, is `completed` with the conclusion `success`, `neutral` or `skipped`. A `cancelled` or failed run stays listed after a newer one replaces it;
 - every commit status is `success`.
+
+To wait for a PR's checks, run `npm run pr:checks -- <pr number> --wait`, not a loop of your own. It reads them every 30 seconds, follows the PR's head when it moves, counts a required check that isn't there yet as not finished, and ends as soon as one of these holds:
+
+| Ends when | Prints | Exit code |
+| --- | --- | --- |
+| every check passes | `pass` | 0 |
+| a finished check doesn't pass, even while others still run | `fail` and a line for each such check | 1 |
+| the PR is merged or closed | which of the two, then the last result, as without `--wait` | 0 on `pass`, 1 on `fail` |
+| 30 minutes have passed | `timeout` and a line for each check still open | 3 |
+
+A failed `gh` call also exits 1, with its error message instead of `fail`.
 
 ## Whose comments to act on
 
