@@ -14,7 +14,7 @@
   "features": {
     // Compose isn't used. Skipping it also skips the feature's download from GitHub releases,
     // which fails the whole image build whenever GitHub returns a 5xx.
-    "ghcr.io/devcontainers/features/docker-in-docker:4.1.3": {
+    "ghcr.io/devcontainers/features/docker-in-docker:4.1.4": {
       "dockerDashComposeVersion": "none"
     }
   },
