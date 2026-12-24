@@ -1,7 +1,7 @@
 // The pure core of the triage covers check: every tracked file matches a
 // name in the Covers column of the Type table in
-// docs/guides/triage-guide.md, so the label check in the same guide never stops
-// on a file no label covers (#365). checkDocReferences.ts feeds it.
+// docs/guides/triage-guide.md, so the issue type check in the same guide never
+// stops on a file no type covers (#365). checkDocReferences.ts feeds it.
 
 import { cellsOf, withoutCodeBlocks } from './docReferences.ts';
 
@@ -9,7 +9,7 @@ const backticked = (text: string) =>
   [...text.matchAll(/`([^`]+)`/g)].map((match) => match[1]);
 
 // The heading of the section that holds the Type table.
-const TYPE_HEADING = '### Type';
+const TYPE_HEADING = '## Type';
 
 // The text of the TYPE_HEADING section, up to the next heading of any level,
 // so a table in a subsection doesn't count.

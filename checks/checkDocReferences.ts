@@ -71,7 +71,7 @@ if (broken.length > 0) {
 
 if (uncovered.length > 0) {
   console.error(
-    `${uncovered.length} tracked file(s) match no Covers cell of the Type table in ${TRIAGE_GUIDE}, so its label check would stop on them. Name each in the Covers cell of the label that fits:`,
+    `${uncovered.length} tracked file(s) match no Covers cell of the Type table in ${TRIAGE_GUIDE}, so its issue type check would stop on them. Name each in the Covers cell of the type that fits:`,
   );
   for (const file of uncovered) console.error(`  ${file}`);
 }

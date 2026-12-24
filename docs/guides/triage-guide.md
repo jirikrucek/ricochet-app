@@ -1,19 +1,10 @@
 # Triage Guide
 
-An issue carries [labels](#labels) and a [status](#status), and the two are independent: an issue In progress with `ready-for-agent` has a cloud session working on it, and one In progress with `ready-for-human` has a human working on it, or an agent waiting for the human's answer.
+An issue has a [type](#type), a turn [label](#labels) and a [status](#status). The turn and the status are independent: an issue In progress with `ready-for-agent` has a cloud session working on it, and one In progress with `ready-for-human` has a human working on it, or an agent waiting for the human's answer.
 
-## Labels
+## Type
 
-Labels fall into two groups. The tables below are the source of truth for the repo's GitHub labels: name, meaning (the GitHub description) and color.
-
-| Group | Question it answers | Labels per issue |
-| --- | --- | --- |
-| Type | What does the change do? | Exactly one, which decides the issue's workflow steps |
-| Turn | Whose turn is it? | Exactly one on an open issue |
-
-### Type
-
-An issue takes exactly one type label, and that type alone decides which steps of the [Change Workflow](../../AGENTS.md#change-workflow) it takes. Pick it from the files the change touches, in this order:
+The type says what the change does. An issue has exactly one, set as its [GitHub issue type](https://docs.github.com/en/issues/tracking-your-work-with-issues/using-issues/managing-issue-types-in-an-organization), and it alone decides which steps of the [Change Workflow](../../AGENTS.md#change-workflow) the issue takes. A PR can't have one. Pick it from the files the change touches, in this order:
 
 1. A change that touches the **app files** (`src/`, `supabase/`, `public/`, `index.html`, `tests/`), `openspec/specs/` or `openspec/changes/` takes the one of `feature`, `improvement`, `feature-bug`, `bug` and `refactor` that names its intent, whatever else it touches: a feature's or a bug's type chosen as [Scenario tests](#scenario-tests) says.
 2. Otherwise, a change that touches only the files `docs` covers takes `docs`.
@@ -22,16 +13,16 @@ An issue takes exactly one type label, and that type alone decides which steps o
 
 `npm run docs:check` fails when a tracked file matches no name in the **Covers** column: a folder ending in `/`, a file, or a tool name such as `vite` for `vite.config.ts`.
 
-| Label | Meaning | Covers | Color |
+| Type | Meaning | Covers | Color |
 | --- | --- | --- | --- |
-| `feature` | New or changed behavior that adds or changes a spec scenario; made through an OpenSpec change | App behavior changes, and the change adds or changes a scenario: app files, `openspec/specs/`, `openspec/changes/` | `a2eeef` |
-| `improvement` | New or changed behavior that adds or changes no spec scenario; made without an OpenSpec change | App behavior changes, and the change adds or changes no scenario: app files | `bfe9ef` |
-| `feature-bug` | Bug whose fix adds or changes a spec scenario; fixed through an OpenSpec change | App behaves wrongly, and the fix adds or changes a scenario: app files, `openspec/specs/`, `openspec/changes/` | `b60205` |
-| `bug` | Bug whose fix changes no spec scenario; fixed without an OpenSpec change | App behaves wrongly, and the fix changes no scenario: app files | `d73a4a` |
-| `refactor` | Restructuring of app code, tests or specs that keeps the app's behavior | App code, tests or specs change, behavior unchanged: app files, removals from `openspec/specs/` | `d4c5f9` |
-| `docs` | Documentation only: docs/, glossary/ and README | `docs/` (guides, standards, ADRs, references, audit), `glossary/`, `README.md`, `LICENSE` | `0075ca` |
-| `harness` | Agent setup: AGENTS.md, CLAUDE.md, DESIGN.md, skills, agent settings and OpenSpec config | `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `.agents/`, `.claude/`, `.codex/`, `skills-lock.json`, `openspec/config.yaml`, `openspec/schemas/` | `5319e7` |
-| `chore` | Dependencies, tooling, CI, build, dev container or deployment | `package.json`, `package-lock.json`, tool configs (`vite`, `vitest`, `playwright`, `eslint`, `prettier` with `.prettierrc.json`, `tsconfig`, `components.json`, `.lintstagedrc.json`), root dotfiles (`.gitignore`, `.prettierignore`, `.env.example`, `.npmrc`), `CODEOWNERS`, `.husky/`, `checks/`, `tools/`, `.github/`, `.devcontainer/`, `vercel.json` | `c5def5` |
+| `feature` | New or changed behavior that adds or changes a spec scenario; made through an OpenSpec change | App behavior changes, and the change adds or changes a scenario: app files, `openspec/specs/`, `openspec/changes/` | blue |
+| `improvement` | New or changed behavior that adds or changes no spec scenario; made without an OpenSpec change | App behavior changes, and the change adds or changes no scenario: app files | green |
+| `feature-bug` | Bug whose fix adds or changes a spec scenario; fixed through an OpenSpec change | App behaves wrongly, and the fix adds or changes a scenario: app files, `openspec/specs/`, `openspec/changes/` | orange |
+| `bug` | Bug whose fix changes no spec scenario; fixed without an OpenSpec change | App behaves wrongly, and the fix changes no scenario: app files | red |
+| `refactor` | Restructuring of app code, tests or specs that keeps the app's behavior | App code, tests or specs change, behavior unchanged: app files, removals from `openspec/specs/` | purple |
+| `docs` | Documentation only: docs/, glossary/ and README | `docs/` (guides, standards, ADRs, references, audit), `glossary/`, `README.md`, `LICENSE` | gray |
+| `harness` | Agent setup: AGENTS.md, CLAUDE.md, DESIGN.md, skills, agent settings and OpenSpec config | `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `.agents/`, `.claude/`, `.codex/`, `skills-lock.json`, `openspec/config.yaml`, `openspec/schemas/` | pink |
+| `chore` | Dependencies, tooling, CI, build, dev container or deployment | `package.json`, `package-lock.json`, tool configs (`vite`, `vitest`, `playwright`, `eslint`, `prettier` with `.prettierrc.json`, `tsconfig`, `components.json`, `.lintstagedrc.json`), root dotfiles (`.gitignore`, `.prettierignore`, `.env.example`, `.npmrc`), `CODEOWNERS`, `.husky/`, `checks/`, `tools/`, `.github/`, `.devcontainer/`, `vercel.json` | yellow |
 
 A type maps to the branch type of its [Change Workflow](../../AGENTS.md#change-workflow) branch, and to the commit type its PR title usually takes; a PR title may take another commit type that fits its change better:
 
@@ -46,7 +37,7 @@ A type maps to the branch type of its [Change Workflow](../../AGENTS.md#change-w
 | `harness` | `chore` | `chore` |
 | `chore` | `chore` | `chore`, `build`, `ci` or `test` |
 
-#### Scenario tests
+### Scenario tests
 
 A new or changed behavior takes `feature` when the change adds or changes a scenario that passes all three tests below, and `improvement` otherwise. A bug likewise takes `feature-bug` when its fix does, and `bug` otherwise:
 
@@ -58,24 +49,24 @@ A bug that breaks a scenario already in the spec is a `bug`: the spec is right, 
 
 A `feature` or `feature-bug` takes the OpenSpec steps, and the E2E tests of its scenarios prove it. Its parts that fail the three tests get no scenario: its proposal lists them under **Below the Spec** ([`openspec/config.yaml`](../../openspec/config.yaml)), and the tests below prove them. An `improvement` or `bug` takes only the steps the [Change Workflow](../../AGENTS.md#change-workflow) gives to `all` and to all but `docs` and `harness`. An `improvement`, or a `bug` that breaks no scenario, is proven by a unit or integration test that fails before the change and passes after it, or by an internals test in `tests/e2e/internals/` only when nothing below a browser reproduces the behavior ([Testing Standard](../standards/testing-standard.md#spec-scenarios)).
 
-Whoever labels the issue applies the three tests. The human checks the label on moving the issue out of Backlog, and swaps it when it is wrong. The [label check](#label-check) catches a wrong label later, from the diff.
+Whoever sets the issue's type applies the three tests. The human checks the type on moving the issue out of Backlog, and changes it when it is wrong. The [issue type check](#issue-type-check) catches a wrong type later, from the diff.
 
 A requirement in `openspec/specs/` that fails the three tests may be removed in a `refactor`, together with its E2E test, once a unit, integration or internals test, named in the PR's **Evidence**, proves the behavior it stated: undo that behavior and the test goes red.
 
-#### Label check
+### Issue type check
 
-The **label check** keeps the issue's one type label in step with the files the change touches. Step 8 of the [Change Workflow](../../AGENTS.md#change-workflow) runs it, and step 9 runs it again after any code change.
+The **issue type check** keeps the issue's type in step with the files the change touches. Step 8 of the [Change Workflow](../../AGENTS.md#change-workflow) runs it, and step 9 runs it again after any code change.
 
-1. Run `git fetch origin main`. If it fails, stop and report the fetch error. After it succeeds, when the issue has no type label or more than one, stop and ask the human which one it takes. Check the type against the files in `git diff origin/main...HEAD`, as [Type](#type) says. When a file matches no type's **Covers** column, stop and ask the human.
-2. When the issue is labeled `refactor` and the diff changes app behavior, such as a test's expected value, a change under `supabase/migrations/`, an `openspec/changes/` file, or an `openspec/specs/` change other than a removal [Scenario tests](#scenario-tests) allows, stop and ask the human whether to swap `refactor` for `feature`, `improvement`, `feature-bug` or `bug`.
-3. When the issue is labeled `improvement` or `bug` and the diff changes a file under `openspec/specs/` or `openspec/changes/`, or adds an E2E test outside `tests/e2e/internals/`, stop and ask the human whether to swap `improvement` for `feature`, or `bug` for `feature-bug`, as [Scenario tests](#scenario-tests) says.
-4. When the diff calls for another type, such as a `docs` issue whose diff now touches a file only `chore` covers, stop and ask the human before swapping it. Once the human approves, swap the label, update the [workflow checklist](issue-tracker-guide.md#workflow-checklist) to the new type's steps, and take the added ones before the current step before going on.
+1. Run `git fetch origin main`. If it fails, stop and report the fetch error. After it succeeds, when the issue has no type, stop and ask the human which one it takes. Check the type against the files in `git diff origin/main...HEAD`, as [Type](#type) says. When a file matches no type's **Covers** column, stop and ask the human.
+2. When the issue's type is `refactor` and the diff changes app behavior, such as a test's expected value, a change under `supabase/migrations/`, an `openspec/changes/` file, or an `openspec/specs/` change other than a removal [Scenario tests](#scenario-tests) allows, stop and ask the human whether to swap `refactor` for `feature`, `improvement`, `feature-bug` or `bug`.
+3. When the issue's type is `improvement` or `bug` and the diff changes a file under `openspec/specs/` or `openspec/changes/`, or adds an E2E test outside `tests/e2e/internals/`, stop and ask the human whether to swap `improvement` for `feature`, or `bug` for `feature-bug`, as [Scenario tests](#scenario-tests) says.
+4. When the diff calls for another type, such as a `docs` issue whose diff now touches a file only `chore` covers, stop and ask the human before changing it. Once the human approves, change the type, update the [workflow checklist](issue-tracker-guide.md#workflow-checklist) to the new type's steps, and take the added ones before the current step before going on.
 
-Done when the issue has exactly one type label, and the numbered rules in [Type](#type) give the diff that type.
+Done when the issue has a type, and the numbered rules in [Type](#type) give the diff that type.
 
-### Turn
+## Labels
 
-The turn names who acts next on an open issue.
+The labels say whose turn it is: an open issue has exactly one, naming who acts next.
 
 | Label | Meaning | Color |
 | --- | --- | --- |
@@ -84,10 +75,12 @@ The turn names who acts next on an open issue.
 
 A new issue opens with `ready-for-human`, since the maintainer triages it next. Adding `ready-for-agent` to an issue opened by the repository's owner or a collaborator starts a Claude Code cloud session that implements it, at once and on the maintainer's Claude plan: see [Ready-for-agent cloud sessions](harness-guide.md#ready-for-agent-cloud-sessions).
 
-### Keeping GitHub in sync
+## Keeping GitHub in sync
 
-When the repository's labels differ from the tables above, change GitHub to match them. `R` and the `gh api` conventions are those of the [Issue Tracker Guide's Commands](issue-tracker-guide.md#commands); put a label's name in a URL percent-encoded.
+The tables with a **Color** column above are the source of truth for the GitHub issue types and labels: name, meaning (the GitHub description) and color. When GitHub differs from them, change GitHub to match. `R` and the `gh api` conventions are those of the [Issue Tracker Guide's Commands](issue-tracker-guide.md#commands); put a label's name in a URL percent-encoded.
 
+- List the types: `gh api R/issue-types --jq '.[] | {name, description, color, is_enabled}'`.
+- Add, change, disable or remove a type: ask the owner to do it in the account settings, under **Planning > Issue types**. The types belong to the owner's account, so a change reaches its other repositories too.
 - List the labels: `gh api --paginate R/labels --jq '.[] | {name, description, color}'`.
 - Add a label: `gh api R/labels -f name='<name>' -f description='<meaning>' -f color='<color>'`.
 - Change a label: `gh api -X PATCH R/labels/<name> -f description='<meaning>' -f color='<color>'`, and add `-f new_name='<new name>'` to rename it.
@@ -100,7 +93,7 @@ GitHub's issue status says how far an issue has come. Statuses are in public pre
 | Status | Means | Moved there by |
 | --- | --- | --- |
 | Backlog | Waiting for a human to choose it | GitHub, when the issue is opened |
-| Todo | Chosen for implementation, not started | A human, on choosing the issue and checking its type label ([Scenario tests](#scenario-tests)); GitHub, when a human assigns a person |
+| Todo | Chosen for implementation, not started | A human, on choosing the issue and checking its type ([Scenario tests](#scenario-tests)); GitHub, when a human assigns a person |
 | In progress | Someone works on it | Whoever starts the work, at step 2 of the [Change Workflow](../../AGENTS.md#change-workflow); GitHub, when a linked PR is a draft, goes back to draft or closes unmerged |
 | In review | Its PR is ready for review | GitHub, when a linked PR is ready for review |
 | Done | Closed as completed | GitHub, when a linked PR merges, or closing the issue as [completed](#closing) |

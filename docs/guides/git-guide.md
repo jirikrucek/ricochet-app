@@ -8,7 +8,7 @@ Every commit message follows [Conventional Commits](https://www.conventionalcomm
 
 ## Branches
 
-Every branch follows [Conventional Branch](https://conventionalbranch.org/), so its name shows its change's type and issue and leads back to its issue without opening it. Name a change's branch `<type>/<issue number>-<short-description>`, e.g. `chore/276-push-workflow-branch`, with the `<type>` the [Triage Guide](triage-guide.md#type) maps the issue's type label to. `npm run conventions:check` checks the name, except on Dependabot's branches.
+Every branch follows [Conventional Branch](https://conventionalbranch.org/), so its name shows its change's type and issue and leads back to its issue without opening it. Name a change's branch `<type>/<issue number>-<short-description>`, e.g. `chore/276-push-workflow-branch`, with the `<type>` the [Triage Guide](triage-guide.md#type) maps the issue's type to. `npm run conventions:check` checks the name, except on Dependabot's branches.
 
 ## Worktrees
 
