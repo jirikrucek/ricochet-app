@@ -41,7 +41,12 @@ function renderAnnouncement() {
   return { history, hook, request, show };
 }
 
-const settle = () => act(() => vi.advanceTimersByTime(100));
+// A callback that returns nothing keeps act synchronous; the timer methods
+// return `vi`, which types act as a promise.
+const settle = () =>
+  act(() => {
+    vi.advanceTimersByTime(100);
+  });
 
 beforeEach(() => {
   vi.useFakeTimers();
@@ -107,7 +112,9 @@ describe('useFilterAnnouncement', () => {
     settle();
     expect(hook.result.current.announcement).toBe(unfilteredResult);
 
-    act(() => vi.advanceTimersByTime(10_000));
+    act(() => {
+      vi.advanceTimersByTime(10_000);
+    });
     expect(hook.result.current.announcement).toBe('');
   });
 
