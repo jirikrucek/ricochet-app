@@ -7,7 +7,8 @@ Issues and PRDs for this repo live as GitHub issues. Run every operation with a 
 Write an issue's title and body with the `/write-issue` skill, using this repo's conventions:
 
 - **Kind**: a `feature` or `improvement` is a feature, a `feature-bug` or `bug` is a bug, and an issue of any other type, `refactor` included, is a chore.
-- **Labels**: exactly one type label, picked as the [Triage Guide](triage-guide.md#type) says, plus `ready-for-human` on a new issue. Rewriting an issue gives it one type label when it has none or more than one, and leaves its turn label as it is.
+- **Type**: exactly one, picked as the [Triage Guide](triage-guide.md#type) says. Rewriting an issue gives it one when it has none.
+- **Labels**: `ready-for-human` on a new issue. Rewriting an issue leaves its turn label as it is.
 - **Terms**: the terms in [`glossary/`](../../glossary/); a user story's role comes from `glossary/business.md` (a visitor, a player).
 - **Environments**: a bug's steps to reproduce name local, Preview or Production.
 - **Language**: English, for the title and the body.
@@ -27,11 +28,11 @@ Every issue body, PR body, and issue or PR comment you post follows these rules.
 
 The workflow checklist is the record of where a change stands in the [Change Workflow](../../AGENTS.md#change-workflow).
 
-- **Post it** at step 1, before the first edit, as one comment on the issue headed `## Workflow checklist`: a `- [ ] N. **Step**` line per step the issue's type label takes, numbered as in the Change Workflow, except step 12, which the [retrospective decision](../../AGENTS.md#retrospective-decision) adds.
+- **Post it** at step 1, before the first edit, as one comment on the issue headed `## Workflow checklist`: a `- [ ] N. **Step**` line per step the issue's type takes, numbered as in the Change Workflow, except step 12, which the [retrospective decision](../../AGENTS.md#retrospective-decision) adds.
 - **Tick a line** when its step's done-when holds, appending a one-line note of the evidence that links any report or comment the step posts, e.g. `- [x] 7. **Verify**: 0 CRITICAL, [report](<comment URL>)`, with **Tick the workflow checklist** in [Commands](#commands), and untick a line with its `--untick` option. The human ticks the lines of _(human only)_ steps.
 - **Record the retrospective decision** when the Change Workflow's [retrospective decision](../../AGENTS.md#retrospective-decision) is made or updated, in the checklist comment itself. Put one line `Retrospective: needed, <reason>` or `Retrospective: not needed, <reason>` after the step lines, replacing any earlier one. Whenever the decision changes, add the `- [ ] 12. **Retrospective**` line after step 11's when it becomes `needed`, and remove it when it becomes `not needed`. The human ticks step 12, linking the follow-up issues or noting that none was accepted.
 - **After a push**, untick step 8 until the new commit's checks pass.
-- **When the type label changes** at the [label check](triage-guide.md#label-check), add the lines of the steps the new type takes and remove those it no longer takes, leaving step 12 as the retrospective decision has it.
+- **When the type changes** at the [issue type check](triage-guide.md#issue-type-check), add the lines of the steps the new type takes and remove those it no longer takes, leaving step 12 as the retrospective decision has it.
 
 ## Acceptance criteria
 
@@ -42,14 +43,15 @@ The workflow checklist is the record of where a change stands in the [Change Wor
 
 `R` stands for `repos/jirikrucek/ricochet-app`: write it out, because a session's git remote may not name the repository the way `{owner}/{repo}` needs. Pass multi-line text as a file with `-F body=@<file>`, and put a title in single quotes, so the shell expands nothing in it, writing an apostrophe in it as `'\''`.
 
-- **Create an issue**: `gh api R/issues -f title='...' -F body=@<file> -f 'labels[]=ready-for-human' -f 'labels[]=<type>'`, with the issue's one type label as `<type>`.
-- **Rewrite an issue**: `gh api -X PATCH R/issues/<number> -f title='...' -F body=@<file>`, then fix its type label with Add / remove a label.
-- **Read an issue**: `gh api R/issues/<number> --jq '{title, body, state, status: .status.name, user: .user.login, author_association, labels: [.labels[].name], pull_request}'`, where `pull_request` is non-null when the number is a PR (GitHub shares one number space across issues and PRs), and its comments with `gh api --paginate R/issues/<number>/comments --jq '.[] | {id, user: .user.login, author_association, html_url, created_at, updated_at, body}'`
-- **List issues**: `gh api --paginate 'R/issues?state=open&labels=<label>' --jq '[.[] | select(.pull_request | not) | {number, title, body, status: .status.name, user: .user.login, author_association, labels: [.labels[].name]}]'`, with `state` and `labels` as filters; the endpoint lists PRs too, which the `select` drops. Read each issue's comments with Read an issue.
+- **Create an issue**: `gh api R/issues -f title='...' -F body=@<file> -f type='<type>' -f 'labels[]=ready-for-human' --jq '{number, html_url, type: .type.name}'`. Check the type it prints, as Set an issue's type says.
+- **Rewrite an issue**: `gh api -X PATCH R/issues/<number> -f title='...' -F body=@<file>`, then Set an issue's type when it has none.
+- **Read an issue**: `gh api R/issues/<number> --jq '{title, body, state, type: .type.name, status: .status.name, user: .user.login, author_association, labels: [.labels[].name], pull_request}'`, where `pull_request` is non-null when the number is a PR (GitHub shares one number space across issues and PRs), and its comments with `gh api --paginate R/issues/<number>/comments --jq '.[] | {id, user: .user.login, author_association, html_url, created_at, updated_at, body}'`
+- **List issues**: `gh api --paginate 'R/issues?state=open&type=<type>&labels=<label>' --jq '[.[] | select(.pull_request | not) | {number, title, body, type: .type.name, status: .status.name, user: .user.login, author_association, labels: [.labels[].name]}]'`, with `state`, `type` (`none` for the issues without one) and `labels` as filters, each optional; the endpoint lists PRs too, which the `select` drops. Read each issue's comments with Read an issue.
 - **Comment on an issue or PR**: `gh api R/issues/<number>/comments -F body=@<file> --jq '{id, html_url}'`
 - **Tick the workflow checklist**: `npm run checklist:tick -- <issue number> <step number> '<note>'`, which ticks the numbered line of the issue's newest workflow checklist, one a trusted author posted ([Trust](#writing-an-issue)), appends the note and leaves every other line as it was, or `npm run checklist:tick -- <issue number> <step number> --untick`, which unticks the line and drops its note. It fails without editing when the checklist has no line, or more than one, for the step. Ticking step 5 (Implement) also needs a passing `npm run verify` of the current `HEAD`, started with no uncommitted changes to tracked files, so commit, then verify, then tick, in the same checkout. Without that, or with such changes now, the command says what is wrong and edits nothing. Put the note in single quotes, so the shell expands nothing in it, writing an apostrophe in it as `'\''`.
 - **Tick an acceptance criterion**: save the body with `gh api R/issues/<number> --jq .body > <file>`, change the criterion's `- [ ]` to `- [x]` in `<file>`, then `gh api -X PATCH R/issues/<number> -F body=@<file>`
 - **Set an issue's status**: `gh api -X PATCH R/issues/<number> -f status='<status>'`, with `Todo` (a human only), `In progress` or `In review` as the status, as the [Triage Guide's Status](triage-guide.md#status) says. A closed status comes from Close an issue.
+- **Set an issue's type**: `gh api -X PATCH R/issues/<number> -f type='<type>' --jq .type.name`, which prints the type the issue now has. GitHub ignores the type without an error when the login has no push access, so check that it is the one you set. A name GitHub doesn't know fails with HTTP 422.
 - **Add / remove a label**: `gh api R/issues/<number>/labels -f 'labels[]=<label>'` / `gh api -X DELETE R/issues/<number>/labels/<label>`
 - **Close an issue**: comment first, then `gh api -X PATCH R/issues/<number> -f state=closed -f state_reason=<reason>`, with `completed`, `not_planned` or `duplicate` as the reason.
 - **Open a PR**: `gh api R/pulls -f title='...' -f head=<branch> -f base=main -F body=@<file> --jq .html_url`
