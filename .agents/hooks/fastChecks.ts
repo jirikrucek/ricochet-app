@@ -26,6 +26,19 @@ export type CheckResult = { name: string; ok: boolean; output: string };
 const MAX_OUTPUT = 8000;
 
 /**
+ * Whether HEAD has commits that origin/main lacks, from a call that lists one.
+ * When the call fails, as without an origin/main, it answers yes, so the hook
+ * runs the checks rather than skips them.
+ */
+export function hasCommitsNotOnMain(listOne: () => string): boolean {
+  try {
+    return listOne() !== '';
+  } catch {
+    return true;
+  }
+}
+
+/**
  * Whether the turn's end runs the checks: not when this hook already asked
  * the agent to continue, so a check that keeps failing can't loop forever.
  * Otherwise only when the checkout has work: uncommitted changes, which

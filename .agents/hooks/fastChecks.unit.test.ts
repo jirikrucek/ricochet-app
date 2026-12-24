@@ -1,6 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { failureReport, shouldRun } from './fastChecks.ts';
+import {
+  failureReport,
+  hasCommitsNotOnMain,
+  shouldRun,
+} from './fastChecks.ts';
 
 describe('shouldRun', () => {
   it('runs when the working tree has changes', () => {
@@ -23,6 +27,24 @@ describe('shouldRun', () => {
     expect(
       shouldRun({ stop_hook_active: true }, ' M src/a.ts\n', true),
     ).toBe(false);
+  });
+});
+
+describe('hasCommitsNotOnMain', () => {
+  it('says yes when git lists a commit', () => {
+    expect(hasCommitsNotOnMain(() => '8e998cb\n')).toBe(true);
+  });
+
+  it('says no when git lists none', () => {
+    expect(hasCommitsNotOnMain(() => '')).toBe(false);
+  });
+
+  it("says yes when git can't tell, as without an origin/main", () => {
+    expect(
+      hasCommitsNotOnMain(() => {
+        throw new Error("fatal: ambiguous argument 'origin/main..HEAD'");
+      }),
+    ).toBe(true);
   });
 });
 

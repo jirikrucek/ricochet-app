@@ -7,6 +7,7 @@ import {
   FAST_CHECKS,
   failureReport,
   GENERATED_FILES,
+  hasCommitsNotOnMain,
   shouldRun,
   type StopInput,
 } from './fastChecks.ts';
@@ -24,16 +25,6 @@ const git = (dir: string, ...args: string[]) =>
     encoding: 'utf8',
     stdio: ['ignore', 'pipe', 'pipe'],
   });
-
-// When git can't tell, as without an origin/main, it answers yes, so the hook
-// runs the checks rather than skips them.
-function hasCommitsNotOnMain(root: string) {
-  try {
-    return git(root, 'rev-list', '--max-count=1', 'origin/main..HEAD') !== '';
-  } catch {
-    return true;
-  }
-}
 
 function runScript(root: string, name: string): CheckResult {
   const run = spawnSync('npm', ['run', '--silent', name], {
@@ -53,7 +44,10 @@ try {
   const input = JSON.parse(readFileSync(0, 'utf8')) as StopInput;
   const root = git(input.cwd ?? process.cwd(), 'rev-parse', '--show-toplevel').trim();
   const status = git(root, 'status', '--porcelain');
-  if (!shouldRun(input, status, hasCommitsNotOnMain(root))) process.exit(0);
+  const unmerged = hasCommitsNotOnMain(() =>
+    git(root, 'rev-list', '--max-count=1', 'origin/main..HEAD'),
+  );
+  if (!shouldRun(input, status, unmerged)) process.exit(0);
 
   const results: CheckResult[] = [];
   // The build writes the generated files `typecheck` needs. Its failure is the
