@@ -249,17 +249,24 @@ describe('ensureLocalSupabaseRunning', () => {
       stderr:
         'failed to bind host port for 0.0.0.0:54524:172.18.0.2:5432/tcp: address already in use\n',
     },
-    {
-      holder: 'another container',
-      stderr:
-        'Error response from daemon: Bind for 0.0.0.0:54524 failed: port is already allocated\n',
-    },
   ])('names the port held by $holder', async ({ stdout, stderr }) => {
     supabaseIsDown();
     startExits(1, { stdout, stderr });
 
     await expect(ensureLocalSupabaseRunning()).rejects.toThrow(
       /could not start the local Supabase: port 54524 is in use.*another process or connection holds it/is,
+    );
+  });
+
+  it('says to stop the container that holds the port', async () => {
+    supabaseIsDown();
+    startExits(1, {
+      stderr:
+        'Error response from daemon: Bind for 0.0.0.0:54524 failed: port is already allocated\n',
+    });
+
+    await expect(ensureLocalSupabaseRunning()).rejects.toThrow(
+      /could not start the local Supabase: port 54524 is in use\. Another container holds it: stop it \(`docker ps` names it\)/i,
     );
   });
 

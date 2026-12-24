@@ -31,8 +31,11 @@ const PORT_IN_USE =
 function startFailedMessage(output: string): string {
   const match = PORT_IN_USE.exec(output);
   if (!match) return START_FAILED_MESSAGE;
-  const port = match[1] ?? match[2];
-  return `Could not start the local Supabase: port ${port} is in use. Another process or connection holds it: free the port, or wait for the connection to close, then rerun the tests (see docs/guides/testing-guide.md).`;
+  const [, takenPort, containerPort] = match;
+  const holder = containerPort
+    ? 'Another container holds it: stop it (`docker ps` names it)'
+    : 'Another process or connection holds it: free the port, or wait for the connection to close';
+  return `Could not start the local Supabase: port ${takenPort ?? containerPort} is in use. ${holder}, then rerun the tests (see docs/guides/testing-guide.md).`;
 }
 
 class SupabaseCliNotInstalledError extends Error {}
