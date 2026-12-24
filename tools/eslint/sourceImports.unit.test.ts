@@ -1,5 +1,5 @@
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 const eslint = new ESLint();
 const api = 'src/modules/players/data-access/api/fetchPlayersPage.ts';
@@ -10,6 +10,9 @@ async function lint(code: string, filePath: string) {
   const [result] = await eslint.lintText(code, { filePath });
   return result!.messages.map(({ ruleId }) => ruleId);
 }
+
+// The first, type-aware lint can outlast a test's time limit in CI.
+beforeAll(() => lint('', ui), 30_000);
 
 describe('the source import and fetch rules', () => {
   it.each([

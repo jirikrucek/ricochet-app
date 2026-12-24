@@ -1,5 +1,5 @@
 import { ESLint } from 'eslint';
-import { describe, expect, it } from 'vitest';
+import { beforeAll, describe, expect, it } from 'vitest';
 
 import playwrightConfig from '../../playwright.config.ts';
 
@@ -19,6 +19,9 @@ async function lint(code: string, filePath: string) {
   expect(result!.fatalErrorCount).toBe(0);
   return result!.messages.map(({ ruleId }) => ruleId);
 }
+
+// The first, type-aware lint can outlast a test's time limit in CI.
+beforeAll(() => lint('', unitTest), 30_000);
 
 const objects = ['it', 'describe', 'test'];
 const properties = ['skip', 'only', 'fixme', 'todo', 'skipIf', 'runIf'];
