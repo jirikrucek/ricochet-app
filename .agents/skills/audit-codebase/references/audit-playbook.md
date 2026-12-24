@@ -111,7 +111,7 @@ The project's own written rules, checked against the code. The rules are each st
 - **Violation**: code, config, a test or a migration that breaks a rule in a standard or a decision in an accepted decision record. Check every rule of every document in scope, and quote the rule and its document in the evidence.
 - **Tool-enforced rules**: a rule that a tool enforces gets its verdict from the type-check and lint output the run collected (such as `typecheck` and `lint`), not from reading the code. When that tool failed to run, leave its rules unjudged.
 - **Wrong rules**: a rule the code can't follow, or one that contradicts another document, is not a violation. Report it as a finding whose fix sketch sends it to `/validate-docs`.
-- **Unenforced rules**: a rule that nothing enforces and nobody has broken is not a finding here: it belongs to `/validate-docs`.
+- **Unenforced rules**: a standard's rule that nothing enforces but the code follows is not a violation: its missing check belongs to `/validate-docs`.
 - **Glossary**: for each entry, report each of these, quoting the entry and its file in the evidence. A use counts only outside the glossary and outside archived or historical records, such as archived changes and audit memory, and outside companion glossary references, which list terms by design. An unused term and a drifted definition are wrong entries, not wrong code: their fix sketch removes or corrects the entry in the glossary.
   - **Unused term**: no code, spec or doc uses the term any more.
   - **Drifted definition**: the entry's Definition or Use When column names a path, folder, breakpoint, component or value the code no longer has, or no longer has in that form.
