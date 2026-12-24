@@ -58,3 +58,5 @@ Alert on symptoms, not causes (an app-wide error-rate spike, a new unseen error 
 A missed [performance target](#performance-targets) is a symptom too: Production has one ticket alert per target, each on its P95 over 24 hours, the longest window a Sentry metric alert accepts.
 
 A deploy that keeps browsers from loading a route's code is a symptom too: Production has one ticket alert on `failure:chunk-load` warnings, with its threshold and window and the runbook in the [observability guide](../guides/observability-guide.md#chunk-load-alert).
+
+An outage of the main page is a symptom too: Production has one page alert on the downtime issue of its uptime monitor, with the monitor's settings and the runbook in the [observability guide](../guides/observability-guide.md#uptime-monitor).

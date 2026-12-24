@@ -13,7 +13,7 @@ A **non-functional requirement (NFR)** says how well the app works, such as how 
 | **Access control** | [Row-Level Security](security-standard.md#row-level-security) | `npm run test:integration`, for what [`rowLevelSecurity.integration.test.ts`](../../src/db/rowLevelSecurity.integration.test.ts) and [`access.integration.test.ts`](../../src/modules/players/data-access/api/access.integration.test.ts) check. The section's other rules rest on review | On each PR | A required PR check fails |
 | **Dependency security** | [Stale Dependabot alerts](../guides/github-automation-guide.md#stale-dependabot-alerts) | The `stale-alerts` job of [`update-dependencies.yml`](../../.github/workflows/update-dependencies.yml) | On a schedule | The workflow run fails |
 | **Module boundaries** | [Import rules](project-structure-standard.md#import-rules) | `npm run lint` | On each PR | A required PR check fails |
-| **Availability** | [Availability target](#availability-target) | Nothing yet: [#664](https://github.com/jirikrucek/ricochet-app/issues/664) adds a measure | Never | Nothing |
+| **Availability** | [Availability target](#availability-target) | The [uptime monitor](../guides/observability-guide.md#uptime-monitor) in Sentry, which checks the main page on Vercel. A Supabase outage isn't measured, an accepted gap: Sentry's plan includes one monitor, and the owner chose the main page for it | In Production | A page alert |
 | **Scale** | [Scale target](#scale-target) | Nothing, an accepted gap: the target is far below the list size at which [ADR 0020](../adr/ADR0020-lists-are-filtered-sorted-and-paged-in-the-backend.md) expects to need another design | Never | Nothing |
 
 ## Targets stated here

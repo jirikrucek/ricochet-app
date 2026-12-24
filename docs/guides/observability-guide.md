@@ -45,3 +45,35 @@ In the Production Sentry project, create one metric alert on the count of events
 **What it means**: more than 2 `failure:chunk-load` warnings arrived in 24 hours, so a deploy may have left visitors unable to load pages.
 
 **First thing to check**: compare the alert's start with the latest deploy, then open a few of the events and see whether the failing chunk URLs belong to the old build (stale tabs, which clear on their own) or the new one (a broken deploy).
+
+### Uptime monitor
+
+In the Production Sentry project, keep one uptime monitor on the app's main page, which measures the [availability target](../standards/nfr-standard.md#availability-target), with one alert on its downtime issue, as the [Alerting](../standards/observability-standard.md#alerting) rules require. Link this section as the runbook. Preview has no monitor.
+
+The main page is static, so the check fails when Vercel doesn't serve it and passes when Supabase is down.
+
+1. **Request**: `GET https://ricochet-app-psi.vercel.app/`, Production's address, in the `production` environment, without headers. When Production gets a custom domain, change the address here and in the monitor: a check of the old address passes while the domain's DNS or certificate fails.
+2. **Interval and timeout**: every 5 minutes, 5 seconds.
+3. **Thresholds**: a downtime issue after 3 failures in a row, resolved after 1 success.
+4. **Alert**: an email to the maintainer when an issue is created and when a resolved issue regresses. Sentry keeps one issue per uptime monitor, so every outage after the first is a regression, which its default high-priority alert has no trigger for.
+5. **Severity**: page (act now).
+
+**What it means**: three checks in a row failed, so visitors have been unable to open the app for about 15 minutes.
+
+**First thing to check**: open the main page in a private window. When it opens, read the failed check's status code and error in the downtime issue: a timeout means that the page is slow, and a changed address or a login page in front of it fails only the check. When it doesn't open, compare the start of the outage with the latest Production deploy in Vercel and roll that deploy back if it is the cause, then check [Vercel's status page](https://www.vercel-status.com/).
+
+#### Read 30-day availability
+
+Compare the result with the [availability target](../standards/nfr-standard.md#availability-target). It needs a Sentry token with `org:read`, handed over as [Create an alert with the Sentry API](#create-an-alert-with-the-sentry-api) says, here in `~/sentry-token`.
+
+1. Take the monitor's ID from the end of its address in Sentry, under **Monitors**.
+2. Read the count of checks by outcome over the last 30 days:
+
+   ```sh
+   curl -sS -G "https://de.sentry.io/api/0/organizations/<organization>/uptime-stats/" \
+     -H "Authorization: Bearer $(cat ~/sentry-token)" \
+     -d uptimeDetectorId=<monitor ID> -d since=$(($(date +%s) - 30 * 86400)) -d resolution=24h |
+     jq '[.[][][1]] | {success: (map(.success) | add), failed: (map(.failure + .failure_incident) | add), missed: (map(.missed_window) | add)} | . + {availability: (100 * .success / (.success + .failed))}'
+   ```
+
+3. `availability` is the percentage of checks that passed. `failed` counts the failures before and during a downtime issue. `missed` counts the checks Sentry didn't make, which say nothing about the app, so they are left out. A full 30 days has 8,640 checks, of which the target allows 86 to fail. The monitor has run since 2026-12-24, so a result before 2027-01-23 covers fewer days.
