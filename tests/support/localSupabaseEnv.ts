@@ -121,9 +121,14 @@ function statusFailure(): string | undefined {
     }
     const cause = error instanceof Error ? error.cause : undefined;
     const stderr = (cause as { stderr?: unknown } | undefined)?.stderr;
+    // npm writes its own `npm notice` lines there before the CLI's error.
+    const cliStderr =
+      typeof stderr === 'string'
+        ? stderr.replace(/^npm notice.*$/gm, '').trim()
+        : '';
     const reason =
-      typeof stderr === 'string' && stderr.trim() !== ''
-        ? stderr
+      cliStderr !== ''
+        ? cliStderr
         : cause instanceof Error
           ? cause.message
           : String(cause);
