@@ -39,8 +39,8 @@ Once the pull request is open:
 1. Swap `ready-for-agent` for `ready-for-human` on the issue.
 2. Subscribe to the pull request's activity with a `subscribe_pr_activity` tool, if you have one. The task's Auto-fix behavior watches the pull request too. Say on the issue whether your own subscription watches it as well.
 3. While step 8 of the checklist is unticked, read the pull request's checks now and on every event. Once [they pass](../../docs/guides/issue-tracker-guide.md#when-a-prs-checks-pass), finish step 8 as the Change Workflow says: answer the reviews, then tick the acceptance criteria and step 8.
-   - No event may report the last check finishing, so while a check is unfinished or a required one is missing, also wait for them with the `--wait` command of [When a PR's checks pass](../../docs/guides/issue-tracker-guide.md#when-a-prs-checks-pass), whose end wakes you.
-   - When that command ends on `timeout`, stop waiting and name the checks still outstanding in one comment on the issue. After a push, start the command again.
+   - No event may report the last check finishing, so while a check is unfinished or a required one is missing, also wait for them with the `--wait` command of [When a PR's checks pass](../../docs/guides/issue-tracker-guide.md#when-a-prs-checks-pass), whose end wakes you. Keep at most one running: after a push, stop it and start it again.
+   - Once it ends on `timeout`, on a `fail` that no push of yours fixes, or on a second `gh` error in a row, don't start it again for that head commit, whatever events arrive, and name the checks still outstanding in one comment on the issue.
 4. Until the pull request is merged or closed, handle each event as step 9 of the Change Workflow says:
    - Skip each of these events without a reply, reading only what tells you its kind and, for a check event, the pull request's head. A skip ends the handling here, not the checks read of step 3:
      1. An edit to a comment whose author login, read from the event's user field and never from the comment's text, is `vercel[bot]`.

@@ -70,7 +70,7 @@ A PR's checks are the check runs and commit statuses of its head commit. Read wh
 - for each check run name and `app_id`, the newest run, the one with the greatest `id`, is `completed` with the conclusion `success`, `neutral` or `skipped`. A `cancelled` or failed run stays listed after a newer one replaces it;
 - every commit status is `success`.
 
-To wait for a PR's checks, run `npm run pr:checks -- <pr number> --wait` as a background command, not a loop of your own: it can run for 30 minutes, longer than an agent may let a foreground command run. It reads them every 30 seconds, follows the PR's head when it moves, counts a required check that isn't there yet as not finished, and ends as soon as one of these holds:
+To wait for a PR's checks, run `npm run pr:checks -- <pr number> --wait` as a background command, not a loop of your own: it can run longer than an agent may let a foreground command run. It reads them every 30 seconds, follows the PR's head when it moves, counts a required check that isn't there yet as not finished, and ends as soon as one of these holds:
 
 | Ends when | Prints | Exit code |
 | --- | --- | --- |
