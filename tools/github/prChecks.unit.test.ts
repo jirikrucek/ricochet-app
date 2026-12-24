@@ -24,7 +24,7 @@ describe('evaluateChecks', () => {
         ],
         statuses: [{ context: 'Vercel', state: 'success' }],
       }),
-    ).toEqual({ result: 'pass', failing: [] });
+    ).toEqual({ result: 'pass', failing: [], failed: [] });
   });
 
   it('counts a neutral conclusion as passing', () => {
@@ -44,7 +44,37 @@ describe('evaluateChecks', () => {
         checkRuns: [run({ conclusion: 'failure' })],
         statuses: [],
       }),
-    ).toEqual({ result: 'fail', failing: ['verify: failure'] });
+    ).toEqual({
+      result: 'fail',
+      failing: ['verify: failure'],
+      failed: ['verify: failure'],
+    });
+  });
+
+  it('counts only a finished check as failed, not an unfinished or missing one', () => {
+    expect(
+      evaluateChecks({
+        required,
+        checkRuns: [
+          run({ id: 2, name: 'e2e', status: 'queued', conclusion: null }),
+          run({ id: 3, name: 'lint', conclusion: 'failure' }),
+        ],
+        statuses: [
+          { context: 'Vercel', state: 'pending' },
+          { context: 'Scan', state: 'error' },
+        ],
+      }),
+    ).toEqual({
+      result: 'fail',
+      failing: [
+        'verify: required, missing',
+        'e2e: queued',
+        'lint: failure',
+        'Vercel: pending',
+        'Scan: error',
+      ],
+      failed: ['lint: failure', 'Scan: error'],
+    });
   });
 
   it('fails while a check run is unfinished', () => {
