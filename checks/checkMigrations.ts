@@ -79,11 +79,12 @@ if (warnings.length > 0) {
   );
   for (const warning of warnings) {
     // The annotation shows the warning on the pull request, which passes.
-    console.warn(
-      process.env.GITHUB_ACTIONS
-        ? `::warning title=Migrations::${describe(warning)}`
-        : `  ${describe(warning)}`,
-    );
+    // GitHub reads it from stdout.
+    if (process.env.GITHUB_ACTIONS) {
+      console.log(`::warning title=Migrations::${describe(warning)}`);
+    } else {
+      console.warn(`  ${describe(warning)}`);
+    }
   }
 }
 

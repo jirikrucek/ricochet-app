@@ -215,7 +215,7 @@ describe('npm run migrations:check', () => {
 
     expect(result.status).toBe(0);
     expect(result.stderr).toContain(`supabase/migrations/${courts.file}`);
-    expect(result.stderr).not.toContain('::warning');
+    expect(result.stdout).not.toContain('::warning');
   });
 
   it('annotates the warning on GitHub', () => {
@@ -224,7 +224,7 @@ describe('npm run migrations:check', () => {
     const result = run({ GITHUB_ACTIONS: 'true' });
 
     expect(result.status).toBe(0);
-    expect(result.stderr).toMatch(
+    expect(result.stdout).toMatch(
       new RegExp(`^::warning .*${courts.file}`, 'm'),
     );
   });
