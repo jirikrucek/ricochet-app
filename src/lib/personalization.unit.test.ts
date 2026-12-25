@@ -169,6 +169,9 @@ it('gives way to a later decision another tab saved', async () => {
   window.dispatchEvent(
     new StorageEvent('storage', { key: 'other', newValue: 'declined' }),
   );
+  window.dispatchEvent(
+    new StorageEvent('storage', { key: 'personalization', newValue: null }),
+  );
   expect(readDecision()).toBe('accepted');
 
   localStorage.setItem('personalization', 'declined');
@@ -182,5 +185,24 @@ it('gives way to a later decision another tab saved', async () => {
   expect(notify).toHaveBeenCalledOnce();
   expect(readDecision()).toBe('declined');
   expect(hasTemporaryDecision()).toBe(false);
+  unsubscribe();
+});
+
+it('keeps a refusal when an older approval from another tab arrives late', async () => {
+  const { readDecision, saveDecision, subscribeToDecision } =
+    await import('./personalization');
+  const unsubscribe = subscribeToDecision(() => {});
+  localStorage.setItem('personalization', 'accepted');
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  });
+  saveDecision('declined');
+  window.dispatchEvent(
+    new StorageEvent('storage', {
+      key: 'personalization',
+      newValue: 'accepted',
+    }),
+  );
+  expect(readDecision()).toBe('declined');
   unsubscribe();
 });

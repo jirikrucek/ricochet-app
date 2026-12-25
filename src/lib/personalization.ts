@@ -8,8 +8,11 @@ const changed = 'personalizationchange';
 
 export function subscribeToDecision(notify: () => void) {
   function onStorage({ key, newValue }: StorageEvent) {
-    // Another tab saved a later decision than the one kept on this page.
-    if (key === decisionKey && parseDecision(newValue)) pageDecision = null;
+    // Another tab saved a decision. It replaces the one kept on this page only
+    // while it is still stored, since an event can arrive after a later choice.
+    if (key === decisionKey && newValue && newValue === readStoredDecision()) {
+      pageDecision = null;
+    }
     notify();
   }
   window.addEventListener(changed, notify);
@@ -24,14 +27,14 @@ export function hasTemporaryDecision() {
   return pageDecision !== null;
 }
 
-function parseDecision(value: string | null): Decision | null {
-  return value === 'accepted' || value === 'declined' ? value : null;
+export function readDecision(): Decision | null {
+  return pageDecision ?? readStoredDecision();
 }
 
-export function readDecision(): Decision | null {
-  if (pageDecision) return pageDecision;
+function readStoredDecision(): Decision | null {
   try {
-    return parseDecision(window.localStorage.getItem(decisionKey));
+    const value = window.localStorage.getItem(decisionKey);
+    return value === 'accepted' || value === 'declined' ? value : null;
   } catch {
     return null;
   }
