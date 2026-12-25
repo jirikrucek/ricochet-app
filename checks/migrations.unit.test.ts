@@ -256,8 +256,12 @@ describe('npm run migrations:check', () => {
     const result = run({ GITHUB_ACTIONS: 'true' });
 
     expect(result.status).toBe(0);
+    // The annotation names the file and says what the change does.
     expect(result.stdout).toMatch(
-      new RegExp(`^::warning .*${courts.file}`, 'm'),
+      new RegExp(
+        `^::warning .*${courts.file}.*holds back every new frontend`,
+        'm',
+      ),
     );
   });
 

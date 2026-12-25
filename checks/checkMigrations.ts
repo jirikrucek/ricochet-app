@@ -73,15 +73,21 @@ const { newest, failures, warnings } = checkMigrations({
 const describe = ({ file, problem }: Finding) =>
   `${MIGRATIONS_FOLDER}/${file}: ${problem}`.replace(/[\r\n]+/g, ' ');
 
+// What a change to a migration on main does to Production, and what to do.
+const ADVICE =
+  'Production keeps its version of a migration it has applied, and when it no longer finds that timestamp, the Production migration job fails and holds back every new frontend. Add a new migration instead, unless Production never applied this one (docs/guides/deployment-guide.md#releasing-a-database-change).';
+
 if (warnings.length > 0) {
   console.warn(
-    `${warnings.length} change(s) to migrations on ${baseRef}. Production never applies a change to a migration it has: add a new one instead, unless Production never applied this one (docs/guides/deployment-guide.md#releasing-a-database-change):`,
+    `${warnings.length} change(s) to migrations on ${baseRef}. ${ADVICE}`,
   );
   for (const warning of warnings) {
-    // The annotation shows the warning on the pull request, which passes.
+    // The annotation is all the pull request shows, since the check passes.
     // GitHub reads it from stdout.
     if (process.env.GITHUB_ACTIONS) {
-      console.log(`::warning title=Migrations::${describe(warning)}`);
+      console.log(
+        `::warning title=Migrations::${describe(warning)}. ${ADVICE}`,
+      );
     } else {
       console.warn(`  ${describe(warning)}`);
     }
