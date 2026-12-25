@@ -25,7 +25,7 @@ Client-side routes are rewritten to `index.html` via `vercel.json`, so direct na
 
 ## Environment variables
 
-Set these in the Vercel project settings for both Preview and Production. Preview and Production use separate Supabase projects (ADR 0013) and separate Sentry projects (ADR 0014), so each environment gets its own project's values. The build reads them, Vite inlining the `VITE_` ones into the app, so a change needs a redeploy.
+Set these in the Vercel project settings for both Preview and Production. Preview and Production use separate Supabase projects (ADR 0037) and separate Sentry projects (ADR 0014), so each environment gets its own project's values. The build reads them, Vite inlining the `VITE_` ones into the app, so a change needs a redeploy.
 
 | Variable | Required | Value |
 | --- | --- | --- |
@@ -49,24 +49,64 @@ Each environment's `SENTRY_AUTH_TOKEN` comes from a Sentry service account of it
 
 ## Releasing a database change
 
-A migration, and the data the app needs in it, are not part of the Vercel deploy. They reach the Preview and Production Supabase projects by hand, so run them in this order. A frontend that is deployed first shows its error state until the table exists and holds rows.
+GitHub workflows apply the migrations, and a person loads the production data by hand ([ADR 0037](../adr/ADR0037-migrations-reach-separate-supabase-projects-through-github-workflows.md)). What a migration must respect is in the [Security Standard](../standards/security-standard.md#releasing-a-migration).
 
-Once per machine, authenticate: `npx supabase login`. The CLI acts on one linked project at a time: `npx supabase link --project-ref <ref>` (the ref is in the Supabase dashboard URL) switches it. The link lives in the gitignored `supabase/.temp/`, and the `--remote` flag on `db push` and `db query` below makes them act on it. Without `--remote` they act on the local database. Both ask before changing the linked project, and pressing Enter declines.
+1. **Pull request**: once the verification checks pass on a pull request that changes `supabase/migrations/`, `preview-migrations.yml` applies its new migrations to Preview and reports the commit status `Preview migration`. It runs again after each push. When it fails, open its run: the error says what to do, or names the section of this guide that does.
+2. **Review**: load the production data the change needs [into Preview](#loading-production-data), then check the pull request's Preview deployment.
+3. **Before merging**: when a migration deletes data, take a [backup](#backing-up-production) of Production.
+4. **Merge**: `production-migrations.yml` applies the new migrations to Production, in the job `Production migration`. Vercel releases the new frontend to the production domain only after that job passes.
+5. **After merging**: wait until `Production migration` passes, and open its run: a warning there means [an edited migration](#an-edited-migration-in-production). Then load the production data [into Production](#loading-production-data) when the change needs any, and smoke-check the app: the page lists rows, and `VITE_SENTRY_DSN` is set so a failure would be reported.
 
-To apply a database change to a project:
-
-- Apply the migrations: `npx supabase db push --remote`.
-- Load the production data. The scripts live in the gitignored `supabase/data/` and are idempotent (`insert … on conflict`, relying on the table's natural key), so running one again is safe. Run each script against the linked project: `npx supabase db query -f ./supabase/data/<script>.sql --remote`. Never run one against a local or CI database, which is what the command does if `--remote` is left out (see `docs/standards/testing-standard.md`). In the dev container, `supabase/data/` is the host folder that the `RICOCHET_APP_SUPABASE_DATA` environment variable names on the host (see `.devcontainer/devcontainer.json`); without it, the folder is empty.
-
-Release in this order:
-
-1. While the pull request is open, link the Preview project and apply the change to it. Check the pull request's Preview deployment.
-2. Right before merging, link the Production project and apply the change to it.
-3. Merge, so Vercel deploys the frontend.
-4. Smoke-check the deployed app: the page lists rows, and `VITE_SENTRY_DSN` is set so a failure would be reported.
+When `Production migration` fails, the old frontend stays live. The run names the migration and the Postgres error code, and a failed migration is rolled back whole. When the cause is outside the code, such as a paused project or a row that breaks a new constraint, correct it and re-run the job. Otherwise edit the migration in a new pull request, since Production never applied it and would stop at it again before any newer one. Preview has its old version, so [take that back](#repairing-preview) first. While the job can't pass, **Force Promote** on the deployment in Vercel releases a frontend that doesn't need the migration.
 
 Adding a value the database restricts needs more than a migration. A new nationality needs a migration that widens the `players_nationality_known` check, a flag in `src/shared/ui/flags.ts`, and a name in each locale file.
 
+### Loading production data
+
+Once per machine, authenticate: `npx supabase login`. The CLI acts on one linked project at a time: `npx supabase link --project-ref <ref>` (the ref is in the Supabase dashboard URL) switches it. The link lives in the gitignored `supabase/.temp/`, and the `--remote` flag makes a command act on it, after asking; pressing Enter declines. Without `--remote` a command acts on the local database.
+
+The scripts live in the gitignored `supabase/data/` and are idempotent (`insert … on conflict`, relying on the table's natural key), so running one again is safe. Run each script against the linked project: `npx supabase db query -f ./supabase/data/<script>.sql --remote`. Never run one against a local or CI database, which is what the command does if `--remote` is left out (see `docs/standards/testing-standard.md`). In the dev container, `supabase/data/` is the host folder that the `RICOCHET_APP_SUPABASE_DATA` environment variable names on the host (see `.devcontainer/devcontainer.json`); without it, the folder is empty.
+
+### Backing up Production
+
+Supabase's Free plan has no automatic backups. With the Production project linked, run `npx supabase db dump --remote --data-only -f ./supabase/data/<file>.sql`, and check that the file holds the rows. That folder is gitignored, and agents are denied reading it. Delete the file once the release is checked. No workflow does this: anyone can download the files a workflow saves in a public repository.
+
+### Repairing Preview
+
+All open pull requests share the one Preview database, so `preview-migrations.yml` stops before it changes anything when the database and the pull request's files don't fit:
+
+- **Preview has a migration the pull request doesn't**: when `main` has it, update the branch from `main`. When another open pull request has it, merge that one first. When its pull request was closed unmerged, or removed or renamed it, take it back as below.
+- **This pull request edited an applied migration**: undo the edit and add a new migration. When Production doesn't have the migration, you can instead take it back as below, so the edited one is applied in its place.
+- **An applied migration was edited, but not by this pull request**: update the branch from `main`. When another open pull request edited it, merge that one first. If the run still stops, Preview has another version than `main`, an older one or one from a closed pull request:
+  1. When the `Production migration` run warns about the migration too, correct Production first, as [An edited migration in Production](#an-edited-migration-in-production) says. Then update the branch, or re-run all jobs when `main` didn't change.
+  2. If the run still stops, leave the file alone. In Preview's SQL editor, make the schema match the file, which includes removing what only the other version added. Then run the `--status applied` command of that section from an up-to-date `main`, with the Preview project linked, and re-run all jobs.
+
+To take a migration back, in the Preview project only and never one that Production has (when there are several, start with the newest):
+
+1. When it will be applied again, for example corrected, take back every newer one first, since a run refuses a migration older than the newest applied one. When Production has a newer one, leave the newer ones and give this migration's file a timestamp newer than all of them instead.
+2. Undo what it did in the dashboard's SQL editor, for example `drop table public.courts;`.
+3. With the Preview project linked, remove it from the history: `npx supabase migration repair --status reverted <version> --remote`, with the timestamp Preview applied it under as the version, which is the old one if you renamed the file.
+4. Once all are taken back, re-run all jobs of the pull request's `Preview migrations` run. **Re-run failed jobs** skips the check that the run's commit is still the newest one.
+
+### An edited migration in Production
+
+A warning on the `Production migration` run names each migration whose file no longer matches what Production applied. Production keeps the old version, while local and CI databases get the new one, so the tests can prove an access rule that Production doesn't have.
+
+Compare the file with its older versions (`git log -p -- supabase/migrations/<file>.sql`), and find out whether the edit changes the schema:
+
+- **It does**, and Production's schema lacks the change: restore the version Production applied, and make the change in a new migration. Restoring clears the warning.
+- **It doesn't**, or Production's schema already matches the file: store the file's SQL in the history, which clears the warning. From an up-to-date `main`, with the Production project linked, run `npx supabase migration repair --status applied <version> --remote`. It changes only the history, never the schema.
+
+### Setting up the workflows
+
+Each database has a GitHub environment of its own, under the repository's Settings, Environments. The `Preview` and `Production` environments belong to Vercel.
+
+1. Create `supabase-preview` and `supabase-production`. In each, under **Deployment branches and tags**, choose **Selected branches and tags** and add only `main`: a workflow changed on another branch then can't read the secret.
+2. In each, add the environment secret `MIGRATIONS_DB_URL`: that project's **Session pooler** connection string (Supabase dashboard, **Connect**, port 5432), with the database password filled in and its special characters percent-encoded. The direct connection needs IPv6, which GitHub's runners don't have.
+3. In Vercel, under the project's Settings, **Deployment Checks**, add the GitHub check `Production migration`. When the job is renamed, select it there again.
+
+After resetting a database password, update the secret.
+
 ### Rolling back
 
-Revert the Vercel deploy first. A migration that only adds a table is safe to leave in place, so the previous frontend keeps working. If it must go, drop what it added, for example `drop table public.players; drop type public.player_sex;`.
+Revert the Vercel deploy first. A migration that only adds a table is safe to leave in place, so the previous frontend keeps working. If it must go, add a new migration that drops what it added, for example `drop table public.players; drop type public.player_sex;`. Never delete or edit a migration that was applied to Production, also when reverting its pull request: the `Production migration` job fails when the database has a migration that `main` doesn't.

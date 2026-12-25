@@ -1,0 +1,154 @@
+name: Preview migrations
+
+# Applies a pull request's new Supabase migrations to the Preview database
+# once its verification checks pass, and reports the result as the commit
+# status "Preview migration" (docs/guides/deployment-guide.md).
+#
+# workflow_run takes this file and the scripts from main, whatever the pull
+# request changes. zizmor warns about the trigger because it hands secrets to
+# a run an outsider can cause. Here the pull request adds only SQL files:
+# take-migrations.sh takes nothing else from it, and forks are skipped.
+on:
+  workflow_run: # zizmor: ignore[dangerous-triggers]
+    workflows: [Verification checks]
+    types: [completed]
+
+permissions: {}
+
+jobs:
+  # Runs no third-party code, so it may hold a write permission.
+  plan:
+    if: >-
+      github.event.workflow_run.conclusion == 'success'
+      && github.event.workflow_run.event == 'pull_request'
+      && github.event.workflow_run.head_repository.full_name == github.repository
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      pull-requests: read
+      statuses: write
+    outputs:
+      migrate: ${{ steps.plan.outputs.migrate }}
+    steps:
+      # Finds the open pull request whose newest commit passed the checks. One
+      # that was closed or got a newer commit since is skipped: the newer
+      # commit's own checks start this workflow again. Not the event's
+      # pull_requests, which GitHub leaves empty for a closed pull request.
+      - name: Look for migrations in the pull request
+        id: plan
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
+        run: |
+          number=$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" \
+            --jq '[.[] | select(.state == "open" and .head.sha == env.HEAD_SHA)][0].number // empty')
+          if [ -z "$number" ]; then
+            echo "$HEAD_SHA is not the newest commit of an open pull request."
+            exit 0
+          fi
+          files=$(gh api --paginate "repos/$REPO/pulls/$number/files" --jq '.[] | .filename, (.previous_filename // empty)')
+          if ! grep -q '^supabase/migrations/' <<< "$files"; then
+            echo "Pull request #$number changes no migration."
+            # Replaces the error status that an earlier attempt left.
+            if [ "$RUN_ATTEMPT" -gt 1 ]; then
+              gh api "repos/$REPO/statuses/$HEAD_SHA" -f state=success -f context='Preview migration' \
+                -f description='This pull request changes no migration' -f target_url="$RUN_URL" --silent
+            fi
+            exit 0
+          fi
+          gh api "repos/$REPO/statuses/$HEAD_SHA" -f state=pending -f context='Preview migration' \
+            -f description='Applying the migrations to Preview' -f target_url="$RUN_URL" --silent
+          echo "migrate=true" >> "$GITHUB_OUTPUT"
+
+      # This workflow isn't among the pull request's checks, so without a
+      # status a failure here would look like a pull request with no migration.
+      - name: Report that the look failed
+        if: failure() || cancelled() # a timeout cancels the job
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          gh api "repos/$REPO/statuses/$HEAD_SHA" -f state=error -f context='Preview migration' \
+            -f description='Could not look for migrations: re-run all jobs' -f target_url="$RUN_URL" --silent
+
+  migrate:
+    needs: plan
+    if: needs.plan.outputs.migrate == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Holds the connection string. Only main may use the environment, so a
+    # workflow changed on another branch can't read it.
+    environment: supabase-preview
+    # One run at a time, and never cancelled halfway through a migration.
+    concurrency:
+      group: supabase-preview
+      cancel-in-progress: false
+    permissions:
+      contents: read
+    steps:
+      # main, with every branch's history, so the pull request's commit is
+      # there for take-migrations.sh.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          fetch-depth: 0
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      # At the version the lockfile resolves, as verification-checks.yml does.
+      - name: Read Supabase CLI version
+        id: supabase-version
+        run: |
+          version=$(node -p "require('./package-lock.json').packages['node_modules/supabase']?.version ?? ''")
+          test -n "$version" || { echo "::error::package-lock.json has no supabase entry"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ steps.supabase-version.outputs.version }}
+
+      - name: Take the pull request's migrations
+        env:
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+        run: .github/scripts/take-migrations.sh
+
+      - name: Apply the new migrations
+        env:
+          MIGRATIONS_DB_URL: ${{ secrets.MIGRATIONS_DB_URL }}
+        run: node .github/scripts/apply-migrations.mjs --refuse-edited
+
+  # A job of its own, since migrate runs the Supabase CLI.
+  report:
+    needs: [plan, migrate]
+    if: always() && needs.plan.outputs.migrate == 'true'
+    runs-on: ubuntu-latest
+    timeout-minutes: 5
+    permissions:
+      statuses: write
+    steps:
+      - name: Report the result on the pull request
+        shell: bash
+        env:
+          GH_TOKEN: ${{ github.token }}
+          REPO: ${{ github.repository }}
+          HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
+          RESULT: ${{ needs.migrate.result }}
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+        run: |
+          case "$RESULT" in
+            success) state=success description='Preview has every migration of this pull request' ;;
+            failure) state=failure description='Preview needs attention: open the run for the reason' ;;
+            *) state=error description='The run did not finish: re-run all its jobs' ;;
+          esac
+          gh api "repos/$REPO/statuses/$HEAD_SHA" -f state="$state" -f context='Preview migration' \
+            -f description="$description" -f target_url="$RUN_URL" --silent

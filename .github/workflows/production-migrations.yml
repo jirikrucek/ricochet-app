@@ -1,0 +1,57 @@
+name: Production migrations
+
+# Applies the new Supabase migrations on main to the Production database. The
+# merge is the approval (docs/guides/deployment-guide.md).
+#
+# Runs on every push to main, with no path filter: Vercel's Deployment Checks
+# wait for the "Production migration" job on each commit before they release
+# its frontend, so the job must report on each one. Renaming the job means
+# selecting it again in Vercel.
+on:
+  push:
+    branches: [main]
+
+permissions:
+  contents: read
+
+jobs:
+  migrate:
+    name: Production migration
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    # Holds the connection string. Only main may use the environment.
+    environment: supabase-production
+    # One run at a time, and never cancelled halfway through a migration. A
+    # newer push replaces a waiting run, and applies its migrations too.
+    concurrency:
+      group: supabase-production
+      cancel-in-progress: false
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+
+      - uses: actions/setup-node@8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce # v7.2.0
+        with:
+          node-version: 24
+          package-manager-cache: false
+
+      # At the version the lockfile resolves, as verification-checks.yml does.
+      - name: Read Supabase CLI version
+        id: supabase-version
+        run: |
+          version=$(node -p "require('./package-lock.json').packages['node_modules/supabase']?.version ?? ''")
+          test -n "$version" || { echo "::error::package-lock.json has no supabase entry"; exit 1; }
+          echo "version=$version" >> "$GITHUB_OUTPUT"
+
+      - uses: supabase/setup-cli@689adcfb80d947100a1eab127289b97d1fb07b13 # v3.2.0
+        with:
+          version: ${{ steps.supabase-version.outputs.version }}
+
+      # Without --refuse-edited, so an edited migration only warns: a stop here
+      # would hold back every frontend, and the first migration's SQL changed a
+      # day after it was added, so Production's history may hold its older text.
+      - name: Apply the new migrations
+        env:
+          MIGRATIONS_DB_URL: ${{ secrets.MIGRATIONS_DB_URL }}
+        run: node .github/scripts/apply-migrations.mjs

@@ -1,7 +1,7 @@
 import { useTranslation } from 'react-i18next';
 import { isPreviewEnvironment } from '@/config/environment';
 
-// Marks a Preview deployment, so it can't be mistaken for Production (ADR 0013).
+// Marks a Preview deployment, so it can't be mistaken for Production (ADR 0037).
 export function PreviewBadge() {
   const { t } = useTranslation();
 

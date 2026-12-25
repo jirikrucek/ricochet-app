@@ -1,6 +1,6 @@
 # GitHub Automation Guide
 
-What runs on GitHub, when it runs and how its parts fit together: the workflows in `.github/workflows/` and the scripts in `.github/scripts/`. How the two agents they start are set up, with the prompts and config in `.github/claude/` and `.github/opencode/`, is in the [Harness Guide](harness-guide.md). Most workflows carry a header comment that says why they are written the way they are; this guide shows how they relate. Deploys are not here: Vercel builds the app from the repository, see the [Deployment Guide](deployment-guide.md).
+What runs on GitHub, when it runs and how its parts fit together: the workflows in `.github/workflows/` and the scripts in `.github/scripts/`. How the two agents they start are set up, with the prompts and config in `.github/claude/` and `.github/opencode/`, is in the [Harness Guide](harness-guide.md). Most workflows carry a header comment that says why they are written the way they are; this guide shows how they relate. The app's deploys are not here: Vercel builds it from the repository, see the [Deployment Guide](deployment-guide.md).
 
 ## Overview
 
@@ -14,6 +14,9 @@ What runs on GitHub, when it runs and how its parts fit together: the workflows 
 | [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand | Moves `@fission-ai/openspec` to a release that is at least 7 days old and refreshes its skills | `open-update-pr.sh` |
 | [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand | Updates the agent skills in `skills-lock.json` from their upstream repositories | `open-update-pr.sh` |
 | [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday, for the GitHub Actions and the dev container; a security alert on an npm package | Updates the GitHub Actions the workflows pin to a commit and the dev container's base image and features, and opens npm security updates only | npm version updates are `update-dependencies.yml`'s; a failed security update is caught as [Stale Dependabot alerts](#stale-dependabot-alerts) says |
+| **Migrations** | | | |
+| [preview-migrations.yml](../../.github/workflows/preview-migrations.yml) | The verification checks passed on a PR | Applies the PR's new migrations to the Preview database, and reports the commit status `Preview migration` | `take-migrations.sh`, `apply-migrations.mjs` |
+| [production-migrations.yml](../../.github/workflows/production-migrations.yml) | A push to `main` | Applies the new migrations to the Production database, before Vercel releases the frontend | `apply-migrations.mjs` |
 | **Agents** | | | |
 | [opencode-review.yml](../../.github/workflows/opencode-review.yml) | A PR opened, updated, reopened or marked ready for review | A read-only AI review, posted as one review comment | `.github/opencode/`, `extract-review.mjs`, `post-review.sh` |
 | [claude-code-implement.yml](../../.github/workflows/claude-code-implement.yml) | `ready-for-agent` added to an issue | Starts a Claude Code cloud session that implements the issue | `.github/claude/implement-prompt.md` |
@@ -33,9 +36,11 @@ flowchart LR
     PT --> T1["PR title<br/>checks/checkPrTitle.ts"]
 
     OR --> O1["review job, then post job<br/>skipped for drafts, forks and Dependabot"]
+
+    VC -- "all passed" --> PM["preview-migrations.yml<br/>only when the PR changes a migration"]
 ```
 
-- A new push cancels the PR's earlier run of the same workflow (`cancel-in-progress`), so only the newest commit's results count.
+- A new push cancels the PR's earlier run of the same workflow (`cancel-in-progress`), so only the newest commit's results count. `preview-migrations.yml` is the exception, as [Migrations](#migrations) says.
 - `pr-title.yml` is separate from the verification checks so that editing a title re-runs only that check.
 - The PRs the update workflows open get the same checks as any PR.
 - `opencode-review.yml` only comments. It never approves or requests changes.
@@ -115,6 +120,15 @@ Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the
 
 A security update Dependabot can't make opens no PR, and shows its error only on the alert in the Security tab. So `update-dependencies.yml` has a third job, `stale-alerts`, beside the other two: with read-only access, it runs `check-stale-alerts.mjs` on the open Dependabot alerts, and fails the run, naming each alert, when one has been open over 3 days, whether or not it has a PR. GitHub then emails the failed run to whoever last changed the workflow's schedule, when their Actions notifications are on, so check which job failed. The job runs weekly, so an alert is reported 3 to 10 days after it opens. The run's log names each alert by its number and link only, because Actions logs are public and the link opens only for maintainers. Open each alert it names: its page shows why no PR came, or links the PR still waiting to merge. An alert with no patched version, or whose risk is accepted, fails every run until it is dismissed in the Security tab with its reason.
 
+## Migrations
+
+How a migration is released, the setup and what to do on a failure are in the [Deployment Guide](deployment-guide.md#releasing-a-database-change). What protects the two databases:
+
+- **The connection string** is a secret of the environments `supabase-preview` and `supabase-production`, which only `main` may use.
+- **`preview-migrations.yml` runs from `main`**, through `workflow_run`, whatever the PR changes in it. The job that holds the secret takes only the migration files from the PR. So a change to this workflow or its scripts takes effect once merged, and can't be tried on its own PR.
+- **The logs are public**, and an error of the Supabase CLI can hold a row's values, so `apply-migrations.mjs` prints only migration names and the Postgres error code.
+- **Runs against one database wait for each other**, and none is cancelled halfway. GitHub keeps only the newest waiting run: a PR whose waiting run was dropped shows the status as an error until you re-run all its jobs.
+
 ## Agents
 
 `claude-code-implement.yml` starts a Claude Code cloud session for an issue: how the session is started, set up and run is in the [Harness Guide](harness-guide.md#ready-for-agent-cloud-sessions).
@@ -125,6 +139,8 @@ A security update Dependabot can't make opens no PR, and shows its error only on
 
 | File | Called by | Job | Does | Unit test |
 | --- | --- | --- | --- | --- |
+| [apply-migrations.mjs](../../.github/scripts/apply-migrations.mjs) | `preview-migrations.yml`, `production-migrations.yml` | `migrate` | Compares the migration files with the database's history, stops when they don't fit (in Production, an edited migration only warns), and applies the new ones | [apply-migrations.unit.test.ts](../../.github/scripts/apply-migrations.unit.test.ts) |
+| [take-migrations.sh](../../.github/scripts/take-migrations.sh) | `preview-migrations.yml` | `migrate` | Replaces the checkout's migrations with those of the PR's commit | [take-migrations.unit.test.ts](../../.github/scripts/take-migrations.unit.test.ts) |
 | [open-update-pr.sh](../../.github/scripts/open-update-pr.sh) | The three `update-*` workflows | `open-pr` | Applies the update's patch on a new branch, pushes it and opens the PR | |
 | [check-overrides.mjs](../../.github/scripts/check-overrides.mjs) | `update-dependencies.yml` | `update` | Reports which `overrides` in `package.json` are still needed, and with `--fix` removes the rest | [check-overrides.unit.test.ts](../../.github/scripts/check-overrides.unit.test.ts) |
 | [check-stale-alerts.mjs](../../.github/scripts/check-stale-alerts.mjs) | `update-dependencies.yml` | `stale-alerts` | Fails when an open Dependabot alert is older than `--days`, naming each one | [check-stale-alerts.unit.test.ts](../../.github/scripts/check-stale-alerts.unit.test.ts) |
