@@ -98,8 +98,12 @@ describe('findingsOf', () => {
     ['a block that is not JSON', '```json\n{findings: none}\n```'],
     ['a block without findings', '```json\n{"result": []}\n```'],
     [
-      'an entry that is no finding',
-      '```json\n{"findings": [null, "critical"]}\n```',
+      'a finding beside an entry that is null',
+      '```json\n{"findings": [{"severity": "suggestion"}, null]}\n```',
+    ],
+    [
+      'a finding beside an entry that is a word',
+      '```json\n{"findings": [{"severity": "suggestion"}, "critical"]}\n```',
     ],
   ])('reads nothing from a report with %s', (_name, text) => {
     expect(findingsOf(text)).toBeUndefined();
@@ -235,7 +239,8 @@ describe('grade, on a clean case', () => {
   });
 
   it('fails a report whose findings block has an entry that is no finding', () => {
-    const unreadable = '```json\n{"findings": [null, "critical"]}\n```';
+    const unreadable =
+      '```json\n{"findings": [{"severity": "suggestion"}, "critical"]}\n```';
 
     expect(grade(undefined, unreadable)).toEqual({
       pass: false,

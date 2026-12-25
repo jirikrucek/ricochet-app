@@ -35,7 +35,7 @@ The script prints one column per config:
 
 - **A planted case** passes when one finding names the expected file, a line inside the expected line window, one of the expected keywords in its text, and the expected severity or one step from it (`suggestion`, `important`, `critical`). A keyword that starts with a letter or a digit counts only at the start of a word: `sync` finds "syncing" and not "async".
 - **A clean case** passes when every finding of the report is a `suggestion`. A finding with a severity the grader can't read fails it.
-- **A report with no findings block** fails. The block is a fenced JSON list of the findings that the eval's prompt asks the lens to end its report with.
+- **A report with no findings block** fails, as does one whose block can't be read. The block is a fenced JSON list of the findings that the eval's prompt asks the lens to end its report with.
 
 A failed run is not always a miss of the lens: a report that names the defect in words no keyword covers fails too. Read the report in the stored run before you conclude anything from a failure, and add the missing keyword to the case when the finding is right.
 
@@ -128,5 +128,5 @@ A case is `evals/cases/<id>.json`, with `<id>.patch` beside it when its defect i
 ## A run fails
 
 - **`Not logged in`**: the eval runs inside an agent sandbox, which hides the harness logins. Start it from a normal terminal.
-- **`the report has no findings block`**: the lens ended without the JSON block the prompt asks for. Read the stored report: when the lens's skill now ends its report another way, change the request in `evals/prompt.ts`.
+- **`the report has no findings block`**: the lens ended without the JSON block the prompt asks for, or with one the grader can't read: not JSON, without a `findings` list, or with an entry that is not an object. Read the stored report: when the lens's skill now ends its report another way, change the request in `evals/prompt.ts`.
 - **`has no line` or `has no lens table row`** on start: a skill no longer holds the brief or the lens's row in the form `evals/prompt.ts` reads. Update `briefOf` or `lensSkill` there to the new form.

@@ -53,8 +53,9 @@ function linesOf(line: unknown, endLine: unknown): Finding['lines'] {
 /**
  * The findings of the last fenced `json` block of a report, which the eval's
  * prompt asks every report to end with. Undefined when the report has no such
- * block or the block is not `{"findings": [...]}`, so a report that can't be
- * read never passes as one with no findings.
+ * block, the block is not `{"findings": [...]}`, or one entry of the list is
+ * not an object, so a report that can't be read never passes as one with no
+ * findings.
  */
 export function findingsOf(report: string): Finding[] | undefined {
   // A fence starts its line, indented or not, so three backticks inside a
@@ -74,7 +75,6 @@ export function findingsOf(report: string): Finding[] | undefined {
   if (!Array.isArray(findings)) return;
   const isFinding = (finding: unknown): finding is Record<string, unknown> =>
     typeof finding === 'object' && finding !== null;
-  // One entry that is no finding makes the whole block unreadable.
   if (!findings.every(isFinding)) return;
   return findings.map((finding) => ({
     file: typeof finding.file === 'string' ? finding.file : '',
