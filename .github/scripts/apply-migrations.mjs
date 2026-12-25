@@ -47,7 +47,9 @@ function supabase(...args) {
     },
   );
   // Not run.error itself: its message and spawnargs hold the connection string.
-  if (run.error) throw new Stop('Could not start the Supabase CLI.');
+  if (run.error) {
+    throw new Stop(`Could not run the Supabase CLI (${run.error.code}).`);
+  }
   const code = /SQLSTATE[ :]*([0-9A-Z]{5})\b/.exec(run.stdout + run.stderr);
   return {
     ok: run.status === 0,
@@ -107,8 +109,9 @@ function readFiles() {
 
 // The history holds a migration's statements without the semicolons and blank
 // lines between them. `--` comments don't count, so rewording one in an applied
-// migration is no edit. The same characters are cut inside a string, on both
-// sides, so an edit of only those goes unnoticed.
+// migration is no edit. A `--` inside a string cuts the rest of its line too,
+// so an edit after it on that line goes unnoticed, as does one of only
+// whitespace or semicolons.
 const comparable = (sql) => sql.replace(/--.*$/gm, '').replace(/[\s;]+/g, '');
 
 const list = (migrations) => migrations.map(({ name }) => name).join(', ');
@@ -129,15 +132,16 @@ function findPending(files, history, refuseEdited) {
     ({ version, sql }) =>
       comparable(sql) !== comparable(byVersion.get(version).sql),
   );
-  if (refuseEdited && edited.length > 0) {
-    throw new Stop(
-      `These migrations were edited after they were applied: ${list(edited)}. The database keeps the old version. If Production has the migration, undo the edit and add a new migration. ${REPAIR}`,
-    );
-  }
   if (edited.length > 0) {
+    const found = `These migrations were edited after they were applied: ${list(edited)}. The database keeps the old version.`;
+    if (refuseEdited) {
+      throw new Stop(
+        `${found} If main has that old version, update the branch from main. If Production has it, undo the edit and add a new migration. ${REPAIR}`,
+      );
+    }
     annotate(
       'warning',
-      `These migrations were edited after they were applied: ${list(edited)}. The database keeps the old version. See docs/guides/deployment-guide.md#an-edited-migration-in-production.`,
+      `${found} See docs/guides/deployment-guide.md#an-edited-migration-in-production.`,
     );
   }
 
@@ -169,7 +173,16 @@ function applyMigrations(refuseEdited) {
   const push = supabase('db', 'push', '--yes');
 
   // The history says what was applied, whatever the CLI reported.
-  const after = new Set(readHistory().map(({ version }) => version));
+  let history;
+  try {
+    history = readHistory();
+  } catch {
+    const outcome = push.ok ? 'reported success' : `failed (${push.reason})`;
+    throw new Stop(
+      `The CLI ${outcome}, but the database could not be read afterwards, so what was applied is unknown. Re-run all jobs: the run compares again before it changes anything.`,
+    );
+  }
+  const after = new Set(history.map(({ version }) => version));
   const missing = pending.filter(({ version }) => !after.has(version));
   const done = pending.filter(({ version }) => after.has(version));
   if (done.length > 0) console.log(`Applied: ${list(done)}`);

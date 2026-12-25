@@ -67,6 +67,7 @@ for (const file of readdirSync('supabase/migrations').sort()) {
   history.push({ version, name: file.slice(15, -4), statements: [] });
   writeFileSync('history.json', JSON.stringify(history));
 }
+if (existsSync('drops')) writeFileSync('unreachable', '');
 `,
     { mode: 0o755 },
   );
@@ -234,6 +235,17 @@ describe('apply-migrations', () => {
     expect(result.output).not.toContain('db.example.com');
   });
 
+  it('says how the push ended when the database cannot be read afterwards', () => {
+    writeFileSync(join(directory, 'drops'), '');
+    writeFiles(first, second);
+
+    const result = run([applied(first)]);
+
+    expect(result.status).toBe(1);
+    expect(result.output).toContain('The CLI reported success');
+    expect(result.output).toContain('what was applied is unknown');
+  });
+
   it('hides the connection string when the CLI is missing', () => {
     rmSync(join(directory, 'bin/supabase'));
     writeFiles(first);
@@ -245,7 +257,7 @@ describe('apply-migrations', () => {
     });
 
     expect(result.status).toBe(1);
-    expect(result.stdout).toContain('Could not start the Supabase CLI');
+    expect(result.stdout).toContain('Could not run the Supabase CLI (ENOENT)');
     expect(result.stdout + result.stderr).not.toContain('pa55word');
   });
 });

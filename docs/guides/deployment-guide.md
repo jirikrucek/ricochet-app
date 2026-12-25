@@ -55,9 +55,9 @@ GitHub workflows apply the migrations, and a person loads the production data by
 2. **Review**: load the production data the change needs [into Preview](#loading-production-data), then check the pull request's Preview deployment.
 3. **Before merging**: when a migration deletes data, take a [backup](#backing-up-production) of Production.
 4. **Merge**: `production-migrations.yml` applies the new migrations to Production, in the job `Production migration`. Vercel releases the new frontend to the production domain only after that job passes.
-5. **After merging**: load the production data [into Production](#loading-production-data) when the change needs any, then smoke-check the app: the page lists rows, and `VITE_SENTRY_DSN` is set so a failure would be reported.
+5. **After merging**: wait until `Production migration` passes, and open its run: a warning there means [an edited migration](#an-edited-migration-in-production). Then load the production data [into Production](#loading-production-data) when the change needs any, and smoke-check the app: the page lists rows, and `VITE_SENTRY_DSN` is set so a failure would be reported.
 
-When `Production migration` fails, the old frontend stays live. The run names the migration and the Postgres error code, and a failed migration is rolled back whole. When the cause is outside the code, such as a paused project or a row that breaks a new constraint, correct it and re-run the job. Otherwise edit the migration in a new pull request, since Production never applied it and would stop at it again before any newer one. Preview has its old version, so [take that back](#repairing-preview) first. While the job can't pass, **Force Promote** on the deployment in Vercel releases a frontend that doesn't need the migration.
+When `Production migration` fails, the old frontend stays live. The run names the migration and the Postgres error code, and a failed migration is rolled back whole. When the cause is outside the code, such as a paused project or a row that breaks a new constraint, correct it and re-run the job. Otherwise edit the migration in a new pull request, since Production never applied it and would stop at it again before any newer one. Preview has its old version, so [take that back](#repairing-preview) first, after every newer migration Preview has. While the job can't pass, **Force Promote** on the deployment in Vercel releases a frontend that doesn't need the migration.
 
 Adding a value the database restricts needs more than a migration. A new nationality needs a migration that widens the `players_nationality_known` check, a flag in `src/shared/ui/flags.ts`, and a name in each locale file.
 
@@ -69,16 +69,16 @@ The scripts live in the gitignored `supabase/data/` and are idempotent (`insert 
 
 ### Backing up Production
 
-Supabase's Free plan has no automatic backups. With the Production project linked, run `npx supabase db dump --remote --data-only -f ./supabase/data/<file>.sql`, and check that the file holds the rows. That folder is gitignored and closed to agents. Delete the file once the release is checked. No workflow does this: anyone can download the files a workflow saves in a public repository.
+Supabase's Free plan has no automatic backups. With the Production project linked, run `npx supabase db dump --remote --data-only -f ./supabase/data/<file>.sql`, and check that the file holds the rows. That folder is gitignored, and agents are denied reading it. Delete the file once the release is checked. No workflow does this: anyone can download the files a workflow saves in a public repository.
 
 ### Repairing Preview
 
 All open pull requests share the one Preview database, so `preview-migrations.yml` stops before it changes anything when the database and the pull request's files don't fit:
 
 - **Preview has a migration the pull request doesn't**: when `main` has it, update the branch from `main`. When another open pull request has it, merge that one first. When its pull request was closed unmerged, or removed or renamed it, take it back as below.
-- **An applied migration was edited**: undo the edit and add a new migration, or take the old version back as below, so the edited one is applied in its place. Never take back a migration that Production has: undo the edit.
+- **An applied migration was edited**: when `main` has the version Preview has, or a corrected one, update the branch from `main`. Otherwise undo the edit and add a new migration, or take the old version back as below, so the edited one is applied in its place. Never take back a migration that Production has: undo the edit.
 
-To take a migration back, in the Preview project only:
+To take a migration back, in the Preview project only, the newest first when there are several:
 
 1. Undo what it did in the dashboard's SQL editor, for example `drop table public.courts;`.
 2. With the Preview project linked, remove it from the history: `npx supabase migration repair --status reverted <version> --remote`, with the timestamp of its file name as the version.
@@ -88,9 +88,10 @@ To take a migration back, in the Preview project only:
 
 A warning on the `Production migration` run names each migration whose file no longer matches what Production applied. Production keeps the old version, while local and CI databases get the new one, so the tests can prove an access rule that Production doesn't have.
 
-1. Compare the file with its older versions (`git log -p -- supabase/migrations/<file>.sql`), and find out whether the edit changes the schema that Production has.
-2. When it does, release a new migration that makes the same change.
-3. Then store the file's current SQL in the history, which clears the warning: with the Production project linked, `npx supabase migration repair --status applied <version> --remote`. It changes only the history, never the schema.
+Compare the file with its older versions (`git log -p -- supabase/migrations/<file>.sql`), and find out whether the edit changes the schema:
+
+- **It does**: restore the version Production applied, and make the change in a new migration. Restoring clears the warning.
+- **It doesn't**, or Production's schema already matches the file: store the file's SQL in the history, which clears the warning. From an up-to-date `main`, with the Production project linked, run `npx supabase migration repair --status applied <version> --remote`. It changes only the history, never the schema.
 
 ### Setting up the workflows
 

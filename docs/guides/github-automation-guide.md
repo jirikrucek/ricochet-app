@@ -127,7 +127,7 @@ How a migration is released, the setup and what to do on a failure are in the [D
 - **The connection string** is a secret of the environments `supabase-preview` and `supabase-production`, which only `main` may use.
 - **`preview-migrations.yml` runs from `main`**, through `workflow_run`, whatever the PR changes in it. The job that holds the secret takes only the migration files from the PR. So a change to this workflow or its scripts takes effect once merged, and can't be tried on its own PR.
 - **The logs are public**, and an error of the Supabase CLI can hold a row's values, so `apply-migrations.mjs` prints only migration names and the Postgres error code.
-- **Runs against one database wait for each other**, and none is cancelled halfway. GitHub keeps only the newest waiting run: a PR whose waiting run was dropped shows the status as an error until it is re-run.
+- **Runs against one database wait for each other**, and none is cancelled halfway. GitHub keeps only the newest waiting run: a PR whose waiting run was dropped shows the status as an error until you re-run all its jobs.
 
 ## Agents
 
@@ -139,7 +139,7 @@ How a migration is released, the setup and what to do on a failure are in the [D
 
 | File | Called by | Job | Does | Unit test |
 | --- | --- | --- | --- | --- |
-| [apply-migrations.mjs](../../.github/scripts/apply-migrations.mjs) | `preview-migrations.yml`, `production-migrations.yml` | `migrate` | Compares the migration files with the database's history, stops when they don't fit, and applies the new ones | [apply-migrations.unit.test.ts](../../.github/scripts/apply-migrations.unit.test.ts) |
+| [apply-migrations.mjs](../../.github/scripts/apply-migrations.mjs) | `preview-migrations.yml`, `production-migrations.yml` | `migrate` | Compares the migration files with the database's history, stops when they don't fit (in Production, an edited migration only warns), and applies the new ones | [apply-migrations.unit.test.ts](../../.github/scripts/apply-migrations.unit.test.ts) |
 | [take-migrations.sh](../../.github/scripts/take-migrations.sh) | `preview-migrations.yml` | `migrate` | Replaces the checkout's migrations with those of the PR's commit | [take-migrations.unit.test.ts](../../.github/scripts/take-migrations.unit.test.ts) |
 | [open-update-pr.sh](../../.github/scripts/open-update-pr.sh) | The three `update-*` workflows | `open-pr` | Applies the update's patch on a new branch, pushes it and opens the PR | |
 | [check-overrides.mjs](../../.github/scripts/check-overrides.mjs) | `update-dependencies.yml` | `update` | Reports which `overrides` in `package.json` are still needed, and with `--fix` removes the rest | [check-overrides.unit.test.ts](../../.github/scripts/check-overrides.unit.test.ts) |
