@@ -77,4 +77,25 @@ test.describe('Remember and revise the decision', () => {
       page.getByRole('dialog').getByRole('button', { name: 'Accept' }),
     ).toBeVisible();
   });
+
+  test('Accepting after a refusal', async ({ page }) => {
+    await page.goto('/');
+    const prompt = page.getByRole('region', { name: 'Personalization' });
+    await prompt.getByRole('button', { name: 'Decline' }).click();
+    await page.locator('#language-trigger').click();
+    await page.getByRole('option', { name: 'Deutsch' }).click();
+    await page
+      .getByRole('contentinfo')
+      .getByRole('button', { name: 'Cookie-Richtlinie' })
+      .click();
+    await page
+      .getByRole('dialog')
+      .getByRole('button', { name: 'Akzeptieren' })
+      .click();
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await expect(
+      page.getByRole('region', { name: 'Personalisierung' }),
+    ).toHaveCount(0);
+  });
 });

@@ -11,14 +11,14 @@ import { Button } from '@/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/ui/sheet';
 
 export function CookiePolicy({ inFooter = false }: { inFooter?: boolean }) {
-  const { t } = useTranslation();
+  const { t, i18n } = useTranslation();
   const decision = useSyncExternalStore(subscribeToDecision, readDecision);
   const [open, setOpen] = useState(false);
 
   if (!inFooter && decision) return null;
 
   function choose(choice: Decision) {
-    saveDecision(choice);
+    saveDecision(choice, i18n.resolvedLanguage);
     setOpen(false);
   }
 

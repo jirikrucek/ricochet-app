@@ -21,9 +21,9 @@
 
 ## 4. Accept after a refusal
 
-- [ ] 4.1 Write “Accepting after a refusal” under “Remember and revise the decision”. Add integration coverage for saving the language selected before acceptance and for subsequent switches.
-- [ ] 4.2 Save the current resolved language on acceptance from either entry point. Verify reload restores that language without prompting again and that configured reporting still runs.
-- [ ] 4.3 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.
+- [x] 4.1 Write “Accepting after a refusal” under “Remember and revise the decision”. Add integration coverage for saving the language selected before acceptance and for subsequent switches.
+- [x] 4.2 Save the current resolved language on acceptance from either entry point. Verify reload restores that language without prompting again and that configured reporting still runs.
+- [x] 4.3 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.
 
 ## 5. Withdraw approval
 

@@ -25,7 +25,7 @@ export function readDecision(): Decision | null {
   }
 }
 
-export function saveDecision(choice: Decision) {
+export function saveDecision(choice: Decision, currentLanguage?: string) {
   try {
     window.localStorage.setItem(decisionKey, choice);
     pageDecision = null;
@@ -40,7 +40,11 @@ export function saveDecision(choice: Decision) {
       }
     }
   }
-  if (choice === 'declined') forgetLanguage();
+  if (choice === 'declined') {
+    forgetLanguage();
+  } else if (currentLanguage) {
+    languagePreference.cacheUserLanguage(currentLanguage);
+  }
   window.dispatchEvent(new Event(changed));
 }
 

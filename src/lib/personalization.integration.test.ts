@@ -70,3 +70,14 @@ it('clears the previous approval if the browser refuses to overwrite it', async 
   expect(localStorage.getItem('personalization')).toBeNull();
   expect(localStorage.getItem('i18nextLng')).toBeNull();
 });
+
+it('saves the active language on acceptance and tracks later changes', async () => {
+  const { default: i18n } = await import('./i18n');
+  const { saveDecision } = await import('./personalization');
+  saveDecision('declined');
+  await i18n.changeLanguage('de');
+  saveDecision('accepted', i18n.resolvedLanguage);
+  expect(localStorage.getItem('i18nextLng')).toBe('de');
+  await i18n.changeLanguage('cs');
+  expect(localStorage.getItem('i18nextLng')).toBe('cs');
+});
