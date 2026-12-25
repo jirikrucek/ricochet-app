@@ -136,7 +136,7 @@ function findPending(files, history, refuseEdited) {
     const found = `These migrations were edited after they were applied: ${list(edited)}. The database keeps the old version.`;
     if (refuseEdited) {
       throw new Stop(
-        `${found} If main has that old version, update the branch from main. If Production has it, undo the edit and add a new migration. ${REPAIR}`,
+        `${found} If this pull request edited them, undo the edit and add a new migration. If it didn't, update the branch from main. ${REPAIR}`,
       );
     }
     annotate(
@@ -176,10 +176,11 @@ function applyMigrations(refuseEdited) {
   let history;
   try {
     history = readHistory();
-  } catch {
+  } catch (error) {
+    if (!(error instanceof Stop)) throw error;
     const outcome = push.ok ? 'reported success' : `failed (${push.reason})`;
     throw new Stop(
-      `The CLI ${outcome}, but the database could not be read afterwards, so what was applied is unknown. Re-run all jobs: the run compares again before it changes anything.`,
+      `The CLI ${outcome}, but the database could not be read afterwards, so what was applied is unknown. ${error.message} Then re-run all jobs: the run compares again before it changes anything.`,
     );
   }
   const after = new Set(history.map(({ version }) => version));

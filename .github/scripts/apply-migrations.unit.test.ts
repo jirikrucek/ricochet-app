@@ -56,6 +56,7 @@ if (args[1] === 'query') {
 }
 if (args[1] !== 'push' || !args.includes('--yes')) process.exit(64);
 writeFileSync('pushed', '');
+if (existsSync('drops')) writeFileSync('unreachable', '');
 const failing = existsSync('fail.json') ? JSON.parse(readFileSync('fail.json', 'utf8')) : null;
 for (const file of readdirSync('supabase/migrations').sort()) {
   const [version] = file.split('_');
@@ -67,7 +68,6 @@ for (const file of readdirSync('supabase/migrations').sort()) {
   history.push({ version, name: file.slice(15, -4), statements: [] });
   writeFileSync('history.json', JSON.stringify(history));
 }
-if (existsSync('drops')) writeFileSync('unreachable', '');
 `,
     { mode: 0o755 },
   );
@@ -243,7 +243,25 @@ describe('apply-migrations', () => {
 
     expect(result.status).toBe(1);
     expect(result.output).toContain('The CLI reported success');
+    expect(result.output).toContain('paused');
+    expect(result.output).not.toContain('pa55word');
+    expect(result.output).not.toContain('db.example.com');
     expect(result.output).toContain('what was applied is unknown');
+  });
+
+  it('names the push error when the database cannot be read afterwards', () => {
+    writeFileSync(join(directory, 'drops'), '');
+    writeFiles(first, second);
+    writeFileSync(
+      join(directory, 'fail.json'),
+      JSON.stringify({ name: second, message: failure }),
+    );
+
+    const result = run([applied(first)]);
+
+    expect(result.status).toBe(1);
+    expect(result.output).toContain('failed (Postgres error 23502)');
+    expect(result.output).not.toContain('Fictional Court');
   });
 
   it('hides the connection string when the CLI is missing', () => {

@@ -42,6 +42,7 @@ jobs:
           REPO: ${{ github.repository }}
           HEAD_SHA: ${{ github.event.workflow_run.head_sha }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
+          RUN_ATTEMPT: ${{ github.run_attempt }}
         run: |
           number=$(gh api "repos/$REPO/commits/$HEAD_SHA/pulls" \
             --jq '[.[] | select(.state == "open" and .head.sha == env.HEAD_SHA)][0].number // empty')
@@ -52,6 +53,11 @@ jobs:
           files=$(gh api --paginate "repos/$REPO/pulls/$number/files" --jq '.[] | .filename, (.previous_filename // empty)')
           if ! grep -q '^supabase/migrations/' <<< "$files"; then
             echo "Pull request #$number changes no migration."
+            # Replaces the error status that an earlier attempt left.
+            if [ "$RUN_ATTEMPT" -gt 1 ]; then
+              gh api "repos/$REPO/statuses/$HEAD_SHA" -f state=success -f context='Preview migration' \
+                -f description='This pull request changes no migration' -f target_url="$RUN_URL" --silent
+            fi
             exit 0
           fi
           gh api "repos/$REPO/statuses/$HEAD_SHA" -f state=pending -f context='Preview migration' \
@@ -61,7 +67,7 @@ jobs:
       # This workflow isn't among the pull request's checks, so without a
       # status a failure here would look like a pull request with no migration.
       - name: Report that the look failed
-        if: failure()
+        if: failure() || cancelled() # a timeout cancels the job
         shell: bash
         env:
           GH_TOKEN: ${{ github.token }}
