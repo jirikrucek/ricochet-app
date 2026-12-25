@@ -20,10 +20,16 @@ const codexConfig: Config = {
   effort: 'high',
 };
 
-const denyRead = deniedReads(
-  ['/workspaces/ricochet-app', '/workspaces/ricochet-app-chore-1-a-branch'],
-  '/home/player',
-);
+const checkouts = [
+  '/workspaces/ricochet-app',
+  '/workspaces/ricochet-app-chore-1-a-branch',
+];
+const denyRead = deniedReads({
+  checkouts,
+  home: '/home/player',
+  tmp: '/tmp',
+  env: {},
+});
 
 /** The value that follows a flag in a command's arguments. */
 const valueOf = (args: string[], flag: string) => args[args.indexOf(flag) + 1];
@@ -67,9 +73,15 @@ describe('the Claude Code adapter', () => {
     expect(args).not.toContain('--dangerously-skip-permissions');
   });
 
+  it("denies reading the home folder and the folder of the repository's checkouts", () => {
+    expect(JSON.parse(valueOf(args, '--settings')).permissions).toEqual({
+      deny: ['Read(//home/player/**)', 'Read(//workspaces/**)'],
+    });
+  });
+
   it("turns off hooks, and the user's own settings, MCP servers and memory", () => {
     expect(valueOf(args, '--setting-sources')).toBe('project');
-    expect(JSON.parse(valueOf(args, '--settings'))).toEqual({
+    expect(JSON.parse(valueOf(args, '--settings'))).toMatchObject({
       disableAllHooks: true,
     });
     expect(args).toContain('--strict-mcp-config');
@@ -158,9 +170,9 @@ describe('the Codex adapter', () => {
     expect(args).not.toContain('--trust');
   });
 
-  it("denies reading the repository's checkouts and the login files", () => {
+  it("denies reading the home folder and the folder of the repository's checkouts", () => {
     expect(overrides.get('permissions.lens-eval.filesystem')).toBe(
-      '{"/workspaces/ricochet-app"="deny", "/workspaces/ricochet-app-chore-1-a-branch"="deny", "/home/player/.claude/.credentials.json"="deny", "/home/player/.codex/auth.json"="deny", "/home/player/.config/opencode"="deny", "/home/player/.copilot"="deny", "/home/player/.docker/config.json"="deny", "/home/player/.local/share/opencode"="deny", "/home/player/.supabase"="deny"}',
+      '{"/home/player"="deny", "/workspaces"="deny"}',
     );
   });
 
@@ -249,6 +261,48 @@ describe('the Codex adapter', () => {
     expect(() =>
       ADAPTERS.codex.parse(events(message('Partial.')), codexConfig),
     ).toThrow('Codex ended without a report (no completed turn).');
+  });
+});
+
+describe('deniedReads', () => {
+  const options = { checkouts, home: '/home/player', tmp: '/tmp', env: {} };
+
+  it('names the home folder and the folder that holds the checkouts, never a checkout', () => {
+    expect(deniedReads(options)).toEqual(['/home/player', '/workspaces']);
+  });
+
+  it('leaves out a folder inside another one', () => {
+    const inHome = ['/home/player/code/ricochet-app'];
+
+    expect(deniedReads({ ...options, checkouts: inHome })).toEqual([
+      '/home/player',
+    ]);
+  });
+
+  it('adds a login folder that a variable moves out of the home folder', () => {
+    const env = { CODEX_HOME: '/srv/codex', XDG_CONFIG_HOME: '', LANG: 'C' };
+
+    expect(deniedReads({ ...options, env })).toEqual([
+      '/home/player',
+      '/srv/codex',
+      '/workspaces',
+    ]);
+  });
+
+  it('names a checkout at the top of the file system itself', () => {
+    expect(deniedReads({ ...options, checkouts: ['/ricochet-app'] })).toEqual([
+      '/home/player',
+      '/ricochet-app',
+    ]);
+  });
+
+  it.each([
+    ['the home folder', '/home/player/tmp', '/home/player'],
+    ['the folder of the checkouts', '/workspaces/tmp', '/workspaces'],
+  ])('refuses a temp folder inside %s', (_name, tmp, around) => {
+    expect(() => deniedReads({ ...options, tmp })).toThrow(
+      `The temp folder ${tmp} is inside ${around}, which no lens may read`,
+    );
   });
 });
 

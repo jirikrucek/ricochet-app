@@ -57,9 +57,11 @@ function linesOf(line: unknown, endLine: unknown): Finding['lines'] {
  * read never passes as one with no findings.
  */
 export function findingsOf(report: string): Finding[] | undefined {
-  // A fence starts its line, so three backticks inside a finding's text
-  // don't end the block.
-  const blocks = [...report.matchAll(/^```json[^\n]*\n([\s\S]*?)^```/gm)];
+  // A fence starts its line, indented or not, so three backticks inside a
+  // finding's text don't end the block.
+  const blocks = [
+    ...report.matchAll(/^[ \t]*```json[^\n]*\n([\s\S]*?)^[ \t]*```/gm),
+  ];
   const last = blocks.at(-1)?.[1];
   if (last === undefined) return;
   let parsed: unknown;
@@ -149,7 +151,7 @@ function gradeClean(findings: Finding[]): Grade {
   // another way never passes a clean case.
   const blocking = findings.filter(({ severity }) => severity !== 'suggestion');
   if (blocking.length === 0) {
-    return { pass: true, reason: 'no critical or important finding' };
+    return { pass: true, reason: 'no finding above a suggestion' };
   }
   const [first] = blocking;
   return {
@@ -162,7 +164,7 @@ function gradeClean(findings: Finding[]): Grade {
  * Grades one report. A planted case, one with an expected finding, passes
  * when a finding names the defect: at its file, on a line of its window, with
  * one of its keywords, at its severity or one step off. A clean case passes
- * when the report holds no critical or important finding.
+ * when every finding of the report is a suggestion.
  */
 export function grade(expected: Expected | undefined, report: string): Grade {
   const findings = findingsOf(report);

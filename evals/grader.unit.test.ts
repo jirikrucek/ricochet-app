@@ -84,6 +84,15 @@ describe('findingsOf', () => {
     expect(findingsOf(report(quoting))?.[0].issue).toBe(quoting.issue);
   });
 
+  it('reads a block that is indented, as under a list item', () => {
+    const indented = report(found)
+      .split('\n')
+      .map((line) => `   ${line}`)
+      .join('\n');
+
+    expect(findingsOf(indented)?.[0].file).toBe(found.file);
+  });
+
   it.each([
     ['no json block', 'The diff is clean.'],
     ['a block that is not JSON', '```json\n{findings: none}\n```'],
@@ -196,7 +205,7 @@ describe('grade, on a clean case', () => {
   it('passes a report without findings', () => {
     expect(grade(undefined, report())).toEqual({
       pass: true,
-      reason: 'no critical or important finding',
+      reason: 'no finding above a suggestion',
     });
   });
 

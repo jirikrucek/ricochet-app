@@ -223,7 +223,7 @@ describe('gradeStored', () => {
       {
         label: 'clean-page codex:gpt-6.2-sol:medium #1',
         pass: true,
-        reason: 'no critical or important finding',
+        reason: 'no finding above a suggestion',
       },
     ]);
   });

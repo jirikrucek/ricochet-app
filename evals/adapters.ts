@@ -51,7 +51,7 @@ export type AgentOutput = {
 
 /** What a run's command takes besides its config. */
 export type RunContext = {
-  /** The folders and files no lens may read: see `deniedReads`. */
+  /** The folders no lens may read: see `deniedReads`. */
   denyRead: string[];
 };
 
@@ -92,7 +92,7 @@ type ClaudeResult = {
 const claude: Adapter = {
   file: 'claude',
   versionArgs: ['--version'],
-  args: ({ model, effort }) => [
+  args: ({ model, effort }, { denyRead }) => [
     '--print',
     '--output-format',
     'json',
@@ -103,9 +103,16 @@ const claude: Adapter = {
     // The checkout's CLAUDE.md and skills, and no user or local settings.
     '--setting-sources',
     'project',
-    // The checkout's own settings name the repository's hooks.
+    // The checkout's own settings name the repository's hooks. A deny rule
+    // wins over an allow rule, also one in the settings of a case's commit, and
+    // `//` starts a path from the top of the file system.
     '--settings',
-    JSON.stringify({ disableAllHooks: true }),
+    JSON.stringify({
+      disableAllHooks: true,
+      permissions: {
+        deny: denyRead.map((folder) => `Read(/${folder}/**)`),
+      },
+    }),
     '--strict-mcp-config',
     '--permission-mode',
     'dontAsk',
@@ -167,14 +174,14 @@ const codex: Adapter = {
     '--ephemeral',
     // A permissions profile of the run's own, in place of `--sandbox
     // read-only`: that sandbox refuses writes and not reads, and it wins over
-    // a profile when both are given. A path is the same as a TOML string and
-    // as a JSON one.
+    // a profile when both are given. A path reads the same as a TOML string
+    // and as a JSON one.
     '--config',
     `default_permissions="${CODEX_PROFILE}"`,
     '--config',
     `permissions.${CODEX_PROFILE}.extends=":read-only"`,
     '--config',
-    `permissions.${CODEX_PROFILE}.filesystem={${denyRead.map((file) => `${JSON.stringify(file)}="deny"`).join(', ')}}`,
+    `permissions.${CODEX_PROFILE}.filesystem={${denyRead.map((folder) => `${JSON.stringify(folder)}="deny"`).join(', ')}}`,
     '--model',
     model,
     '--effort',
@@ -234,29 +241,69 @@ const codex: Adapter = {
 
 export const ADAPTERS: Record<Harness, Adapter> = { claude, codex };
 
-// The login files and folders of the agents and tools on the machine, from the
-// home folder: the ones the sandbox setup in docs/guides/harness-guide.md
-// keeps an agent's commands out of.
-const LOGINS = [
-  '.claude/.credentials.json',
-  '.codex/auth.json',
-  '.config/opencode',
-  '.copilot',
-  '.docker/config.json',
-  '.local/share/opencode',
-  '.supabase',
+// The variables that move a harness's or a tool's login out of the home folder.
+const LOGIN_FOLDERS = [
+  'CODEX_HOME',
+  'CLAUDE_CONFIG_DIR',
+  'XDG_CONFIG_HOME',
+  'XDG_DATA_HOME',
 ];
 
+const isInside = (folder: string, root: string) =>
+  folder === root || folder.startsWith(root + path.sep);
+
+export type DeniedReadsOptions = {
+  /** Every checkout of the repository: the main one and each worktree. */
+  checkouts: string[];
+  home: string;
+  /** The folder the runs' checkouts are built in. */
+  tmp: string;
+  env: Record<string, string | undefined>;
+};
+
 /**
- * What no lens may read: every checkout of the repository, each of which has
- * the case files and can have the production data mount in `supabase/data/`,
- * and the login files. A run has none of the hooks, rules and sandbox settings
- * that keep an agent out of them in a session.
+ * The folders no lens may read. A run has none of the hooks, rules and
+ * sandbox settings that keep an agent's session out of them, so each adapter
+ * denies them itself:
+ *
+ * - the home folder, with the logins and the records of the sessions that
+ *   wrote the cases, and a login folder a variable moves out of it;
+ * - the folder that holds each checkout of the repository, since every
+ *   checkout has the case files and the main one can have the production data
+ *   mount in `supabase/data/`. The folder and not the checkout, because Codex
+ *   tells the model the paths it denies, and a worktree's name has its branch
+ *   in it.
+ *
+ * Throws when the runs' own checkouts would be inside one of them.
  */
-export const deniedReads = (checkouts: string[], home: string): string[] => [
-  ...checkouts,
-  ...LOGINS.map((file) => path.join(home, file)),
-];
+export function deniedReads({
+  checkouts,
+  home,
+  tmp,
+  env,
+}: DeniedReadsOptions): string[] {
+  const folders = [
+    home,
+    ...LOGIN_FOLDERS.flatMap((name) => env[name] || []),
+    // A checkout at the top of the file system has no folder to deny but itself.
+    ...checkouts.map((checkout) =>
+      path.dirname(checkout) === path.parse(checkout).root
+        ? checkout
+        : path.dirname(checkout),
+    ),
+  ].map((folder) => path.resolve(folder));
+  const denied = [...new Set(folders)].filter(
+    (folder) =>
+      !folders.some((other) => other !== folder && isInside(folder, other)),
+  );
+  const around = denied.find((folder) => isInside(path.resolve(tmp), folder));
+  if (around !== undefined) {
+    throw new Error(
+      `The temp folder ${tmp} is inside ${around}, which no lens may read, so a lens could not read its own checkout. Set TMPDIR to a folder outside it.`,
+    );
+  }
+  return denied;
+}
 
 // The variables a run keeps from the environment the eval starts in: what a
 // harness needs to find its login and reach its API. Left out on purpose are
@@ -266,9 +313,6 @@ export const deniedReads = (checkouts: string[], home: string): string[] => [
 // `node_modules/.bin`.
 const KEPT_ENV =
   /^(PATH|HOME|USER|LOGNAME|SHELL|TERM|TMPDIR|TZ|LANG|LC_.*|CODEX_HOME|CLAUDE_CONFIG_DIR|XDG_.*|(HTTPS?|NO|ALL)_PROXY|(https?|no|all)_proxy|NODE_EXTRA_CA_CERTS|SSL_CERT_(FILE|DIR))$/;
-
-const isInside = (folder: string, root: string) =>
-  folder === root || folder.startsWith(root + path.sep);
 
 /** The environment of one run, started from the repository at `root`. */
 export function runEnv(

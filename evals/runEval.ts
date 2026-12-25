@@ -104,11 +104,13 @@ const skill = lensSkill(
 );
 
 // Every checkout of this repository, the main one and each worktree.
-const checkouts = git(root, ['worktree', 'list', '--porcelain'])
-  .split('\n')
-  .filter((line) => line.startsWith('worktree '))
-  .map((line) => line.slice('worktree '.length));
-const denyRead = deniedReads([...new Set([root, ...checkouts])], homedir());
+const checkouts = () => [
+  root,
+  ...git(root, ['worktree', 'list', '--porcelain'])
+    .split('\n')
+    .filter((line) => line.startsWith('worktree '))
+    .map((line) => line.slice('worktree '.length)),
+];
 
 /** Builds a case's checkout in a folder of its own, and removes it after. */
 async function withCheckout<T>(
@@ -192,7 +194,11 @@ function harnessVersion(harness: Harness): string {
   return version;
 }
 
-function runAgent(evalCase: Case, config: Config): Promise<RunResult> {
+function runAgent(
+  evalCase: Case,
+  config: Config,
+  denyRead: string[],
+): Promise<RunResult> {
   const adapter = ADAPTERS[config.harness];
   const version = harnessVersion(config.harness);
   return withCheckout(evalCase, async ({ dir, base, commits }) => {
@@ -264,7 +270,24 @@ async function main() {
       inputsDigest([setup, prompt, base, head, plant ?? '']),
   };
 
-  const outcome = await runMissing(plan, runAgent, console.log);
+  let denyRead: string[];
+  try {
+    denyRead = deniedReads({
+      checkouts: checkouts(),
+      home: homedir(),
+      tmp: tmpdir(),
+      env: process.env,
+    });
+  } catch (error) {
+    console.error(error instanceof Error ? error.message : String(error));
+    process.exitCode = 1;
+    return;
+  }
+  const outcome = await runMissing(
+    plan,
+    (evalCase, config) => runAgent(evalCase, config, denyRead),
+    console.log,
+  );
   const graded = gradeStored(plan);
 
   console.log(
