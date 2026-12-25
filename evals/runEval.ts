@@ -6,7 +6,7 @@
 // it is in neither `npm run verify` nor a workflow.
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
-import { tmpdir } from 'node:os';
+import { homedir, tmpdir } from 'node:os';
 import path from 'node:path';
 import { parseArgs } from 'node:util';
 
@@ -14,6 +14,7 @@ import { findRepoRoot } from '../checks/repoRoot.ts';
 import {
   ADAPTERS,
   type Config,
+  deniedReads,
   configLabel,
   type Harness,
   parseConfig,
@@ -102,6 +103,13 @@ const skill = lensSkill(
   LENS,
 );
 
+// Every checkout of this repository, the main one and each worktree.
+const checkouts = git(root, ['worktree', 'list', '--porcelain'])
+  .split('\n')
+  .filter((line) => line.startsWith('worktree '))
+  .map((line) => line.slice('worktree '.length));
+const denyRead = deniedReads([...new Set([root, ...checkouts])], homedir());
+
 /** Builds a case's checkout in a folder of its own, and removes it after. */
 async function withCheckout<T>(
   evalCase: Case,
@@ -189,7 +197,8 @@ function runAgent(evalCase: Case, config: Config): Promise<RunResult> {
   const version = harnessVersion(config.harness);
   return withCheckout(evalCase, async ({ dir, base, commits }) => {
     const startedAt = new Date();
-    const exit = await runHarness(adapter.file, adapter.args(config), {
+    const args = adapter.args(config, { denyRead });
+    const exit = await runHarness(adapter.file, args, {
       cwd: dir,
       env: runEnv(adapter, process.env, root),
       input: buildPrompt({ brief, skill, base, commits }),

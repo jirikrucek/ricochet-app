@@ -49,13 +49,19 @@ export type AgentOutput = {
   usage: unknown;
 };
 
+/** What a run's command takes besides its config. */
+export type RunContext = {
+  /** The folders and files no lens may read: see `deniedReads`. */
+  denyRead: string[];
+};
+
 export type Adapter = {
   /** The harness's executable. */
   file: string;
   /** The arguments that print the harness's version. */
   versionArgs: string[];
   /** The arguments of one run. The prompt goes in on stdin. */
-  args(config: Config): string[];
+  args(config: Config, context: RunContext): string[];
   /** Variables the run sets on top of the kept environment. */
   env: Record<string, string>;
   /** Reads what the harness printed. Throws when the run failed. */
@@ -149,15 +155,26 @@ type CodexEvent = {
   };
 };
 
+/** The name of the permissions profile a Codex run starts with. */
+const CODEX_PROFILE = 'lens-eval';
+
 const codex: Adapter = {
   file: 'codex',
   versionArgs: ['--version'],
-  args: ({ model, effort }) => [
+  args: ({ model, effort }, { denyRead }) => [
     'exec',
     '--json',
     '--ephemeral',
-    '--sandbox',
-    'read-only',
+    // A permissions profile of the run's own, in place of `--sandbox
+    // read-only`: that sandbox refuses writes and not reads, and it wins over
+    // a profile when both are given. A path is the same as a TOML string and
+    // as a JSON one.
+    '--config',
+    `default_permissions="${CODEX_PROFILE}"`,
+    '--config',
+    `permissions.${CODEX_PROFILE}.extends=":read-only"`,
+    '--config',
+    `permissions.${CODEX_PROFILE}.filesystem={${denyRead.map((file) => `${JSON.stringify(file)}="deny"`).join(', ')}}`,
     '--model',
     model,
     '--effort',
@@ -216,6 +233,30 @@ const codex: Adapter = {
 };
 
 export const ADAPTERS: Record<Harness, Adapter> = { claude, codex };
+
+// The login files and folders of the agents and tools on the machine, from the
+// home folder: the ones the sandbox setup in docs/guides/harness-guide.md
+// keeps an agent's commands out of.
+const LOGINS = [
+  '.claude/.credentials.json',
+  '.codex/auth.json',
+  '.config/opencode',
+  '.copilot',
+  '.docker/config.json',
+  '.local/share/opencode',
+  '.supabase',
+];
+
+/**
+ * What no lens may read: every checkout of the repository, each of which has
+ * the case files and can have the production data mount in `supabase/data/`,
+ * and the login files. A run has none of the hooks, rules and sandbox settings
+ * that keep an agent out of them in a session.
+ */
+export const deniedReads = (checkouts: string[], home: string): string[] => [
+  ...checkouts,
+  ...LOGINS.map((file) => path.join(home, file)),
+];
 
 // The variables a run keeps from the environment the eval starts in: what a
 // harness needs to find its login and reach its API. Left out on purpose are

@@ -4,6 +4,7 @@ import {
   ADAPTERS,
   type Config,
   configLabel,
+  deniedReads,
   parseConfig,
   runEnv,
 } from './adapters';
@@ -18,6 +19,11 @@ const codexConfig: Config = {
   model: 'gpt-6.2-sol',
   effort: 'high',
 };
+
+const denyRead = deniedReads(
+  ['/workspaces/ricochet-app', '/workspaces/ricochet-app-chore-1-a-branch'],
+  '/home/player',
+);
 
 /** The value that follows a flag in a command's arguments. */
 const valueOf = (args: string[], flag: string) => args[args.indexOf(flag) + 1];
@@ -44,7 +50,7 @@ describe('parseConfig', () => {
 });
 
 describe('the Claude Code adapter', () => {
-  const args = ADAPTERS.claude.args(claudeConfig);
+  const args = ADAPTERS.claude.args(claudeConfig, { denyRead });
 
   it('starts Claude Code headless on the model and effort of the config', () => {
     expect(ADAPTERS.claude.file).toBe('claude');
@@ -122,7 +128,15 @@ describe('the Claude Code adapter', () => {
 });
 
 describe('the Codex adapter', () => {
-  const args = ADAPTERS.codex.args(codexConfig);
+  const args = ADAPTERS.codex.args(codexConfig, { denyRead });
+  /** The values of the `--config` flags, by key. */
+  const overrides = new Map(
+    args.flatMap((arg, index): [string, string][] => {
+      if (arg !== '--config') return [];
+      const [key, ...value] = args[index + 1].split('=');
+      return [[key, value.join('=')]];
+    }),
+  );
 
   it('starts Codex headless on the model and effort of the config', () => {
     expect(ADAPTERS.codex.file).toBe('codex');
@@ -134,11 +148,20 @@ describe('the Codex adapter', () => {
     expect(args.at(-1)).toBe('-');
   });
 
-  it('gives the lens read-only tools: a sandbox that refuses every write', () => {
-    expect(valueOf(args, '--sandbox')).toBe('read-only');
+  it('gives the lens read-only tools: a permissions profile that refuses every write', () => {
+    expect(overrides.get('default_permissions')).toBe('"lens-eval"');
+    expect(overrides.get('permissions.lens-eval.extends')).toBe('":read-only"');
+    // `--sandbox` wins over the profile, and would let the denied reads in.
+    expect(args).not.toContain('--sandbox');
     expect(args).not.toContain('--dangerously-bypass-approvals-and-sandbox');
     expect(args).not.toContain('--approve-for-me');
     expect(args).not.toContain('--trust');
+  });
+
+  it("denies reading the repository's checkouts and the login files", () => {
+    expect(overrides.get('permissions.lens-eval.filesystem')).toBe(
+      '{"/workspaces/ricochet-app"="deny", "/workspaces/ricochet-app-chore-1-a-branch"="deny", "/home/player/.claude/.credentials.json"="deny", "/home/player/.codex/auth.json"="deny", "/home/player/.config/opencode"="deny", "/home/player/.copilot"="deny", "/home/player/.docker/config.json"="deny", "/home/player/.local/share/opencode"="deny", "/home/player/.supabase"="deny"}',
+    );
   });
 
   it("turns off hooks, sub-agents, and the user's own settings, rules and memory", () => {

@@ -68,12 +68,12 @@ So the diff a lens reviews shows only the case's change and its planted defect, 
 
 `evals/prompt.ts` builds the prompt from the brief in `.agents/skills/assess-through-lenses/SKILL.md` and the lens table of `.agents/skills/assess-code-health/SKILL.md`, so it carries what a real dispatch sends, with no focus, and adds the request for the findings block.
 
-`evals/adapters.ts` holds the options each harness starts with, and the reason for each. Both start with the hooks off, without the user's settings, rules and memory, and with read-only tools.
+`evals/adapters.ts` holds the options each harness starts with, and the reason for each. Both start with the hooks off, without the user's settings, rules and memory, and with read-only tools. Codex's permissions profile also denies reading what `deniedReads` there lists: every checkout of this repository, each with the case files and the main one with the [production data mount](hooks-guide.md#keep-out-of-production-data), and the login files.
 
 ### Limits
 
 1. A run is a headless session of its own, not a sub-agent of a session, so it has none of the dispatching session's context, and the hooks a real dispatch runs under are off.
-2. Read-only means a run can't write. A Codex lens can still read any file the user can, outside the checkout too, and the [hook, rules and sandbox settings that keep an agent out of the production data](hooks-guide.md#keep-out-of-production-data) are off with the rest. So only the path it isn't told keeps a Codex lens from the case files, and nothing keeps it from the data mount or the login files. Claude Code denied each read outside the checkout that was tried.
+2. Read-only means a run can't write. A Codex lens can still read every file outside its checkout that its profile doesn't deny, and the hook, rules and sandbox settings that keep an agent's session out of the production data are off with the rest, so the profile is all that keeps a Codex lens out. Claude Code denied each read outside the checkout that was tried, with no rule of the eval's own.
 3. The planted defects are written for the eval, apart from `language-select-local-state`, whose defect is the one `main` once had.
 4. A pass rate says how often the lens reports the known defect, not how good the rest of its report is.
 
@@ -85,9 +85,10 @@ Observed on 2026-12-25 with codex-cli 0.180.0 and Claude Code 2.1.358, in a new 
 
 1. It loads `AGENTS.md` and lists the skills in `.agents/skills/`: `codex debug prompt-input` shows both in the prompt. It has no skill tool, and reads the lens's `SKILL.md` with a shell command.
 2. A new checkout is untrusted, so it loads none of the checkout's `.codex/` config and hooks: a `Stop` hook in `.codex/hooks.json` did not run, with `--dangerously-bypass-hook-trust` either. `--disable hooks` turns the user's own off.
-3. With `--sandbox read-only`, `git log` ran and `touch` was denied. `cat /etc/hostname` printed the file: the sandbox limits writes, not reads.
-4. `--ignore-user-config` keeps the login. The user's plugin skills stay listed beside the checkout's. With `--disable plugins` the model twice reported the lens skill as unavailable, so the eval doesn't pass it.
-5. Its events give the tokens of each turn and no model name, so a stored run names the model the config asked for.
+3. With `--sandbox read-only`, `git log` ran and `touch` was denied. `cat /etc/hostname` printed the file: the sandbox limits writes, not reads. `--sandbox` also wins over a permissions profile given with it, so the eval passes the profile alone, with `--config`, which the help of this version marks as deprecated and offers no other option for.
+4. With the eval's profile, which extends `:read-only`, `git log` ran, `touch` was denied, and Codex refused to list `evals/cases/` in this checkout and in the main one, and `~/.supabase`, saying its sandbox denies the read. `cat /etc/hostname` still printed the file.
+5. `--ignore-user-config` keeps the login. The user's plugin skills stay listed beside the checkout's. With `--disable plugins` the model twice reported the lens skill as unavailable, so the eval doesn't pass it.
+6. Its events give the tokens of each turn and no model name, so a stored run names the model the config asked for.
 
 **`claude --print`**:
 
