@@ -72,6 +72,18 @@ describe('findingsOf', () => {
     ).toBeUndefined();
   });
 
+  it('reads a severity written with a capital', () => {
+    expect(
+      findingsOf(report({ ...found, severity: 'Critical' }))?.[0].severity,
+    ).toBe('critical');
+  });
+
+  it('reads a block whose finding quotes a code fence', () => {
+    const quoting = { ...found, issue: 'The doc opens a ``` fence twice.' };
+
+    expect(findingsOf(report(quoting))?.[0].issue).toBe(quoting.issue);
+  });
+
   it.each([
     ['no json block', 'The diff is clean.'],
     ['a block that is not JSON', '```json\n{findings: none}\n```'],
@@ -134,6 +146,16 @@ describe('grade, on a planted case', () => {
     });
   });
 
+  it('finds a keyword only at the start of a word', () => {
+    const sync: Expected = { ...expected, keywords: ['sync', '||'] };
+    const issue = (text: string) => report({ ...found, issue: text });
+
+    expect(grade(sync, issue('The handler should be async.')).pass).toBe(false);
+    expect(grade(sync, issue('The copy goes out of sync.')).pass).toBe(true);
+    expect(grade(sync, issue('Syncing twice.')).pass).toBe(true);
+    expect(grade(sync, issue('It joins with a||b.')).pass).toBe(true);
+  });
+
   it.each(['suggestion', 'critical'])(
     'passes the defect found one severity step off, as %s',
     (severity) => {
@@ -184,13 +206,13 @@ describe('grade, on a clean case', () => {
     expect(grade(undefined, report(suggestion)).pass).toBe(true);
   });
 
-  it.each(['important', 'critical'])(
-    'fails a report with a finding that is %s',
+  it.each(['important', 'critical', 'Critical', 'blocker', undefined])(
+    'fails a report with a finding whose severity is %s',
     (severity) => {
       expect(grade(undefined, report({ ...found, severity }))).toEqual({
         pass: false,
         reason:
-          '1 critical or important finding(s) on a clean diff, the first in src/players/page.ts',
+          '1 finding(s) that are not suggestions on a clean diff, the first in src/players/page.ts',
       });
     },
   );

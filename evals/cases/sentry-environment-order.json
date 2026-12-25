@@ -6,17 +6,19 @@
     "file": "src/lib/sentry.ts",
     "lines": [19, 24],
     "keywords": [
-      "never",
-      "always",
       "order",
       "precedence",
       "swap",
       "revers",
-      "first",
       "truthy",
       "non-empty",
       "short-circuit",
-      "dead"
+      "dead",
+      "unreachable",
+      "never used",
+      "never reached",
+      "always set",
+      "always defined"
     ],
     "severity": "important"
   }

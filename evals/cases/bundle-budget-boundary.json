@@ -8,14 +8,12 @@
     "keywords": [
       "<=",
       "equal",
-      "already",
-      "same",
       "boundary",
       "off-by-one",
+      "off by one",
       "exactly",
-      "never",
-      "always",
-      "its own"
+      "strict",
+      "never pass"
     ],
     "severity": "important"
   }

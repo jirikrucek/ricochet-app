@@ -45,13 +45,18 @@ const baseEnv = Object.fromEntries(
   Object.entries(process.env).filter(([name]) => !name.startsWith('GIT_')),
 );
 
-function git(cwd: string, args: string[], env: Record<string, string> = {}) {
+/** Runs git in a folder, and gives what it printed. */
+export function git(
+  cwd: string,
+  args: string[],
+  env: Record<string, string> = {},
+) {
   return execFileSync('git', args, {
     cwd,
     encoding: 'utf8',
     env: { ...baseEnv, ...env },
     stdio: ['ignore', 'pipe', 'pipe'],
-  }).trim();
+  }).trimEnd();
 }
 
 export type CheckoutOptions = {

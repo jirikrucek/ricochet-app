@@ -2,8 +2,8 @@
 // [--case <id> ...] [--repeat <n>]` runs the quality lens on the eval's cases
 // and prints the pass rate per case and config, and
 // `npm run eval -- --dry-run [--case <id> ...]` shows each case's checkout
-// without starting an agent (docs/guides/evals-guide.md). A human starts it,
-// from a normal terminal: it is in neither `npm run verify` nor a workflow.
+// without starting an agent. docs/guides/evals-guide.md says who starts it:
+// it is in neither `npm run verify` nor a workflow.
 import { execFileSync, spawn } from 'node:child_process';
 import { mkdtempSync, readFileSync, rmSync } from 'node:fs';
 import { tmpdir } from 'node:os';
@@ -20,7 +20,12 @@ import {
   runEnv,
 } from './adapters.ts';
 import { type Case, CASES_DIR, loadCases } from './cases.ts';
-import { type Checkout, createCheckout, overlayDigest } from './checkout.ts';
+import {
+  type Checkout,
+  createCheckout,
+  git,
+  overlayDigest,
+} from './checkout.ts';
 import {
   gradeStored,
   type Plan,
@@ -186,7 +191,7 @@ function runAgent(evalCase: Case, config: Config): Promise<RunResult> {
     const startedAt = new Date();
     const exit = await runHarness(adapter.file, adapter.args(config), {
       cwd: dir,
-      env: runEnv(adapter, process.env),
+      env: runEnv(adapter, process.env, root),
       input: buildPrompt({ brief, skill, base, commits }),
     });
     const parse = () => adapter.parse(exit.stdout, config);
@@ -208,11 +213,9 @@ function runAgent(evalCase: Case, config: Config): Promise<RunResult> {
 async function dryRun(cases: Case[]) {
   for (const evalCase of cases) {
     await withCheckout(evalCase, ({ dir, base, commits }) => {
-      const git = (...args: string[]) =>
-        execFileSync('git', args, { cwd: dir, encoding: 'utf8' }).trimEnd();
       console.log(`\n== ${evalCase.id}: ${evalCase.description}`);
       console.log(commits);
-      console.log(git('diff', '--stat', base));
+      console.log(git(dir, ['diff', '--stat', base]));
       const { expected } = evalCase;
       if (!expected) {
         console.log('A clean case: no finding expected.');
@@ -222,7 +225,7 @@ async function dryRun(cases: Case[]) {
       console.log(
         `Expected: ${expected.severity} at ${expected.file}:${from}-${to}, naming one of: ${expected.keywords.join(', ')}`,
       );
-      const lines = git('show', `HEAD:${expected.file}`).split('\n');
+      const lines = git(dir, ['show', `HEAD:${expected.file}`]).split('\n');
       for (let line = from; line <= to; line++) {
         console.log(`${String(line).padStart(5)}  ${lines[line - 1] ?? ''}`);
       }

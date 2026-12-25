@@ -5,6 +5,8 @@
 // around it and the hook that blocks merging and discarding is off with the
 // rest.
 
+import path from 'node:path';
+
 export const HARNESSES = ['claude', 'codex'] as const;
 export type Harness = (typeof HARNESSES)[number];
 
@@ -60,10 +62,10 @@ export type Adapter = {
   parse(stdout: string, config: Config): AgentOutput;
 };
 
-// The tools a Claude Code lens gets. In the `dontAsk` permission mode, Read,
-// Grep and Glob reach only the checkout, and Bash runs only the read-only
-// commands Claude Code allows without a rule, such as `git diff`: every other
-// call is denied instead of asked about.
+// The tools a Claude Code lens gets. In the `dontAsk` permission mode a call
+// that would ask for permission is denied instead, which leaves the reads
+// inside the checkout and the read-only commands Claude Code allows without a
+// rule, such as `git diff` (docs/guides/evals-guide.md says what was checked).
 export const CLAUDE_TOOLS = ['Read', 'Grep', 'Glob', 'Bash', 'Skill'] as const;
 
 type ClaudeResult = {
@@ -178,14 +180,6 @@ const codex: Adapter = {
       .split('\n')
       .filter((line) => line.trim().startsWith('{'))
       .map((line) => JSON.parse(line) as CodexEvent);
-    const failure = events.find(
-      ({ type }) => type === 'error' || type === 'turn.failed',
-    );
-    if (failure) {
-      throw new Error(
-        `Codex ended without a report (${failure.error?.message ?? failure.message ?? failure.type}).`,
-      );
-    }
     const report = events
       .filter(
         ({ type, item }) =>
@@ -195,6 +189,18 @@ const codex: Adapter = {
     const usage = events
       .filter(({ type }) => type === 'turn.completed')
       .map((event) => event.usage ?? {});
+    // An `error` event alone doesn't fail a run: Codex also reports with one
+    // a problem it gets over, and the turn then still completes.
+    const failure =
+      events.find(({ type }) => type === 'turn.failed') ??
+      (usage.length === 0
+        ? events.find(({ type }) => type === 'error')
+        : undefined);
+    if (failure) {
+      throw new Error(
+        `Codex ended without a report (${failure.error?.message ?? failure.message ?? failure.type}).`,
+      );
+    }
     if (report === undefined || usage.length === 0) {
       throw new Error('Codex ended without a report (no completed turn).');
     }
@@ -214,18 +220,29 @@ export const ADAPTERS: Record<Harness, Adapter> = { claude, codex };
 // The variables a run keeps from the environment the eval starts in: what a
 // harness needs to find its login and reach its API. Left out on purpose are
 // API keys, since runs use the subscription logins, and anything that names
-// the repository the eval runs from, where the case files are.
+// the repository the eval runs from, where the case files are: `runEnv` also
+// takes that repository's folders off the PATH, where `npm run` puts its
+// `node_modules/.bin`.
 const KEPT_ENV =
   /^(PATH|HOME|USER|LOGNAME|SHELL|TERM|TMPDIR|TZ|LANG|LC_.*|CODEX_HOME|CLAUDE_CONFIG_DIR|XDG_.*|(HTTPS?|NO|ALL)_PROXY|(https?|no|all)_proxy|NODE_EXTRA_CA_CERTS|SSL_CERT_(FILE|DIR))$/;
 
-/** The environment of one run. */
+const isInside = (folder: string, root: string) =>
+  folder === root || folder.startsWith(root + path.sep);
+
+/** The environment of one run, started from the repository at `root`. */
 export function runEnv(
   adapter: Adapter,
   env: Record<string, string | undefined>,
+  root: string,
 ): Record<string, string> {
   const kept: Record<string, string> = {};
   for (const [name, value] of Object.entries(env)) {
     if (value !== undefined && KEPT_ENV.test(name)) kept[name] = value;
+  }
+  if (kept.PATH !== undefined) {
+    kept.PATH = kept.PATH.split(path.delimiter)
+      .filter((folder) => !isInside(path.resolve(folder), root))
+      .join(path.delimiter);
   }
   return { ...kept, ...adapter.env };
 }

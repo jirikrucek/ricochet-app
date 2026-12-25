@@ -202,6 +202,26 @@ describe('the Codex adapter', () => {
     );
   });
 
+  it('reads a run that reported an error and then completed its turn', () => {
+    const stdout = events(
+      { type: 'error', message: 'Reconnecting... 1/5' },
+      message('The report.'),
+      { type: 'turn.completed', usage: {} },
+    );
+
+    expect(ADAPTERS.codex.parse(stdout, codexConfig).report).toBe(
+      'The report.',
+    );
+  });
+
+  it('fails on an error with no completed turn', () => {
+    const stdout = events({ type: 'error', message: 'Not logged in.' });
+
+    expect(() => ADAPTERS.codex.parse(stdout, codexConfig)).toThrow(
+      'Codex ended without a report (Not logged in.).',
+    );
+  });
+
   it('fails on output without a completed turn', () => {
     expect(() =>
       ADAPTERS.codex.parse(events(message('Partial.')), codexConfig),
@@ -210,24 +230,26 @@ describe('the Codex adapter', () => {
 });
 
 describe('runEnv', () => {
+  const root = '/workspaces/ricochet-app';
   const env = {
-    PATH: '/usr/bin',
+    // As `npm run` sets it: the repository's own folder first.
+    PATH: `${root}/node_modules/.bin:/workspaces/node_modules/.bin:/usr/bin`,
     HOME: '/home/player',
     LANG: 'en_US.UTF-8',
     HTTPS_PROXY: 'http://proxy:3128',
     ANTHROPIC_API_KEY: 'a key',
     OPENAI_API_KEY: 'a key',
     CODEX_API_KEY: 'a key',
-    INIT_CWD: '/workspaces/ricochet-app',
-    PWD: '/workspaces/ricochet-app',
-    npm_config_local_prefix: '/workspaces/ricochet-app',
+    INIT_CWD: root,
+    PWD: root,
+    npm_config_local_prefix: root,
     CLAUDECODE: '1',
     UNSET: undefined,
   };
 
   it('keeps what a harness needs to find its login and its API', () => {
-    expect(runEnv(ADAPTERS.codex, env)).toEqual({
-      PATH: '/usr/bin',
+    expect(runEnv(ADAPTERS.codex, env, root)).toEqual({
+      PATH: '/workspaces/node_modules/.bin:/usr/bin',
       HOME: '/home/player',
       LANG: 'en_US.UTF-8',
       HTTPS_PROXY: 'http://proxy:3128',
@@ -235,13 +257,13 @@ describe('runEnv', () => {
   });
 
   it('leaves out API keys, so a run uses the subscription login', () => {
-    const kept = Object.keys(runEnv(ADAPTERS.claude, env));
+    const kept = Object.keys(runEnv(ADAPTERS.claude, env, root));
 
     expect(kept.filter((name) => name.endsWith('_API_KEY'))).toEqual([]);
   });
 
   it('leaves out every variable that names the folder the eval runs from', () => {
-    const values = Object.values(runEnv(ADAPTERS.claude, env));
+    const values = Object.values(runEnv(ADAPTERS.claude, env, root));
 
     expect(values.filter((value) => value.includes('ricochet-app'))).toEqual(
       [],
@@ -249,8 +271,8 @@ describe('runEnv', () => {
   });
 
   it("adds the adapter's own variables", () => {
-    expect(runEnv(ADAPTERS.claude, env).CLAUDE_CODE_DISABLE_AUTO_MEMORY).toBe(
-      '1',
-    );
+    expect(
+      runEnv(ADAPTERS.claude, env, root).CLAUDE_CODE_DISABLE_AUTO_MEMORY,
+    ).toBe('1');
   });
 });

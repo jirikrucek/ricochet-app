@@ -11,8 +11,8 @@ export const verifyChecks = [
   // The JavaScript that dist/index.html loads at first is within the size
   // budget (Dependencies Standard). Needs the build's dist/.
   'bundle:check',
-  // No TypeScript type errors in the app, tests, checks, tools, configs and
-  // .github/scripts.
+  // No TypeScript type errors in the app (tsconfig.app.json) and in what runs
+  // in Node (tsconfig.node.json).
   'typecheck',
   // ESLint rules, among them React hooks, accessibility in JSX and which
   // folder may import which. `npm run lint:fix` fixes some failures.

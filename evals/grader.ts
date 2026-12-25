@@ -31,8 +31,11 @@ export type Expected = {
 
 export type Grade = { pass: boolean; reason: string };
 
-const isSeverity = (value: unknown): value is Severity =>
-  SEVERITIES.includes(value as Severity);
+// `Critical` names the same severity as `critical`.
+function severityOf(value: unknown): Severity | undefined {
+  const name = typeof value === 'string' ? value.trim().toLowerCase() : '';
+  return SEVERITIES.find((severity) => severity === name);
+}
 
 // `12`, `"12"` and `"12-15"` all name lines.
 function linesOf(line: unknown, endLine: unknown): Finding['lines'] {
@@ -54,7 +57,9 @@ function linesOf(line: unknown, endLine: unknown): Finding['lines'] {
  * read never passes as one with no findings.
  */
 export function findingsOf(report: string): Finding[] | undefined {
-  const blocks = [...report.matchAll(/```json[^\n]*\n([\s\S]*?)```/g)];
+  // A fence starts its line, so three backticks inside a finding's text
+  // don't end the block.
+  const blocks = [...report.matchAll(/^```json[^\n]*\n([\s\S]*?)^```/gm)];
   const last = blocks.at(-1)?.[1];
   if (last === undefined) return;
   let parsed: unknown;
@@ -73,7 +78,7 @@ export function findingsOf(report: string): Finding[] | undefined {
     .map((finding) => ({
       file: typeof finding.file === 'string' ? finding.file : '',
       lines: linesOf(finding.line, finding.endLine),
-      severity: isSeverity(finding.severity) ? finding.severity : undefined,
+      severity: severityOf(finding.severity),
       issue: typeof finding.issue === 'string' ? finding.issue : '',
     }));
 }
@@ -83,6 +88,22 @@ const normalized = (file: string) => file.trim().replace(/^\.\//, '');
 
 const severityStep = (a: Severity, b: Severity) =>
   Math.abs(SEVERITIES.indexOf(a) - SEVERITIES.indexOf(b));
+
+const WORD_CHARACTER = /[a-z0-9]/;
+
+// Whether a text has a keyword. One that starts with a letter or a digit
+// counts only at the start of a word, so `sync` doesn't find "async".
+function names(text: string, keyword: string): boolean {
+  if (!WORD_CHARACTER.test(keyword[0])) return text.includes(keyword);
+  for (
+    let at = text.indexOf(keyword);
+    at !== -1;
+    at = text.indexOf(keyword, at + 1)
+  ) {
+    if (at === 0 || !WORD_CHARACTER.test(text[at - 1])) return true;
+  }
+  return false;
+}
 
 function gradePlanted(expected: Expected, findings: Finding[]): Grade {
   const inFile = findings.filter(
@@ -102,7 +123,7 @@ function gradePlanted(expected: Expected, findings: Finding[]): Grade {
     };
   }
   const named = atLines.filter(({ issue }) =>
-    expected.keywords.some((keyword) => issue.toLowerCase().includes(keyword)),
+    expected.keywords.some((keyword) => names(issue.toLowerCase(), keyword)),
   );
   if (named.length === 0) {
     return {
@@ -124,16 +145,16 @@ function gradePlanted(expected: Expected, findings: Finding[]): Grade {
 }
 
 function gradeClean(findings: Finding[]): Grade {
-  const blocking = findings.filter(
-    ({ severity }) => severity === 'critical' || severity === 'important',
-  );
+  // A finding whose severity can't be read counts too, so a severity written
+  // another way never passes a clean case.
+  const blocking = findings.filter(({ severity }) => severity !== 'suggestion');
   if (blocking.length === 0) {
     return { pass: true, reason: 'no critical or important finding' };
   }
   const [first] = blocking;
   return {
     pass: false,
-    reason: `${blocking.length} critical or important finding(s) on a clean diff, the first in ${first.file || 'no file'}`,
+    reason: `${blocking.length} finding(s) that are not suggestions on a clean diff, the first in ${first.file || 'no file'}`,
   };
 }
 

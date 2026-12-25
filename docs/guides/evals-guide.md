@@ -33,8 +33,8 @@ The script prints one column per config:
 
 `evals/grader.ts` decides a pass from the report alone, with no model:
 
-- **A planted case** passes when one finding names the expected file, a line inside the expected line window, one of the expected keywords in its text, and the expected severity or one step from it (`suggestion`, `important`, `critical`).
-- **A clean case** passes when the report has no `critical` or `important` finding.
+- **A planted case** passes when one finding names the expected file, a line inside the expected line window, one of the expected keywords in its text, and the expected severity or one step from it (`suggestion`, `important`, `critical`). A keyword that starts with a letter or a digit counts only at the start of a word: `sync` finds "syncing" and not "async".
+- **A clean case** passes when every finding of the report is a `suggestion`. A finding with a severity the grader can't read fails it.
 - **A report with no findings block** fails. The block is a fenced JSON list of the findings that the eval's prompt asks the lens to end its report with.
 
 A failed run is not always a miss of the lens: a report that names the defect in words no keyword covers fails too. Read the report in the stored run before you conclude anything from a failure, and add the missing keyword to the case when the finding is right.
@@ -49,6 +49,7 @@ The script starts an agent only for a run that isn't stored, so a second run of 
 | --- | --- |
 | A skill, `AGENTS.md` or the prompt | Starts new runs under a new digest, and leaves the old ones in place |
 | A case's commits or patch | Starts new runs of that case |
+| How a run starts or what its checkout holds (`evals/adapters.ts`, `evals/checkout.ts`) | Reuses the stored runs, which the digest doesn't cover: delete `evals/runs/` first |
 | A case's `expected`, or the grader | Grades the stored runs again, and starts no agent |
 | Nothing | Starts no agent |
 
@@ -63,7 +64,7 @@ To run a stored run again, delete its file.
 1. **The base**: the case's base commit, with today's `AGENTS.md`, `CLAUDE.md` and skills in place of its own, and without `evals/`.
 2. **The change**: the case's head commit on top of it, with the same setup, the planted patch applied, and the head's own message and date.
 
-So the diff a lens reviews shows only the case's change and its planted defect, and a run tests the skills as they are now. The checkout holds no case file, no commit after the case's head, such as the later fix, and no remote. Nothing in it names the path of the repository the eval runs from.
+So the diff a lens reviews shows only the case's change and its planted defect, and a run tests the skills as they are now. The checkout holds no case file, no commit after the case's head, such as the later fix, and no remote. Neither it nor the run's environment names the path of the repository the eval runs from.
 
 `evals/prompt.ts` builds the prompt from the brief in `.agents/skills/assess-through-lenses/SKILL.md` and the lens table of `.agents/skills/assess-code-health/SKILL.md`, so it carries what a real dispatch sends, with no focus, and adds the request for the findings block.
 
@@ -72,7 +73,7 @@ So the diff a lens reviews shows only the case's change and its planted defect, 
 ### Limits
 
 1. A run is a headless session of its own, not a sub-agent of a session, so it has none of the dispatching session's context, and the hooks a real dispatch runs under are off.
-2. Read-only means a run can't write. Whether a lens can read files outside the checkout was checked only for Claude Code's Read tool, which was denied, so what keeps the case files from a lens is that the checkout doesn't name where they are.
+2. Read-only means a run can't write. A Codex lens can still read any file the user can, outside the checkout too, and the [hook, rules and sandbox settings that keep an agent out of the production data](hooks-guide.md#keep-out-of-production-data) are off with the rest. So only the path it isn't told keeps a Codex lens from the case files, and nothing keeps it from the data mount or the login files. Claude Code denied each read outside the checkout that was tried.
 3. The planted defects are written for the eval, apart from `language-select-local-state`, whose defect is the one `main` once had.
 4. A pass rate says how often the lens reports the known defect, not how good the rest of its report is.
 
@@ -84,7 +85,7 @@ Observed on 2026-12-25 with codex-cli 0.180.0 and Claude Code 2.1.358, in a new 
 
 1. It loads `AGENTS.md` and lists the skills in `.agents/skills/`: `codex debug prompt-input` shows both in the prompt. It has no skill tool, and reads the lens's `SKILL.md` with a shell command.
 2. A new checkout is untrusted, so it loads none of the checkout's `.codex/` config and hooks: a `Stop` hook in `.codex/hooks.json` did not run, with `--dangerously-bypass-hook-trust` either. `--disable hooks` turns the user's own off.
-3. With `--sandbox read-only`, `git log` ran and `touch` was denied.
+3. With `--sandbox read-only`, `git log` ran and `touch` was denied. `cat /etc/hostname` printed the file: the sandbox limits writes, not reads.
 4. `--ignore-user-config` keeps the login. The user's plugin skills stay listed beside the checkout's. With `--disable plugins` the model twice reported the lens skill as unavailable, so the eval doesn't pass it.
 5. Its events give the tokens of each turn and no model name, so a stored run names the model the config asked for.
 
@@ -92,7 +93,7 @@ Observed on 2026-12-25 with codex-cli 0.180.0 and Claude Code 2.1.358, in a new 
 
 1. With `--setting-sources project` it loads `CLAUDE.md`, which imports `AGENTS.md`, and the skills in `.claude/skills/`, and invokes the lens with its Skill tool.
 2. The checkout's `.claude/settings.json` is a project setting, so its hooks load: a `Stop` hook ran. With `--settings '{"disableAllHooks": true}'` it did not.
-3. In the `dontAsk` permission mode, `git log` ran, and `touch` and a Read of `/etc/hostname` were denied.
+3. In the `dontAsk` permission mode, `git log` ran, and `touch`, a Read of `/etc/hostname`, and `cat /etc/hostname` and `ls /usr/share/doc` in the shell were denied.
 4. Its result gives the tokens per model, which can include a small model the harness uses on its own, so a stored run can name more than one model.
 5. Not checked: whether `--setting-sources project` leaves out a `~/.claude/CLAUDE.md`, which the machine had none of. The Claude Code documentation doesn't say.
 
@@ -116,7 +117,7 @@ A case is `evals/cases/<id>.json`, with `<id>.patch` beside it when its defect i
 
 1. **Pick the commit**: one on `main` from before the case exists, whose diff a reviewer reads in a few minutes. The base is an ancestor of the head, usually its parent.
 2. **Plant the defect**, for a planted case: edit the head's version of a file the commit changes, so the defect reads as part of the change, and save the edit as `<id>.patch` in the form `git diff` prints. Plant one defect, a kind the quality lens covers, and leave no comment or name that gives it away. A case whose head already has a defect that `main` fixed later takes `expected` and no patch.
-3. **Write `expected`**: the file, the first and last line of the window the defect sits in, counted in the file after the patch, the severity the lens's skill gives such a defect, and the keywords in lowercase. A finding needs one keyword, so list the words a reviewer would name the defect's cause or effect with, and none so general that a finding on something else in the window has it.
+3. **Write `expected`**: the file, the first and last line of the window the defect sits in, counted in the file after the patch, the severity the lens's skill gives such a defect, and the keywords in lowercase. A finding needs one keyword, so list the words a reviewer would name the defect's cause or effect with, cut to the stem they share (`revers` for "reversed" and "reversal"), and none so general that a finding on something else in the window has it, such as `never` or `always`.
 4. **A clean case** has neither `expected` nor a patch. Pick a commit with no known defect. When the lens reports an `important` finding on it that holds, the case isn't clean: drop it, or make it a case with `expected`.
 5. **Check the checkout**: `npm run eval -- --dry-run --case <id>` starts no agent, and prints the checkout's commits, the files its diff changes, the lines of the window and the prompt. The window must show the defect.
 6. **Run it**: run the case on one config per harness and read both stored reports. Adjust the keywords and the window to how the reports name the defect, which starts no new run.

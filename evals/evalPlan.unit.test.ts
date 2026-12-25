@@ -218,7 +218,7 @@ describe('gradeStored', () => {
         label: 'clean-page claude:sonnet:medium #1',
         pass: false,
         reason:
-          '1 critical or important finding(s) on a clean diff, the first in src/page.ts',
+          '1 finding(s) that are not suggestions on a clean diff, the first in src/page.ts',
       },
       {
         label: 'clean-page codex:gpt-6.2-sol:medium #1',
