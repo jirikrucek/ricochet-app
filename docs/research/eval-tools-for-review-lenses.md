@@ -28,7 +28,7 @@ What follows for the runner: it needs a way to run a subset (one lens, one tier,
 
 "Agnostic" asks whether the same cases and graders run through all three harnesses, with harness and model as configuration.
 
-"Account, data sent" covers what the tool needs and sends on top of the harness it drives. With every tool, each run also needs that harness's login, and sends the prompt, the diff and whatever the lens reads to the harness's model provider.
+"Account, data sent" lists the account each tool asks for and the data the tool itself sends. Whichever tool runs it, a lens run also sends the prompt, the diff and whatever the lens reads to the model provider, under the harness's login or, with Inspect AI, under a provider API key.
 
 | Tool | Agnostic | How a case invokes the agent: Claude Code / Codex / OpenCode | Deterministic grader / LLM judge | Repeats, matrix | Isolation | Account, data sent | Licence, latest release | Runtime |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
