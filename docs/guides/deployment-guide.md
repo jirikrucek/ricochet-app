@@ -51,7 +51,7 @@ Each environment's `SENTRY_AUTH_TOKEN` comes from a Sentry service account of it
 
 GitHub workflows apply the migrations, and a person loads the production data by hand ([ADR 0037](../adr/ADR0037-migrations-reach-separate-supabase-projects-through-github-workflows.md)). What a migration must respect is in the [Security Standard](../standards/security-standard.md#releasing-a-migration).
 
-1. **Pull request**: once the verification checks pass on a pull request that changes `supabase/migrations/`, `preview-migrations.yml` applies its new migrations to Preview and reports the commit status `Preview migration`. It runs again after each push. When it fails, open its run: the error says what to do.
+1. **Pull request**: once the verification checks pass on a pull request that changes `supabase/migrations/`, `preview-migrations.yml` applies its new migrations to Preview and reports the commit status `Preview migration`. It runs again after each push. When it fails, open its run: the error says what to do, or where this guide does.
 2. **Review**: load the production data the change needs [into Preview](#loading-production-data), then check the pull request's Preview deployment.
 3. **Before merging**: when a migration deletes data, take a [backup](#backing-up-production) of Production.
 4. **Merge**: `production-migrations.yml` applies the new migrations to Production, in the job `Production migration`. Vercel releases the new frontend to the production domain only after that job passes.
@@ -76,14 +76,17 @@ Supabase's Free plan has no automatic backups. With the Production project linke
 All open pull requests share the one Preview database, so `preview-migrations.yml` stops before it changes anything when the database and the pull request's files don't fit:
 
 - **Preview has a migration the pull request doesn't**: when `main` has it, update the branch from `main`. When another open pull request has it, merge that one first. When its pull request was closed unmerged, or removed or renamed it, take it back as below.
-- **This pull request edited an applied migration**: undo the edit and add a new migration. When Production doesn't have the migration, you can instead take the old version back as below, so the edited one is applied in its place.
-- **An applied migration was edited, but not by this pull request**: update the branch from `main`. When the run still stops, Preview has an older version than `main`. When the `Production migration` run warns about that migration too, correct [Production](#an-edited-migration-in-production) first. If Preview still differs then, leave the file alone: make any change Preview's schema lacks in its SQL editor, and store the file's SQL in Preview's history with that section's command, with the Preview project linked.
+- **This pull request edited an applied migration**: undo the edit and add a new migration. When Production doesn't have the migration, you can instead take it back as below, so the edited one is applied in its place.
+- **An applied migration was edited, but not by this pull request**: update the branch from `main`. When another open pull request edited it, merge that one first. When neither applies, Preview has an older version than `main`:
+  1. When the `Production migration` run warns about the migration too, correct Production first, as [An edited migration in Production](#an-edited-migration-in-production) says, and update the branch again.
+  2. If the run still stops, leave the file alone. In Preview's SQL editor, make any change its schema lacks. Then run the `--status applied` command of that section from an up-to-date `main`, with the Preview project linked, and re-run all jobs.
 
-To take a migration back, in the Preview project only and never one that Production has, follow these steps. When it will be applied again, such as a corrected one, first do steps 1 and 2 for every newer one Preview has, the newest first, since a run refuses a migration older than the newest applied one.
+To take a migration back, in the Preview project only and never one that Production has (when there are several, start with the newest):
 
-1. Undo what it did in the dashboard's SQL editor, for example `drop table public.courts;`.
-2. With the Preview project linked, remove it from the history: `npx supabase migration repair --status reverted <version> --remote`, with the timestamp of its file name as the version.
-3. Re-run all jobs of the pull request's `Preview migrations` run. **Re-run failed jobs** skips the check that the run's commit is still the newest one.
+1. When it will be applied again, for example corrected, take back every newer one first, since a run refuses a migration older than the newest applied one. When Production has a newer one, leave the newer ones and give this migration's file a newer timestamp instead.
+2. Undo what it did in the dashboard's SQL editor, for example `drop table public.courts;`.
+3. With the Preview project linked, remove it from the history: `npx supabase migration repair --status reverted <version> --remote`, with the timestamp of its file name as the version.
+4. Once all are taken back, re-run all jobs of the pull request's `Preview migrations` run. **Re-run failed jobs** skips the check that the run's commit is still the newest one.
 
 ### An edited migration in Production
 
