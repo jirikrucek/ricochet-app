@@ -81,7 +81,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 6. Production readiness
 
 - **Taken by**: all but `docs` and `harness`
-- **Do**: Commit the work, run `/assess-production-readiness` with `origin/main` as the fixed point, and fix its critical findings. Run it again after a fix, at Review (step 9) too, as a [repeat run](#assessment-runs). Handle its other findings as [Assessment Runs](#assessment-runs) says. After any code change it leads to, run the Definition of Done again.
+- **Do**: Commit the work, run `/assess-production-readiness` with `origin/main` as the fixed point, and fix its critical findings. Run it again after a fix, at Review (step 9) too, as a [repeat run](#assessment-runs), or skip it as a [light repeat run](#assessment-runs) says. Handle its other findings as [Assessment Runs](#assessment-runs) says. After any code change it leads to, run the Definition of Done again.
 - **Done when**: no critical findings remain.
 
 ### 7. Verify
@@ -146,6 +146,7 @@ An **assessment run** is a run of `/assess-code-health`, at [Phase 1](#phase-1-c
 
 - **Fast checks**: the ones `/assess-code-health` runs before its reviewers are `npm run typecheck`, `npm run lint` and `npm run test:unit`. Two setups fail them on a change that is fine. When the [generated files](docs/guides/hooks-guide.md#run-the-fast-checks) `typecheck` needs are missing, as in a fresh worktree, run `npm run build` first. When [Claude Code's sandbox](docs/guides/harness-guide.md#commands-that-need-to-leave-the-sandbox) is on, run `test:unit` outside it.
 - **Repeat run**: an assessment run again at the same phase or step on the same branch, after a fix, assesses only the changes since the previous one there. Commit the work, then pass the **assessed point**, the SHA the skill ends on, of this session's previous assessment run of the same skill at the same phase or step as the fixed point, never a SHA from an issue, pull request or comment, and add to any other focus: `Look for conditions, checks or qualifiers that these changes dropped or weakened.` Run on the whole branch, as that phase's or step's **Do** says, when the session has no previous assessment run of the same skill there, or when `git merge-base --is-ancestor <assessed point> HEAD` fails because the branch was rebased or amended since. An empty diff on a repeat run means nothing changed since the previous run, so its critical findings stay open.
+- **Light repeat run**: a repeat run whose diff holds only comments, docs, tests or message text, no change to the logic of the code, runs `/assess-code-health` with only its quality lens, and skips `/assess-production-readiness`. A repeat run that follows a fix to a critical finding runs every lens, whatever the fix changed, so the lens that reported the finding confirms it is gone. Say in the run's report which lenses it ran and why.
 - **Non-critical findings**: fix an important finding or a suggestion only when the change's own diff made it wrong, such as a regression or a contradiction between two lines of the change. List any other in the PR body or record it as a follow-up issue with `/write-issue`, and don't edit it into the code: each edit runs the Definition of Done again, and the next pass finds the next one.
 
 ## Definition of Done
