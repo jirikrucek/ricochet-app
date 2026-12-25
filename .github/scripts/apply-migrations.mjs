@@ -21,7 +21,12 @@ import { readdirSync, readFileSync } from 'node:fs';
 import { join } from 'node:path';
 import { parseArgs } from 'node:util';
 
-const FOLDER = 'supabase/migrations';
+import {
+  comparableSql,
+  MIGRATION_FILE,
+  MIGRATIONS_FOLDER as FOLDER,
+} from './migration-files.ts';
+
 const REPAIR =
   'See "Repairing Preview" in docs/guides/deployment-guide.md#repairing-preview.';
 
@@ -93,7 +98,7 @@ function readFiles() {
     .filter((file) => file.endsWith('.sql'))
     .sort()
     .map((file) => {
-      const match = /^(\d{14})_\w+\.sql$/.exec(file);
+      const match = MIGRATION_FILE.exec(file);
       if (!match) {
         throw new Stop(
           `A file in ${FOLDER} is not named <14-digit timestamp>_<name>.sql.`,
@@ -106,19 +111,6 @@ function readFiles() {
       };
     });
 }
-
-// Quoted text, whose every character counts (a string, a name, a dollar-quoted
-// body or a block comment), or a run of what separates words and statements.
-const TOKENS =
-  /(?<quoted>\b[Ee]'(?:[^'\\]|\\.|'')*'|'[^']*'|"[^"]*"|(?<tag>\$\w*\$)[\s\S]*?\k<tag>|\/\*[\s\S]*?\*\/)|(?:--.*|[\s;])+/g;
-
-// The history holds a migration's statements without the semicolons and blank
-// lines between them. `--` comments outside quoted text don't count, so
-// rewording one in an applied migration is no edit. An edit can go unnoticed
-// after a nested block comment, a string continued on the next line, or a
-// dollar tag with a letter outside a-z.
-const comparable = (sql) =>
-  sql.replace(TOKENS, (...match) => match.at(-1).quoted ?? ' ').trim();
 
 const list = (migrations) => migrations.map(({ name }) => name).join(', ');
 
@@ -136,7 +128,7 @@ function findPending(files, history, refuseEdited) {
 
   const edited = history.filter(
     ({ version, sql }) =>
-      comparable(sql) !== comparable(byVersion.get(version).sql),
+      comparableSql(sql) !== comparableSql(byVersion.get(version).sql),
   );
   if (edited.length > 0) {
     const found = `These migrations were edited after they were applied: ${list(edited)}. The database keeps the old version.`;
