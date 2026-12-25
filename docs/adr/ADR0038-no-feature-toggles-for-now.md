@@ -30,7 +30,7 @@ These facts, as of this ADR's date, decide the question:
 
 The app uses no feature toggle of any of the four kinds: `src/` has no toggle point, the repository has no toggle configuration, and the stack has no flag service.
 
-- **Unfinished work** stays on its branch and its Preview deployment. What is merged to `main` is what **visitors** get.
+- **Unfinished work** stays on its branch and its Preview deployment. No configuration hides merged work from **visitors**.
 - **A bad release** is undone by reverting the Vercel deploy, as the Deployment Guide's [Rolling back](../guides/deployment-guide.md#rolling-back) says.
 
 `isPreviewEnvironment()` in `src/config/environment.ts` is not a feature toggle. It labels a Preview deployment with a badge, and shows or hides no **feature**.
@@ -50,7 +50,7 @@ Weigh the decision again when one of these holds. A decision to adopt feature to
 
 ## Consequences
 
-- Positive: every commit on `main` has one behaviour, so the specs, the tests and a Preview deployment each show what Production runs.
+- Positive: every commit on `main` has one behaviour, so the specs, the tests and a Preview deployment each show what that commit does in Production.
 - Positive: no toggle outlives its use, since there is none to remove.
 - Negative: a deploy is a release. A merged change reaches every **visitor** at once, with no gradual rollout.
 - Negative: one **feature** can't be turned off alone. Reverting the deploy takes back every frontend change merged since, and leaves an applied migration in place.
