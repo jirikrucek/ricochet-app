@@ -1,4 +1,4 @@
-// Browser storage keys, cross-tab writes, keyboard focus and intercepted Sentry
+// Browser storage keys, cross-tab writes and intercepted Sentry
 // requests are implementation details outside the visitor scenarios (Testing
 // Standard).
 import {
@@ -57,30 +57,6 @@ for (const choice of ['Accept', 'Decline']) {
   });
 }
 
-test('A choice in the prompt moves focus to the page content', async ({
-  page,
-}) => {
-  await page.goto('/');
-  await cookiePrompt(page)
-    .getByRole('button', { name: 'Decline' })
-    .press('Enter');
-  await expect(cookiePrompt(page)).toHaveCount(0);
-  await expect(page.getByRole('main')).toBeFocused();
-});
-
-test('A choice in the policy the prompt opened moves focus to the page content', async ({
-  page,
-}) => {
-  await page.goto('/');
-  const policy = await openPolicy(
-    page,
-    cookiePrompt(page).getByRole('button', { name: 'Cookie policy' }),
-  );
-  await policy.getByRole('button', { name: 'Accept' }).press('Enter');
-  await expect(policy).toHaveCount(0);
-  await expect(page.getByRole('main')).toBeFocused();
-});
-
 test('A second tab cannot restore a withdrawn preference', async ({
   page,
   context,
@@ -130,7 +106,7 @@ test('A route that fails to load leaves only the reload marker', async ({
   allowConsoleErrors,
   allowSentryReports,
 }) => {
-  allowConsoleErrors(/\/assets\/players-[\w-]+\.js/);
+  allowConsoleErrors(/net::ERR_FAILED.*\/assets\/players-[\w-]+\.js/);
   allowSentryReports(/"failure":"chunk-load"/);
   await page.route(/\/assets\/players-[\w-]+\.js$/, (route) => route.abort(), {
     times: 1,

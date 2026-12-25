@@ -75,7 +75,7 @@ const en = {
     technical:
       'We keep your choice (personalization) in local storage until you change it or clear site data.',
     sentry:
-      'When configured, Sentry receives error reports, performance data, logs and a record of each visit from startup, even if you decline. They include your IP address, browser details and the pages you open. We use them to find and fix problems. Sentry keeps error reports and performance data for up to 90 days.',
+      'When configured, Sentry receives error reports, performance data, logs and a record of each visit from startup, even if you decline. They can include your IP address, browser details, time zone, the pages you open with any filters, and your clicks, key presses (not what you type) and network requests before an error. We use them to find and fix problems. Sentry keeps them for up to 90 days, but publishes no period for visit records.',
     reload:
       'If part of the app fails to load, a marker (tanstack_router_reload) in session storage lets the page reload once without looping. It stays until you close the tab.',
     unavailable:

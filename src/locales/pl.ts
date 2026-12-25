@@ -75,7 +75,7 @@ const pl = {
     technical:
       'Twój wybór (personalization) pozostaje w pamięci lokalnej, dopóki go nie zmienisz lub nie usuniesz danych witryny.',
     sentry:
-      'Jeśli skonfigurowano Sentry, od uruchomienia otrzymuje ono raporty o błędach, dane o wydajności, logi i zapis każdej wizyty, nawet po odmowie. Zawierają one Twój adres IP, dane przeglądarki i otwierane strony. Używamy ich do znajdowania i usuwania problemów. Sentry przechowuje raporty o błędach i dane o wydajności do 90 dni.',
+      'Jeśli skonfigurowano Sentry, od uruchomienia otrzymuje ono raporty o błędach, dane o wydajności, logi i zapis każdej wizyty, nawet po odmowie. Mogą one zawierać Twój adres IP, dane przeglądarki, strefę czasową, otwierane strony wraz z filtrami oraz kliknięcia, naciśnięcia klawiszy (bez wpisywanego tekstu) i żądania sieciowe sprzed błędu. Używamy ich do znajdowania i usuwania problemów. Sentry przechowuje je do 90 dni, ale nie podaje okresu dla zapisów wizyt.',
     reload:
       'Jeśli część aplikacji się nie wczyta, znacznik (tanstack_router_reload) w pamięci sesji sprawia, że strona wczyta się ponownie tylko raz. Pozostaje do zamknięcia karty.',
     unavailable:

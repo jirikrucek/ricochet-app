@@ -75,7 +75,7 @@ const nl = {
     technical:
       'We bewaren je keuze (personalization) lokaal totdat je die wijzigt of de sitegegevens wist.',
     sentry:
-      "Als Sentry is ingesteld, ontvangt het vanaf het opstarten foutmeldingen, prestatiegegevens, logs en een registratie van elk bezoek, ook als je weigert. Die bevatten je IP-adres, browsergegevens en de pagina's die je opent. We gebruiken ze om problemen te vinden en op te lossen. Sentry bewaart foutmeldingen en prestatiegegevens maximaal 90 dagen.",
+      "Als Sentry is ingesteld, ontvangt het vanaf het opstarten foutmeldingen, prestatiegegevens, logs en een registratie van elk bezoek, ook als je weigert. Die kunnen je IP-adres, browsergegevens, tijdzone, de geopende pagina's met filters en je klikken, toetsaanslagen (niet wat je typt) en netwerkverzoeken vóór een fout bevatten. We gebruiken ze om problemen te vinden en op te lossen. Sentry bewaart ze maximaal 90 dagen, maar noemt geen termijn voor bezoekregistraties.",
     reload:
       'Als een deel van de app niet laadt, zorgt een markering (tanstack_router_reload) in de sessieopslag ervoor dat de pagina maar één keer herlaadt. Die blijft staan totdat je het tabblad sluit.',
     unavailable:

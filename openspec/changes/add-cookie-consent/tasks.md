@@ -36,6 +36,6 @@
 
 - [x] 6.1 Extend “Reading the policy before deciding” to check that the policy names the visit record and IP address. Check in the internals test that the first envelope of a build with a release holds both.
 - [x] 6.2 Name what Sentry receives, why and for how long in the policy in every supported language.
-- [x] 6.3 Write failing internals tests for focus after a choice in the prompt and in the sheet it opened. Move focus to the page content.
+- [x] 6.3 Write “Deciding with the keyboard” under “Keyboard focus after a choice”, covering the prompt and the policy it opened. Move focus to the page content.
 - [x] 6.4 Split `CookiePolicy` into the prompt, the policy sheet and the shared actions. Move the repeated steps of the browser tests into helpers.
 - [ ] 6.5 Run /assess-code-health on the changes since its previous run and fix critical findings.

@@ -76,7 +76,7 @@ const de = {
     technical:
       'Ihre Wahl (personalization) bleibt im lokalen Speicher, bis Sie sie ändern oder die Websitedaten löschen.',
     sentry:
-      'Wenn Sentry eingerichtet ist, erhält es ab dem Start Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch, auch bei Ablehnung. Sie enthalten Ihre IP-Adresse, Browserangaben und die aufgerufenen Seiten. Wir nutzen sie, um Probleme zu finden und zu beheben. Sentry speichert Fehlerberichte und Leistungsdaten bis zu 90 Tage.',
+      'Wenn Sentry eingerichtet ist, erhält es ab dem Start Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch, auch bei Ablehnung. Sie können Ihre IP-Adresse, Browserangaben, die Zeitzone, aufgerufene Seiten samt Filtern sowie Klicks, Tastendrücke (nicht den eingegebenen Text) und Netzwerkanfragen vor einem Fehler enthalten. Wir nutzen sie, um Probleme zu finden und zu beheben. Sentry speichert sie bis zu 90 Tage, nennt für Besuchseinträge aber keine Frist.',
     reload:
       'Wenn ein Teil der App nicht lädt, sorgt eine Markierung (tanstack_router_reload) im Sitzungsspeicher dafür, dass die Seite nur einmal neu lädt. Sie bleibt, bis Sie den Tab schließen.',
     unavailable:

@@ -39,6 +39,31 @@ test.describe('Informed choice on first visit', () => {
   });
 });
 
+test.describe('Keyboard focus after a choice', () => {
+  test.use({ locale: 'en-US' });
+
+  test('Deciding with the keyboard', async ({ page }) => {
+    await page.goto('/');
+    await cookiePrompt(page)
+      .getByRole('button', { name: 'Decline' })
+      .press('Enter');
+    await expect(cookiePrompt(page)).toHaveCount(0);
+    await expect(page.getByRole('main')).toBeFocused();
+
+    // Undecided again, this time deciding in the policy the prompt opens.
+    await page.evaluate(() => localStorage.clear());
+    await page.reload();
+    const policy = await openPolicy(
+      page,
+      cookiePrompt(page).getByRole('button', { name: 'Cookie policy' }),
+    );
+    await policy.getByRole('button', { name: 'Accept' }).press('Enter');
+    await expect(policy).toHaveCount(0);
+    await expect(cookiePrompt(page)).toHaveCount(0);
+    await expect(page.getByRole('main')).toBeFocused();
+  });
+});
+
 test.describe('Remember and revise the decision', () => {
   test.use({ locale: 'en-US' });
 

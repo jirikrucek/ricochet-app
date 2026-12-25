@@ -75,7 +75,7 @@ const cs = {
     technical:
       'Vaši volbu (personalization) uchováváme v místním úložišti, dokud ji nezměníte nebo nesmažete data webu.',
     sentry:
-      'Pokud je Sentry nastaveno, od spuštění přijímá hlášení o chybách, údaje o výkonu, protokoly a záznam o každé návštěvě, i když přizpůsobení odmítnete. Obsahují vaši IP adresu, údaje o prohlížeči a stránky, které otevřete. Používáme je k hledání a opravě problémů. Sentry uchovává hlášení o chybách a údaje o výkonu nejvýše 90 dní.',
+      'Pokud je Sentry nastaveno, od spuštění přijímá hlášení o chybách, údaje o výkonu, protokoly a záznam o každé návštěvě, i když přizpůsobení odmítnete. Mohou obsahovat vaši IP adresu, údaje o prohlížeči, časové pásmo, otevřené stránky včetně filtrů a vaše kliknutí, stisky kláves (ne psaný text) a síťové požadavky před chybou. Používáme je k hledání a opravě problémů. Sentry je uchovává nejvýše 90 dní, pro záznamy o návštěvách ale dobu neuvádí.',
     reload:
       'Pokud se část aplikace nenačte, značka (tanstack_router_reload) v úložišti relace dovolí stránce obnovit se jen jednou, ne opakovaně. Zůstane tam, dokud nezavřete kartu.',
     unavailable:
