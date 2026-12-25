@@ -195,6 +195,25 @@ describe('apply-migrations', () => {
     expect(result.output).not.toContain('::warning');
   });
 
+  it.each([
+    ['a space in a string', "select 'Court 1'", "select 'Court1'"],
+    ['a semicolon in a string', "select 'a;b'", "select 'ab'"],
+    ['text after -- in a string', "select 'a--b'", "select 'a--c'"],
+    ['text after an escaped quote', "select E'\\'--b'", "select E'\\'--c'"],
+    ['a space in a quoted name', 'select "a b"', 'select "ab"'],
+    ['a function body', 'do $x$ a--b\n$x$', 'do $x$ a--c\n$x$'],
+    ['text after -- in a block comment', '/* -- */ a', '/* -- */ b'],
+    ['a space between words', 'select a b', 'select ab'],
+  ])('counts a change to %s as an edit', (_, before, after) => {
+    writeFile(first, `${before};\n`);
+    const history = [{ ...applied(first), statements: [before] }];
+
+    expect(run(history, '--refuse-edited').status).toBe(0);
+
+    writeFile(first, `${after};\n`);
+    expect(run(history, '--refuse-edited').status).toBe(1);
+  });
+
   it('stops without a push when a new migration is older than an applied one', () => {
     writeFiles(first, second, third);
 

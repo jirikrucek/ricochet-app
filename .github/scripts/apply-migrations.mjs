@@ -107,12 +107,16 @@ function readFiles() {
     });
 }
 
+// Quoted text, whose every character counts (a string, a name, a dollar-quoted
+// body or a block comment), or a run of what separates words and statements.
+const TOKENS =
+  /(?<quoted>\b[Ee]'(?:[^'\\]|\\.|'')*'|'[^']*'|"[^"]*"|(?<tag>\$\w*\$)[\s\S]*?\k<tag>|\/\*[\s\S]*?\*\/)|(?:--.*|[\s;])+/g;
+
 // The history holds a migration's statements without the semicolons and blank
 // lines between them. `--` comments don't count, so rewording one in an applied
-// migration is no edit. A `--` inside a string cuts the rest of its line too,
-// so an edit after it on that line goes unnoticed, as does one of only
-// whitespace or semicolons.
-const comparable = (sql) => sql.replace(/--.*$/gm, '').replace(/[\s;]+/g, '');
+// migration is no edit.
+const comparable = (sql) =>
+  sql.replace(TOKENS, (...match) => match.at(-1).quoted ?? ' ').trim();
 
 const list = (migrations) => migrations.map(({ name }) => name).join(', ');
 
