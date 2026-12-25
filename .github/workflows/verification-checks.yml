@@ -50,7 +50,8 @@ jobs:
     timeout-minutes: 20
     steps:
       # The full history, so the doc references and migration order checks can
-      # find the merge base with the base branch.
+      # find the merge base with the base branch, as the first needs to tell a
+      # copied passage from an old one.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
