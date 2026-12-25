@@ -4,7 +4,7 @@ The app remembers language automatically. A **visitor** needs a way to control t
 
 ## What Changes
 
-- Ask about personalization on first visit. Offer equally accessible Accept and Decline actions and a localized cookie policy. Explain that configured Sentry reporting starts by default and what it receives: errors, performance data, logs, a session record per page load and the IP address. Name the marker TanStack Router keeps in session storage until the tab closes, a technical use that stops a reload loop when a route fails to load.
+- Ask about personalization on first visit. Offer equally accessible Accept and Decline actions and a localized cookie policy. Explain that configured Sentry reporting starts by default and what it receives, including a session record per page load, the IP address and the visitor's activity. Name the marker TanStack Router keeps in session storage until the tab closes, a technical use that stops a reload loop when a route fails to load.
 - Keep the policy available from every page. Let the **visitor** reverse either decision.
 - Remember either decision locally without expiry. Only read and save the language preference after acceptance. Delete the preference on withdrawal.
 

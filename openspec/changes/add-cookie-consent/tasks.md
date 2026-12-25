@@ -38,4 +38,4 @@
 - [x] 6.2 Name what Sentry receives, why and for how long in the policy in every supported language.
 - [x] 6.3 Write “Deciding with the keyboard” under “Keyboard focus after a choice”, covering the prompt and the policy it opened. Move focus to the page content.
 - [x] 6.4 Split `CookiePolicy` into the prompt, the policy sheet and the shared actions. Move the repeated steps of the browser tests into helpers.
-- [ ] 6.5 Run /assess-code-health on the changes since its previous run and fix critical findings.
+- [x] 6.5 Run /assess-code-health on the changes since its previous run and fix critical findings.
