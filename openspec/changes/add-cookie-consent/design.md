@@ -19,7 +19,7 @@ Cross-device synchronization, new reporting services and server-side consent rec
 ```mermaid
 flowchart TD
     V[Visitor] --> A[Ricochet app]
-    A -->|When configured, before first render| S[Sentry error and performance reporting]
+    A -->|When configured, before first render| S[Sentry errors, performance, logs, session records and IP address]
     A --> D{Saved personalization choice}
     D -->|No choice| P[Show prompt and use browser language]
     D -->|Declined| B[Use browser language]
@@ -31,7 +31,7 @@ flowchart TD
     C -->|Decline or withdraw| N[Remember refusal and delete saved language]
 ```
 
-- The browser stores the decision locally with no expiry. Sentry receives configured diagnostics independently of this decision.
+- The browser stores the decision locally with no expiry. Sentry receives configured diagnostics independently of this decision. The SDK defaults that send a session record per page load and ask Sentry to infer the IP address stay on as technical uses, and the policy names them.
 - The language selector changes the interface immediately. Withdrawal keeps the displayed language until the next load.
 - The diagram assumes working storage and a supported browser language. An unsupported language falls back to English.
 
@@ -43,7 +43,7 @@ Use one separate local storage key with explicit accepted and declined values. T
 
 ### Put the choice in the shared layout
 
-Use an in-flow prompt in `AppLayout` so the language selector and page stay usable. Open the same localized policy sheet from the prompt and `AppFooter`. Use the existing Base UI sheet with an accessible title, keyboard dismissal and focus return. Closing the sheet leaves the decision alone. Provide equally prominent actions and a clear current choice. Use translation keys for each supported locale and describe storage and reporting from observed browser behavior.
+Use an in-flow prompt in `AppLayout` so the language selector and page stay usable. Open the same localized policy sheet from the prompt and `AppFooter`. Use the existing Base UI sheet with an accessible title, keyboard dismissal and focus return. Closing the sheet leaves the decision alone. A choice removes the prompt, so a choice made in it, or in the sheet it opened, moves focus to the page content that follows it. Provide equally prominent actions and a clear current choice. Use translation keys for each supported locale and describe storage and reporting from observed browser behavior.
 
 ## Risks / Trade-offs
 

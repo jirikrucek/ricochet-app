@@ -31,3 +31,11 @@
 - [x] 5.2 Remove the saved language, retain the refusal and the current on-screen language, and update other open tabs on storage changes. Verify later changes cannot restore the preference without renewed acceptance.
 - [x] 5.3 Run the consent scenarios, internals checks and spec coverage. Compare the localized policy with the observed browser state and configured Sentry traffic across both decisions.
 - [x] 5.4 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.
+
+## 6. Disclose what Sentry receives and keep focus after a choice
+
+- [x] 6.1 Extend “Reading the policy before deciding” to check that the policy names the visit record and IP address. Check in the internals test that the first envelope of a build with a release holds both.
+- [x] 6.2 Name what Sentry receives, why and for how long in the policy in every supported language.
+- [x] 6.3 Write failing internals tests for focus after a choice in the prompt and in the sheet it opened. Move focus to the page content.
+- [x] 6.4 Split `CookiePolicy` into the prompt, the policy sheet and the shared actions. Move the repeated steps of the browser tests into helpers.
+- [ ] 6.5 Run /assess-code-health on the changes since its previous run and fix critical findings.

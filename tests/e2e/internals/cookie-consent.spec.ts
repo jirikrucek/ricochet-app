@@ -1,5 +1,12 @@
-// Browser storage keys, cross-tab writes and intercepted Sentry requests are
-// implementation details outside the visitor scenarios (Testing Standard).
+// Browser storage keys, cross-tab writes, keyboard focus and intercepted Sentry
+// requests are implementation details outside the visitor scenarios (Testing
+// Standard).
+import {
+  chooseGerman,
+  cookiePrompt,
+  footerPolicyLink,
+  openPolicy,
+} from '../app/cookies';
 import { expect, test, type Page } from '../fixtures';
 
 async function browserState(page: Page) {
@@ -10,30 +17,33 @@ async function browserState(page: Page) {
   }));
 }
 
+// The record Sentry gets of each page load, with the address it infers.
+async function visitRecord(page: Page) {
+  const request = await page.waitForRequest(
+    (request) =>
+      new URL(request.url()).pathname === '/api/1/envelope/' &&
+      Boolean(request.postData()?.includes('{"type":"session"}')),
+  );
+  return request.postData();
+}
+
 for (const choice of ['Accept', 'Decline']) {
   test(`Technical reporting and storage across ${choice}`, async ({
     page,
     context,
   }) => {
-    const report = () =>
-      page.waitForRequest(
-        (request) => new URL(request.url()).pathname === '/api/1/envelope/',
-      );
-    const firstReport = report();
+    const firstVisit = visitRecord(page);
     await page.goto('/');
-    await firstReport;
+    expect(await firstVisit).toContain('"ip_address":"{{auto}}"');
     expect(await browserState(page)).toEqual({
       cookies: '',
       local: {},
       session: {},
     });
-    await page
-      .getByRole('region', { name: 'Personalization' })
-      .getByRole('button', { name: choice })
-      .click();
-    const nextReport = report();
+    await cookiePrompt(page).getByRole('button', { name: choice }).click();
+    const nextVisit = visitRecord(page);
     await page.reload();
-    await nextReport;
+    expect(await nextVisit).toContain('"ip_address":"{{auto}}"');
     const local =
       choice === 'Accept'
         ? { personalization: 'accepted', i18nextLng: 'en' }
@@ -47,39 +57,45 @@ for (const choice of ['Accept', 'Decline']) {
   });
 }
 
+test('A choice in the prompt moves focus to the page content', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await cookiePrompt(page)
+    .getByRole('button', { name: 'Decline' })
+    .press('Enter');
+  await expect(cookiePrompt(page)).toHaveCount(0);
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
+test('A choice in the policy the prompt opened moves focus to the page content', async ({
+  page,
+}) => {
+  await page.goto('/');
+  const policy = await openPolicy(
+    page,
+    cookiePrompt(page).getByRole('button', { name: 'Cookie policy' }),
+  );
+  await policy.getByRole('button', { name: 'Accept' }).press('Enter');
+  await expect(policy).toHaveCount(0);
+  await expect(page.getByRole('main')).toBeFocused();
+});
+
 test('A second tab cannot restore a withdrawn preference', async ({
   page,
   context,
 }) => {
   await page.goto('/');
-  await page
-    .getByRole('region', { name: 'Personalization' })
-    .getByRole('button', { name: 'Accept' })
-    .click();
+  await cookiePrompt(page).getByRole('button', { name: 'Accept' }).click();
   const other = await context.newPage();
   await other.goto('/');
-  await other
-    .getByRole('contentinfo')
-    .getByRole('button', { name: 'Cookie policy' })
-    .click();
-  await expect(other.getByRole('dialog')).toContainText(
-    'You accepted personalization.',
-  );
-  await page
-    .getByRole('contentinfo')
-    .getByRole('button', { name: 'Cookie policy' })
-    .click();
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Decline' })
-    .click();
-  await expect(other.getByRole('dialog')).toContainText(
-    'You declined personalization.',
-  );
+  const otherPolicy = await openPolicy(other, footerPolicyLink(other));
+  await expect(otherPolicy).toContainText('You accepted personalization.');
+  const policy = await openPolicy(page, footerPolicyLink(page));
+  await policy.getByRole('button', { name: 'Decline' }).click();
+  await expect(otherPolicy).toContainText('You declined personalization.');
   await other.keyboard.press('Escape');
-  await other.locator('#language-trigger').click();
-  await other.getByRole('option', { name: 'Deutsch' }).click();
-  await expect(other.locator('html')).toHaveAttribute('lang', 'de');
+  await chooseGerman(other);
   expect((await browserState(other)).local).toEqual({
     personalization: 'declined',
   });
@@ -89,14 +105,8 @@ test('Blocked storage shows a page-only withdrawal warning', async ({
   page,
 }) => {
   await page.goto('/');
-  await page
-    .getByRole('region', { name: 'Personalization' })
-    .getByRole('button', { name: 'Accept' })
-    .click();
-  await page
-    .getByRole('contentinfo')
-    .getByRole('button', { name: 'Cookie policy' })
-    .click();
+  await cookiePrompt(page).getByRole('button', { name: 'Accept' }).click();
+  let policy = await openPolicy(page, footerPolicyLink(page));
   await page.evaluate(() => {
     Object.defineProperty(window, 'localStorage', {
       configurable: true,
@@ -105,25 +115,14 @@ test('Blocked storage shows a page-only withdrawal warning', async ({
       },
     });
   });
-  await page
-    .getByRole('dialog')
-    .getByRole('button', { name: 'Decline' })
-    .click();
+  await policy.getByRole('button', { name: 'Decline' }).click();
   await expect(
     page.getByRole('status').filter({ hasText: 'Old settings may return' }),
   ).toBeVisible();
   await page.reload();
-  await expect(
-    page.getByRole('region', { name: 'Personalization' }),
-  ).toHaveCount(0);
-  await page
-    .getByRole('contentinfo')
-    .getByRole('button', { name: 'Cookie policy' })
-    .click();
-  const policy = page.getByRole('dialog');
+  await expect(cookiePrompt(page)).toHaveCount(0);
+  policy = await openPolicy(page, footerPolicyLink(page));
   await expect(policy).toContainText('You accepted personalization.');
-  await expect(policy).not.toHaveAttribute('data-starting-style', '');
-  await expect(policy).toHaveCSS('opacity', '1');
 });
 
 test('A route that fails to load leaves only the reload marker', async ({

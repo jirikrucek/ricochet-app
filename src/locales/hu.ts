@@ -73,7 +73,9 @@ const hu = {
     decline: 'Elutasítás',
     technicalTitle: 'A technikai funkciók mindig aktívak',
     technical:
-      'Döntését (personalization) a helyi tárhelyen tároljuk, amíg meg nem változtatja vagy nem törli a webhely adatait. Ha a Sentry be van állítva, már indításkor megkapja a hiba- és teljesítményjelentéseket, elutasítás esetén is.',
+      'Döntését (personalization) a helyi tárhelyen tároljuk, amíg meg nem változtatja vagy nem törli a webhely adatait.',
+    sentry:
+      'Ha a Sentry be van állítva, már indításkor megkapja a hibajelentéseket, a teljesítményadatokat, a naplókat és minden látogatás bejegyzését, elutasítás esetén is. Ezek tartalmazzák az IP-címét, a böngészője adatait és a megnyitott oldalakat. A hibák felderítésére és javítására használjuk őket. A Sentry a hibajelentéseket és a teljesítményadatokat legfeljebb 90 napig őrzi meg.',
     reload:
       'Ha az alkalmazás egy része nem töltődik be, egy jelölő (tanstack_router_reload) a munkamenet-tárhelyen gondoskodik arról, hogy az oldal csak egyszer töltődjön újra. A lap bezárásáig marad meg.',
     unavailable:

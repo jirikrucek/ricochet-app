@@ -2,13 +2,14 @@
 
 ### Requirement: Informed choice on first visit
 
-The app SHALL offer Accept and Decline for personalization alongside a cookie policy link when the **visitor** has no recorded choice. In every supported language the policy SHALL distinguish technical uses enabled by default (remembering the decision and configured Sentry reporting) from optional language persistence. It SHALL explain the purpose and duration of each storage use and how to change the decision.
+The app SHALL offer Accept and Decline for personalization and a cookie policy link while the **visitor** has no recorded choice. In every supported language the policy SHALL separate technical uses, which are always on, from optional language persistence. It SHALL explain the purpose and duration of each storage use, what Sentry receives and how to change the decision.
 
 #### Scenario: Reading the policy before deciding
 
 - **GIVEN** a **visitor** with no previous choice uses Czech
 - **WHEN** they open the policy from the prompt
 - **THEN** the Czech policy explains that remembering the decision and configured error and performance reporting stay active even if they decline personalization
+- **AND** it says that Sentry receives a record of the visit and their IP address
 - **AND** they can accept or decline saving their language
 
 ### Requirement: Remember and revise the decision

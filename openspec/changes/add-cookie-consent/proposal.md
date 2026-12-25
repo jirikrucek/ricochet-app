@@ -4,7 +4,7 @@ The app remembers language automatically. A **visitor** needs a way to control t
 
 ## What Changes
 
-- Ask about personalization on first visit. Offer equally accessible Accept and Decline actions and a localized cookie policy. Explain that configured Sentry error and performance reporting starts by default.
+- Ask about personalization on first visit. Offer equally accessible Accept and Decline actions and a localized cookie policy. Explain that configured Sentry reporting starts by default and what it receives: errors, performance data, logs, a session record per page load and the IP address.
 - Keep the policy available from every page. Let the **visitor** reverse either decision.
 - Remember either decision locally without expiry. Only read and save the language preference after acceptance. Delete the preference on withdrawal.
 

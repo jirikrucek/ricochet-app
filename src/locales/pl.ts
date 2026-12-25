@@ -73,7 +73,9 @@ const pl = {
     decline: 'Odrzucam',
     technicalTitle: 'Funkcje techniczne są zawsze aktywne',
     technical:
-      'Twój wybór (personalization) pozostaje w pamięci lokalnej, dopóki go nie zmienisz lub nie usuniesz danych witryny. Jeśli skonfigurowano Sentry, od uruchomienia otrzymuje ono raporty o błędach i wydajności nawet po odmowie.',
+      'Twój wybór (personalization) pozostaje w pamięci lokalnej, dopóki go nie zmienisz lub nie usuniesz danych witryny.',
+    sentry:
+      'Jeśli skonfigurowano Sentry, od uruchomienia otrzymuje ono raporty o błędach, dane o wydajności, logi i zapis każdej wizyty, nawet po odmowie. Zawierają one Twój adres IP, dane przeglądarki i otwierane strony. Używamy ich do znajdowania i usuwania problemów. Sentry przechowuje raporty o błędach i dane o wydajności do 90 dni.',
     reload:
       'Jeśli część aplikacji się nie wczyta, znacznik (tanstack_router_reload) w pamięci sesji sprawia, że strona wczyta się ponownie tylko raz. Pozostaje do zamknięcia karty.',
     unavailable:

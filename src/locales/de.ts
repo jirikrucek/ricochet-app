@@ -74,7 +74,9 @@ const de = {
     decline: 'Ablehnen',
     technicalTitle: 'Technische Funktionen sind immer aktiv',
     technical:
-      'Ihre Wahl (personalization) bleibt im lokalen Speicher, bis Sie sie ändern oder die Websitedaten löschen. Wenn Sentry eingerichtet ist, erhält es ab dem Start Fehlerberichte und Leistungsdaten, auch bei Ablehnung.',
+      'Ihre Wahl (personalization) bleibt im lokalen Speicher, bis Sie sie ändern oder die Websitedaten löschen.',
+    sentry:
+      'Wenn Sentry eingerichtet ist, erhält es ab dem Start Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch, auch bei Ablehnung. Sie enthalten Ihre IP-Adresse, Browserangaben und die aufgerufenen Seiten. Wir nutzen sie, um Probleme zu finden und zu beheben. Sentry speichert Fehlerberichte und Leistungsdaten bis zu 90 Tage.',
     reload:
       'Wenn ein Teil der App nicht lädt, sorgt eine Markierung (tanstack_router_reload) im Sitzungsspeicher dafür, dass die Seite nur einmal neu lädt. Sie bleibt, bis Sie den Tab schließen.',
     unavailable:

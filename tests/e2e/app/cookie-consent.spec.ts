@@ -1,19 +1,26 @@
 import { expect, test } from '../fixtures';
+import {
+  chooseGerman,
+  cookiePrompt,
+  footerPolicyLink,
+  openPolicy,
+} from './cookies';
 
 test.describe('Informed choice on first visit', () => {
   test.use({ locale: 'cs-CZ' });
 
   test('Reading the policy before deciding', async ({ page }) => {
     await page.goto('/');
-    const link = page
-      .getByRole('region', { name: 'Přizpůsobení' })
-      .getByRole('button', { name: 'Zásady používání cookies' });
-    await link.press('Enter');
-    const policy = page.getByRole('dialog', {
-      name: 'Zásady používání cookies',
+    const title = 'Zásady používání cookies';
+    const link = cookiePrompt(page, 'Přizpůsobení').getByRole('button', {
+      name: title,
     });
+    let policy = await openPolicy(page, link);
+    await expect(policy).toHaveAccessibleName(title);
     await expect(policy).toContainText('Sentry');
     await expect(policy).toContainText('i když přizpůsobení odmítnete');
+    await expect(policy).toContainText('záznam o každé návštěvě');
+    await expect(policy).toContainText('IP adresu');
     await expect(policy).toContainText('i18nextLng');
     await expect(
       policy.getByRole('button', { name: 'Přijmout' }),
@@ -23,16 +30,12 @@ test.describe('Informed choice on first visit', () => {
     ).toBeVisible();
     await page.keyboard.press('Escape');
     await expect(link).toBeFocused();
-    const footer = page
-      .getByRole('contentinfo')
-      .getByRole('button', { name: 'Zásady používání cookies' });
-    await footer.click();
+    const footerLink = footerPolicyLink(page, title);
+    policy = await openPolicy(page, footerLink);
     await policy.getByRole('button', { name: 'Odmítnout' }).click();
     await expect(link).toHaveCount(0);
-    await footer.click();
+    policy = await openPolicy(page, footerLink);
     await expect(policy).toContainText('odmítli');
-    await expect(policy).not.toHaveAttribute('data-starting-style', '');
-    await expect(policy).toHaveCSS('opacity', '1');
   });
 });
 
@@ -41,81 +44,47 @@ test.describe('Remember and revise the decision', () => {
 
   test('Switching language before a decision', async ({ page }) => {
     await page.goto('/');
-    await page.locator('#language-trigger').click();
-    await page.getByRole('option', { name: 'Deutsch' }).click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await chooseGerman(page);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(
-      page.getByRole('region', { name: 'Personalization' }),
-    ).toBeVisible();
+    await expect(cookiePrompt(page)).toBeVisible();
   });
 
   test('Declining and returning', async ({ page }) => {
     await page.goto('/');
-    await page
-      .getByRole('region', { name: 'Personalization' })
-      .getByRole('button', { name: 'Decline' })
-      .click();
-    await expect(
-      page.getByRole('region', { name: 'Personalization' }),
-    ).toHaveCount(0);
-    await page.locator('#language-trigger').click();
-    await page.getByRole('option', { name: 'Deutsch' }).click();
-    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await cookiePrompt(page).getByRole('button', { name: 'Decline' }).click();
+    await expect(cookiePrompt(page)).toHaveCount(0);
+    await chooseGerman(page);
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(
-      page.getByRole('region', { name: 'Personalization' }),
-    ).toHaveCount(0);
-    await page
-      .getByRole('contentinfo')
-      .getByRole('button', { name: 'Cookie policy' })
-      .click();
-    await expect(page.getByRole('dialog')).toContainText(
-      'You declined personalization.',
-    );
-    const policy = page.getByRole('dialog');
+    await expect(cookiePrompt(page)).toHaveCount(0);
+    const policy = await openPolicy(page, footerPolicyLink(page));
+    await expect(policy).toContainText('You declined personalization.');
     await expect(policy.getByRole('button', { name: 'Accept' })).toBeVisible();
-    // The accessible dialog appears one frame before the fade begins.
-    await expect(policy).not.toHaveAttribute('data-starting-style', '');
-    await expect(policy).toHaveCSS('opacity', '1');
   });
 
   test('Accepting after a refusal', async ({ page }) => {
     await page.goto('/');
-    const prompt = page.getByRole('region', { name: 'Personalization' });
-    await prompt.getByRole('button', { name: 'Decline' }).click();
-    await page.locator('#language-trigger').click();
-    await page.getByRole('option', { name: 'Deutsch' }).click();
-    await page
-      .getByRole('contentinfo')
-      .getByRole('button', { name: 'Cookie-Richtlinie' })
-      .click();
-    await page
-      .getByRole('dialog')
-      .getByRole('button', { name: 'Akzeptieren' })
-      .click();
+    await cookiePrompt(page).getByRole('button', { name: 'Decline' }).click();
+    await chooseGerman(page);
+    const policy = await openPolicy(
+      page,
+      footerPolicyLink(page, 'Cookie-Richtlinie'),
+    );
+    await policy.getByRole('button', { name: 'Akzeptieren' }).click();
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
-    await expect(
-      page.getByRole('region', { name: 'Personalisierung' }),
-    ).toHaveCount(0);
+    await expect(cookiePrompt(page, 'Personalisierung')).toHaveCount(0);
   });
 
   test('Withdrawing approval', async ({ page }) => {
     await page.goto('/');
-    await page
-      .getByRole('region', { name: 'Personalization' })
-      .getByRole('button', { name: 'Accept' })
-      .click();
-    await page.locator('#language-trigger').click();
-    await page.getByRole('option', { name: 'Deutsch' }).click();
-    await page
-      .getByRole('contentinfo')
-      .getByRole('button', { name: 'Cookie-Richtlinie' })
-      .click();
-    const policy = page.getByRole('dialog');
+    await cookiePrompt(page).getByRole('button', { name: 'Accept' }).click();
+    await chooseGerman(page);
+    const policy = await openPolicy(
+      page,
+      footerPolicyLink(page, 'Cookie-Richtlinie'),
+    );
     await expect(policy).toContainText(
       'Sie haben die Personalisierung akzeptiert.',
     );
@@ -123,8 +92,6 @@ test.describe('Remember and revise the decision', () => {
     await expect(page.locator('html')).toHaveAttribute('lang', 'de');
     await page.reload();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
-    await expect(
-      page.getByRole('region', { name: 'Personalization' }),
-    ).toHaveCount(0);
+    await expect(cookiePrompt(page)).toHaveCount(0);
   });
 });
