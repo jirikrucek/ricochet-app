@@ -10,7 +10,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **specifications** (`openspec/`): required product behavior in `specs/` and proposed changes in `changes/` (created or updated using /openspec-* skills)
 - **ADRs** (`docs/adr/`): architecture and design decisions, indexed with their status and decision in `docs/adr/README.md`
 - **audit** (`docs/audit/`): the **rejected-findings file** of each run of `/audit-codebase` (`docs/audit/codebase-rejected-findings.md`) and `/audit-harness` (`docs/audit/harness-rejected-findings.md`), the memory across runs of the findings each rejected
-- **research** (`docs/research/`): the findings of each `/research` run on one question, with the source of each claim and the date researched; a record of that date, not a rule
+- **research** (`docs/research/`): the findings of `/research` runs, each on one question with the source of each claim; a record of when it was written, not a rule
 
 ### Guides
 
