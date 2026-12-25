@@ -32,7 +32,12 @@ function supabase(...args) {
   const run = spawnSync(
     'supabase',
     [...args, `--remote=${process.env.MIGRATIONS_DB_URL}`],
-    { encoding: 'utf8', stdio: ['ignore', 'pipe', 'pipe'] },
+    {
+      encoding: 'utf8',
+      stdio: ['ignore', 'pipe', 'pipe'],
+      // The history holds the SQL of every migration; the default is 1 MiB.
+      maxBuffer: 256 * 1024 * 1024,
+    },
   );
   // Not run.error itself: its message and spawnargs hold the connection string.
   if (run.error) throw new Stop('Could not start the Supabase CLI.');
@@ -94,9 +99,9 @@ function readFiles() {
 }
 
 // The history holds a migration's statements without the semicolons and blank
-// lines between them. Comments don't count, so rewording one in an applied
-// migration is no edit. A `--` inside a string is cut as well, on both sides,
-// so only an edit after it in the same line goes unnoticed.
+// lines between them. `--` comments don't count, so rewording one in an applied
+// migration is no edit. The same characters are cut inside a string, on both
+// sides, so an edit of only those goes unnoticed.
 const comparable = (sql) => sql.replace(/--.*$/gm, '').replace(/[\s;]+/g, '');
 
 const list = (migrations) => migrations.map(({ name }) => name).join(', ');
@@ -119,7 +124,7 @@ function findPending(files, history, refuseEdited) {
   );
   if (refuseEdited && edited.length > 0) {
     throw new Stop(
-      `These migrations were edited after they were applied: ${list(edited)}. The database keeps the old version. If main has the migration, undo the edit and add a new migration. ${REPAIR}`,
+      `These migrations were edited after they were applied: ${list(edited)}. The database keeps the old version. If Production has the migration, undo the edit and add a new migration. ${REPAIR}`,
     );
   }
 

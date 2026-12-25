@@ -99,7 +99,7 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 9. Review _(human only)_
 
 - **Taken by**: all
-- **Do**: Review the PR, check each ticked acceptance criterion against its line in **Evidence**, decide each unplanned change in the step 7 scope-creep report, and request changes. For a change with a migration, load any new production data into Preview and check the Preview deployment. Address each one. After any code change, run the issue type check and the Definition of Done, then re-run Production readiness (step 6) when the issue takes it and, for an OpenSpec change, Verify (step 7) with fresh verify and scope-creep reports on the issue. After any code or scope change, check the acceptance criteria again, and re-evaluate a recorded [retrospective decision](#retrospective-decision) against its criteria.
+- **Do**: Review the PR, check each ticked acceptance criterion against its line in **Evidence**, decide each unplanned change in the step 7 scope-creep report, and request changes. For a change with a migration, take the review step of [Releasing a database change](docs/guides/deployment-guide.md#releasing-a-database-change) too. Address each one. After any code change, run the issue type check and the Definition of Done, then re-run Production readiness (step 6) when the issue takes it and, for an OpenSpec change, Verify (step 7) with fresh verify and scope-creep reports on the issue. After any code or scope change, check the acceptance criteria again, and re-evaluate a recorded [retrospective decision](#retrospective-decision) against its criteria.
 - **Done when**: the PR is approved.
 
 ### 10. Archive
@@ -111,8 +111,8 @@ The issue's **workflow checklist** records where the change stands. Before each 
 ### 11. Merge _(human only)_
 
 - **Taken by**: all
-- **Do**: Merge the PR into `main`. For a change with a migration, back up Production first when it deletes data, and after the merge wait for the `Production migration` job, load any new production data and smoke-check the app ([Deployment Guide](docs/guides/deployment-guide.md#releasing-a-database-change)). When a local session worked in a worktree, then remove it and its branch from the main checkout as the [Git Guide](docs/guides/git-guide.md#worktrees) says.
-- **Done when**: the PR shows as merged, the issue's status is Done, for a change with a migration the `Production migration` job passed and the app was smoke-checked, and the change's worktree and local branch are gone.
+- **Do**: Merge the PR into `main`. For a change with a migration, take the steps before and after merging of [Releasing a database change](docs/guides/deployment-guide.md#releasing-a-database-change) too. When a local session worked in a worktree, then remove it and its branch from the main checkout as the [Git Guide](docs/guides/git-guide.md#worktrees) says.
+- **Done when**: the PR shows as merged, the issue's status is Done, for a change with a migration those steps are done, and the change's worktree and local branch are gone.
 
 ### 12. Retrospective _(human only)_
 

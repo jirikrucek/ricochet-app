@@ -40,7 +40,7 @@ flowchart LR
     VC -- "all passed" --> PM["preview-migrations.yml<br/>only when the PR changes a migration"]
 ```
 
-- A new push cancels the PR's earlier run of the same workflow (`cancel-in-progress`), so only the newest commit's results count.
+- A new push cancels the PR's earlier run of the same workflow (`cancel-in-progress`), so only the newest commit's results count. `preview-migrations.yml` is the exception, as [Migrations](#migrations) says.
 - `pr-title.yml` is separate from the verification checks so that editing a title re-runs only that check.
 - The PRs the update workflows open get the same checks as any PR.
 - `opencode-review.yml` only comments. It never approves or requests changes.

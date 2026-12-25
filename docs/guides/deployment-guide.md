@@ -57,7 +57,7 @@ GitHub workflows apply the migrations, and a person loads the production data by
 4. **Merge**: `production-migrations.yml` applies the new migrations to Production, in the job `Production migration`. Vercel releases the new frontend to the production domain only after that job passes.
 5. **After merging**: load the production data [into Production](#loading-production-data) when the change needs any, then smoke-check the app: the page lists rows, and `VITE_SENTRY_DSN` is set so a failure would be reported.
 
-When `Production migration` fails, the old frontend stays live. The run names the migration and the Postgres error code, and a failed migration is rolled back whole. Fix it in a new pull request, or re-run the job when the cause was outside the code, such as a paused project. While the job can't pass, **Force Promote** on the deployment in Vercel releases a frontend that doesn't need the migration.
+When `Production migration` fails, the old frontend stays live. The run names the migration and the Postgres error code, and a failed migration is rolled back whole. When the cause is outside the code, such as a paused project or a row that breaks a new constraint, correct it and re-run the job. Otherwise edit the migration in a new pull request, since Production never applied it and would stop at it again before any newer one. Preview has its old version, so [take that back](#repairing-preview) first. While the job can't pass, **Force Promote** on the deployment in Vercel releases a frontend that doesn't need the migration.
 
 Adding a value the database restricts needs more than a migration. A new nationality needs a migration that widens the `players_nationality_known` check, a flag in `src/shared/ui/flags.ts`, and a name in each locale file.
 
@@ -69,20 +69,20 @@ The scripts live in the gitignored `supabase/data/` and are idempotent (`insert 
 
 ### Backing up Production
 
-Supabase's Free plan has no automatic backups. With the Production project linked, run `npx supabase db dump --remote --data-only -f <file>`, with a file outside the repository, and check that it holds the rows. No workflow does this: anyone can download the files a workflow saves in a public repository.
+Supabase's Free plan has no automatic backups. With the Production project linked, run `npx supabase db dump --remote --data-only -f ./supabase/data/<file>.sql`, and check that the file holds the rows. That folder is gitignored and closed to agents. Delete the file once the release is checked. No workflow does this: anyone can download the files a workflow saves in a public repository.
 
 ### Repairing Preview
 
 All open pull requests share the one Preview database, so `preview-migrations.yml` stops before it changes anything when the database and the pull request's files don't fit:
 
 - **Preview has a migration the pull request doesn't**: when `main` has it, update the branch from `main`. When another open pull request has it, merge that one first. When its pull request was closed unmerged, or removed or renamed it, take it back as below.
-- **An applied migration was edited**: undo the edit and add a new migration, or take the old version back as below, so the edited one is applied in its place. Never take back a migration that is on `main`.
+- **An applied migration was edited**: undo the edit and add a new migration, or take the old version back as below, so the edited one is applied in its place. Never take back a migration that Production has: undo the edit.
 
 To take a migration back, in the Preview project only:
 
 1. Undo what it did in the dashboard's SQL editor, for example `drop table public.courts;`.
 2. With the Preview project linked, remove it from the history: `npx supabase migration repair --status reverted <version> --remote`, with the timestamp of its file name as the version.
-3. Re-run the failed `Preview migrations` run of the pull request.
+3. Re-run all jobs of the pull request's `Preview migrations` run. **Re-run failed jobs** skips the check that the run's commit is still the newest one.
 
 ### Setting up the workflows
 

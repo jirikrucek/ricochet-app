@@ -15,9 +15,9 @@ This project exposes a Supabase publishable key to the browser. The browser conn
 
 ## Releasing a migration
 
-GitHub workflows apply a migration to Preview while its pull request is open and to Production on merge ([Deployment Guide](../guides/deployment-guide.md#releasing-a-database-change)).
+What a migration must respect, so that it can be released as [Releasing a database change](../guides/deployment-guide.md#releasing-a-database-change) says.
 
 - **A migration works with the frontend that is already live.** Production gets it before the new frontend, and keeps it when the frontend is rolled back. To rename or drop something the live frontend uses, add the new form first, and remove the old one in a later pull request. Enforced by nothing.
 - **A change whose frontend needs new production data takes two pull requests.** Merge the migration, load the data, then merge the frontend: Vercel releases the frontend as soon as the migration is applied, before anyone can load rows. Enforced by nothing.
-- **An applied migration is never edited, renamed or deleted.** Correct it with a new migration. Comments may change. The `Preview migration` status fails on a changed statement or a missing file, but doesn't block the merge.
-- **A migration that deletes data says so in the pull request's body.** A person then takes a backup of Production before merging, since the Free plan has none. Enforced by nothing.
+- **A migration that Production has is never edited, renamed or deleted.** Correct it with a new migration. Only its `--` comments may change. The `Preview migration` status fails on a changed statement or a missing file, but doesn't block the merge.
+- **A migration that deletes data says so in the pull request's body.** Whoever merges it then knows to [back up Production](../guides/deployment-guide.md#backing-up-production) first. Enforced by nothing.

@@ -75,7 +75,8 @@ The dev container can mount the hosted production data, which is personal data, 
   1. A path the command doesn't spell as a word: a glob (`cat supabase/dat*`), a variable, a symlink, a path glued to a short option (`-fsupabase/data/x.sql`), or a recursive read from a parent folder (`grep -r x supabase`), and a script or interpreter that opens the file itself.
   2. A hosted project reached another way: `db diff --from` or `--to` naming one, `--db-url` or `psql` with a hosted URL, a local `--remote=<url>` that is a tunnel to one, the CLI's Management API commands (`projects`, `branches`, `secrets`, `functions`, `storage`), and a runner other than those above. The `supabase link` login in the container's home volume makes those work.
   3. On Codex, a command it runs outside the sandbox, which the profile doesn't cover, a session started with another sandbox or permissions profile, and a project you haven't trusted yet ([Codex setup](harness-guide.md#codex-setup)).
-  4. An agent that reads neither `.claude/` nor `.codex/`, and an edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
+  4. A migration in an agent's pull request, whose SQL runs on the Preview project before anyone reviews it, a risk [ADR 0037](../adr/ADR0037-migrations-reach-separate-supabase-projects-through-github-workflows.md) accepts.
+  5. An agent that reads neither `.claude/` nor `.codex/`, and an edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
 
 ## Run the fast checks
 
