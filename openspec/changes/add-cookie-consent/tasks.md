@@ -27,7 +27,7 @@
 
 ## 5. Withdraw approval
 
-- [ ] 5.1 Write “Withdrawing approval” under “Remember and revise the decision”. Check the displayed language before and after reload. Add integration coverage for key removal and a Playwright internals test that changes language in a second tab after withdrawal.
-- [ ] 5.2 Remove the saved language, retain the refusal and the current on-screen language, and update other open tabs on storage changes. Verify later changes cannot restore the preference without renewed acceptance.
-- [ ] 5.3 Run the consent scenarios, internals checks and spec coverage. Compare the localized policy with the observed browser state and configured Sentry traffic across both decisions.
-- [ ] 5.4 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.
+- [x] 5.1 Write “Withdrawing approval” under “Remember and revise the decision”. Check the displayed language before and after reload. Add integration coverage for key removal and a Playwright internals test that changes language in a second tab after withdrawal.
+- [x] 5.2 Remove the saved language, retain the refusal and the current on-screen language, and update other open tabs on storage changes. Verify later changes cannot restore the preference without renewed acceptance.
+- [x] 5.3 Run the consent scenarios, internals checks and spec coverage. Compare the localized policy with the observed browser state and configured Sentry traffic across both decisions.
+- [x] 5.4 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.

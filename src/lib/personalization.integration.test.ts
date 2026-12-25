@@ -81,3 +81,18 @@ it('saves the active language on acceptance and tracks later changes', async () 
   await i18n.changeLanguage('cs');
   expect(localStorage.getItem('i18nextLng')).toBe('cs');
 });
+
+it('removes just the saved language on withdrawal and leaves the screen alone', async () => {
+  const { default: i18n } = await import('./i18n');
+  const { saveDecision } = await import('./personalization');
+  localStorage.setItem('other', 'unrelated');
+  saveDecision('accepted', 'en');
+  await i18n.changeLanguage('de');
+  expect(localStorage.getItem('i18nextLng')).toBe('de');
+  saveDecision('declined');
+  expect(i18n.resolvedLanguage).toBe('de');
+  expect(localStorage.getItem('i18nextLng')).toBeNull();
+  expect(localStorage.getItem('other')).toBe('unrelated');
+  await i18n.changeLanguage('cs');
+  expect(localStorage.getItem('i18nextLng')).toBeNull();
+});

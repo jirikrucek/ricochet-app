@@ -98,4 +98,29 @@ test.describe('Remember and revise the decision', () => {
       page.getByRole('region', { name: 'Personalisierung' }),
     ).toHaveCount(0);
   });
+
+  test('Withdrawing approval', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .getByRole('region', { name: 'Personalization' })
+      .getByRole('button', { name: 'Accept' })
+      .click();
+    await page.locator('#language-trigger').click();
+    await page.getByRole('option', { name: 'Deutsch' }).click();
+    await page
+      .getByRole('contentinfo')
+      .getByRole('button', { name: 'Cookie-Richtlinie' })
+      .click();
+    const policy = page.getByRole('dialog');
+    await expect(policy).toContainText(
+      'Sie haben die Personalisierung akzeptiert.',
+    );
+    await policy.getByRole('button', { name: 'Ablehnen' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(
+      page.getByRole('region', { name: 'Personalization' }),
+    ).toHaveCount(0);
+  });
 });

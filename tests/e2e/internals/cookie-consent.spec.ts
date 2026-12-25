@@ -1,3 +1,5 @@
+// Browser storage keys, cross-tab writes and intercepted Sentry requests are
+// implementation details outside the visitor scenarios (Testing Standard).
 import { expect, test, type Page } from '../fixtures';
 
 async function browserState(page: Page) {
@@ -44,3 +46,41 @@ for (const choice of ['Accept', 'Decline']) {
     expect(await context.cookies()).toEqual([]);
   });
 }
+
+test('A second tab cannot restore a withdrawn preference', async ({
+  page,
+  context,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('region', { name: 'Personalization' })
+    .getByRole('button', { name: 'Accept' })
+    .click();
+  const other = await context.newPage();
+  await other.goto('/');
+  await other
+    .getByRole('contentinfo')
+    .getByRole('button', { name: 'Cookie policy' })
+    .click();
+  await expect(other.getByRole('dialog')).toContainText(
+    'You accepted personalization.',
+  );
+  await page
+    .getByRole('contentinfo')
+    .getByRole('button', { name: 'Cookie policy' })
+    .click();
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Decline' })
+    .click();
+  await expect(other.getByRole('dialog')).toContainText(
+    'You declined personalization.',
+  );
+  await other.keyboard.press('Escape');
+  await other.locator('#language-trigger').click();
+  await other.getByRole('option', { name: 'Deutsch' }).click();
+  await expect(other.locator('html')).toHaveAttribute('lang', 'de');
+  expect((await browserState(other)).local).toEqual({
+    personalization: 'declined',
+  });
+});
