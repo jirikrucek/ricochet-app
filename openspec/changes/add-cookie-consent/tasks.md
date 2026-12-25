@@ -8,10 +8,10 @@
 
 ## 2. Switch language before choosing
 
-- [ ] 2.1 Write “Switching language before a decision” under “Remember and revise the decision”. Add failing language detection integration tests for legacy preferences, malformed choices, first-load reads and writes, unavailable storage and page-only decisions.
-- [ ] 2.2 Gate i18next detection and caching at each storage access. Ignore unapproved legacy values, preserve immediate changes and fall back to browser detection on reload. Keep a choice in memory if persistence fails.
-- [ ] 2.3 Update the existing language fixture in `tests/e2e/players/overview.ts` to seed acceptance when it seeds a saved language. Keep undecided contexts clean. Run the new tests and the affected language and player scenarios.
-- [ ] 2.4 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.
+- [x] 2.1 Write “Switching language before a decision” under “Remember and revise the decision”. Add failing language detection integration tests for legacy preferences, malformed choices, first-load reads and writes, unavailable storage and page-only decisions.
+- [x] 2.2 Gate i18next detection and caching at each storage access. Ignore unapproved legacy values, preserve immediate changes and fall back to browser detection on reload. Keep a choice in memory if persistence fails.
+- [x] 2.3 Update the existing language fixture in `tests/e2e/players/overview.ts` to seed acceptance when it seeds a saved language. Keep undecided contexts clean. Run the new tests and the affected language and player scenarios.
+- [x] 2.4 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.
 
 ## 3. Decline and return
 

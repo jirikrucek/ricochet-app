@@ -61,6 +61,7 @@ export function localSupabase() {
 // app boots.
 export async function useUiLanguage(page: Page, language: string) {
   await page.addInitScript((lng) => {
+    localStorage.setItem('personalization', 'accepted');
     localStorage.setItem('i18nextLng', lng);
   }, language);
 }

@@ -9,6 +9,11 @@ import {
 } from '@/locales/languages';
 import { resources } from '@/locales/resources';
 
+import { languagePreference } from './personalization';
+
+const detector = new LanguageDetector();
+detector.addDetector(languagePreference);
+
 // The page language names the language the interface is shown in, so screen
 // readers, browser translation and `:lang()` rules treat the text as it is.
 // The tab title follows the same language. Register before init so the handler
@@ -21,7 +26,7 @@ i18n.on('languageChanged', () => {
 });
 
 void i18n
-  .use(LanguageDetector)
+  .use(detector)
   .use(initReactI18next)
   .init({
     resources,
@@ -35,8 +40,8 @@ void i18n
       escapeValue: false,
     },
     detection: {
-      order: ['localStorage', 'navigator'],
-      caches: ['localStorage'],
+      order: [languagePreference.name, 'navigator'],
+      caches: [languagePreference.name],
     },
   });
 

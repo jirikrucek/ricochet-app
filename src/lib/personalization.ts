@@ -1,3 +1,4 @@
+const languageKey = 'i18nextLng';
 const decisionKey = 'personalization';
 export type Decision = 'accepted' | 'declined';
 
@@ -41,3 +42,30 @@ export function saveDecision(choice: Decision) {
   }
   window.dispatchEvent(new Event(changed));
 }
+
+function canSaveLanguage() {
+  return pageDecision === null && readDecision() === 'accepted';
+}
+
+// i18next calls both methods at startup, before the prompt can render.
+export const languagePreference = {
+  name: 'preference',
+  lookup() {
+    try {
+      if (canSaveLanguage()) {
+        return window.localStorage.getItem(languageKey) ?? undefined;
+      }
+      window.localStorage.removeItem(languageKey);
+    } catch {
+      return undefined;
+    }
+  },
+  cacheUserLanguage(language: string) {
+    if (!canSaveLanguage()) return;
+    try {
+      window.localStorage.setItem(languageKey, language.split('-')[0]);
+    } catch {
+      // Switching the language on this page works without storage.
+    }
+  },
+};

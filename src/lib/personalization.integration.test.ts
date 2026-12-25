@@ -1,0 +1,49 @@
+// @vitest-environment jsdom
+import { afterEach, expect, it, vi } from 'vitest';
+
+afterEach(() => {
+  vi.restoreAllMocks();
+  vi.resetModules();
+  localStorage.clear();
+});
+
+it.each([null, 'invalid'])(
+  'ignores a legacy preference (%s) and never reads or caches a language without permission',
+  async (value) => {
+    localStorage.setItem('i18nextLng', 'de');
+    vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US']);
+    vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US');
+    if (value) localStorage.setItem('personalization', value);
+    const get = vi.spyOn(Storage.prototype, 'getItem');
+    const set = vi.spyOn(Storage.prototype, 'setItem');
+    const { default: i18n } = await import('./i18n');
+    expect(i18n.resolvedLanguage).toBe('en');
+    await i18n.changeLanguage('cs');
+    expect(i18n.resolvedLanguage).toBe('cs');
+    expect(get).not.toHaveBeenCalledWith('i18nextLng');
+    expect(set).not.toHaveBeenCalledWith('i18nextLng', expect.any(String));
+  },
+);
+
+it('keeps decisions on the page and allows switching when storage is blocked', async () => {
+  vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+    throw new DOMException('Denied', 'SecurityError');
+  });
+  const { default: i18n } = await import('./i18n');
+  const { readDecision, saveDecision } = await import('./personalization');
+  saveDecision('accepted');
+  await i18n.changeLanguage('pl');
+  expect(i18n.resolvedLanguage).toBe('pl');
+  expect(readDecision()).toBe('accepted');
+});
+
+it('does not persist language after a failed acceptance write', async () => {
+  const { default: i18n } = await import('./i18n');
+  const { saveDecision } = await import('./personalization');
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  });
+  saveDecision('accepted');
+  await i18n.changeLanguage('de');
+  expect(localStorage.getItem('i18nextLng')).toBeNull();
+});
