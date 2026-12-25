@@ -8,26 +8,26 @@
 
 ## 2. Switch language before choosing
 
-- [x] 2.1 Write “Switching language before a decision” under “Remember and revise the decision”. Add failing language detection integration tests for legacy preferences, malformed choices, first-load reads and writes, unavailable storage and page-only decisions.
+- [x] 2.1 Write “Switching language before a decision” under “Remember and revise the decision”. Add failing language detection unit tests for legacy preferences, malformed choices, first-load reads and writes, unavailable storage and page-only decisions.
 - [x] 2.2 Gate i18next detection and caching at each storage access. Ignore unapproved legacy values, preserve immediate changes and fall back to browser detection on reload. Keep a choice in memory if persistence fails.
 - [x] 2.3 Update the existing language fixture in `tests/e2e/players/overview.ts` to seed acceptance when it seeds a saved language. Keep undecided contexts clean. Run the new tests and the affected language and player scenarios.
 - [x] 2.4 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.
 
 ## 3. Decline and return
 
-- [x] 3.1 Write “Declining and returning” under “Remember and revise the decision”. Add integration assertions that switching language after refusal never reads or saves a language preference.
+- [x] 3.1 Write “Declining and returning” under “Remember and revise the decision”. Add unit assertions that switching language after refusal never reads or saves a language preference.
 - [x] 3.2 Remember refusal, close the prompt and show the current decision and the option to accept from the footer policy on every page. Verify refusal survives reopening the app and that the browser language wins.
 - [x] 3.3 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.
 
 ## 4. Accept after a refusal
 
-- [x] 4.1 Write “Accepting after a refusal” under “Remember and revise the decision”. Add integration coverage for saving the language selected before acceptance and for subsequent switches.
+- [x] 4.1 Write “Accepting after a refusal” under “Remember and revise the decision”. Add unit coverage for saving the language selected before acceptance and for subsequent switches.
 - [x] 4.2 Save the current resolved language on acceptance from either entry point. Verify reload restores that language without prompting again and that configured reporting still runs.
 - [x] 4.3 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.
 
 ## 5. Withdraw approval
 
-- [x] 5.1 Write “Withdrawing approval” under “Remember and revise the decision”. Check the displayed language before and after reload. Add integration coverage for key removal and a Playwright internals test that changes language in a second tab after withdrawal.
+- [x] 5.1 Write “Withdrawing approval” under “Remember and revise the decision”. Check the displayed language before and after reload. Add unit coverage for key removal and a Playwright internals test that changes language in a second tab after withdrawal.
 - [x] 5.2 Remove the saved language, retain the refusal and the current on-screen language, and update other open tabs on storage changes. Verify later changes cannot restore the preference without renewed acceptance.
 - [x] 5.3 Run the consent scenarios, internals checks and spec coverage. Compare the localized policy with the observed browser state and configured Sentry traffic across both decisions.
 - [x] 5.4 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.

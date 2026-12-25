@@ -74,6 +74,8 @@ const nl = {
     technicalTitle: 'Technische functies staan altijd aan',
     technical:
       'We bewaren je keuze (personalization) lokaal totdat je die wijzigt of de sitegegevens wist. Als Sentry is ingesteld, ontvangt het vanaf het opstarten foutmeldingen en prestatiegegevens, ook als je weigert.',
+    reload:
+      'Als een deel van de app niet laadt, zorgt een markering (tanstack_router_reload) in de sessieopslag ervoor dat de pagina maar één keer herlaadt. Die blijft staan totdat je het tabblad sluit.',
     unavailable:
       'Als opslaan mislukt, geldt je nieuwe keuze of taal alleen op deze pagina. Bij het herladen kunnen eerdere instellingen terugkomen. Wis de sitegegevens in je browser om ze te verwijderen.',
     preferenceTitle: 'Optionele taalvoorkeur',

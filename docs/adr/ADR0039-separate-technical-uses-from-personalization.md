@@ -14,7 +14,7 @@ The app also needs to remember a refusal to avoid asking on every visit. Configu
 
 Classify each use by its purpose, whether it uses a cookie, another browser store or a network request.
 
-- **Technical uses** run by default. These cover remembering either decision and sending configured error and performance reports to Sentry. The decision controls what the app may remember, so it must survive a refusal. [ADR 0014](ADR0014-report-client-errors-and-logs-to-sentry.md) governs reporting at startup.
+- **Technical uses** run by default. These cover remembering either decision, the marker TanStack Router keeps in session storage so a route that fails to load reloads the page only once, and sending configured error and performance reports to Sentry. The decision controls what the app may remember, so it must survive a refusal. [ADR 0014](ADR0014-report-client-errors-and-logs-to-sentry.md) governs reporting at startup.
 - **Personalization** requires explicit approval. A **visitor** can change the language immediately. Reading or saving the language preference across visits requires approval before the first lookup or write, including during [i18next startup](ADR0005-adopt-frontend-localization-with-i18next.md).
 
 Approval covers the purposes offered when the **visitor** chose. A saved approval for language persistence alone gives no permission to start using it for another purpose.

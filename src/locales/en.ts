@@ -74,6 +74,8 @@ const en = {
     technicalTitle: 'Technical uses are always on',
     technical:
       'We keep your choice (personalization) in local storage until you change it or clear site data. When configured, Sentry receives error reports and performance traces from startup, even if you decline.',
+    reload:
+      'If part of the app fails to load, a marker (tanstack_router_reload) in session storage lets the page reload once without looping. It stays until you close the tab.',
     unavailable:
       'If storage fails, your latest choice or language change applies only to this page. Old settings may return on reload. Clear site data in your browser to remove them.',
     preferenceTitle: 'Optional language preference',

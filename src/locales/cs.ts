@@ -74,6 +74,8 @@ const cs = {
     technicalTitle: 'Technické funkce jsou vždy aktivní',
     technical:
       'Vaši volbu (personalization) uchováváme v místním úložišti, dokud ji nezměníte nebo nesmažete data webu. Pokud je Sentry nastaveno, od spuštění přijímá hlášení o chybách a údaje o výkonu, i když přizpůsobení odmítnete.',
+    reload:
+      'Pokud se část aplikace nenačte, značka (tanstack_router_reload) v úložišti relace dovolí stránce obnovit se jen jednou, ne opakovaně. Zůstane tam, dokud nezavřete kartu.',
     unavailable:
       'Při chybě úložiště platí nová volba nebo změna jazyka jen na této stránce. Po obnovení se může vrátit dřívější nastavení. Odstraníte ho smazáním dat webu v prohlížeči.',
     preferenceTitle: 'Volitelné uložení jazyka',

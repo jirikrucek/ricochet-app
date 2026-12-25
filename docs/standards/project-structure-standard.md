@@ -46,7 +46,7 @@ ricochet-app/
 │   │   └── domain/
 │   ├── ui/                     # Shadcn primitives and cn
 │   ├── db/                     # Supabase client, generated database types, RLS test
-│   ├── lib/                    # Third-party setup: Sentry, i18next, QueryClient
+│   ├── lib/                    # Third-party setup: Sentry, i18next and the consent it checks, QueryClient
 │   ├── config/                 # Static settings
 │   ├── locales/                # Translations and the list of supported languages
 │   ├── styles/                 # Tailwind directives and CSS design tokens (globals.css)
@@ -96,7 +96,7 @@ A module's layers and their counterparts in `src/shared/` hold the same kind of 
 | `src/shared/` | `ui/`, `data-access/` and `domain/`, for code two or more modules use, or a module and `app`. Nothing else goes here. |
 | `src/ui/` | Shadcn primitives and `cn`, whose merge tables the build generates into the gitignored `cnTables.gen.ts`. Domain-agnostic — must work with any product, not just Ricochet. |
 | `src/db/` | The Supabase client, the generated `supabase.types.ts`, and the row-level security test. Only the `data-access/api/` folders import it. |
-| `src/lib/` | Third-party tools configured once at startup (e.g. `sentry.ts`, `i18n.ts`, `queryClient.ts`). A configured REST client belongs in `data-access/api/` instead. |
+| `src/lib/` | Third-party tools configured once at startup (e.g. `sentry.ts`, `i18n.ts`, `queryClient.ts`), and app state their setup must read before render, such as the personalization decision in `personalization.ts`. A configured REST client belongs in `data-access/api/` instead. |
 | `src/config/` | Static app settings with no better owner, such as the page size every list uses. |
 | `src/locales/` | One translation file per language, `resources.ts`, and `languages.ts` (supported languages and their metadata). |
 | `src/styles/` | Tailwind theme tokens and global CSS. No JS/TS other than the unit tests that check the stylesheet. Components use tokens through Tailwind classes. |

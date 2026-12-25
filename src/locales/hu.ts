@@ -74,6 +74,8 @@ const hu = {
     technicalTitle: 'A technikai funkciók mindig aktívak',
     technical:
       'Döntését (personalization) a helyi tárhelyen tároljuk, amíg meg nem változtatja vagy nem törli a webhely adatait. Ha a Sentry be van állítva, már indításkor megkapja a hiba- és teljesítményjelentéseket, elutasítás esetén is.',
+    reload:
+      'Ha az alkalmazás egy része nem töltődik be, egy jelölő (tanstack_router_reload) a munkamenet-tárhelyen gondoskodik arról, hogy az oldal csak egyszer töltődjön újra. A lap bezárásáig marad meg.',
     unavailable:
       'Tárolási hiba esetén az új döntés vagy nyelvváltás csak erre az oldalra érvényes. Újratöltéskor a korábbi beállítások visszatérhetnek. Eltávolításukhoz törölje a webhely adatait a böngészőben.',
     preferenceTitle: 'A nyelv mentése választható',

@@ -75,6 +75,8 @@ const de = {
     technicalTitle: 'Technische Funktionen sind immer aktiv',
     technical:
       'Ihre Wahl (personalization) bleibt im lokalen Speicher, bis Sie sie ändern oder die Websitedaten löschen. Wenn Sentry eingerichtet ist, erhält es ab dem Start Fehlerberichte und Leistungsdaten, auch bei Ablehnung.',
+    reload:
+      'Wenn ein Teil der App nicht lädt, sorgt eine Markierung (tanstack_router_reload) im Sitzungsspeicher dafür, dass die Seite nur einmal neu lädt. Sie bleibt, bis Sie den Tab schließen.',
     unavailable:
       'Bei Speicherproblemen gilt die neue Wahl oder Sprache nur auf dieser Seite. Beim Neuladen können frühere Einstellungen wieder gelten. Löschen Sie die Websitedaten im Browser, um sie zu entfernen.',
     preferenceTitle: 'Optionale Spracheinstellung',

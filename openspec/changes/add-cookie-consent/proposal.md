@@ -20,7 +20,7 @@ None. Language switching remains immediate.
 
 ## Below the Spec
 
-- An integration test of language detection checks reads, writes and removal of the language key across decisions, including unavailable storage.
+- A unit test of language detection checks reads, writes and removal of the language key across decisions, including unavailable storage.
 - A Playwright internals test checks cookies and browser storage against the policy and verifies configured Sentry traffic before a choice and after both outcomes. It also checks that another tab cannot restore a withdrawn preference.
 - A unit test checks that the decision contains no expiry and that malformed values give no permission.
 

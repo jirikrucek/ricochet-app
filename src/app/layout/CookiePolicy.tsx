@@ -82,6 +82,7 @@ export function CookiePolicy({ inFooter = false }: { inFooter?: boolean }) {
         <SheetTitle className="pe-xl">{t('cookies.title')}</SheetTitle>
         <h2 className="type-title-sm">{t('cookies.technicalTitle')}</h2>
         <p>{t('cookies.technical')}</p>
+        <p>{t('cookies.reload')}</p>
         <h2 className="type-title-sm">{t('cookies.preferenceTitle')}</h2>
         <p>{t('cookies.preference')}</p>
         <p>{t('cookies.unavailable')}</p>

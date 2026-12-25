@@ -74,6 +74,8 @@ const pl = {
     technicalTitle: 'Funkcje techniczne są zawsze aktywne',
     technical:
       'Twój wybór (personalization) pozostaje w pamięci lokalnej, dopóki go nie zmienisz lub nie usuniesz danych witryny. Jeśli skonfigurowano Sentry, od uruchomienia otrzymuje ono raporty o błędach i wydajności nawet po odmowie.',
+    reload:
+      'Jeśli część aplikacji się nie wczyta, znacznik (tanstack_router_reload) w pamięci sesji sprawia, że strona wczyta się ponownie tylko raz. Pozostaje do zamknięcia karty.',
     unavailable:
       'Jeśli zapis się nie powiedzie, nowy wybór lub zmiana języka dotyczy tylko tej strony. Po ponownym wczytaniu mogą wrócić poprzednie ustawienia. Aby je usunąć, wyczyść dane witryny w przeglądarce.',
     preferenceTitle: 'Opcjonalne zapisywanie języka',

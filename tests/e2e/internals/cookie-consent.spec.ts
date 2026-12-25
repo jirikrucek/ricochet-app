@@ -125,3 +125,22 @@ test('Blocked storage shows a page-only withdrawal warning', async ({
   await expect(policy).not.toHaveAttribute('data-starting-style', '');
   await expect(policy).toHaveCSS('opacity', '1');
 });
+
+test('A route that fails to load leaves only the reload marker', async ({
+  page,
+  allowConsoleErrors,
+  allowSentryReports,
+}) => {
+  allowConsoleErrors(/\/assets\/players-[\w-]+\.js/);
+  allowSentryReports(/"failure":"chunk-load"/);
+  await page.route(/\/assets\/players-[\w-]+\.js$/, (route) => route.abort(), {
+    times: 1,
+  });
+  await page.goto('/players');
+  await expect(page.getByRole('table')).toBeVisible();
+  const { cookies, local, session } = await browserState(page);
+  expect({ cookies, local }).toEqual({ cookies: '', local: {} });
+  expect(Object.keys(session)).toEqual([
+    expect.stringMatching(/^tanstack_router_reload:/),
+  ]);
+});
