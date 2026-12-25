@@ -84,6 +84,14 @@ To take a migration back, in the Preview project only:
 2. With the Preview project linked, remove it from the history: `npx supabase migration repair --status reverted <version> --remote`, with the timestamp of its file name as the version.
 3. Re-run all jobs of the pull request's `Preview migrations` run. **Re-run failed jobs** skips the check that the run's commit is still the newest one.
 
+### An edited migration in Production
+
+A warning on the `Production migration` run names each migration whose file no longer matches what Production applied. Production keeps the old version, while local and CI databases get the new one, so the tests can prove an access rule that Production doesn't have.
+
+1. Compare the file with its older versions (`git log -p -- supabase/migrations/<file>.sql`), and find out whether the edit changes the schema that Production has.
+2. When it does, release a new migration that makes the same change.
+3. Then store the file's current SQL in the history, which clears the warning: with the Production project linked, `npx supabase migration repair --status applied <version> --remote`. It changes only the history, never the schema.
+
 ### Setting up the workflows
 
 Each database has a GitHub environment of its own, under the repository's Settings, Environments. The `Preview` and `Production` environments belong to Vercel.

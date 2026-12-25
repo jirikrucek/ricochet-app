@@ -173,13 +173,14 @@ describe('apply-migrations', () => {
     expect(result.pushed).toBe(false);
   });
 
-  it('applies past an edited migration without --refuse-edited', () => {
+  it('warns about an edited migration without --refuse-edited, and applies the new ones', () => {
     writeFiles(first, second);
     writeFile(first, sql[first]!.replace('id int', 'id bigint'));
 
     const result = run([applied(first)]);
 
     expect(result.status).toBe(0);
+    expect(result.output).toMatch(new RegExp(`^::warning .*${first}`, 'm'));
     expect(result.output).toContain(`Applied: ${second}`);
   });
 
@@ -187,9 +188,10 @@ describe('apply-migrations', () => {
     writeFiles(first);
     writeFile(first, sql[first]!.replace('Courts to play on', 'All courts'));
 
-    const result = run([applied(first)], '--refuse-edited');
+    const result = run([applied(first)]);
 
     expect(result.status).toBe(0);
+    expect(result.output).not.toContain('::warning');
   });
 
   it('stops without a push when a new migration is older than an applied one', () => {

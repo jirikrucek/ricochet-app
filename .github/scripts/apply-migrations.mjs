@@ -13,8 +13,8 @@
 //   MIGRATIONS_DB_URL  the database's session pooler connection string
 //
 // Usage: node apply-migrations.mjs [--refuse-edited]
-//   --refuse-edited  also stop when the SQL of an applied migration differs
-//                    from its file
+//   --refuse-edited  stop, rather than warn, when the SQL of an applied
+//                    migration differs from its file
 
 import { spawnSync } from 'node:child_process';
 import { readdirSync, readFileSync } from 'node:fs';
@@ -26,6 +26,13 @@ const REPAIR =
   'See "Repairing Preview" in docs/guides/deployment-guide.md#repairing-preview.';
 
 class Stop extends Error {}
+
+/** Shows a message on the run's page, in one line, so a name from the database can't start a workflow command. */
+function annotate(level, message) {
+  console.log(
+    `::${level} title=Migrations::${message.replace(/[\r\n]+/g, ' ')}`,
+  );
+}
 
 /** Runs the Supabase CLI against the database, keeping its output out of the log. */
 function supabase(...args) {
@@ -127,6 +134,12 @@ function findPending(files, history, refuseEdited) {
       `These migrations were edited after they were applied: ${list(edited)}. The database keeps the old version. If Production has the migration, undo the edit and add a new migration. ${REPAIR}`,
     );
   }
+  if (edited.length > 0) {
+    annotate(
+      'warning',
+      `These migrations were edited after they were applied: ${list(edited)}. The database keeps the old version. See docs/guides/deployment-guide.md#an-edited-migration-in-production.`,
+    );
+  }
 
   const pending = files.filter(({ version }) => !applied.has(version));
   const newest = history.at(-1)?.version ?? '';
@@ -182,7 +195,6 @@ try {
   // Any other error may quote what the CLI printed, so name only its type.
   const message =
     error instanceof Stop ? error.message : `Unexpected ${error?.name}.`;
-  // One line, so a name from the database can't start a workflow command.
-  console.log(`::error title=Migrations::${message.replace(/[\r\n]+/g, ' ')}`);
+  annotate('error', message);
   process.exitCode = 1;
 }

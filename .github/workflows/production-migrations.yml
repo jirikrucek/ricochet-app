@@ -48,9 +48,9 @@ jobs:
         with:
           version: ${{ steps.supabase-version.outputs.version }}
 
-      # Without --refuse-edited: the Preview run refuses an edit before the
-      # merge, and the first migration's SQL changed a day after it was added,
-      # so Production's history may hold its older text.
+      # Without --refuse-edited, so an edited migration only warns: a stop here
+      # would hold back every frontend, and the first migration's SQL changed a
+      # day after it was added, so Production's history may hold its older text.
       - name: Apply the new migrations
         env:
           MIGRATIONS_DB_URL: ${{ secrets.MIGRATIONS_DB_URL }}
