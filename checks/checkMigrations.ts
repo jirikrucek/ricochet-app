@@ -75,7 +75,7 @@ const describe = ({ file, problem }: Finding) =>
 
 // What a change to a migration on main does to Production, and what to do.
 const ADVICE =
-  'Production keeps its version of a migration it has applied, and when it no longer finds that timestamp, the Production migration job fails and holds back every new frontend. Add a new migration instead, unless Production never applied this one (docs/guides/deployment-guide.md#releasing-a-database-change).';
+  'Production keeps its version of a migration it has applied, and if no file has its timestamp any more, the Production migration job fails and holds back every new frontend. Restore the file and put the change in a new migration, unless Production never applied this one (docs/guides/deployment-guide.md#releasing-a-database-change).';
 
 if (warnings.length > 0) {
   console.warn(
