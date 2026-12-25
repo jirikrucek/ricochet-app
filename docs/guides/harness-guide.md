@@ -131,6 +131,17 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
    "registry.npmjs.org" = "allow"
    ```
 
+3. **Codex's approval reviewer** (optional): to have an AI reviewer answer Codex's approval prompts instead of you, add this beside `default_permissions` and start a new session:
+
+   ```toml
+   approval_policy = "on-request"
+   approvals_reviewer = "auto_review"
+   ```
+
+   In the permissions menu, pick **keep-out-of-production-data**. **Approve for me** there turns on the same reviewer but switches to the built-in `:workspace` profile, which drops everything this profile sets, its `deny` entries included.
+
+   The reviewer can approve network access, an MCP call or a command that uses Docker without asking you, and OpenAI says it is [not a deterministic security guarantee](https://learn.chatgpt.com/docs/sandboxing/auto-review). Weigh that against [what the sandboxes don't cover](#what-the-sandboxes-dont-cover) before you turn it on.
+
 ### Commands that need to leave the sandbox
 
 `npm ci` and `gh api` work inside. These don't:
@@ -152,7 +163,7 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
 ### What the sandboxes don't cover
 
 1. **What runs outside them**: MCP servers in both agents, and in Claude Code also hooks and the Read, Edit and Write tools, which follow the permission rules instead. Codex's documentation doesn't say whether its hooks run inside.
-2. **An exempted or approved command**, which has no file or network limits. `npm run verify`, like the [fast checks](hooks-guide.md#run-the-fast-checks) hook in Claude Code, runs scripts the agent can edit, and access to Docker amounts to control of the dev container.
+2. **An exempted or approved command**, which has no file or network limits, except that one approved in Codex still can't read a path its profile denies. That is how the [source of Codex 0.180.0](https://github.com/openai/codex/blob/rust-v0.180.0/codex-rs/core/src/tools/sandboxing.rs) works, and OpenAI's documentation doesn't promise it. `npm run verify`, like the [fast checks](hooks-guide.md#run-the-fast-checks) hook in Claude Code, runs scripts the agent can edit, and access to Docker amounts to control of the dev container.
 3. **Most files the settings don't name**, which stay readable, such as `~/.claude.json` and the GitHub CLI's login, which `gh api` needs. Claude Code also hides some login folders by default, such as `~/.ssh` and `~/.aws`. `github.com` is an allowed host, so data can be sent there.
 4. **OpenCode and GitHub Copilot CLI**, which these settings don't reach.
 
