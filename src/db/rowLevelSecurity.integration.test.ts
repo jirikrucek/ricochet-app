@@ -71,6 +71,23 @@ const readGrantsSql = (relationKinds: string) => `
     and has_any_column_privilege(r.rolname, c.oid, 'SELECT')
   order by r.rolname, c.relname`;
 
+// A table-wide `SELECT` grant covers a column added later, so a new column of
+// a readable table or view is readable at once. One row per role that can read
+// a column of a table or view, with `has_column_privilege` true for a grant on
+// the whole relation too. `collate "C"` fixes the order the allowlist follows.
+const readableColumnsSql = `
+  select r.rolname as role_name, c.relname as relation_name,
+    a.attname as column_name
+  from pg_class c
+  join pg_namespace n on n.oid = c.relnamespace
+  join pg_attribute a
+    on a.attrelid = c.oid and a.attnum > 0 and not a.attisdropped
+  cross join (values ('anon'), ('authenticated')) as r (rolname)
+  where n.nspname = 'public' and c.relkind in ('r', 'p', 'v')
+    and has_column_privilege(r.rolname, c.oid, a.attnum, 'SELECT')
+  order by r.rolname collate "C", c.relname collate "C",
+    a.attname collate "C"`;
+
 // A permissive policy whose `USING` expression is `true` lets its roles read
 // every row. `ALL` policies apply to reads too.
 const readEveryRowPoliciesSql = `
@@ -80,13 +97,28 @@ const readEveryRowPoliciesSql = `
     and cmd in ('SELECT', 'ALL') and qual = 'true'
   order by tablename, policyname`;
 
-// The tables and views the browser's roles may read. Before adding one, see the
-// Security Standard.
-const readGrantAllowlist: readonly string[] = [
-  'anon SELECT on player_nationalities',
-  'anon SELECT on players',
-  'authenticated SELECT on player_nationalities',
-  'authenticated SELECT on players',
+// The columns of tables and views that the browser's roles may read, each as
+// `<role> SELECT on <relation>.<column>`. Before adding one, see the Security
+// Standard.
+const readableColumnAllowlist: readonly string[] = [
+  'anon SELECT on player_nationalities.nationality',
+  'anon SELECT on players.created_at',
+  'anon SELECT on players.first_name',
+  'anon SELECT on players.id',
+  'anon SELECT on players.nationality',
+  'anon SELECT on players.sex',
+  'anon SELECT on players.surname',
+  'anon SELECT on players.surname_prefix',
+  'anon SELECT on players.surname_suffix',
+  'authenticated SELECT on player_nationalities.nationality',
+  'authenticated SELECT on players.created_at',
+  'authenticated SELECT on players.first_name',
+  'authenticated SELECT on players.id',
+  'authenticated SELECT on players.nationality',
+  'authenticated SELECT on players.sex',
+  'authenticated SELECT on players.surname',
+  'authenticated SELECT on players.surname_prefix',
+  'authenticated SELECT on players.surname_suffix',
 ];
 
 // The policies that may let a role read every row. Before adding one, see the
@@ -109,6 +141,11 @@ type FunctionRow = {
   public_can_execute: boolean;
 };
 type ReadGrantRow = { relation_name: string; role_name: string };
+type ReadableColumnRow = {
+  role_name: string;
+  relation_name: string;
+  column_name: string;
+};
 type WriteGrantRow = {
   relation_name: string;
   role_name: string;
@@ -212,8 +249,13 @@ describe('row-level security', () => {
     expect(readGrants("'m', 'f'")).toEqual([]);
   }, 30_000);
 
-  it('grants anon and authenticated read privilege on only the allowlisted tables and views in the public schema', () => {
-    expect(readGrants("'r', 'p', 'v'")).toEqual(readGrantAllowlist);
+  it('lets anon and authenticated read only the allowlisted columns of the tables and views in the public schema', () => {
+    expect(
+      queryLocal<ReadableColumnRow>(readableColumnsSql).map(
+        (column) =>
+          `${column.role_name} SELECT on ${column.relation_name}.${column.column_name}`,
+      ),
+    ).toEqual(readableColumnAllowlist);
   }, 30_000);
 
   it('lets only the allowlisted policies in the public schema read every row', () => {
