@@ -28,9 +28,11 @@ What follows for the runner: it needs a way to run a subset (one lens, one tier,
 
 "Agnostic" asks whether the same cases and graders run through all three harnesses, with harness and model as configuration.
 
+"Account, data sent" covers what the tool needs and sends on top of the harness it drives. With every tool, each run also needs that harness's login, and sends the prompt, the diff and whatever the lens reads to the harness's model provider.
+
 | Tool | Agnostic | How a case invokes the agent: Claude Code / Codex / OpenCode | Deterministic grader / LLM judge | Repeats, matrix | Isolation | Account, data sent | Licence, latest release | Runtime |
 | --- | --- | --- | --- | --- | --- | --- | --- | --- |
-| Own runner | Yes | own adapter for each | own code / own call | own loop | own git clone | none | repo's own | Node 24 |
+| Own runner | Yes | own adapter for each | own code / own call | own loop | own git clone | none of its own | repo's own | Node 24 |
 | promptfoo | Yes | built-in SDK providers or any command: yes / yes / yes | yes / yes | `--repeat`, providers matrix | `copy_working_dir` with SDK providers; own script for `exec:` | none needed; telemetry on by default | MIT, 0.128.0, 2026-12-12 | Node |
 | smevals | Yes | any executable per config: you write all three | yes / you write it | `-n`, `-m`, `-c` | run directory only | none | MIT, 0.2.0, 2026-07-17 | Python 3.10+ |
 | Coder Eval | Yes | built-in harnesses: yes / yes / yes | yes / yes | repeats, A/B variants | temp dir or Docker | none needed; telemetry on by default, to Azure | Apache-2.0, v0.12.20, 2026-12-11 | Python 3.13+, uv |
