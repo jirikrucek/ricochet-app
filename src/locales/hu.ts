@@ -75,7 +75,7 @@ const hu = {
     technical:
       'Döntését (personalization) a helyi tárhelyen tároljuk, amíg meg nem változtatja vagy nem törli a webhely adatait. Ha a Sentry be van állítva, már indításkor megkapja a hiba- és teljesítményjelentéseket, elutasítás esetén is.',
     unavailable:
-      'Ha a tárhely nem érhető el, döntése csak ezen az oldalon érvényes. Újratöltéskor ismét rákérdezünk.',
+      'Tárolási hiba esetén az új döntés vagy nyelvváltás csak erre az oldalra érvényes. Újratöltéskor a korábbi beállítások visszatérhetnek. Eltávolításukhoz törölje a webhely adatait a böngészőben.',
     preferenceTitle: 'A nyelv mentése választható',
     preference:
       'Ha elfogadja, a nyelvet (i18nextLng) a helyi tárhelyen tároljuk a hozzájárulás visszavonásáig vagy a webhely adatainak törléséig. Elutasításkor töröljük a mentett nyelvet. A nyelvet bármikor módosíthatja.',

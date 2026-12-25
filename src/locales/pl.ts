@@ -75,7 +75,7 @@ const pl = {
     technical:
       'Twój wybór (personalization) pozostaje w pamięci lokalnej, dopóki go nie zmienisz lub nie usuniesz danych witryny. Jeśli skonfigurowano Sentry, od uruchomienia otrzymuje ono raporty o błędach i wydajności nawet po odmowie.',
     unavailable:
-      'Jeśli pamięć jest niedostępna, wybór dotyczy tylko tej strony. Po ponownym wczytaniu zapytamy jeszcze raz.',
+      'Jeśli zapis się nie powiedzie, nowy wybór lub zmiana języka dotyczy tylko tej strony. Po ponownym wczytaniu mogą wrócić poprzednie ustawienia. Aby je usunąć, wyczyść dane witryny w przeglądarce.',
     preferenceTitle: 'Opcjonalne zapisywanie języka',
     preference:
       'Po wyrażeniu zgody język (i18nextLng) pozostaje w pamięci lokalnej do wycofania zgody lub usunięcia danych witryny. Odmowa usuwa zapisany język. Język możesz zmienić w każdej chwili.',

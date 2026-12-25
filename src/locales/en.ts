@@ -75,7 +75,7 @@ const en = {
     technical:
       'We keep your choice (personalization) in local storage until you change it or clear site data. When configured, Sentry receives error reports and performance traces from startup, even if you decline.',
     unavailable:
-      'If storage is unavailable, your choice applies only to this page. We ask again on reload.',
+      'If storage fails, your latest choice or language change applies only to this page. Old settings may return on reload. Clear site data in your browser to remove them.',
     preferenceTitle: 'Optional language preference',
     preference:
       'If you accept, we save your language (i18nextLng) in local storage until you withdraw permission or clear site data. Declining deletes the saved language. You can still switch languages at any time.',

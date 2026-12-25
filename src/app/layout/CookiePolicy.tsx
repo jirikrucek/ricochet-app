@@ -2,6 +2,7 @@ import { useState, useSyncExternalStore } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import {
+  hasTemporaryDecision,
   readDecision,
   subscribeToDecision,
   saveDecision,
@@ -13,9 +14,22 @@ import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/ui/sheet';
 export function CookiePolicy({ inFooter = false }: { inFooter?: boolean }) {
   const { t, i18n } = useTranslation();
   const decision = useSyncExternalStore(subscribeToDecision, readDecision);
+  const temporary = useSyncExternalStore(
+    subscribeToDecision,
+    hasTemporaryDecision,
+  );
   const [open, setOpen] = useState(false);
 
-  if (!inFooter && decision) return null;
+  if (!inFooter && decision) {
+    return temporary ? (
+      <p
+        role="status"
+        className="type-body-sm mx-auto max-w-app-shell px-base py-md"
+      >
+        {t('cookies.unavailable')}
+      </p>
+    ) : null;
+  }
 
   function choose(choice: Decision) {
     saveDecision(choice, i18n.resolvedLanguage);

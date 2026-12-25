@@ -96,3 +96,49 @@ it('removes just the saved language on withdrawal and leaves the screen alone', 
   await i18n.changeLanguage('cs');
   expect(localStorage.getItem('i18nextLng')).toBeNull();
 });
+
+it('removes a preference when another tab withdraws during a language write', async () => {
+  const { default: i18n } = await import('./i18n');
+  const { saveDecision } = await import('./personalization');
+  saveDecision('accepted', 'en');
+  const write = Storage.prototype.setItem;
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(
+    (key, value) => {
+      write.call(localStorage, 'personalization', 'declined');
+      localStorage.removeItem('i18nextLng');
+      write.call(localStorage, key, value);
+    },
+  );
+  await i18n.changeLanguage('de');
+  expect(localStorage.getItem('i18nextLng')).toBeNull();
+});
+
+it('treats a blocked withdrawal as page-only even when an old approval survives', async () => {
+  const { saveDecision, readDecision, hasTemporaryDecision } =
+    await import('./personalization');
+  saveDecision('accepted', 'de');
+  const blocked = vi
+    .spyOn(window, 'localStorage', 'get')
+    .mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+  saveDecision('declined');
+  blocked.mockRestore();
+  expect(readDecision()).toBe('declined');
+  expect(hasTemporaryDecision()).toBe(true);
+  vi.resetModules();
+  expect((await import('./personalization')).readDecision()).toBe('accepted');
+});
+
+it('removes the previous language if storage rejects a language update after approval', async () => {
+  const { default: i18n } = await import('./i18n');
+  const { saveDecision } = await import('./personalization');
+  saveDecision('accepted', 'cs');
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  });
+  await i18n.changeLanguage('de');
+  expect(i18n.resolvedLanguage).toBe('de');
+  expect(localStorage.getItem('personalization')).toBe('accepted');
+  expect(localStorage.getItem('i18nextLng')).toBeNull();
+});

@@ -15,6 +15,10 @@ export function subscribeToDecision(notify: () => void) {
   };
 }
 
+export function hasTemporaryDecision() {
+  return pageDecision !== null;
+}
+
 export function readDecision(): Decision | null {
   if (pageDecision) return pageDecision;
   try {
@@ -32,32 +36,26 @@ export function saveDecision(choice: Decision, currentLanguage?: string) {
   } catch {
     pageDecision = choice;
     // Storage can be full even when removing an old approval still works.
-    if (choice === 'declined') {
-      try {
-        window.localStorage.removeItem(decisionKey);
-      } catch {
-        // Only this page can remember the refusal when access is blocked.
-      }
-    }
+    if (choice === 'declined') removeStoredValue(decisionKey);
   }
   if (choice === 'declined') {
-    forgetLanguage();
+    removeStoredValue(languageKey);
   } else if (currentLanguage) {
     languagePreference.cacheUserLanguage(currentLanguage);
   }
   window.dispatchEvent(new Event(changed));
 }
 
-function forgetLanguage() {
+function removeStoredValue(key: string) {
   try {
-    window.localStorage.removeItem(languageKey);
+    window.localStorage.removeItem(key);
   } catch {
     // When storage is blocked, the decision still gates future lookups.
   }
 }
 
 function canSaveLanguage() {
-  return pageDecision === null && readDecision() === 'accepted';
+  return !hasTemporaryDecision() && readDecision() === 'accepted';
 }
 
 // i18next calls both methods at startup, before the prompt can render.
@@ -65,7 +63,7 @@ export const languagePreference = {
   name: 'preference',
   lookup() {
     if (!canSaveLanguage()) {
-      forgetLanguage();
+      removeStoredValue(languageKey);
       return undefined;
     }
     try {
@@ -78,8 +76,11 @@ export const languagePreference = {
     if (!canSaveLanguage()) return;
     try {
       window.localStorage.setItem(languageKey, language.split('-')[0]);
+      // Withdrawal in another tab can race the check above.
+      if (!canSaveLanguage()) removeStoredValue(languageKey);
     } catch {
-      // Switching the language on this page works without storage.
+      // Avoid restoring an older language if the new value did not fit.
+      removeStoredValue(languageKey);
     }
   },
 };

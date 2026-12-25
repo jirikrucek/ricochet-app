@@ -84,3 +84,44 @@ test('A second tab cannot restore a withdrawn preference', async ({
     personalization: 'declined',
   });
 });
+
+test('Blocked storage shows a page-only withdrawal warning', async ({
+  page,
+}) => {
+  await page.goto('/');
+  await page
+    .getByRole('region', { name: 'Personalization' })
+    .getByRole('button', { name: 'Accept' })
+    .click();
+  await page
+    .getByRole('contentinfo')
+    .getByRole('button', { name: 'Cookie policy' })
+    .click();
+  await page.evaluate(() => {
+    Object.defineProperty(window, 'localStorage', {
+      configurable: true,
+      get() {
+        throw new DOMException('Denied', 'SecurityError');
+      },
+    });
+  });
+  await page
+    .getByRole('dialog')
+    .getByRole('button', { name: 'Decline' })
+    .click();
+  await expect(
+    page.getByRole('status').filter({ hasText: 'Old settings may return' }),
+  ).toBeVisible();
+  await page.reload();
+  await expect(
+    page.getByRole('region', { name: 'Personalization' }),
+  ).toHaveCount(0);
+  await page
+    .getByRole('contentinfo')
+    .getByRole('button', { name: 'Cookie policy' })
+    .click();
+  const policy = page.getByRole('dialog');
+  await expect(policy).toContainText('You accepted personalization.');
+  await expect(policy).not.toHaveAttribute('data-starting-style', '');
+  await expect(policy).toHaveCSS('opacity', '1');
+});

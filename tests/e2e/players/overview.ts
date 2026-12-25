@@ -57,8 +57,7 @@ export function localSupabase() {
   };
 }
 
-// Sets the UI language the way the language selector persists it, before the
-// app boots.
+// Seed a previously accepted choice and its saved language before startup.
 export async function useUiLanguage(page: Page, language: string) {
   await page.addInitScript((lng) => {
     localStorage.setItem('personalization', 'accepted');

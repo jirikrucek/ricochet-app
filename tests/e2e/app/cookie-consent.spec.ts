@@ -31,6 +31,8 @@ test.describe('Informed choice on first visit', () => {
     await expect(link).toHaveCount(0);
     await footer.click();
     await expect(policy).toContainText('odmítli');
+    await expect(policy).not.toHaveAttribute('data-starting-style', '');
+    await expect(policy).toHaveCSS('opacity', '1');
   });
 });
 
@@ -73,9 +75,11 @@ test.describe('Remember and revise the decision', () => {
     await expect(page.getByRole('dialog')).toContainText(
       'You declined personalization.',
     );
-    await expect(
-      page.getByRole('dialog').getByRole('button', { name: 'Accept' }),
-    ).toBeVisible();
+    const policy = page.getByRole('dialog');
+    await expect(policy.getByRole('button', { name: 'Accept' })).toBeVisible();
+    // The accessible dialog appears one frame before the fade begins.
+    await expect(policy).not.toHaveAttribute('data-starting-style', '');
+    await expect(policy).toHaveCSS('opacity', '1');
   });
 
   test('Accepting after a refusal', async ({ page }) => {

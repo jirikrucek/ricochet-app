@@ -75,7 +75,7 @@ const nl = {
     technical:
       'We bewaren je keuze (personalization) lokaal totdat je die wijzigt of de sitegegevens wist. Als Sentry is ingesteld, ontvangt het vanaf het opstarten foutmeldingen en prestatiegegevens, ook als je weigert.',
     unavailable:
-      'Als opslag niet beschikbaar is, geldt je keuze alleen op deze pagina. Bij het herladen vragen we het opnieuw.',
+      'Als opslaan mislukt, geldt je nieuwe keuze of taal alleen op deze pagina. Bij het herladen kunnen eerdere instellingen terugkomen. Wis de sitegegevens in je browser om ze te verwijderen.',
     preferenceTitle: 'Optionele taalvoorkeur',
     preference:
       'Als je akkoord gaat, bewaren we je taal (i18nextLng) lokaal totdat je je toestemming intrekt of de sitegegevens wist. Bij weigering wissen we de opgeslagen taal. Je kunt altijd van taal wisselen.',

@@ -47,7 +47,7 @@ Use an in-flow prompt in `AppLayout` so the language selector and page stay usab
 
 ## Risks / Trade-offs
 
-- Storage blocked or full → keep the decision in page memory, continue language switching and ask again on reload when the choice cannot persist. Guard storage access and handle removal failures without crashing.
+- Storage blocked or full → keep the decision in page memory, continue language switching and explain how to clear site data if an earlier choice survives reload. Guard storage access and handle removal failures without crashing.
 - Earlier tabs may hold outdated state → test withdrawal with two tabs and a later language change in the other tab.
 - The SDK can change its storage behavior → inspect cookies, storage and locally intercepted Sentry envelopes in a configured browser run before publishing the policy.
 

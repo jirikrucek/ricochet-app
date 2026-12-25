@@ -76,7 +76,7 @@ const de = {
     technical:
       'Ihre Wahl (personalization) bleibt im lokalen Speicher, bis Sie sie ändern oder die Websitedaten löschen. Wenn Sentry eingerichtet ist, erhält es ab dem Start Fehlerberichte und Leistungsdaten, auch bei Ablehnung.',
     unavailable:
-      'Ist der Speicher gesperrt, gilt Ihre Wahl nur auf dieser Seite. Beim Neuladen fragen wir erneut.',
+      'Bei Speicherproblemen gilt die neue Wahl oder Sprache nur auf dieser Seite. Beim Neuladen können frühere Einstellungen wieder gelten. Löschen Sie die Websitedaten im Browser, um sie zu entfernen.',
     preferenceTitle: 'Optionale Spracheinstellung',
     preference:
       'Bei Zustimmung speichern wir Ihre Sprache (i18nextLng) lokal, bis Sie die Zustimmung widerrufen oder die Websitedaten löschen. Bei Ablehnung löschen wir die gespeicherte Sprache. Sie können die Sprache jederzeit wechseln.',

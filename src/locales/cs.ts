@@ -75,7 +75,7 @@ const cs = {
     technical:
       'Vaši volbu (personalization) uchováváme v místním úložišti, dokud ji nezměníte nebo nesmažete data webu. Pokud je Sentry nastaveno, od spuštění přijímá hlášení o chybách a údaje o výkonu, i když přizpůsobení odmítnete.',
     unavailable:
-      'Pokud úložiště není dostupné, volba platí jen na této stránce. Po obnovení se zeptáme znovu.',
+      'Při chybě úložiště platí nová volba nebo změna jazyka jen na této stránce. Po obnovení se může vrátit dřívější nastavení. Odstraníte ho smazáním dat webu v prohlížeči.',
     preferenceTitle: 'Volitelné uložení jazyka',
     preference:
       'Pokud souhlasíte, uložíme jazyk (i18nextLng) do místního úložiště, dokud souhlas neodvoláte nebo nesmažete data webu. Při odmítnutí uložený jazyk smažeme. Jazyk můžete kdykoli přepnout.',
