@@ -17,7 +17,7 @@ const url = 'postgresql://postgres.fictional:pa55word@db.example.com:5432/x';
 const first = '20260101000000_create_courts';
 const second = '20260102000000_add_court_names';
 const third = '20260103000000_require_court_names';
-const sql = {
+const sql: Record<string, string> = {
   [first]:
     '-- Courts to play on.\ncreate table courts (id int);\n\ngrant select on courts to anon;\n',
   [second]: 'alter table courts add column name text;\n',
@@ -74,7 +74,7 @@ for (const file of readdirSync('supabase/migrations').sort()) {
 
 afterEach(() => rmSync(directory, { recursive: true, force: true }));
 
-function writeFiles(...names: (keyof typeof sql)[]) {
+function writeFiles(...names: string[]) {
   for (const name of names) writeFile(name, sql[name]!);
 }
 
