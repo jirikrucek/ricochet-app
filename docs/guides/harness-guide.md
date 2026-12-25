@@ -138,9 +138,9 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
    approvals_reviewer = "auto_review"
    ```
 
-   In the permissions menu, pick **keep-out-of-production-data**. **Approve for me** there turns on the same reviewer but switches to the built-in `:workspace` profile, which drops everything this profile sets, its `deny` entries included.
+   In the permissions menu, keep **keep-out-of-production-data** selected. Every built-in entry there, **Approve for me** and **Ask for approval** included, switches to a built-in profile, which drops everything this profile sets, its `deny` entries included. To turn the reviewer off again, remove the `approvals_reviewer` line and start a new session.
 
-   The reviewer can approve network access, an MCP call or a command that uses Docker without asking you, and OpenAI says it is [not a deterministic security guarantee](https://learn.chatgpt.com/docs/sandboxing/auto-review). Weigh that against [what the sandboxes don't cover](#what-the-sandboxes-dont-cover) before you turn it on.
+   The reviewer can approve any command that asks to leave the sandbox, one that uses Docker included, and network access and MCP calls, without asking you. OpenAI says it [can make mistakes](https://learn.chatgpt.com/docs/sandboxing/auto-review), so weigh that against [what the sandboxes don't cover](#what-the-sandboxes-dont-cover) before you turn it on.
 
 ### Commands that need to leave the sandbox
 
