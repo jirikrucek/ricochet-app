@@ -80,8 +80,8 @@ const readEveryRowPoliciesSql = `
     and cmd in ('SELECT', 'ALL') and qual = 'true'
   order by tablename, policyname`;
 
-// The tables and views the browser's roles may read: add one only when its data
-// is public by design or a policy limits its rows (Security Standard).
+// The tables and views the browser's roles may read. Before adding one, see the
+// Security Standard.
 const readGrantAllowlist: readonly string[] = [
   'anon SELECT on player_nationalities',
   'anon SELECT on players',
@@ -89,8 +89,8 @@ const readGrantAllowlist: readonly string[] = [
   'authenticated SELECT on players',
 ];
 
-// The policies that may let a role read every row: add one only when its data
-// is public by design (Security Standard).
+// The policies that may let a role read every row. Before adding one, see the
+// Security Standard.
 const readEveryRowPolicyAllowlist: readonly string[] = [
   '"Players are readable by every visitor" on players',
 ];
