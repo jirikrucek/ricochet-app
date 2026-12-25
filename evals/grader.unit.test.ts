@@ -97,6 +97,10 @@ describe('findingsOf', () => {
     ['no json block', 'The diff is clean.'],
     ['a block that is not JSON', '```json\n{findings: none}\n```'],
     ['a block without findings', '```json\n{"result": []}\n```'],
+    [
+      'an entry that is no finding',
+      '```json\n{"findings": [null, "critical"]}\n```',
+    ],
   ])('reads nothing from a report with %s', (_name, text) => {
     expect(findingsOf(text)).toBeUndefined();
   });
@@ -228,5 +232,14 @@ describe('grade, on a clean case', () => {
 
   it('fails a report without a findings block', () => {
     expect(grade(undefined, 'Nothing to report.').pass).toBe(false);
+  });
+
+  it('fails a report whose findings block has an entry that is no finding', () => {
+    const unreadable = '```json\n{"findings": [null, "critical"]}\n```';
+
+    expect(grade(undefined, unreadable)).toEqual({
+      pass: false,
+      reason: 'the report has no findings block',
+    });
   });
 });

@@ -72,17 +72,16 @@ export function findingsOf(report: string): Finding[] | undefined {
   }
   const findings = (parsed as { findings?: unknown } | null)?.findings;
   if (!Array.isArray(findings)) return;
-  return findings
-    .filter(
-      (finding): finding is Record<string, unknown> =>
-        typeof finding === 'object' && finding !== null,
-    )
-    .map((finding) => ({
-      file: typeof finding.file === 'string' ? finding.file : '',
-      lines: linesOf(finding.line, finding.endLine),
-      severity: severityOf(finding.severity),
-      issue: typeof finding.issue === 'string' ? finding.issue : '',
-    }));
+  const isFinding = (finding: unknown): finding is Record<string, unknown> =>
+    typeof finding === 'object' && finding !== null;
+  // One entry that is no finding makes the whole block unreadable.
+  if (!findings.every(isFinding)) return;
+  return findings.map((finding) => ({
+    file: typeof finding.file === 'string' ? finding.file : '',
+    lines: linesOf(finding.line, finding.endLine),
+    severity: severityOf(finding.severity),
+    issue: typeof finding.issue === 'string' ? finding.issue : '',
+  }));
 }
 
 // `./src/a.ts` and `src/a.ts` name the same file.
