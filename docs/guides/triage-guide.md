@@ -20,7 +20,7 @@ The type says what the change does. An issue has exactly one, set as its [GitHub
 | `feature-bug` | Bug whose fix adds or changes a spec scenario; fixed through an OpenSpec change | App behaves wrongly, and the fix adds or changes a scenario: app files, `openspec/specs/`, `openspec/changes/` | orange |
 | `bug` | Bug whose fix changes no spec scenario; fixed without an OpenSpec change | App behaves wrongly, and the fix changes no scenario: app files | red |
 | `refactor` | Restructuring of app code, tests or specs that keeps the app's behavior | App code, tests or specs change, behavior unchanged: app files, removals from `openspec/specs/` | purple |
-| `docs` | Documentation only: docs/, glossary/ and README | `docs/` (guides, standards, ADRs, references, audit), `glossary/`, `README.md`, `LICENSE` | gray |
+| `docs` | Documentation only: docs/, glossary/ and README | `docs/` (guides, standards, ADRs, references, audit, research), `glossary/`, `README.md`, `LICENSE` | gray |
 | `harness` | Agent setup: AGENTS.md, CLAUDE.md, DESIGN.md, skills, agent settings and OpenSpec config | `AGENTS.md`, `CLAUDE.md`, `DESIGN.md`, `.agents/`, `.claude/`, `.codex/`, `skills-lock.json`, `openspec/config.yaml`, `openspec/schemas/` | pink |
 | `chore` | Dependencies, tooling, CI, build, dev container or deployment | `package.json`, `package-lock.json`, tool configs (`vite`, `vitest`, `playwright`, `eslint`, `prettier` with `.prettierrc.json`, `tsconfig`, `components.json`, `.lintstagedrc.json`), root dotfiles (`.gitignore`, `.prettierignore`, `.env.example`, `.npmrc`), `CODEOWNERS`, `.husky/`, `checks/`, `tools/`, `.github/`, `.devcontainer/`, `vercel.json` | yellow |
 
