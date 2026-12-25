@@ -1,0 +1,46 @@
+## ADDED Requirements
+
+### Requirement: Informed choice on first visit
+
+The app SHALL offer Accept and Decline for personalization alongside a cookie policy link when the **visitor** has no recorded choice. In every supported language the policy SHALL distinguish technical uses enabled by default (remembering the decision and configured Sentry reporting) from optional language persistence. It SHALL explain the purpose and duration of each storage use and how to change the decision.
+
+#### Scenario: Reading the policy before deciding
+
+- **GIVEN** a **visitor** with no previous choice uses Czech
+- **WHEN** they open the policy from the prompt
+- **THEN** the Czech policy explains that remembering the decision and configured error and performance reporting stay active even if they decline personalization
+- **AND** they can accept or decline saving their language
+
+### Requirement: Remember and revise the decision
+
+The app SHALL remember either choice without expiry while the browser retains it. A **visitor** SHALL be able to reopen the policy on every page and change the decision.
+
+The **visitor** SHALL be able to switch languages immediately. The app SHALL use a saved language only with personalization approval and SHALL forget it on withdrawal.
+
+#### Scenario: Switching language before a decision
+
+- **GIVEN** a **visitor** with an English browser has no recorded choice
+- **WHEN** they choose German
+- **THEN** the interface switches to German immediately
+- **AND** reloading returns the interface to English and shows the prompt again
+
+#### Scenario: Declining and returning
+
+- **GIVEN** a **visitor** with an English browser declined personalization and switched to German
+- **WHEN** they return to the app
+- **THEN** the interface is in English and the prompt stays closed
+- **AND** the policy offers the option to accept
+
+#### Scenario: Accepting after a refusal
+
+- **GIVEN** a **visitor** who declined has chosen German in an English browser
+- **WHEN** they accept from the policy and reload
+- **THEN** the interface is in German
+- **AND** the prompt stays closed
+
+#### Scenario: Withdrawing approval
+
+- **GIVEN** a **visitor** who accepted has chosen German in an English browser
+- **WHEN** they decline from the policy and reload
+- **THEN** the interface is in English
+- **AND** the prompt stays closed

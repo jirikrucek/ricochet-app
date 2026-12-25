@@ -64,6 +64,25 @@ const cs = {
     NL: 'Nizozemsko',
     GB: 'Spojené království',
   },
+  cookies: {
+    label: 'Přizpůsobení',
+    title: 'Zásady používání cookies',
+    prompt:
+      'Zapamatovat si jazyk na tomto zařízení? Volbu můžete změnit v zápatí.',
+    accept: 'Přijmout',
+    decline: 'Odmítnout',
+    technicalTitle: 'Technické funkce jsou vždy aktivní',
+    technical:
+      'Vaši volbu (personalization) uchováváme v místním úložišti, dokud ji nezměníte nebo nesmažete data webu. Pokud je Sentry nastaveno, od spuštění přijímá hlášení o chybách a údaje o výkonu, i když přizpůsobení odmítnete.',
+    unavailable:
+      'Pokud úložiště není dostupné, volba platí jen na této stránce. Po obnovení se zeptáme znovu.',
+    preferenceTitle: 'Volitelné uložení jazyka',
+    preference:
+      'Pokud souhlasíte, uložíme jazyk (i18nextLng) do místního úložiště, dokud souhlas neodvoláte nebo nesmažete data webu. Při odmítnutí uložený jazyk smažeme. Jazyk můžete kdykoli přepnout.',
+    accepted: 'Přizpůsobení jste přijali.',
+    declined: 'Přizpůsobení jste odmítli.',
+    close: 'Zavřít',
+  },
   footer: {
     legal: '© {{year}} Ricochet App',
   },

@@ -64,6 +64,25 @@ const pl = {
     NL: 'Niderlandy',
     GB: 'Wielka Brytania',
   },
+  cookies: {
+    label: 'Personalizacja',
+    title: 'Polityka plików cookie',
+    prompt:
+      'Zapamiętać język na tym urządzeniu? Wybór możesz zmienić w stopce.',
+    accept: 'Akceptuję',
+    decline: 'Odrzucam',
+    technicalTitle: 'Funkcje techniczne są zawsze aktywne',
+    technical:
+      'Twój wybór (personalization) pozostaje w pamięci lokalnej, dopóki go nie zmienisz lub nie usuniesz danych witryny. Jeśli skonfigurowano Sentry, od uruchomienia otrzymuje ono raporty o błędach i wydajności nawet po odmowie.',
+    unavailable:
+      'Jeśli pamięć jest niedostępna, wybór dotyczy tylko tej strony. Po ponownym wczytaniu zapytamy jeszcze raz.',
+    preferenceTitle: 'Opcjonalne zapisywanie języka',
+    preference:
+      'Po wyrażeniu zgody język (i18nextLng) pozostaje w pamięci lokalnej do wycofania zgody lub usunięcia danych witryny. Odmowa usuwa zapisany język. Język możesz zmienić w każdej chwili.',
+    accepted: 'Zaakceptowano personalizację.',
+    declined: 'Odrzucono personalizację.',
+    close: 'Zamknij',
+  },
   footer: {
     legal: '© {{year}} Ricochet App',
   },

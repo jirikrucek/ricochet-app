@@ -64,6 +64,25 @@ const en = {
     NL: 'Netherlands',
     GB: 'United Kingdom',
   },
+  cookies: {
+    label: 'Personalization',
+    title: 'Cookie policy',
+    prompt:
+      'Remember your language on this device? You can change your choice in the footer.',
+    accept: 'Accept',
+    decline: 'Decline',
+    technicalTitle: 'Technical uses are always on',
+    technical:
+      'We keep your choice (personalization) in local storage until you change it or clear site data. When configured, Sentry receives error reports and performance traces from startup, even if you decline.',
+    unavailable:
+      'If storage is unavailable, your choice applies only to this page. We ask again on reload.',
+    preferenceTitle: 'Optional language preference',
+    preference:
+      'If you accept, we save your language (i18nextLng) in local storage until you withdraw permission or clear site data. Declining deletes the saved language. You can still switch languages at any time.',
+    accepted: 'You accepted personalization.',
+    declined: 'You declined personalization.',
+    close: 'Close',
+  },
   footer: {
     legal: '© {{year}} Ricochet App',
   },
