@@ -107,6 +107,20 @@ Each database has a GitHub environment of its own, under the repository's Settin
 
 After resetting a database password, update the secret.
 
-### Rolling back
+## Rolling back
 
-Revert the Vercel deploy first. A migration that only adds a table is safe to leave in place, so the previous frontend keeps working. If it must go, add a new migration that drops what it added, for example `drop table public.players; drop type public.player_sex;`. Never delete or edit a migration that was applied to Production, also when reverting its pull request: the `Production migration` job fails when the database has a migration that `main` doesn't.
+This undoes a bad release, with or without a migration. A rollback changes only which deployment the production domain serves: the bad commit stays on `main` until step 3, and the database stays as it is.
+
+1. **Take the frontend back**: on the project's overview page in Vercel, click **Instant Rollback** on the Production Deployment tile, select the deployment, and confirm ([Vercel's steps](https://vercel.com/docs/instant-rollback#how-to-roll-back-deployments)). It [doesn't rebuild](https://vercel.com/docs/deployments/rollback-production-deployment). The project is on Vercel's Hobby plan, which can roll back [only to the production deployment right before the current one](https://vercel.com/docs/instant-rollback#who-can-roll-back-deployments). When that one is bad too, for example because another merge followed the bad one, skip to step 3.
+2. **Check Production**: open the production domain, and check that the failure is gone and the page lists rows.
+3. **Correct `main`**: open a pull request that reverts or fixes the bad commit, and merge it. When the bad commit has a migration, keep its file and follow [Taking a migration back](#taking-a-migration-back).
+4. **Release the correction**: after a rollback, Vercel [stops assigning new deployments to the production domain](https://vercel.com/docs/instant-rollback#undo-a-rollback), so neither the correction nor any other merge reaches visitors by itself.
+   1. Wait until `Production migration` passes on the correction's commit. That job still runs on every merge and applies its migrations. Its pass alone doesn't release the frontend now: the deployment check [holds back the automatic assignment](https://vercel.com/docs/deployment-checks), which the rollback turned off. Vercel's documentation doesn't say whether promoting by hand waits for the check, so don't rely on it.
+   2. On the Production Deployment tile, click **Manage**, select the correction's deployment, and confirm. This promotes it and [turns the automatic assignment back on](https://vercel.com/docs/instant-rollback#undo-a-rollback), so later merges are released as usual.
+   3. Check Production again, as in step 2.
+
+   If you skipped the rollback, the correction is released as usual, once `Production migration` passes.
+
+### Taking a migration back
+
+A migration that only adds a table is safe to leave in place, so the previous frontend keeps working. If it must go, add a new migration that drops what it added, for example `drop table public.players; drop type public.player_sex;`. Never delete or edit a migration that was applied to Production, also when reverting its pull request: the `Production migration` job fails when the database has a migration that `main` doesn't.
