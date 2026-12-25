@@ -75,7 +75,7 @@ const describe = ({ file, problem }: Finding) =>
 
 if (warnings.length > 0) {
   console.warn(
-    `${warnings.length} change(s) to migrations on ${baseRef}. Production never applies a change to a migration it has: add a new one instead, unless Production never applied this one (docs/standards/security-standard.md#releasing-a-migration):`,
+    `${warnings.length} change(s) to migrations on ${baseRef}. Production never applies a change to a migration it has: add a new one instead, unless Production never applied this one (docs/guides/deployment-guide.md#releasing-a-database-change):`,
   );
   for (const warning of warnings) {
     // The annotation shows the warning on the pull request, which passes.
@@ -90,7 +90,7 @@ if (warnings.length > 0) {
 
 if (failures.length > 0) {
   console.error(
-    `${failures.length} migration(s) the branch adds can't be released after those on ${baseRef}. Rename each file to a timestamp newer than ${newest || 'none'}. If Preview already applied one, take it back first (docs/guides/deployment-guide.md#repairing-preview):`,
+    `${failures.length} migration(s) the branch adds can't be released after those on ${baseRef}. Name each <14-digit timestamp>_<name>.sql${newest ? `, with a timestamp newer than ${newest}` : ''}. If Preview already applied one, take it back first (docs/guides/deployment-guide.md#repairing-preview):`,
   );
   for (const failure of failures) console.error(`  ${describe(failure)}`);
   process.exitCode = 1;

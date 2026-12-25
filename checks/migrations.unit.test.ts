@@ -106,6 +106,38 @@ describe('checkMigrations', () => {
     },
   );
 
+  it('warns that a migration on main was renamed and edited', () => {
+    const renamed = {
+      file: '20260103000000_court_names.sql',
+      sql: 'alter table courts add column name int;',
+    };
+
+    expect(check([courts, renamed])).toMatchObject({
+      failures: [],
+      warnings: [
+        {
+          file: names.file,
+          problem: `it was renamed to ${renamed.file} and its SQL was edited`,
+        },
+      ],
+    });
+  });
+
+  it('warns about an edit of a migration that main got after the branch left', () => {
+    const report = checkMigrations({
+      base: [courts],
+      branch: [courts, { ...names, sql: 'select 1;' }],
+      main: onMain,
+    });
+
+    expect(report).toMatchObject({
+      failures: [],
+      warnings: [
+        { file: names.file, problem: 'its SQL differs from the one on main' },
+      ],
+    });
+  });
+
   it('warns and passes when a migration on main moves to a newer timestamp', () => {
     const moved = { ...names, file: '20260104000000_names.sql' };
 
