@@ -41,6 +41,10 @@ export const verifyChecks = [
   // The branch name follows Conventional Branch, and its commit messages
   // follow Conventional Commits.
   'conventions:check',
+  // Every migration the branch adds is newer than those on main, so Production
+  // can apply it. Warns when the branch changes one that is on main (Security
+  // Standard).
+  'migrations:check',
   // Every dependency in the lockfiles has a license compatible with AGPL-3.0
   // (Dependencies Guide).
   'licenses:check',

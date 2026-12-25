@@ -35,6 +35,7 @@
     "docs:check": "node checks/checkDocReferences.ts",
     "harness:check": "node checks/checkHarness.ts",
     "conventions:check": "node checks/checkConventions.ts",
+    "migrations:check": "node checks/checkMigrations.ts",
     "licenses:check": "node checks/checkLicenses.ts",
     "bundle:check": "node checks/checkBundleSize.ts",
     "bundle:report": "node tools/vite/reportBundle.ts",

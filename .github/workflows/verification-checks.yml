@@ -50,7 +50,8 @@ jobs:
     timeout-minutes: 20
     steps:
       # The full history, so the doc references check can find the merge base
-      # with the base branch and tell a copied passage from an old one.
+      # with the base branch and tell a copied passage from an old one. The
+      # migration order check needs that merge base too.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
@@ -116,6 +117,14 @@ jobs:
         env:
           BASE_REF: ${{ github.base_ref || github.event.repository.default_branch }}
         run: npm run docs:check
+
+      # Every migration the pull request adds is newer than those on the base
+      # branch. A change to one that is there only warns.
+      - name: Migration order
+        if: ${{ !cancelled() && steps.install.outcome == 'success' }}
+        env:
+          BASE_REF: ${{ github.base_ref || github.event.repository.default_branch }}
+        run: npm run migrations:check
 
       - name: Harness check
         if: ${{ !cancelled() && steps.install.outcome == 'success' }}

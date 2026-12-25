@@ -30,7 +30,7 @@ flowchart LR
     PR --> OR["opencode-review.yml"]
 
     VC --> J1["conventions<br/>branch and commit names"]
-    VC --> J2["checks<br/>build, typecheck, lint, format,<br/>workflow lint, specs, docs, harness,<br/>design, licenses, unit tests"]
+    VC --> J2["checks<br/>build, typecheck, lint, format,<br/>workflow lint, specs, docs, harness,<br/>design, licenses, migrations,<br/>unit tests"]
     VC --> J3["integration-e2e<br/>local Supabase, integration<br/>and Playwright tests"]
 
     PT --> T1["PR title<br/>checks/checkPrTitle.ts"]
@@ -140,6 +140,7 @@ How a migration is released, the setup and what to do on a failure are in the [D
 | File | Called by | Job | Does | Unit test |
 | --- | --- | --- | --- | --- |
 | [apply-migrations.mjs](../../.github/scripts/apply-migrations.mjs) | `preview-migrations.yml`, `production-migrations.yml` | `migrate` | Compares the migration files with the database's history, stops when they don't fit (in Production, an edited migration only warns), and applies the new ones | [apply-migrations.unit.test.ts](../../.github/scripts/apply-migrations.unit.test.ts) |
+| [migration-files.ts](../../.github/scripts/migration-files.ts) | `apply-migrations.mjs` and `npm run migrations:check`, which import it | | Says what a migration's file name is, and when two texts of one are the same SQL | [apply-migrations.unit.test.ts](../../.github/scripts/apply-migrations.unit.test.ts), [migrations.unit.test.ts](../../checks/migrations.unit.test.ts) |
 | [take-migrations.sh](../../.github/scripts/take-migrations.sh) | `preview-migrations.yml` | `migrate` | Replaces the checkout's migrations with those of the PR's commit | [take-migrations.unit.test.ts](../../.github/scripts/take-migrations.unit.test.ts) |
 | [open-update-pr.sh](../../.github/scripts/open-update-pr.sh) | The three `update-*` workflows | `open-pr` | Applies the update's patch on a new branch, pushes it and opens the PR | |
 | [check-overrides.mjs](../../.github/scripts/check-overrides.mjs) | `update-dependencies.yml` | `update` | Reports which `overrides` in `package.json` are still needed, and with `--fix` removes the rest | [check-overrides.unit.test.ts](../../.github/scripts/check-overrides.unit.test.ts) |
