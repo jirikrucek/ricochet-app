@@ -58,19 +58,42 @@ const writeGrantsSql = `
     end
   order by c.relname, r.rolname, p.privilege`;
 
-// A materialized view or a foreign table can't use RLS, and Supabase grants
-// `anon` and `authenticated` `SELECT` on a new one in `public`, which would let
-// the browser's publishable key read its rows and skip the RLS of the tables
-// it reads. One row per role that can read it, on the whole relation or on any
-// one column (`has_any_column_privilege`).
-const unprotectedReadGrantsSql = `
+// Supabase grants `anon` and `authenticated` `SELECT` on a new relation in
+// `public` too, which lets the browser's publishable key read it. One row per
+// role that can read a relation of the given `relkind`s, on the whole relation
+// or on any one column (`has_any_column_privilege`).
+const readGrantsSql = (relationKinds: string) => `
   select c.relname as relation_name, r.rolname as role_name
   from pg_class c
   join pg_namespace n on n.oid = c.relnamespace
   cross join (values ('anon'), ('authenticated')) as r (rolname)
-  where n.nspname = 'public' and c.relkind in ('m', 'f')
+  where n.nspname = 'public' and c.relkind in (${relationKinds})
     and has_any_column_privilege(r.rolname, c.oid, 'SELECT')
-  order by c.relname, r.rolname`;
+  order by r.rolname, c.relname`;
+
+// A permissive policy whose `USING` expression is `true` lets its roles read
+// every row. `ALL` policies apply to reads too.
+const readEveryRowPoliciesSql = `
+  select policyname as policy_name, tablename as table_name
+  from pg_policies
+  where schemaname = 'public' and permissive = 'PERMISSIVE'
+    and cmd in ('SELECT', 'ALL') and qual = 'true'
+  order by tablename, policyname`;
+
+// The tables and views the browser's roles may read: add one only when its data
+// is public by design or a policy limits its rows (Security Standard).
+const readGrantAllowlist: readonly string[] = [
+  'anon SELECT on player_nationalities',
+  'anon SELECT on players',
+  'authenticated SELECT on player_nationalities',
+  'authenticated SELECT on players',
+];
+
+// The policies that may let a role read every row: add one only when its data
+// is public by design (Security Standard).
+const readEveryRowPolicyAllowlist: readonly string[] = [
+  '"Players are readable by every visitor" on players',
+];
 
 // Exceptions to invoker and search-path rules by exact regprocedure signature.
 // The Security Standard requires maintainer approval in an accepted ADR and
@@ -91,6 +114,7 @@ type WriteGrantRow = {
   role_name: string;
   privilege: string;
 };
+type PolicyRow = { policy_name: string; table_name: string };
 
 // `supabase db query -o json` prints a bare array of rows, but wraps them as
 // `{ boundary, rows, warning }` when it detects an AI agent (AI_AGENT,
@@ -120,6 +144,12 @@ function queryLocal<TRow>(sql: string): TRow[] {
     throw new Error(`Unexpected supabase db query output: ${output}`);
   }
   return rows;
+}
+
+function readGrants(relationKinds: string): string[] {
+  return queryLocal<ReadGrantRow>(readGrantsSql(relationKinds)).map(
+    (grant) => `${grant.role_name} SELECT on ${grant.relation_name}`,
+  );
 }
 
 describe('row-level security', () => {
@@ -176,11 +206,21 @@ describe('row-level security', () => {
     ).toEqual([]);
   }, 30_000);
 
+  // A materialized view or a foreign table can't use RLS, so reading one would
+  // skip the policies of the tables it reads.
   it('grants anon and authenticated no read privilege on any materialized view or foreign table in the public schema', () => {
+    expect(readGrants("'m', 'f'")).toEqual([]);
+  }, 30_000);
+
+  it('grants anon and authenticated read privilege on only the allowlisted tables and views in the public schema', () => {
+    expect(readGrants("'r', 'p', 'v'")).toEqual(readGrantAllowlist);
+  }, 30_000);
+
+  it('lets only the allowlisted policies in the public schema read every row', () => {
     expect(
-      queryLocal<ReadGrantRow>(unprotectedReadGrantsSql).map(
-        (grant) => `${grant.role_name} SELECT on ${grant.relation_name}`,
+      queryLocal<PolicyRow>(readEveryRowPoliciesSql).map(
+        (policy) => `"${policy.policy_name}" on ${policy.table_name}`,
       ),
-    ).toEqual([]);
+    ).toEqual(readEveryRowPolicyAllowlist);
   }, 30_000);
 });
