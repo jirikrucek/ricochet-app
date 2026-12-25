@@ -1,0 +1,17 @@
+--- a/checks/repoRoot.ts
++++ b/checks/repoRoot.ts
+@@ -13,13 +13,7 @@
+ export function findRepoRoot(from: string): string {
+   let dir = path.resolve(from);
+   while (!existsSync(path.join(dir, 'package.json'))) {
+-    const parent = path.dirname(dir);
+-    if (parent === dir) {
+-      throw new Error(
+-        `No package.json at or above ${from}: can't find the repository root.`,
+-      );
+-    }
+-    dir = parent;
++    dir = path.dirname(dir);
+   }
+   const { name } = JSON.parse(
+     readFileSync(path.join(dir, 'package.json'), 'utf8'),

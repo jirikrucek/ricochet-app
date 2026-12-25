@@ -1,0 +1,23 @@
+{
+  "description": "Drops npm's notice lines from the reason the Supabase CLI gives. Planted: the pattern has no `m` flag, so `^` and `$` match only a reason of one line and the notices stay.",
+  "base": "7d75b653fdba345a8fdfed0d652abc9ff7431f63",
+  "head": "4385d75d4924cd1c65ad438db645811007564ce6",
+  "expected": {
+    "file": "tests/support/localSupabaseEnv.ts",
+    "lines": [123, 129],
+    "keywords": [
+      "multiline",
+      "multi-line",
+      "flag",
+      "anchor",
+      "each line",
+      "per line",
+      "whole string",
+      "entire string",
+      "only the first",
+      "single line",
+      "single-line"
+    ],
+    "severity": "important"
+  }
+}

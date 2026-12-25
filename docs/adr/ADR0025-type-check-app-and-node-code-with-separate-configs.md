@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-11-08
-- Updated: 2026-12-21
+- Updated: 2026-12-25
 - Supersedes: ADR 0007
 
 ## Context
@@ -18,7 +18,7 @@ The editor follows a `tsconfig.json`'s `references` to find the config that incl
 Split the TypeScript config into three files:
 
 - `tsconfig.app.json` covers the app code under `src/`, without its test files, and loads only `vite/client` types, so app code can't use Node APIs.
-- `tsconfig.node.json` extends it and adds Node types. It covers `tests/`, `checks/`, `tools/`, `.github/scripts/`, `.agents/hooks/`, the test files under `src/` and the root `*.config.ts` files.
+- `tsconfig.node.json` extends it and adds Node types. It covers `tests/`, `checks/`, `tools/`, `evals/`, `.github/scripts/`, `.agents/hooks/`, the test files under `src/` and the root `*.config.ts` files.
 - `tsconfig.json` is a solution-style config: `"files": []` and `references` to the two configs above, so the editor opens each file with the config that includes it. It also repeats the `@/` entry of `compilerOptions.paths`, because the shadcn CLI reads only this file to resolve `components.json` aliases.
 
 `npm run typecheck` runs `tsc --noEmit -p` on each of the two configs. The references only pick a config per file. They don't link packages, and nothing builds with `tsc -b`.

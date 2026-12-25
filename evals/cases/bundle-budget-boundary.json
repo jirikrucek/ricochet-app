@@ -1,0 +1,22 @@
+{
+  "description": "Fails `bundle:check` when the budget can be lowered. Planted: `<=` instead of `<`, so a budget already at the rounded total fails the check for good.",
+  "base": "3a72c578e52d898b4dcc9f80cfa9dc95288a42ec",
+  "head": "cf095faddbf885a1d17e70cf8196f747328d5de2",
+  "expected": {
+    "file": "checks/bundleSize.ts",
+    "lines": [89, 95],
+    "keywords": [
+      "<=",
+      "equal",
+      "already",
+      "same",
+      "boundary",
+      "off-by-one",
+      "exactly",
+      "never",
+      "always",
+      "its own"
+    ],
+    "severity": "important"
+  }
+}

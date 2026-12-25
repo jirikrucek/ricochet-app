@@ -1,0 +1,11 @@
+--- a/tests/support/playwrightBrowser.ts
++++ b/tests/support/playwrightBrowser.ts
+@@ -20,7 +20,7 @@
+   if (index === -1) return;
+ 
+   const revision = segments[index].slice('chromium-'.length);
+-  const browsersPath = segments.slice(0, index).join(path.sep);
++  const browsersPath = segments.slice(0, index + 1).join(path.sep);
+   const installed = path.join(
+     browsersPath,
+     `chromium_headless_shell-${revision}`,

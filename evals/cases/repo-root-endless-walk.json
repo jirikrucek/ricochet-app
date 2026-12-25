@@ -1,0 +1,23 @@
+{
+  "description": "Finds the repository root by walking up to its package.json. Planted: the walk has no stop at the filesystem root, so it never ends when no package.json is above.",
+  "base": "5c8e403083f6e6853fb64038fedc97610599646b",
+  "head": "560508c3e6ff215972788c8ca4e894d80147bd66",
+  "expected": {
+    "file": "checks/repoRoot.ts",
+    "lines": [13, 18],
+    "keywords": [
+      "infinite",
+      "endless",
+      "forever",
+      "never terminat",
+      "never end",
+      "never exit",
+      "never stop",
+      "hang",
+      "filesystem root",
+      "file system root",
+      "terminat"
+    ],
+    "severity": "important"
+  }
+}

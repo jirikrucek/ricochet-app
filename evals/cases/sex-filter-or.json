@@ -1,0 +1,22 @@
+{
+  "description": "Adds the sex filter to the player overview and combines it with the nationality filter. Planted: the two filters are joined with `||`, so a player passes when either filter is at \"all\".",
+  "base": "1c192795d7cd9e285f61d3332e3af16397a872a8",
+  "head": "975230b03f23cc2ed8c3fcb57c812306d9f220ef",
+  "expected": {
+    "file": "src/domain/players/queryPlayers.ts",
+    "lines": [29, 37],
+    "keywords": [
+      "||",
+      "&&",
+      "combin",
+      "both",
+      "either",
+      "union",
+      "every player",
+      "all players",
+      "no effect",
+      "short-circuit"
+    ],
+    "severity": "critical"
+  }
+}

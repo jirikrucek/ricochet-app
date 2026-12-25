@@ -1,0 +1,13 @@
+--- a/tests/support/localSupabaseEnv.ts
++++ b/tests/support/localSupabaseEnv.ts
+@@ -86,10 +86,6 @@
+     readStatus();
+     return undefined;
+   } catch (error) {
+-    // Starting Supabase can't fix a missing CLI.
+-    if (error instanceof SupabaseCliNotInstalledError) {
+-      throw error;
+-    }
+     const cause = error instanceof Error ? error.cause : undefined;
+     const stderr = (cause as { stderr?: unknown } | undefined)?.stderr;
+     const reason =

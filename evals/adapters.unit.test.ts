@@ -1,0 +1,256 @@
+import { describe, expect, it } from 'vitest';
+
+import {
+  ADAPTERS,
+  type Config,
+  configLabel,
+  parseConfig,
+  runEnv,
+} from './adapters';
+
+const claudeConfig: Config = {
+  harness: 'claude',
+  model: 'sonnet',
+  effort: 'medium',
+};
+const codexConfig: Config = {
+  harness: 'codex',
+  model: 'gpt-6.2-sol',
+  effort: 'high',
+};
+
+/** The value that follows a flag in a command's arguments. */
+const valueOf = (args: string[], flag: string) => args[args.indexOf(flag) + 1];
+
+describe('parseConfig', () => {
+  it('reads a harness, a model and an effort', () => {
+    expect(parseConfig('claude:sonnet:medium')).toEqual(claudeConfig);
+    expect(parseConfig('codex:gpt-6.2-sol:high')).toEqual(codexConfig);
+  });
+
+  it('writes a config back as it reads it', () => {
+    expect(configLabel(codexConfig)).toBe('codex:gpt-6.2-sol:high');
+  });
+
+  it.each([
+    ['an unknown harness', 'opencode:big-pickle:high'],
+    ['no effort', 'claude:sonnet'],
+    ['a fourth part', 'claude:sonnet:medium:fast'],
+    ['a model that is an option', 'claude:--model:medium'],
+    ['a model that is a path', 'claude:../sonnet:medium'],
+  ])('refuses %s', (_name, text) => {
+    expect(() => parseConfig(text)).toThrow(`"${text}" is not a config`);
+  });
+});
+
+describe('the Claude Code adapter', () => {
+  const args = ADAPTERS.claude.args(claudeConfig);
+
+  it('starts Claude Code headless on the model and effort of the config', () => {
+    expect(ADAPTERS.claude.file).toBe('claude');
+    expect(args).toContain('--print');
+    expect(valueOf(args, '--model')).toBe('sonnet');
+    expect(valueOf(args, '--effort')).toBe('medium');
+    expect(valueOf(args, '--output-format')).toBe('json');
+  });
+
+  it('gives the lens read-only tools: no tool that edits, and no call that would ask', () => {
+    expect(valueOf(args, '--tools')).toBe('Read,Grep,Glob,Bash,Skill');
+    expect(valueOf(args, '--permission-mode')).toBe('dontAsk');
+    expect(args).not.toContain('--allowedTools');
+    expect(args).not.toContain('--dangerously-skip-permissions');
+  });
+
+  it("turns off hooks, and the user's own settings, MCP servers and memory", () => {
+    expect(valueOf(args, '--setting-sources')).toBe('project');
+    expect(JSON.parse(valueOf(args, '--settings'))).toEqual({
+      disableAllHooks: true,
+    });
+    expect(args).toContain('--strict-mcp-config');
+    expect(args).toContain('--no-session-persistence');
+    expect(ADAPTERS.claude.env).toEqual({
+      CLAUDE_CODE_DISABLE_AUTO_MEMORY: '1',
+    });
+  });
+
+  it('reads the report and adds up the tokens of every model', () => {
+    const stdout = JSON.stringify({
+      is_error: false,
+      subtype: 'success',
+      result: 'The report.',
+      modelUsage: {
+        'claude-sonnet-5-6': {
+          inputTokens: 4,
+          outputTokens: 800,
+          cacheReadInputTokens: 30_000,
+          cacheCreationInputTokens: 28_000,
+        },
+        'claude-haiku-5-5': { inputTokens: 1_000, outputTokens: 100 },
+      },
+    });
+
+    expect(ADAPTERS.claude.parse(stdout, claudeConfig)).toMatchObject({
+      report: 'The report.',
+      tokens: { input: 59_004, cachedInput: 30_000, output: 900 },
+      models: ['claude-haiku-5-5', 'claude-sonnet-5-6'],
+    });
+  });
+
+  it('fails on a run that ended in an error', () => {
+    const stdout = JSON.stringify({
+      is_error: true,
+      subtype: 'error_during_execution',
+      result: '',
+    });
+
+    expect(() => ADAPTERS.claude.parse(stdout, claudeConfig)).toThrow(
+      'Claude Code ended without a report (error_during_execution).',
+    );
+  });
+
+  it("names the error's own message when the run has one", () => {
+    const stdout = JSON.stringify({
+      is_error: true,
+      subtype: 'success',
+      result: 'Not logged in · Please run /login',
+    });
+
+    expect(() => ADAPTERS.claude.parse(stdout, claudeConfig)).toThrow(
+      'Claude Code ended without a report (Not logged in · Please run /login).',
+    );
+  });
+});
+
+describe('the Codex adapter', () => {
+  const args = ADAPTERS.codex.args(codexConfig);
+
+  it('starts Codex headless on the model and effort of the config', () => {
+    expect(ADAPTERS.codex.file).toBe('codex');
+    expect(args[0]).toBe('exec');
+    expect(valueOf(args, '--model')).toBe('gpt-6.2-sol');
+    expect(valueOf(args, '--effort')).toBe('high');
+    expect(args).toContain('--json');
+    // The prompt comes in on stdin.
+    expect(args.at(-1)).toBe('-');
+  });
+
+  it('gives the lens read-only tools: a sandbox that refuses every write', () => {
+    expect(valueOf(args, '--sandbox')).toBe('read-only');
+    expect(args).not.toContain('--dangerously-bypass-approvals-and-sandbox');
+    expect(args).not.toContain('--approve-for-me');
+    expect(args).not.toContain('--trust');
+  });
+
+  it("turns off hooks, sub-agents, and the user's own settings, rules and memory", () => {
+    expect(valueOf(args, '--disable')).toBe('hooks');
+    expect(args).toContain('--no-subagents');
+    expect(args).toContain('--ignore-user-config');
+    expect(args).toContain('--ignore-rules');
+    expect(args).toContain('--no-read-memories');
+    expect(args).toContain('--ephemeral');
+  });
+
+  const events = (...lines: object[]) =>
+    lines.map((line) => JSON.stringify(line)).join('\n');
+  const message = (text: string) => ({
+    type: 'item.completed',
+    item: { type: 'agent_message', text },
+  });
+
+  it('reads the last message as the report, and the tokens of each turn', () => {
+    const stdout = events(
+      { type: 'thread.started', thread_id: 'one' },
+      message('I will read the diff.'),
+      { type: 'item.completed', item: { type: 'command_execution' } },
+      message('The report.'),
+      {
+        type: 'turn.completed',
+        usage: {
+          input_tokens: 64_000,
+          cached_input_tokens: 54_000,
+          output_tokens: 300,
+        },
+      },
+    );
+
+    expect(ADAPTERS.codex.parse(stdout, codexConfig)).toMatchObject({
+      report: 'The report.',
+      tokens: { input: 64_000, cachedInput: 54_000, output: 300 },
+      models: ['gpt-6.2-sol'],
+    });
+  });
+
+  it('skips a line that is not an event', () => {
+    const stdout = [
+      'Reading additional input from stdin.',
+      events(message('The report.'), { type: 'turn.completed', usage: {} }),
+    ].join('\n');
+
+    expect(ADAPTERS.codex.parse(stdout, codexConfig).report).toBe(
+      'The report.',
+    );
+  });
+
+  it('fails on a turn that failed', () => {
+    const stdout = events(message('Partial.'), {
+      type: 'turn.failed',
+      error: { message: 'usage limit reached' },
+    });
+
+    expect(() => ADAPTERS.codex.parse(stdout, codexConfig)).toThrow(
+      'Codex ended without a report (usage limit reached).',
+    );
+  });
+
+  it('fails on output without a completed turn', () => {
+    expect(() =>
+      ADAPTERS.codex.parse(events(message('Partial.')), codexConfig),
+    ).toThrow('Codex ended without a report (no completed turn).');
+  });
+});
+
+describe('runEnv', () => {
+  const env = {
+    PATH: '/usr/bin',
+    HOME: '/home/player',
+    LANG: 'en_US.UTF-8',
+    HTTPS_PROXY: 'http://proxy:3128',
+    ANTHROPIC_API_KEY: 'a key',
+    OPENAI_API_KEY: 'a key',
+    CODEX_API_KEY: 'a key',
+    INIT_CWD: '/workspaces/ricochet-app',
+    PWD: '/workspaces/ricochet-app',
+    npm_config_local_prefix: '/workspaces/ricochet-app',
+    CLAUDECODE: '1',
+    UNSET: undefined,
+  };
+
+  it('keeps what a harness needs to find its login and its API', () => {
+    expect(runEnv(ADAPTERS.codex, env)).toEqual({
+      PATH: '/usr/bin',
+      HOME: '/home/player',
+      LANG: 'en_US.UTF-8',
+      HTTPS_PROXY: 'http://proxy:3128',
+    });
+  });
+
+  it('leaves out API keys, so a run uses the subscription login', () => {
+    const kept = Object.keys(runEnv(ADAPTERS.claude, env));
+
+    expect(kept.filter((name) => name.endsWith('_API_KEY'))).toEqual([]);
+  });
+
+  it('leaves out every variable that names the folder the eval runs from', () => {
+    const values = Object.values(runEnv(ADAPTERS.claude, env));
+
+    expect(values.filter((value) => value.includes('ricochet-app'))).toEqual(
+      [],
+    );
+  });
+
+  it("adds the adapter's own variables", () => {
+    expect(runEnv(ADAPTERS.claude, env).CLAUDE_CODE_DISABLE_AUTO_MEMORY).toBe(
+      '1',
+    );
+  });
+});

@@ -1,0 +1,25 @@
+{
+  "description": "Fails `test:e2e` early when Playwright's browser is missing. Planted: the browsers folder is cut one segment too long, so the check looks for the headless shell inside the Chromium folder and always fails.",
+  "base": "7b309e4dc19de6c60f102551d59c944262ac6da0",
+  "head": "46a47a76f8ffcdd28369e6a93f1bfeec1e02e4da",
+  "expected": {
+    "file": "tests/support/playwrightBrowser.ts",
+    "lines": [19, 29],
+    "keywords": [
+      "index + 1",
+      "off-by-one",
+      "off by one",
+      "inside",
+      "nested",
+      "slice",
+      "sibling",
+      "always",
+      "one segment",
+      "wrong path",
+      "wrong folder",
+      "wrong director",
+      "includes the chromium"
+    ],
+    "severity": "critical"
+  }
+}

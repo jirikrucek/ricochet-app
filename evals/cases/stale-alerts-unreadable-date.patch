@@ -1,0 +1,11 @@
+--- a/.github/scripts/check-stale-alerts.mjs
++++ b/.github/scripts/check-stale-alerts.mjs
+@@ -31,7 +31,7 @@
+ 
+ const now = Date.now();
+ const stale = alerts.filter(
+-  (alert) => !(now - Date.parse(alert.created_at) <= days * DAY_MS),
++  (alert) => now - Date.parse(alert.created_at) > days * DAY_MS,
+ );
+ 
+ // The link comes from the API, so escape what would end or split a workflow

@@ -1,0 +1,18 @@
+{
+  "description": "Reads the selected language from i18next instead of a copy in state. Planted: `onSelect` leaves `selectedLanguage` out of its dependencies, so it compares against the language of the first render and can't switch back to it.",
+  "base": "260e7cff665c1953e3414105b7bcc3c59456cbe6",
+  "head": "6b34038ac0a7cdfbb596c0975560b906bf3e6dc2",
+  "expected": {
+    "file": "src/localization/language-selection/useLanguageSelection.ts",
+    "lines": [32, 39],
+    "keywords": [
+      "stale",
+      "dependenc",
+      "deps",
+      "closure",
+      "first render",
+      "memoiz"
+    ],
+    "severity": "important"
+  }
+}

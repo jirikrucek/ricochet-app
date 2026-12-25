@@ -25,6 +25,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **GitHub automation**: when changing or debugging a workflow or script under `.github/`, or asked how they fit together, read `docs/guides/github-automation-guide.md` first
 - **dependencies**: when `npm run licenses:check` fails, or an install script needs approval or fails an install, read `docs/guides/dependencies-guide.md` first
 - **harness**: when dispatching a sub-agent or choosing its model, setting up Codex or an agent's sandbox, fixing a command that fails in a sandbox, starting or managing a `ready-for-agent` cloud session, or changing or debugging the OpenCode review, read `docs/guides/harness-guide.md` first
+- **evals**: when running the review lens eval, reading its result, or adding or changing a case or a part of `evals/`, read `docs/guides/evals-guide.md` first
 - **skills**: when the human asks which skill fits a task, or before suggesting one to them, read `docs/guides/skills-guide.md` first
 
 ### Standards

@@ -1,0 +1,23 @@
+{
+  "description": "Tags Sentry events with the Vercel environment. Planted: `MODE` comes before `VITE_VERCEL_ENV`, and since it is never empty the Vercel environment is never used.",
+  "base": "0ba1d669160717749561ef2ea9a9060796313218",
+  "head": "3520cf3551115421c231a3b351bf7da8e5b14451",
+  "expected": {
+    "file": "src/lib/sentry.ts",
+    "lines": [19, 24],
+    "keywords": [
+      "never",
+      "always",
+      "order",
+      "precedence",
+      "swap",
+      "revers",
+      "first",
+      "truthy",
+      "non-empty",
+      "short-circuit",
+      "dead"
+    ],
+    "severity": "important"
+  }
+}

@@ -1,0 +1,25 @@
+{
+  "description": "Fails closed with an install hint when the Supabase CLI is not installed. Planted: `statusFailure` no longer rethrows that error, so the tests try to start Supabase and report a failed start instead.",
+  "base": "560508c3e6ff215972788c8ca4e894d80147bd66",
+  "head": "4ca74d4cdc73db014d1fc31860cb68f7e16ca773",
+  "expected": {
+    "file": "tests/support/localSupabaseEnv.ts",
+    "lines": [26, 118],
+    "keywords": [
+      "not installed",
+      "notinstalled",
+      "not_installed",
+      "missing cli",
+      "cli is missing",
+      "rethrow",
+      "re-throw",
+      "swallow",
+      "instanceof",
+      "never reach",
+      "never shown",
+      "never surfac",
+      "install hint"
+    ],
+    "severity": "important"
+  }
+}

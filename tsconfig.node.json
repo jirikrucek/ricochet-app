@@ -8,6 +8,7 @@
     "tests",
     "checks",
     "tools",
+    "evals",
     ".github/scripts",
     ".agents/hooks",
     "src/**/*.test.ts",
