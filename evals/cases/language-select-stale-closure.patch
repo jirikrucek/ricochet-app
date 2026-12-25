@@ -1,0 +1,11 @@
+--- a/src/localization/language-selection/useLanguageSelection.ts
++++ b/src/localization/language-selection/useLanguageSelection.ts
+@@ -35,7 +35,7 @@
+         void i18n.changeLanguage(language);
+       }
+     },
+-    [i18n, selectedLanguage],
++    [i18n],
+   );
+ 
+   return { selectedLanguage, options, onSelect };

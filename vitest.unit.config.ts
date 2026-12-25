@@ -18,6 +18,7 @@ export const unitProjects: TestProjectInlineConfiguration[] = [
         'tests/support/**/*.unit.test.ts',
         'checks/**/*.unit.test.ts',
         'tools/**/*.unit.test.ts',
+        'evals/**/*.unit.test.ts',
         '.github/scripts/**/*.unit.test.ts',
         '.agents/hooks/**/*.unit.test.ts',
       ],

@@ -27,3 +27,5 @@ pnpm-debug.log*
 .claude/settings.local.json
 # The record of the last `npm run verify` (checks/verifyRecord.ts).
 .verify-record.json
+# The stored runs of the review lens eval (evals/runs.ts).
+evals/runs/

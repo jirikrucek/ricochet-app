@@ -1,0 +1,5 @@
+{
+  "description": "Sends route render errors to AppErrorBoundary and Sentry. Clean.",
+  "base": "145eeb21fbe1298ced2d5d006702ff043130a7c7",
+  "head": "4f0190b728261681563c77c43a15cbb5ba5e350b"
+}

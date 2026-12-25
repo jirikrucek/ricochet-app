@@ -1,0 +1,10 @@
+--- a/checks/repositoryReferences.ts
++++ b/checks/repositoryReferences.ts
+@@ -81,7 +81,6 @@
+             root,
+             'ls-files',
+             '--others',
+-            '--exclude-standard',
+             '-z',
+             '--',
+             relativePath,

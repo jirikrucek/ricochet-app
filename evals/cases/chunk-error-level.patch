@@ -1,0 +1,10 @@
+--- a/src/lib/sentry.ts
++++ b/src/lib/sentry.ts
+@@ -30,7 +30,6 @@
+   // reload depends on that rethrow.
+   window.addEventListener('vite:preloadError', (event) => {
+     Sentry.captureException(event.payload, {
+-      level: 'warning',
+       tags: { failure: 'chunk-load' },
+     });
+   });

@@ -1,0 +1,11 @@
+--- a/src/lib/sentry.ts
++++ b/src/lib/sentry.ts
+@@ -20,7 +20,7 @@
+     dsn,
+     // Vercel builds Preview and Production alike, so MODE is production in
+     // both. VITE_VERCEL_ENV tells them apart, and is empty outside Vercel.
+-    environment: import.meta.env.VITE_VERCEL_ENV || import.meta.env.MODE,
++    environment: import.meta.env.MODE || import.meta.env.VITE_VERCEL_ENV,
+     integrations: [Sentry.tanstackRouterBrowserTracingIntegration(router)],
+     tracesSampleRate: 1.0,
+   });

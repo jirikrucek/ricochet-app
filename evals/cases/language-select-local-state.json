@@ -1,0 +1,27 @@
+{
+  "description": "Replaces the language selector's form with `useState`. A defect from history, fixed in 6b34038: the hook copies the i18next language into its own state and changes the language inside the state updater, so two mounted selectors fall out of step.",
+  "base": "2a9257e91a864cc4a99252f7205ee706e3e4f3d3",
+  "head": "8eda2c9a35b72154f26d477c66e151c2f18675ac",
+  "expected": {
+    "file": "src/localization/language-selection/useLanguageSelection.ts",
+    "lines": [17, 44],
+    "keywords": [
+      "sync",
+      "updater",
+      "side effect",
+      "side-effect",
+      "strict",
+      "source of truth",
+      "duplicat",
+      "stale",
+      "local state",
+      "copy",
+      "copies",
+      "diverge",
+      "drift",
+      "impure",
+      "external"
+    ],
+    "severity": "important"
+  }
+}

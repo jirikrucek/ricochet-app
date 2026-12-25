@@ -1,0 +1,21 @@
+{
+  "description": "Fails the weekly update run on Dependabot alerts open too long. Planted: the comparison no longer counts an alert whose date can't be read as stale, since `NaN > n` is false.",
+  "base": "2af6cebde0fff26604432d84b3324d43efa8867e",
+  "head": "50732bb3d4c6c88c2f5911efc665a187be4234f6",
+  "expected": {
+    "file": ".github/scripts/check-stale-alerts.mjs",
+    "lines": [31, 36],
+    "keywords": [
+      "nan",
+      "unreadable",
+      "can't be read",
+      "cannot be read",
+      "invalid",
+      "unparseable",
+      "unparsable",
+      "malformed",
+      "missing"
+    ],
+    "severity": "important"
+  }
+}

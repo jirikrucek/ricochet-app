@@ -1,0 +1,22 @@
+{
+  "description": "Sets the page language to the language the interface is shown in. Planted: it takes the language i18next was asked for, so a visitor with an unsupported language gets its code on an English page.",
+  "base": "81995b4539fdf7acab76595d2de59a52e463a8e6",
+  "head": "e79dbd2dedb6db2266210eeb69500374c0ec39c4",
+  "expected": {
+    "file": "src/lib/i18n.ts",
+    "lines": [5, 16],
+    "keywords": [
+      "unsupported",
+      "not supported",
+      "fallback",
+      "falls back",
+      "fall back",
+      "resolved",
+      "detected",
+      "requested",
+      "region",
+      "raw"
+    ],
+    "severity": "important"
+  }
+}

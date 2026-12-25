@@ -1,0 +1,22 @@
+{
+  "description": "Shows a Preview badge in the top nav on Preview deployments. Planted: the condition is inverted, so the badge shows everywhere but on Preview.",
+  "base": "c76c7bd0ff2dc899f62ba7ab36dc6332338c19b5",
+  "head": "7479e23598051d6748fa2ff03a5047df0536de6a",
+  "expected": {
+    "file": "src/app/layout/PreviewBadge.tsx",
+    "lines": [7, 11],
+    "keywords": [
+      "invert",
+      "negat",
+      "opposite",
+      "revers",
+      "production",
+      "backwards",
+      "wrong environment",
+      "flipped",
+      "non-preview",
+      "outside preview"
+    ],
+    "severity": "critical"
+  }
+}

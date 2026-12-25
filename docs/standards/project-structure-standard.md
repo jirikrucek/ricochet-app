@@ -59,15 +59,16 @@ ricochet-app/
 │   └── support/                # Test tooling that tests, test configs and test scripts use: local Supabase env helpers for Vitest and Playwright, the start step the test scripts run, the Sentry envelope reader
 ├── checks/                     # Repository checks that enforce the rules in AGENTS.md, run by npm scripts or CI, with their unit tests: the spec scenario coverage check, the doc reference check and its duplicate passage check, the skills guide check, the Rules table budget check, the triage covers check, the workflow split check, the branch, commit and pull request title conventions checks, the dev container lockfile and reserved ports checks, the dependency license check, the migration order check, the first-load JavaScript budget check, the `npm run verify` runner, its list of checks and the record of its outcome
 ├── tools/                      # Code that extends a tool, one folder per tool: the ESLint rules behind `project/source-imports` and `project/design-tokens`, the Prettier plugin for Markdown, the headers `vite preview` serves, the plugin that compiles `cn`'s merge tables, the `bundle:report` command that attributes a build's bytes to packages and compares them with a base, the `worktree:add` and `worktree:remove` commands around `git worktree` and the E2E port they give a worktree, the `checklist:tick` and `pr:checks` commands around `gh api` that edit an issue's workflow checklist and read a PR's checks
+├── evals/                      # The review lens eval, run by `npm run eval`: its runner, harness adapters, grader and their unit tests, the cases in cases/, and the gitignored stored runs in runs/
 ├── .agents/                    # Agent setup shared by every agent: skills/, and hooks/ with the agent hooks and their unit tests
 ├── glossary/                   # Domain and technical terms
 ├── docs/
 └── openspec/
 ```
 
-Config files (TypeScript, ESLint, Vite, Vitest, Playwright, `components.json`, `vercel.json`) sit at the repository root. `tsconfig.app.json` covers the app; `tsconfig.node.json` covers what runs in Node: tests, `tests/support/`, `checks/`, `tools/`, `.github/scripts/`, `.agents/hooks/` and the `*.config.ts` files. `tsconfig.json` references the two and repeats the `@/` path for the shadcn CLI ([ADR 0025](../adr/ADR0025-type-check-app-and-node-code-with-separate-configs.md)).
+Config files (TypeScript, ESLint, Vite, Vitest, Playwright, `components.json`, `vercel.json`) sit at the repository root. `tsconfig.app.json` covers the app; `tsconfig.node.json` covers what runs in Node: tests, `tests/support/`, `checks/`, `tools/`, `evals/`, `.github/scripts/`, `.agents/hooks/` and the `*.config.ts` files. `tsconfig.json` references the two and repeats the `@/` path for the shadcn CLI ([ADR 0025](../adr/ADR0025-type-check-app-and-node-code-with-separate-configs.md)).
 
-Unit and integration tests stay colocated with the source they test (`*.unit.test.ts`, `*.integration.test.ts`), the unit test of a workflow script beside it in `.github/scripts/`, and that of an agent hook beside it in `.agents/hooks/`. Only Playwright e2e specs live under a separate `tests/e2e/` folder. A check that enforces a repository rule, rather than testing app code, goes in `checks/`, even when it is written as a unit test. The unit test of a customization in `tools/` sits beside it in `tools/<tool>/`.
+Unit and integration tests stay colocated with the source they test (`*.unit.test.ts`, `*.integration.test.ts`), the unit test of a workflow script beside it in `.github/scripts/`, and that of an agent hook beside it in `.agents/hooks/`. Only Playwright e2e specs live under a separate `tests/e2e/` folder. A check that enforces a repository rule, rather than testing app code, goes in `checks/`, even when it is written as a unit test. The unit test of a customization in `tools/` sits beside it in `tools/<tool>/`, and that of a part of the review lens eval beside it in `evals/`.
 
 Any layer can have subfolders to organize its code, such as `domain/types/` or `domain/utils/`. They carry no import rules of their own: lint checks the layer as a whole. Add them when a folder grows, not before. The exception is `data-access/api/`, which is a layer of its own.
 
@@ -77,7 +78,7 @@ Any layer can have subfolders to organize its code, such as `domain/types/` or `
 
 - **Plain configuration stays in the config file**: rule options, selectors, policies such as `boundaries/dependencies`, and inline callbacks such as Vite's `manualChunks`.
 - **A file whose location its tool or an accepted ADR dictates stays**: `.husky/`, `openspec/schemas/` and `tests/support/localSupabaseEnv.ts` ([ADR 0011](../adr/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md)).
-- **Setup and helpers for tests stay in `tests/support/`**, such as the Vitest and Playwright global setups. **Scripts that run in a workflow stay in `.github/scripts/`**, and repository checks in `checks/`.
+- **Setup and helpers for tests stay in `tests/support/`**, such as the Vitest and Playwright global setups. **Scripts that run in a workflow stay in `.github/scripts/`**, repository checks in `checks/`, and the review lens eval in `evals/` ([Evals Guide](../guides/evals-guide.md)).
 
 ## Folder responsibilities
 

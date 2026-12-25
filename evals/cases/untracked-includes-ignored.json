@@ -1,0 +1,11 @@
+{
+  "description": "Says a referenced file is untracked when the reference checks can't find it. Planted: `git ls-files --others` runs without `--exclude-standard`, so an ignored file is reported as one to `git add`.",
+  "base": "46a47a76f8ffcdd28369e6a93f1bfeec1e02e4da",
+  "head": "aadef693f84039545bfaa89ff122bf235d4add58",
+  "expected": {
+    "file": "checks/repositoryReferences.ts",
+    "lines": [69, 99],
+    "keywords": ["ignored", "exclude-standard", "gitignore"],
+    "severity": "important"
+  }
+}

@@ -1,0 +1,16 @@
+--- a/src/domain/players/queryPlayers.ts
++++ b/src/domain/players/queryPlayers.ts
+@@ -29,9 +29,10 @@
+   const rows = players
+     .filter(
+       (player) =>
+-        (view.nationality === 'all' ||
+-          player.nationality === view.nationality) &&
+-        (view.sex === 'all' || player.sex === view.sex),
++        view.nationality === 'all' ||
++        player.nationality === view.nationality ||
++        view.sex === 'all' ||
++        player.sex === view.sex,
+     )
+     .sort(playerComparator(locale, view.sort));
+   return { rows };

@@ -21,6 +21,7 @@
     "worktree:remove": "node tools/git/worktree.ts remove",
     "checklist:tick": "node tools/github/tickChecklist.ts",
     "pr:checks": "node tools/github/readPrChecks.ts",
+    "eval": "node evals/runEval.ts",
     "supabase:start": "supabase start",
     "supabase:stop": "supabase stop",
     "supabase:status": "supabase status",

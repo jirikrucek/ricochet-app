@@ -1,0 +1,11 @@
+--- a/tests/support/localSupabaseEnv.ts
++++ b/tests/support/localSupabaseEnv.ts
+@@ -124,7 +124,7 @@
+     // npm writes its own `npm notice` lines there before the CLI's error.
+     const cliStderr =
+       typeof stderr === 'string'
+-        ? stderr.replace(/^npm notice.*$/gm, '').trim()
++        ? stderr.replace(/^npm notice.*$/g, '').trim()
+         : '';
+     const reason =
+       cliStderr !== ''

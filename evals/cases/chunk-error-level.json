@@ -1,0 +1,11 @@
+{
+  "description": "Reports a route chunk that fails to load to Sentry as a warning. Planted: the report has no `level`, so it goes out as an error.",
+  "base": "b0cf5aaf1f68ed17ff81bf1035feb202ba792d16",
+  "head": "2649f1208193f23ab229d489ea5237e58084e961",
+  "expected": {
+    "file": "src/lib/sentry.ts",
+    "lines": [30, 35],
+    "keywords": ["warning", "level", "severity"],
+    "severity": "important"
+  }
+}

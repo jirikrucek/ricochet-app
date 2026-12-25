@@ -1,0 +1,11 @@
+--- a/checks/bundleSize.ts
++++ b/checks/bundleSize.ts
+@@ -91,7 +91,7 @@
+     total,
+     budget,
+     over: total > budget,
+-    lowerTo: rounded < budget ? rounded : undefined,
++    lowerTo: rounded <= budget ? rounded : undefined,
+     lines,
+   };
+ }

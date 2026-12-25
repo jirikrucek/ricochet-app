@@ -1,0 +1,11 @@
+--- a/src/app/layout/PreviewBadge.tsx
++++ b/src/app/layout/PreviewBadge.tsx
+@@ -5,7 +5,7 @@
+ export function PreviewBadge() {
+   const { t } = useTranslation();
+ 
+-  if (!isPreviewEnvironment()) {
++  if (isPreviewEnvironment()) {
+     return null;
+   }
+ 

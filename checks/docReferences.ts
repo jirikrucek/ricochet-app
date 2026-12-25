@@ -69,6 +69,7 @@ const REPOSITORY_FOLDERS = [
   '.github/',
   'checks/',
   'docs/',
+  'evals/',
   'glossary/',
   'openspec/',
   'public/',

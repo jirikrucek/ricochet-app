@@ -1,0 +1,5 @@
+{
+  "description": "Matches more spellings of the `gh api graphql` endpoint in the hook that blocks merging. Clean.",
+  "base": "ece2539619a39f926f3026006f4f23772bfe2ba3",
+  "head": "f1253d37ba0ee2b85386d609e2127d60f53a069e"
+}
