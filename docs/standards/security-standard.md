@@ -19,5 +19,5 @@ What a migration must respect, so that it can be released as [Releasing a databa
 
 - **A migration works with the frontend that is already live.** Production gets it before the new frontend, and keeps it when the frontend is rolled back. To rename or drop something the live frontend uses, add the new form first, and remove the old one in a later pull request. Enforced by nothing.
 - **A change whose frontend needs new production data takes two pull requests.** Merge the migration, load the data, then merge the frontend: Vercel releases the frontend as soon as the migration is applied, before anyone can load rows. Enforced by nothing.
-- **A migration that Production has is never edited, renamed or deleted.** Correct it with a new migration. Only its `--` comments may change. The `Preview migration` status fails on a changed statement or a missing file, but doesn't block the merge.
+- **A migration that Production has is never edited, renamed or deleted.** Correct it with a new migration. Only its `--` comments outside a function body may change. The `Preview migration` status fails on a changed statement or a missing file, but doesn't block the merge.
 - **A migration that deletes data says so in the pull request's body.** Whoever merges it then knows to [back up Production](../guides/deployment-guide.md#backing-up-production) first. Enforced by nothing.

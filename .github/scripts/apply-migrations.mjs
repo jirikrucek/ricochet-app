@@ -113,8 +113,10 @@ const TOKENS =
   /(?<quoted>\b[Ee]'(?:[^'\\]|\\.|'')*'|'[^']*'|"[^"]*"|(?<tag>\$\w*\$)[\s\S]*?\k<tag>|\/\*[\s\S]*?\*\/)|(?:--.*|[\s;])+/g;
 
 // The history holds a migration's statements without the semicolons and blank
-// lines between them. `--` comments don't count, so rewording one in an applied
-// migration is no edit.
+// lines between them. `--` comments outside quoted text don't count, so
+// rewording one in an applied migration is no edit. An edit can go unnoticed
+// after a nested block comment, a string continued on the next line, or a
+// dollar tag with a letter outside a-z.
 const comparable = (sql) =>
   sql.replace(TOKENS, (...match) => match.at(-1).quoted ?? ' ').trim();
 
