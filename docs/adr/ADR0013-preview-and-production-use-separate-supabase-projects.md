@@ -1,8 +1,8 @@
 # ADR 0013: Preview and Production Use Separate Supabase Projects
 
-- Status: Accepted
+- Status: Superseded by ADR 0037
 - Created: 2026-10-28
-- Updated: 2026-10-28
+- Updated: 2026-12-25
 
 ## Context
 

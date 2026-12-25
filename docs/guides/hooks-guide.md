@@ -64,7 +64,7 @@ echo '{"cwd":"'"$PWD"'","tool_name":"Bash","tool_input":{"command":"git -C . cle
 
 ### Keep out of production data
 
-The dev container can mount the hosted production data, which is personal data, at `supabase/data/` (`.devcontainer/devcontainer.json`), and the Preview and Production Supabase projects hold it too ([ADR 0013](../adr/ADR0013-preview-and-production-use-separate-supabase-projects.md)). What an agent reads goes to its model provider, so the same hook, with deny rules beside it, keeps agents from reading either. The release steps in the [Deployment Guide](deployment-guide.md#releasing-a-database-change) are left to the human.
+The dev container can mount the hosted production data, which is personal data, at `supabase/data/` (`.devcontainer/devcontainer.json`), and the Preview and Production Supabase projects hold it too ([ADR 0037](../adr/ADR0037-migrations-reach-separate-supabase-projects-through-github-workflows.md)). What an agent reads goes to its model provider, so the same hook, with deny rules beside it, keeps agents from reading either. The steps by hand in the [Deployment Guide](deployment-guide.md#releasing-a-database-change) are left to the human.
 
 - **What it denies**, in `.agents/hooks/productionData.ts`:
   1. A command with a word or a redirection target that names a path in `supabase/data/`, resolved from the folder the command runs in, also after a `=` or a leading `@`, as in `--file=<path>` or `-F body=@<path>`.
