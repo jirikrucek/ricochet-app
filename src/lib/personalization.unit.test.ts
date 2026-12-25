@@ -152,3 +152,35 @@ it('removes the previous language if storage rejects a language update after app
   expect(localStorage.getItem('personalization')).toBe('accepted');
   expect(localStorage.getItem('i18nextLng')).toBeNull();
 });
+
+it('gives way to a later decision another tab saved', async () => {
+  const {
+    hasTemporaryDecision,
+    readDecision,
+    saveDecision,
+    subscribeToDecision,
+  } = await import('./personalization');
+  const notify = vi.fn();
+  const unsubscribe = subscribeToDecision(notify);
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  });
+  saveDecision('accepted');
+  window.dispatchEvent(
+    new StorageEvent('storage', { key: 'other', newValue: 'declined' }),
+  );
+  expect(readDecision()).toBe('accepted');
+
+  localStorage.setItem('personalization', 'declined');
+  notify.mockClear();
+  window.dispatchEvent(
+    new StorageEvent('storage', {
+      key: 'personalization',
+      newValue: 'declined',
+    }),
+  );
+  expect(notify).toHaveBeenCalledOnce();
+  expect(readDecision()).toBe('declined');
+  expect(hasTemporaryDecision()).toBe(false);
+  unsubscribe();
+});
