@@ -48,4 +48,33 @@ test.describe('Remember and revise the decision', () => {
       page.getByRole('region', { name: 'Personalization' }),
     ).toBeVisible();
   });
+
+  test('Declining and returning', async ({ page }) => {
+    await page.goto('/');
+    await page
+      .getByRole('region', { name: 'Personalization' })
+      .getByRole('button', { name: 'Decline' })
+      .click();
+    await expect(
+      page.getByRole('region', { name: 'Personalization' }),
+    ).toHaveCount(0);
+    await page.locator('#language-trigger').click();
+    await page.getByRole('option', { name: 'Deutsch' }).click();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'de');
+    await page.reload();
+    await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+    await expect(
+      page.getByRole('region', { name: 'Personalization' }),
+    ).toHaveCount(0);
+    await page
+      .getByRole('contentinfo')
+      .getByRole('button', { name: 'Cookie policy' })
+      .click();
+    await expect(page.getByRole('dialog')).toContainText(
+      'You declined personalization.',
+    );
+    await expect(
+      page.getByRole('dialog').getByRole('button', { name: 'Accept' }),
+    ).toBeVisible();
+  });
 });

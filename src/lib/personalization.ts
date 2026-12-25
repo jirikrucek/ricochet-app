@@ -40,7 +40,16 @@ export function saveDecision(choice: Decision) {
       }
     }
   }
+  if (choice === 'declined') forgetLanguage();
   window.dispatchEvent(new Event(changed));
+}
+
+function forgetLanguage() {
+  try {
+    window.localStorage.removeItem(languageKey);
+  } catch {
+    // When storage is blocked, the decision still gates future lookups.
+  }
 }
 
 function canSaveLanguage() {
@@ -51,11 +60,12 @@ function canSaveLanguage() {
 export const languagePreference = {
   name: 'preference',
   lookup() {
+    if (!canSaveLanguage()) {
+      forgetLanguage();
+      return undefined;
+    }
     try {
-      if (canSaveLanguage()) {
-        return window.localStorage.getItem(languageKey) ?? undefined;
-      }
-      window.localStorage.removeItem(languageKey);
+      return window.localStorage.getItem(languageKey) ?? undefined;
     } catch {
       return undefined;
     }

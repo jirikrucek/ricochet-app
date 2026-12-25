@@ -47,3 +47,26 @@ it('does not persist language after a failed acceptance write', async () => {
   await i18n.changeLanguage('de');
   expect(localStorage.getItem('i18nextLng')).toBeNull();
 });
+
+it('keeps refusal when another selection is made and never looks up a saved language', async () => {
+  localStorage.setItem('personalization', 'declined');
+  const set = vi.spyOn(Storage.prototype, 'setItem');
+  const get = vi.spyOn(Storage.prototype, 'getItem');
+  const { default: i18n } = await import('./i18n');
+  await i18n.changeLanguage('de');
+  expect(get).not.toHaveBeenCalledWith('i18nextLng');
+  expect(localStorage.getItem('i18nextLng')).toBeNull();
+  expect(set).not.toHaveBeenCalledWith('i18nextLng', expect.any(String));
+  expect(localStorage.getItem('personalization')).toBe('declined');
+});
+it('clears the previous approval if the browser refuses to overwrite it', async () => {
+  const { saveDecision } = await import('./personalization');
+  localStorage.setItem('personalization', 'accepted');
+  localStorage.setItem('i18nextLng', 'de');
+  vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+    throw new DOMException('Full', 'QuotaExceededError');
+  });
+  saveDecision('declined');
+  expect(localStorage.getItem('personalization')).toBeNull();
+  expect(localStorage.getItem('i18nextLng')).toBeNull();
+});

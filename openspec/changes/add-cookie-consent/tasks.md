@@ -15,9 +15,9 @@
 
 ## 3. Decline and return
 
-- [ ] 3.1 Write “Declining and returning” under “Remember and revise the decision”. Add integration assertions that switching language after refusal never reads or saves a language preference.
-- [ ] 3.2 Remember refusal, close the prompt and show the current decision and the option to accept from the footer policy on every page. Verify refusal survives reopening the app and that the browser language wins.
-- [ ] 3.3 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.
+- [x] 3.1 Write “Declining and returning” under “Remember and revise the decision”. Add integration assertions that switching language after refusal never reads or saves a language preference.
+- [x] 3.2 Remember refusal, close the prompt and show the current decision and the option to accept from the footer policy on every page. Verify refusal survives reopening the app and that the browser language wins.
+- [x] 3.3 Run /assess-code-health on this slice alone against HEAD before committing and fix critical findings.
 
 ## 4. Accept after a refusal
 
