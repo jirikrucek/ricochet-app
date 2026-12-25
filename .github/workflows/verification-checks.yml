@@ -49,9 +49,9 @@ jobs:
     runs-on: ubuntu-latest
     timeout-minutes: 20
     steps:
-      # The full history, so the doc references and migration order checks can
-      # find the merge base with the base branch, as the first needs to tell a
-      # copied passage from an old one.
+      # The full history, so the doc references check can find the merge base
+      # with the base branch and tell a copied passage from an old one. The
+      # migration order check needs that merge base too.
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           fetch-depth: 0
