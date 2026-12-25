@@ -2,14 +2,13 @@ import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
+import { languagePreference } from '@/config/personalization';
 import {
   defaultLanguage,
   resolveSupportedLanguage,
   supportedLanguages,
 } from '@/locales/languages';
 import { resources } from '@/locales/resources';
-
-import { languagePreference } from './personalization';
 
 const detector = new LanguageDetector();
 detector.addDetector(languagePreference);

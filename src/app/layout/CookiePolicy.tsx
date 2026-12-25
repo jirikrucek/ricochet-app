@@ -12,7 +12,7 @@ import {
   subscribeToDecision,
   saveDecision,
   type Decision,
-} from '@/lib/personalization';
+} from '@/config/personalization';
 import { Button } from '@/ui/button';
 import { Sheet, SheetContent, SheetTitle, SheetTrigger } from '@/ui/sheet';
 
