@@ -135,9 +135,7 @@ function findPending(files, history, refuseEdited) {
   if (edited.length > 0) {
     const found = `These migrations were edited after they were applied: ${list(edited)}. The database keeps the old version.`;
     if (refuseEdited) {
-      throw new Stop(
-        `${found} If this pull request edited them, undo the edit and add a new migration. If it didn't, update the branch from main. ${REPAIR}`,
-      );
+      throw new Stop(`${found} ${REPAIR}`);
     }
     annotate(
       'warning',
