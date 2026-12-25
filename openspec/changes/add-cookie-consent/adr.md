@@ -19,8 +19,4 @@ The [design](design.md) keeps configured Sentry startup independent of the langu
 
 ## New Durable ADRs Created
 
-None. The change introduces no major durable architectural decision.
-
-1. Reversal cost is low. The detector and cache can be replaced locally without changing services or schemas.
-2. The reason for checking permission before initialization could surprise a maintainer. The design explains the startup order.
-3. The trade-off is real. Checking only at render time is simpler but allows an earlier preference read. The app checks at the storage boundary instead.
+[ADR 0039](../../../docs/adr/ADR0039-separate-technical-uses-from-personalization.md) records which purposes the saved choice covers. The [Cookie Consent Standard](../../../docs/standards/cookie-consent-standard.md) applies it to future changes.

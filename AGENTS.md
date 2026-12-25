@@ -34,6 +34,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **design system**: when creating or modifying UI (components, pages, layouts, styles), read `docs/standards/design-system-standard.md` first
 - **testing**: when adding or editing a test (unit, integration, or E2E), or test configuration, read `docs/standards/testing-standard.md` first
 - **security**: when adding or editing a Supabase migration (tables, RLS policies), read `docs/standards/security-standard.md` first
+- **cookie consent**: when adding or changing cookies, browser storage, client-side reporting, or the scope of a saved choice, read `docs/standards/cookie-consent-standard.md` first
 - **observability**: when adding a Supabase call, a new route, or a background/retry path, read `docs/standards/observability-standard.md` first
 - **NFRs**: when adding or changing a non-functional requirement (NFR), its target or its measure, read `docs/standards/nfr-standard.md` first
 - **list filters**: when adding or changing filters on a list, read `docs/standards/list-filters-standard.md` first
