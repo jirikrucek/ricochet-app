@@ -1,8 +1,8 @@
 {
   "skills": {
     "api-and-interface-design": {
-      "commit": "8c99fa36d90068c82d547f7c12a9d67a3e95f4ee",
-      "computedHash": "f8cb4ee59fe787bf94bfe40086ca4652d3cb738e16805d10acca2da3b80a001e",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "c7c4f1a3e1a52426e7f6c539f170fd4e285948f179cb784c4e13ca4c10cba200",
       "skillPath": "skills/api-and-interface-design/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
@@ -22,8 +22,8 @@
       "sourceType": "github"
     },
     "code-review-and-quality": {
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-      "computedHash": "d194f30f7805e809def17a0160bf0728a38dcf4e72aaca42a03b9c0bcebe0296",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "ccb3124b9ab127198bc486f9eee698633dd5edd3e0e02237f64c69e1766c173b",
       "skillPath": "skills/code-review-and-quality/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
@@ -57,8 +57,8 @@
       "sourceType": "github"
     },
     "frontend-ui-engineering": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
-      "computedHash": "ed0577a6473f4c90b809115925b34402658d320a4da3e47a7614fbe6733a1a82",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "90c4d59a0688d95873431aa6ed2c4b428578ee5923e4c8061a4afa11c80e2ee6",
       "skillPath": "skills/frontend-ui-engineering/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
@@ -106,8 +106,8 @@
       "sourceType": "github"
     },
     "performance-optimization": {
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-      "computedHash": "805ec07fe8c65b5d13cdece88c33174532e3f6a985587c39f321889198d51053",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "64374f391b405b10ade944ee223c1145942f1dd3ef088d5502da5c7d0d6a0a97",
       "skillPath": "skills/performance-optimization/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
@@ -141,8 +141,8 @@
       "sourceType": "github"
     },
     "security-and-hardening": {
-      "commit": "e997ac5b9a74eab332d5e9793bb38a38c8cfdd74",
-      "computedHash": "208e6266166f4a97792a391487f8df528c6a02ad70a0a86ada699836b2a70730",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "c63bd277409dea8d7fc37112a5f0b7dd8883441966a95c1a1888ab10fc1c46b7",
       "skillPath": "skills/security-and-hardening/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
@@ -155,8 +155,8 @@
       "sourceType": "github"
     },
     "shipping-and-launch": {
-      "commit": "57d90c8b288b6d87787e6451f24af6e095ef4488",
-      "computedHash": "f07f9736dba0163ce27d392d5a488ee6345565511bfd51a5c41401f5ee98cae3",
+      "commit": "702dac3bb2282d8c88c003acb15070e21331cd08",
+      "computedHash": "2c9606fb7551871896280b9ab2fcc4349bfabeefd7284fe920dc788fcd026d59",
       "skillPath": "skills/shipping-and-launch/SKILL.md",
       "source": "addyosmani/agent-skills",
       "sourceType": "github"
