@@ -262,15 +262,14 @@ export type DeniedReadsOptions = {
 };
 
 /**
- * The folders no lens may read. A run has none of the hooks, rules and
- * sandbox settings that keep an agent's session out of them, so each adapter
- * denies them itself:
+ * The folders no lens may read. A run has none of the sandbox settings that
+ * keep an agent's session out of the logins, so each adapter denies these
+ * folders itself:
  *
  * - the home folder, with the logins and the records of the sessions that
  *   wrote the cases, and a login folder a variable moves out of it;
  * - the folder that holds each checkout of the repository, since every
- *   checkout has the case files and the main one can have the production data
- *   mount in `supabase/data/`. The folder and not the checkout, because Codex
+ *   checkout has the case files. The folder and not the checkout, because Codex
  *   tells the model the paths it denies, and a worktree's name has its branch
  *   in it.
  *

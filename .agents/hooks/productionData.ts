@@ -1,11 +1,8 @@
 import path from 'node:path';
 
-// The production-data checks of the block-merge-and-discard hook
-// (docs/guides/hooks-guide.md#keep-out-of-production-data): a command that
-// names a path under supabase/data/, where the dev container mounts the
-// hosted production data, or a Supabase CLI command that reaches a hosted
-// project. Both read production personal data, which agents must not read
-// (.devcontainer/devcontainer.json).
+// The hosted-project check of the block-merge-and-discard hook
+// (docs/guides/hooks-guide.md#keep-out-of-the-hosted-supabase-projects): a
+// Supabase CLI command that reaches a hosted project.
 
 // The Supabase CLI's global options that take the next word as their value.
 const SUPABASE_VALUED = new Set([
@@ -85,22 +82,4 @@ export function hostedSupabaseAction(args: string[]): string | undefined {
   }
   if (operands[0] === 'link') return '`supabase link` links a hosted project';
   return operands[0] === 'db' && operands[1] === 'push' ? '`supabase db push` targets the linked hosted project' : undefined;
-}
-
-/** Whether an absolute path lies in a `supabase/data` folder, or is one. */
-const inDataFolder = (file: string) => /(^|\/)supabase\/data(\/|$)/.test(file);
-
-/**
- * The first of these words and redirection targets that names a path under
- * supabase/data/, resolved from `dir`, or undefined. It reads a word whole,
- * the value after its first `=`, as in `--file=<path>`, and a value after a
- * leading `@`, as in `-F body=@<path>`.
- */
-export function productionDataPath(words: string[], dir: string): string | undefined {
-  return words.find((word) => {
-    const value = word.slice(word.indexOf('=') + 1);
-    return [word, value, value.replace(/^@/, '')].some((candidate) =>
-      inDataFolder(path.posix.resolve(dir, candidate)),
-    );
-  });
 }

@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { blockedAction, type Host, hookOutput } from './mergeAndDiscard.ts';
-import { hostedSupabaseAction, productionDataPath, supabaseArgs } from './productionData.ts';
+import { hostedSupabaseAction, supabaseArgs } from './productionData.ts';
 
 const CWD = '/repo';
 const host: Host = {
@@ -47,27 +47,6 @@ const HOSTED = [
   'SUPABASE_YES=1 env npx supabase db push',
 ];
 
-// Each command naming a path under supabase/data/.
-const DATA_READS = [
-  'cat supabase/data/players.sql',
-  'cat ./supabase/data/players.sql',
-  'cat /repo/supabase/data/players.sql',
-  'ls supabase/data',
-  'ls supabase/data/',
-  'head -n 5 < supabase/data/players.sql',
-  'grep -r x supabase/data/',
-  'cd supabase && cat data/players.sql',
-  'cd supabase/data && ls',
-  'cd /repo/supabase/data',
-  'cat ../repo/supabase/data/players.sql',
-  'git -C . add -f supabase/data/players.sql',
-  'npx supabase db query -f ./supabase/data/players.sql',
-  'npx supabase db query --file=./supabase/data/players.sql',
-  'gh api repos/o/r/issues -F body=@supabase/data/players.md',
-  'echo "$(< supabase/data/players.sql)"',
-  'cp supabase/data/players.sql /tmp/x',
-];
-
 const ALLOWED = [
   `npx supabase db query --remote=${LOCAL_URL} --read-only -o json 'select 1'`,
   'npx supabase db query --remote=postgresql://postgres:postgres@localhost:54322/postgres "select 1"',
@@ -82,9 +61,8 @@ const ALLOWED = [
   'cat supabase/seed.sql',
   'ls supabase',
   'cat supabase/migrations/20261019_players.sql',
-  'cat supabase/database.sql',
-  'git commit -m "chore: keep agents out of supabase/data"',
-  'cat <<EOF > notes.md\nsupabase/data/ is gitignored\nEOF',
+  'cat supabase/data/players.sql',
+  'cat <<EOF > supabase/data/players.sql\nselect 1;\nEOF',
   'echo hi 2>&1 >&2',
 ];
 
@@ -112,23 +90,12 @@ describe('hostedSupabaseAction', () => {
   });
 });
 
-describe('productionDataPath', () => {
-  it('resolves each word from the folder', () => {
-    expect(productionDataPath(['cat', 'data/x.sql'], '/repo/supabase')).toBe('data/x.sql');
-    expect(productionDataPath(['cat', 'data/x.sql'], '/repo')).toBeUndefined();
-  });
-});
-
 describe('blockedAction', () => {
   it.each(HOSTED)('denies a command on a hosted project: %s', (command) => {
     expect(blocked(command)).toBeDefined();
   });
 
-  it.each(DATA_READS)('denies a command on production data: %s', (command) => {
-    expect(blocked(command)).toBeDefined();
-  });
-
-  it.each([...HOSTED, ...DATA_READS])('denies it inside bash -c: %s', (command) => {
+  it.each(HOSTED)('denies it inside bash -c: %s', (command) => {
     expect(blocked(`bash -lc '${command.replaceAll("'", `'\\''`)}'`)).toBeDefined();
   });
 
@@ -141,16 +108,10 @@ describe('hookOutput', () => {
   const input = (command: string) =>
     JSON.stringify({ cwd: CWD, tool_name: 'Bash', tool_input: { command } });
 
-  it('denies a hosted command, naming production data', () => {
+  it('denies a hosted command, naming it', () => {
     const reason = hookOutput(input('npx supabase db push'), CWD, host)?.hookSpecificOutput
       .permissionDecisionReason;
-    expect(reason).toMatch(/reaches production data.*`supabase db push`/);
-  });
-
-  it('denies a read of supabase/data/, naming the path', () => {
-    const reason = hookOutput(input('cat supabase/data/x.sql'), CWD, host)?.hookSpecificOutput
-      .permissionDecisionReason;
-    expect(reason).toMatch(/reaches production data.*`supabase\/data\/x\.sql`/);
+    expect(reason).toMatch(/reaches a hosted Supabase project.*`supabase db push`/);
   });
 
   it('denies a supabase command it cannot read', () => {
