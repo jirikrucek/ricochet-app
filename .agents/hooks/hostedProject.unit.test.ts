@@ -1,7 +1,7 @@
 import { describe, expect, it } from 'vitest';
 
 import { blockedAction, type Host, hookOutput } from './mergeAndDiscard.ts';
-import { hostedSupabaseAction, supabaseArgs } from './productionData.ts';
+import { hostedSupabaseAction, supabaseArgs } from './hostedProject.ts';
 
 const CWD = '/repo';
 const host: Host = {
