@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { hostedSupabaseAction, supabaseArgs } from './productionData.ts';
+import { hostedSupabaseAction, supabaseArgs } from './hostedProject.ts';
 import { type SimpleCommand, simpleCommands } from './shellCommands.ts';
 
 // The core of the block-merge-and-discard hook (docs/guides/hooks-guide.md):
