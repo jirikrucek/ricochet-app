@@ -1,4 +1,7 @@
 tool_output_token_limit = 4000
 
+[features]
+memories = true
+
 [apps._default]
 enabled = false
