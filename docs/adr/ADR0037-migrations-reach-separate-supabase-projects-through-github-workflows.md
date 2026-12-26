@@ -1,8 +1,8 @@
 # ADR 0037: Migrations Reach Separate Supabase Projects Through GitHub Workflows
 
-- Status: Accepted
+- Status: Superseded by ADR 0040
 - Created: 2026-12-25
-- Updated: 2026-12-25
+- Updated: 2026-12-26
 - Supersedes: ADR 0013
 
 ## Context
