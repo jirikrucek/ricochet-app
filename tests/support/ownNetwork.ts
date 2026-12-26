@@ -22,14 +22,15 @@ export function inOwnNetwork(command: string[]): string[] {
   return [
     'unshare',
     // A user namespace lets a user without root make the network one.
-    // --keep-caps lets `ip` set it up while the user stays the same.
+    // --keep-caps lets `ip` set it up while the user stays the same, and
+    // setpriv takes the capabilities away again before the command.
     '--user',
     '--map-current-user',
     '--keep-caps',
     '--net',
     'sh',
     '-c',
-    `${SET_UP_INTERFACES} && exec "$@"`,
+    `${SET_UP_INTERFACES} && exec setpriv --inh-caps=-all --ambient-caps=-all "$@"`,
     'sh',
     ...command,
   ];
@@ -64,7 +65,10 @@ export async function relay(
     incoming.pipe(outgoing).pipe(incoming);
     // A failed side closes the other, as a direct connection would.
     incoming.on('error', () => outgoing.destroy());
-    outgoing.on('error', () => incoming.destroy());
+    outgoing.on('error', (error) => {
+      console.error(`The E2E network relay failed: ${error.message}`);
+      incoming.destroy();
+    });
   });
   await new Promise<void>((resolve, reject) => {
     server.once('error', reject);

@@ -89,7 +89,51 @@ describe('relay', () => {
     expect(await text(client)).toBe('got hello');
   });
 
-  it('closes a connection whose target refuses it', async () => {
+  it('still carries data to a target that is done sending', async () => {
+    const [target, entry] = [
+      path.join(folder, 'target'),
+      path.join(folder, 'entry'),
+    ];
+    const received = new Promise<string>((resolve) => {
+      const server = net.createServer({ allowHalfOpen: true }, (socket) => {
+        socket.end('done');
+        resolve(text(socket));
+      });
+      servers.push(server);
+      server.listen(target);
+    });
+    servers.push(await relay({ path: entry }, { path: target }));
+
+    const client = net.connect({ path: entry, allowHalfOpen: true });
+    client.on('data', () => undefined);
+    client.on('end', () => client.end('late'));
+
+    expect(await received).toBe('late');
+  });
+
+  it('closes the connection to the target when the client resets it', async () => {
+    const target = path.join(folder, 'target');
+    const closed = new Promise<void>((resolve) => {
+      const server = net.createServer((socket) => {
+        socket.on('error', () => undefined);
+        socket.on('close', () => resolve());
+        socket.write('hello');
+      });
+      servers.push(server);
+      server.listen(target);
+    });
+    const entry = await relay({ host: '127.0.0.1', port: 0 }, { path: target });
+    servers.push(entry);
+
+    const { port } = entry.address() as net.AddressInfo;
+    const client = net.connect({ host: '127.0.0.1', port });
+    client.on('data', () => client.resetAndDestroy());
+
+    await expect(closed).resolves.toBeUndefined();
+  });
+
+  it('closes a connection whose target refuses it, and says why', async () => {
+    const log = vi.spyOn(console, 'error').mockImplementation(() => undefined);
     const entry = path.join(folder, 'entry');
     servers.push(
       await relay({ path: entry }, { path: path.join(folder, 'missing') }),
@@ -98,6 +142,8 @@ describe('relay', () => {
     const client = net.connect({ path: entry });
 
     expect(await text(client)).toBe('');
+    expect(log).toHaveBeenCalledWith(expect.stringContaining('ENOENT'));
+    log.mockRestore();
   });
 
   it('fails when it cannot listen', async () => {
