@@ -8,7 +8,9 @@
     "plugin-authoring": "off",
     "claude-api": "user-invocable-only"
   },
+  "agentPushNotifEnabled": true,
   "permissions": {
+    "allow": ["Bash(git grep *)", "Bash(gh api *)"],
     "deny": [
       "Bash(gh pr merge*)",
       "Bash(gh api *pulls/*/merge*)",
