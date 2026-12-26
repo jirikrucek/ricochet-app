@@ -63,7 +63,7 @@ To restore the seed data, for example after editing `supabase/seed.sql` or a mig
 
 ### Worktrees
 
-A local session runs `test:e2e` in a git worktree of its own, with its own Supabase stack and E2E port ([Git Guide](git-guide.md#worktrees)). Each `test:e2e` runs its own Playwright workers (`playwright.config.ts`), so several at once share the machine's memory and CPUs: when page loads stall or time out, check the free memory with `free -m` and run fewer at a time.
+A local session runs `test:e2e` in a git worktree of its own, with its own Supabase stack and E2E port ([Git Guide](git-guide.md#worktrees)). Each `test:e2e` runs its own Playwright workers (`playwright.config.ts`), so several at once share the machine's memory and CPUs: when page loads stall or time out, check the available memory (the `available` column of `free -m` in the dev container) and run fewer at a time.
 
 ## macOS
 
