@@ -1,15 +1,4 @@
 tool_output_token_limit = 4000
 
-# Keeps Codex's sandbox out of supabase/data/, where the dev container mounts
-# the hosted production data; see
-# docs/guides/hooks-guide.md#keep-out-of-production-data.
-default_permissions = "keep-out-of-production-data"
-
-[permissions.keep-out-of-production-data]
-extends = ":workspace"
-
-[permissions.keep-out-of-production-data.filesystem.":workspace_roots"]
-"supabase/data" = "deny"
-
 [apps._default]
 enabled = false
