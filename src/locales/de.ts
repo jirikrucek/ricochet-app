@@ -72,18 +72,22 @@ const de = {
       'Sprache auf diesem Gerät speichern? Sie können Ihre Wahl in der Fußzeile ändern.',
     accept: 'Akzeptieren',
     decline: 'Ablehnen',
-    technicalTitle: 'Technische Funktionen sind immer aktiv',
+    technicalTitle: 'Immer aktiv (technisch)',
+    technicalLabel: 'Ihre Wahl zur Personalisierung.',
     technical:
-      'Ihre Wahl (personalization) bleibt im lokalen Speicher, bis Sie sie ändern oder die Websitedaten löschen.',
+      'Wir merken uns in Ihrem Browser, ob Sie zugestimmt oder abgelehnt haben, bis Sie Ihre Wahl ändern oder die Daten dieser Website löschen.',
+    sentryLabel: 'Probleme beheben.',
     sentry:
-      'Wenn Sentry eingerichtet ist, erhält es ab dem Start Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch, auch bei Ablehnung. Sie enthalten Ihre IP-Adresse, Browserangaben, aufgerufene Seiten samt Filtern und die Seite, von der Sie kamen. Sie können auch Zeitzone, Klicks, Tastendrücke (nicht den eingegebenen Text) und Netzwerkanfragen enthalten. Wir nutzen sie, um Probleme zu finden und zu beheben. Sentry speichert sie bis zu 90 Tage, außer Besuchseinträge, für die es keine Frist nennt.',
+      'Auch wenn Sie ablehnen, erhält ein externer Überwachungsdienst (Sentry) Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch. Sie enthalten Ihre IP-Adresse, Browserangaben, die Seiten, die Sie öffnen (samt Filtern), und die Seite, von der Sie kamen. Sie können auch Ihre Zeitzone, Klicks, Tastendrücke (nie das, was Sie eingeben) und Netzwerkanfragen enthalten. Der Dienst speichert sie bis zu 90 Tage, nennt für Besuchseinträge aber keine Frist.',
+    reloadLabel: 'Neuladen der Seite.',
     reload:
-      'Wenn ein Teil der App nicht lädt, sorgt eine Markierung (tanstack_router_reload) im Sitzungsspeicher dafür, dass die Seite nur einmal neu lädt. Sie bleibt, bis Sie den Tab schließen.',
+      'Wenn ein Teil der App nicht lädt, laden wir die Seite einmal neu. Ein Vermerk in Ihrem Browser verhindert, dass sie immer wieder neu lädt, und wird entfernt, wenn Sie den Tab schließen.',
     unavailable:
-      'Bei Speicherproblemen gilt die neue Wahl oder Sprache nur auf dieser Seite. Beim Neuladen können frühere Einstellungen wieder gelten. Löschen Sie die Websitedaten im Browser, um sie zu entfernen.',
-    preferenceTitle: 'Optionale Spracheinstellung',
+      'Wenn Ihr Browser Ihre Einstellungen nicht speichern kann, gelten Änderungen nur, bis Sie die Seite neu laden. Danach können ältere Einstellungen zurückkehren. Um sie zu entfernen, löschen Sie die Daten dieser Website in Ihrem Browser.',
+    preferenceTitle: 'Optional (Personalisierung)',
+    preferenceLabel: 'Ihre Sprache.',
     preference:
-      'Bei Zustimmung speichern wir Ihre Sprache (i18nextLng) lokal, bis Sie die Zustimmung widerrufen oder die Websitedaten löschen. Bei Ablehnung löschen wir die gespeicherte Sprache. Sie können die Sprache jederzeit wechseln.',
+      'Wenn Sie zustimmen, speichern wir Ihre Sprache in Ihrem Browser, bis Sie ablehnen oder die Daten dieser Website löschen. Sie können die Sprache jederzeit wechseln, egal wie Sie sich entscheiden.',
     accepted: 'Sie haben die Personalisierung akzeptiert.',
     declined: 'Sie haben die Personalisierung abgelehnt.',
     close: 'Schließen',

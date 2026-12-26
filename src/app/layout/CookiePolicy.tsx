@@ -86,11 +86,21 @@ export function CookiePolicy({
       >
         <SheetTitle className="pe-xl">{t('cookies.title')}</SheetTitle>
         <h2 className="type-title-sm">{t('cookies.technicalTitle')}</h2>
-        <p>{t('cookies.technical')}</p>
-        <p>{t('cookies.reload')}</p>
-        <p>{t('cookies.sentry')}</p>
+        <p>
+          <strong>{t('cookies.technicalLabel')}</strong>{' '}
+          {t('cookies.technical')}
+        </p>
+        <p>
+          <strong>{t('cookies.reloadLabel')}</strong> {t('cookies.reload')}
+        </p>
+        <p>
+          <strong>{t('cookies.sentryLabel')}</strong> {t('cookies.sentry')}
+        </p>
         <h2 className="type-title-sm">{t('cookies.preferenceTitle')}</h2>
-        <p>{t('cookies.preference')}</p>
+        <p>
+          <strong>{t('cookies.preferenceLabel')}</strong>{' '}
+          {t('cookies.preference')}
+        </p>
         <p>{t('cookies.unavailable')}</p>
         {decision && <p>{t(`cookies.${decision}`)}</p>}
         <DecisionButtons onChoose={() => setOpen(false)} />

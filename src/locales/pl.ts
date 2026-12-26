@@ -71,18 +71,22 @@ const pl = {
       'Zapamiętać język na tym urządzeniu? Wybór możesz zmienić w stopce.',
     accept: 'Akceptuję',
     decline: 'Odrzucam',
-    technicalTitle: 'Funkcje techniczne są zawsze aktywne',
+    technicalTitle: 'Zawsze aktywne (techniczne)',
+    technicalLabel: 'Twój wybór dotyczący personalizacji.',
     technical:
-      'Twój wybór (personalization) pozostaje w pamięci lokalnej, dopóki go nie zmienisz lub nie usuniesz danych witryny.',
+      'Zapamiętujemy w Twojej przeglądarce Twoją zgodę lub odmowę, dopóki nie zmienisz wyboru lub nie usuniesz danych tej witryny.',
+    sentryLabel: 'Rozwiązywanie problemów.',
     sentry:
-      'Jeśli skonfigurowano Sentry, od uruchomienia otrzymuje ono raporty o błędach, dane o wydajności, logi i zapis każdej wizyty, nawet po odmowie. Zawierają one Twój adres IP, dane przeglądarki, otwierane strony wraz z filtrami i stronę, z której trafiasz do aplikacji. Mogą też zawierać strefę czasową, kliknięcia, naciśnięcia klawiszy (bez wpisywanego tekstu) i żądania sieciowe. Używamy ich do znajdowania i usuwania problemów. Sentry przechowuje je do 90 dni, z wyjątkiem zapisów wizyt, dla których nie podaje okresu.',
+      'Nawet po odmowie zewnętrzna usługa monitorująca (Sentry) otrzymuje raporty o błędach, dane o wydajności, logi i zapis każdej wizyty. Zawierają one Twój adres IP, dane przeglądarki, otwierane strony (wraz z filtrami) i stronę, z której trafiasz do aplikacji. Mogą też zawierać strefę czasową, kliknięcia, naciśnięcia klawiszy (nigdy to, co wpisujesz) i żądania sieciowe. Usługa przechowuje je do 90 dni, ale nie podaje okresu dla zapisów wizyt.',
+    reloadLabel: 'Ponowne wczytanie strony.',
     reload:
-      'Jeśli część aplikacji się nie wczyta, znacznik (tanstack_router_reload) w pamięci sesji sprawia, że strona wczyta się ponownie tylko raz. Pozostaje do zamknięcia karty.',
+      'Jeśli część aplikacji się nie wczyta, raz wczytujemy stronę ponownie. Notatka w Twojej przeglądarce zapobiega ciągłemu wczytywaniu strony i znika po zamknięciu karty.',
     unavailable:
-      'Jeśli zapis się nie powiedzie, nowy wybór lub zmiana języka dotyczy tylko tej strony. Po ponownym wczytaniu mogą wrócić poprzednie ustawienia. Aby je usunąć, wyczyść dane witryny w przeglądarce.',
-    preferenceTitle: 'Opcjonalne zapisywanie języka',
+      'Jeśli przeglądarka nie może zapisać Twoich ustawień, zmiany obowiązują tylko do ponownego wczytania strony. Potem mogą wrócić starsze ustawienia. Aby je usunąć, wyczyść dane tej witryny w przeglądarce.',
+    preferenceTitle: 'Opcjonalne (personalizacja)',
+    preferenceLabel: 'Twój język.',
     preference:
-      'Po wyrażeniu zgody język (i18nextLng) pozostaje w pamięci lokalnej do wycofania zgody lub usunięcia danych witryny. Odmowa usuwa zapisany język. Język możesz zmienić w każdej chwili.',
+      'Jeśli wyrazisz zgodę, zapiszemy Twój język w przeglądarce, dopóki nie wycofasz zgody lub nie usuniesz danych tej witryny. Język możesz zmienić w każdej chwili, niezależnie od wyboru.',
     accepted: 'Zaakceptowano personalizację.',
     declined: 'Odrzucono personalizację.',
     close: 'Zamknij',

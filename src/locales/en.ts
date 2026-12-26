@@ -71,18 +71,22 @@ const en = {
       'Remember your language on this device? You can change your choice in the footer.',
     accept: 'Accept',
     decline: 'Decline',
-    technicalTitle: 'Technical uses are always on',
+    technicalTitle: 'Always on (technical)',
+    technicalLabel: 'Your personalization choice.',
     technical:
-      'We keep your choice (personalization) in local storage until you change it or clear site data.',
+      "We remember in your browser whether you accepted or declined, until you change your choice or clear this site's data.",
+    sentryLabel: 'Fixing problems.',
     sentry:
-      'When configured, Sentry receives error reports, performance data, logs and a record of each visit from startup, even if you decline. They include your IP address, browser details, the pages you open with any filters and the page that brought you here. They can also include your time zone, clicks, key presses (not what you type) and network requests. We use them to find and fix problems. Sentry keeps them for up to 90 days, except visit records, for which it publishes no period.',
+      'Even if you decline, an outside monitoring service (Sentry) receives error reports, performance data, logs and a record of each visit. These include your IP address, browser details, the pages you open (with any filters) and the page that brought you here. They may also include your time zone, clicks, key presses (never what you type) and network requests. The service keeps them for up to 90 days, but gives no time limit for visit records.',
+    reloadLabel: 'Page reloads.',
     reload:
-      'If part of the app fails to load, a marker (tanstack_router_reload) in session storage lets the page reload once without looping. It stays until you close the tab.',
+      'If part of the app fails to load, we reload the page once. A note in your browser stops it from reloading again and again, and is removed when you close the tab.',
     unavailable:
-      'If storage fails, your latest choice or language change applies only to this page. Old settings may return on reload. Clear site data in your browser to remove them.',
-    preferenceTitle: 'Optional language preference',
+      "If your browser can't save your settings, changes apply only until you reload the page. Older settings may then return. To remove them, clear this site's data in your browser.",
+    preferenceTitle: 'Optional (personalization)',
+    preferenceLabel: 'Your language.',
     preference:
-      'If you accept, we save your language (i18nextLng) in local storage until you withdraw permission or clear site data. Declining deletes the saved language. You can still switch languages at any time.',
+      "If you accept, we save your language in your browser until you decline or clear this site's data. You can switch languages at any time, whatever you choose.",
     accepted: 'You accepted personalization.',
     declined: 'You declined personalization.',
     close: 'Close',

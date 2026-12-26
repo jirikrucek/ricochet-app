@@ -21,7 +21,7 @@ test.describe('Informed choice on first visit', () => {
     await expect(policy).toContainText('i když přizpůsobení odmítnete');
     await expect(policy).toContainText('záznam o každé návštěvě');
     await expect(policy).toContainText('IP adresu');
-    await expect(policy).toContainText('i18nextLng');
+    await expect(policy).toContainText('uložíme váš jazyk v prohlížeči');
     await expect(
       policy.getByRole('button', { name: 'Přijmout' }),
     ).toBeVisible();
@@ -35,7 +35,7 @@ test.describe('Informed choice on first visit', () => {
     await policy.getByRole('button', { name: 'Odmítnout' }).click();
     await expect(link).toHaveCount(0);
     policy = await openPolicy(page, footerLink);
-    await expect(policy).toContainText('odmítli');
+    await expect(policy).toContainText('Přizpůsobení jste odmítli.');
   });
 });
 

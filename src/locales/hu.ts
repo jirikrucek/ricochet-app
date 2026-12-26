@@ -71,18 +71,22 @@ const hu = {
       'Megjegyezzük a nyelvet ezen az eszközön? Döntését a láblécben módosíthatja.',
     accept: 'Elfogadás',
     decline: 'Elutasítás',
-    technicalTitle: 'A technikai funkciók mindig aktívak',
+    technicalTitle: 'Mindig aktív (technikai)',
+    technicalLabel: 'Döntése a személyre szabásról.',
     technical:
-      'Döntését (personalization) a helyi tárhelyen tároljuk, amíg meg nem változtatja vagy nem törli a webhely adatait.',
+      'A böngészőjében megjegyezzük, hogy elfogadta vagy elutasította-e, amíg meg nem változtatja a döntését, vagy nem törli a webhely adatait.',
+    sentryLabel: 'Hibaelhárítás.',
     sentry:
-      'Ha a Sentry be van állítva, már indításkor megkapja a hibajelentéseket, a teljesítményadatokat, a naplókat és minden látogatás bejegyzését, elutasítás esetén is. Ezek tartalmazzák az IP-címét, a böngészője adatait, a megnyitott oldalakat a szűrőkkel együtt és azt az oldalt, ahonnan érkezett. Tartalmazhatják az időzónáját, a kattintásait, a billentyűleütéseit (a beírt szöveget nem) és a hálózati kéréseit is. A hibák felderítésére és javítására használjuk őket. A Sentry legfeljebb 90 napig őrzi meg őket, kivéve a látogatások bejegyzéseit, amelyekre nem ad meg időtartamot.',
+      'Egy külső megfigyelő szolgáltatás (Sentry) elutasítás esetén is megkapja a hibajelentéseket, a teljesítményadatokat, a naplókat és minden látogatás bejegyzését. Ezek tartalmazzák az IP-címét, a böngészője adatait, a megnyitott oldalakat (a szűrőkkel együtt) és azt az oldalt, ahonnan érkezett. Tartalmazhatják az időzónáját, a kattintásait, a billentyűleütéseit (azt soha, amit beír) és a hálózati kéréseit is. A szolgáltatás legfeljebb 90 napig őrzi meg őket, de a látogatások bejegyzéseire nem ad meg időkorlátot.',
+    reloadLabel: 'Az oldal újratöltése.',
     reload:
-      'Ha az alkalmazás egy része nem töltődik be, egy jelölő (tanstack_router_reload) a munkamenet-tárhelyen gondoskodik arról, hogy az oldal csak egyszer töltődjön újra. A lap bezárásáig marad meg.',
+      'Ha az alkalmazás egy része nem töltődik be, egyszer újratöltjük az oldalt. Egy feljegyzés a böngészőjében megakadályozza, hogy az oldal újra és újra betöltődjön, és a lap bezárásakor törlődik.',
     unavailable:
-      'Tárolási hiba esetén az új döntés vagy nyelvváltás csak erre az oldalra érvényes. Újratöltéskor a korábbi beállítások visszatérhetnek. Eltávolításukhoz törölje a webhely adatait a böngészőben.',
-    preferenceTitle: 'A nyelv mentése választható',
+      'Ha a böngészője nem tudja menteni a beállításait, a módosítások csak az oldal újratöltéséig érvényesek. Utána a régebbi beállítások visszatérhetnek. Eltávolításukhoz törölje a webhely adatait a böngészőben.',
+    preferenceTitle: 'Választható (személyre szabás)',
+    preferenceLabel: 'Az Ön nyelve.',
     preference:
-      'Ha elfogadja, a nyelvet (i18nextLng) a helyi tárhelyen tároljuk a hozzájárulás visszavonásáig vagy a webhely adatainak törléséig. Elutasításkor töröljük a mentett nyelvet. A nyelvet bármikor módosíthatja.',
+      'Ha elfogadja, a nyelvét a böngészőjében tároljuk, amíg el nem utasítja a személyre szabást, vagy nem törli a webhely adatait. A nyelvet bármikor módosíthatja, bárhogyan is dönt.',
     accepted: 'Elfogadta a személyre szabást.',
     declined: 'Elutasította a személyre szabást.',
     close: 'Bezárás',
