@@ -5,7 +5,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 | Hook | Runs | Config | Does |
 | --- | --- | --- | --- |
 | Ask before a test edit | Claude Code and Codex, before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Stops an edit to a test file that exists on `origin/main` |
-| Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, or [reaches a hosted Supabase project](#keep-out-of-the-hosted-supabase-projects) |
+| Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, [changes who can access the repository](#keep-repository-access-with-the-human), or [reaches a hosted Supabase project](#keep-out-of-the-hosted-supabase-projects) |
 | Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the checkout has [work to check](#run-the-fast-checks), and continues the turn on a failure |
 | Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged`, then runs `docs:check` and `harness:check` |
 
@@ -45,7 +45,7 @@ It prints the JSON answer when it stops the edit, and nothing when it lets it th
   2. `gh api` or `curl` on the REST endpoint `pulls/<n>/merge`, and `gh api graphql`, with a `mergePullRequest`, `enablePullRequestAutoMerge` or `enqueuePullRequest` mutation in a field or in the file that `-F <field>=@<file>` or `--input` names. GitHub documents no rule for which spellings of the endpoint reach GraphQL, so the hook reads every spelling below as GraphQL: an endpoint whose last segment is `graphql` once it has dropped a `https://<host>` prefix (which ends at `/`, `?` or `#`), a query and a fragment, decoded `%XX` escapes, folded the case, resolved `.` and `..` segments and dropped trailing slashes, so `graphql/`, `GraphQL`, `./graphql`, `%67raphql`, a leading slash and `https://<host>/api/graphql` all count, and so does a REST path that ends in `graphql`, such as `repos/<o>/<r>/contents/src/graphql`.
   3. `git reset --hard`, `--merge` or `--keep`; `git clean` without `-n` or `--dry-run`; `git restore` without `--staged`, or with `--worktree`; `git stash drop` and `git stash clear`; `git checkout` with `-f`, `-p`, `--pathspec-from-file`, `--`, `.`, a glob, or an operand that is an existing file or folder; `git switch -f` and `--discard-changes`; `git worktree remove --force`; `git rm -f`.
 - **What it denies by mistake**: `git checkout <branch>` when a file or folder of the branch's name exists, since the hook reads the operand as a path, as git does when no branch matches. Switch with `git switch <branch>`. Also a single-quoted or backslash-escaped `$(…)` or backtick substitution inside a `${…}` expansion, such as `${X:-'$(git clean -f)'}`, which the hook reads as a command.
-- **When it can't read the command**, such as an open quote, or the query file of a `gh api graphql` call that it can't read (it reads a field or input file only for an endpoint that item 2 of What it denies counts as GraphQL, a REST path whose last segment is `graphql` included, never for another REST call), it denies the command when it names one of those verbs, and its reason says it couldn't read it. A command without them passes.
+- **When it can't read the command**, such as an open quote, or the query file of a `gh api graphql` call that it can't read (it reads a field or input file only for an endpoint that item 2 of What it denies counts as GraphQL, a REST path whose last segment is `graphql` included, never for another REST call), it denies the command when it names one of those verbs, or `collaborators`, `rulesets` or `<path>/protection` from the [repository access](#keep-repository-access-with-the-human) paths, and its reason says it couldn't read it. A command without them passes.
 - **Everywhere**: it denies in a cloud session too, since one that `ready-for-agent` starts has no human to ask. Its reason tells the agent to leave the action to the human.
 - **Node**: as for [the test-edit hook](#ask-before-a-test-edit), the script needs a `node` on the `PATH` that runs TypeScript directly, and Claude Code lets the command through when the hook can't start. Node's type stripping rejects TypeScript-only syntax such as parameter properties; `blockMergeAndDiscard.unit.test.ts` runs the script with `node` to catch it.
 - **Codex**: set it up as [Codex setup](harness-guide.md#codex-setup) says.
@@ -61,6 +61,21 @@ To see what it answers, pipe it a hook input, as the agent would. It prints the 
 echo '{"cwd":"'"$PWD"'","tool_name":"Bash","tool_input":{"command":"git -C . clean -fd"}}' \
   | node .agents/hooks/blockMergeAndDiscard.ts
 ```
+
+### Keep repository access with the human
+
+The `allow` rule `Bash(gh api *)` in `.claude/settings.json` approves every `gh api` call that no `deny` rule or hook stops, and the login may have admin rights. So the same hook leaves changes to the repository's collaborators, rulesets and branch protection to the human, in Claude Code and Codex alike. No text rule stands beside it, since none can tell a write from a read. The `main` ruleset, which covers the merges the hook misses, holds only while no agent can change it.
+
+- **What it denies**, in `.agents/hooks/repositoryAccess.ts`:
+  1. A `gh api` or `curl` call that writes to a path with a `collaborators` or `rulesets` segment, or with `branches/<branch>/protection`, and to anything under them. It reads the path past the same spellings as a GraphQL endpoint's (item 2 of What it denies [above](#block-merging-and-discarding)). A call writes when its method is not `GET` or `HEAD`. With no method given, `gh api` writes once it has a field or `--input`, and `curl` once it sends a body without `--get`.
+  2. `gh api graphql` with a mutation that creates, updates or deletes a repository ruleset or a branch protection rule, in a field or in a file.
+- **What it lets through**: reads of the same endpoints, and `rules/branches/main`, which `npm run pr:checks` reads.
+- **What it denies by mistake**: a write to another endpoint whose path has one of those segments, such as `contents/rulesets/<file>`.
+- **What it can't catch**, which no ruleset or review covers:
+  1. What the hook can't catch [above](#block-merging-and-discarding): a script or interpreter, a query in a variable, an unknown wrapper, and an edit to the hook itself. A hook that can't start lets the command through.
+  2. A variable that holds the `collaborators`, `rulesets`, `branches` or `protection` segment (`"repos/o/r/$E"`) or the method's flag (`gh api $OPTS …`), a `${…}` with a `#` or `?` before the segment, since the hook cuts the path there, and a segment spelled with a brace list or a curl URL glob (`{rulesets}`).
+  3. A GraphQL mutation sent with `curl`, and a `curl` call whose method or URL comes from a config file (`-K`), that sends a body with `--expand-data`, or that cancels an earlier `--get` with `--no-get`. With `--next`, a part that sends a body with no `-X` gets past it when another part names `GET` or takes `--get`.
+  4. Other administrative endpoints, such as invitations, secrets, environments, webhooks, deploy keys, and the repository's own settings, transfer and deletion.
 
 ### Keep out of the hosted Supabase projects
 
