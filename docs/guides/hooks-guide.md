@@ -5,7 +5,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 | Hook | Runs | Config | Does |
 | --- | --- | --- | --- |
 | Ask before a test edit | Claude Code and Codex, before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Stops an edit to a test file that exists on `origin/main` |
-| Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, or [reaches production data](#keep-out-of-production-data) |
+| Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, or [reaches a hosted Supabase project](#keep-out-of-the-hosted-supabase-projects) |
 | Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the checkout has [work to check](#run-the-fast-checks), and continues the turn on a failure |
 | Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged`, then runs `docs:check` and `harness:check` |
 
@@ -62,21 +62,18 @@ echo '{"cwd":"'"$PWD"'","tool_name":"Bash","tool_input":{"command":"git -C . cle
   | node .agents/hooks/blockMergeAndDiscard.ts
 ```
 
-### Keep out of production data
+### Keep out of the hosted Supabase projects
 
-The dev container can mount the hosted production data, which is personal data, at `supabase/data/` (`.devcontainer/devcontainer.json`), and the Preview and Production Supabase projects hold it too ([ADR 0037](../adr/ADR0037-migrations-reach-separate-supabase-projects-through-github-workflows.md)). What an agent reads goes to its model provider, so the same hook, with deny rules beside it, keeps agents from reading either. The steps by hand in the [Deployment Guide](deployment-guide.md#releasing-a-database-change) are left to the human.
+The Preview and Production Supabase projects are left to the human: a command there can change what the app shows, and what an agent reads goes to its model provider. So the same hook, with deny rules beside it, keeps agents from reaching either, and the human takes the steps by hand in the [Deployment Guide](deployment-guide.md#releasing-a-database-change). The scripts in `supabase/data/` are open to agents ([what the folder may hold](deployment-guide.md#loading-production-data)).
 
-- **What it denies**, in `.agents/hooks/productionData.ts`:
-  1. A command with a word or a redirection target that names a path in `supabase/data/`, resolved from the folder the command runs in, also after a `=` or a leading `@`, as in `--file=<path>` or `-F body=@<path>`.
-  2. A Supabase CLI command, run as `supabase` or through `npx`, `npm exec`, `pnpm`, `yarn` or `bunx`, that reaches a hosted project: `link`, `db push`, `--linked`, and `--remote` unless its value is a database URL whose host is `127.0.0.1` or `localhost`, since a bare `--remote` targets the linked project and `--remote=<ref|branch>` a hosted one. Read-only queries count too: they read the data.
-- **The rules beside it**: in `.claude/settings.json`, a `Read(/supabase/data/**)` deny rule, which also refuses the Grep and Glob tools there, and `Bash` deny rules for `supabase db push`, `supabase link`, `--linked` and a bare `--remote`. In Codex, the `keep-out-of-production-data` permissions profile in `.codex/config.toml`, which denies the sandbox any read of `supabase/data/`, and the `forbidden` prefix rules in `.codex/rules/production-data.rules` for `supabase link` and `supabase db push`, with or without `npx`. A text rule can't tell a local `--remote=<url>` from a hosted one, so the hook alone denies `--remote=<value>`.
-- **What it denies by mistake**: a command that only spells such a path, such as `grep -n supabase/data docs`; quote a pattern that doesn't, such as `'supabase/dat[a]'`. Also `db push --local`, since every `db push` is denied. The `Bash` deny rules match text anywhere, so they also refuse a commit message that names one of their commands.
-- **What it can't catch**. The per-user [agent sandboxes](harness-guide.md#agent-sandboxes) stop the reads of item 1, except by a command that runs outside them:
-  1. A path the command doesn't spell as a word: a glob (`cat supabase/dat*`), a variable, a symlink, a path glued to a short option (`-fsupabase/data/x.sql`), or a recursive read from a parent folder (`grep -r x supabase`), and a script or interpreter that opens the file itself.
-  2. A hosted project reached another way: `db diff --from` or `--to` naming one, `--db-url` or `psql` with a hosted URL, a local `--remote=<url>` that is a tunnel to one, the CLI's Management API commands (`projects`, `branches`, `secrets`, `functions`, `storage`), and a runner other than those above. The `supabase link` login in the container's home volume makes those work.
-  3. On Codex, an [approved command](harness-guide.md#what-the-sandboxes-dont-cover) that gets at the data without reading the denied folder itself, such as through Docker, a session on another sandbox or [permissions profile](harness-guide.md#set-up-the-sandboxes), and a project you haven't trusted yet ([Codex setup](harness-guide.md#codex-setup)).
-  4. A migration in an agent's pull request, whose SQL runs on the Preview project before anyone reviews it, a risk [ADR 0037](../adr/ADR0037-migrations-reach-separate-supabase-projects-through-github-workflows.md) accepts.
-  5. An agent that reads neither `.claude/` nor `.codex/`, and an edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
+- **What it denies**, in `.agents/hooks/productionData.ts`: a Supabase CLI command, run as `supabase` or through `npx`, `npm exec`, `pnpm`, `yarn` or `bunx`, that reaches a hosted project: `link`, `db push`, `--linked`, and `--remote` unless its value is a database URL whose host is `127.0.0.1` or `localhost`, since a bare `--remote` targets the linked project and `--remote=<ref|branch>` a hosted one. Read-only queries count too: they read the data.
+- **The rules beside it**: in `.claude/settings.json`, `Bash` deny rules for `supabase db push`, `supabase link`, `--linked` and a bare `--remote`. In Codex, the `forbidden` prefix rules in `.codex/rules/production-data.rules` for `supabase link` and `supabase db push`, with or without `npx`. A text rule can't tell a local `--remote=<url>` from a hosted one, so the hook alone denies `--remote=<value>`.
+- **What it denies by mistake**: `db push --local`, since every `db push` is denied. The `Bash` deny rules match text anywhere, so they also refuse a commit message that names one of their commands.
+- **What it can't catch**:
+  1. A hosted project reached another way: `db diff --from` or `--to` naming one, `--db-url` or `psql` with a hosted URL, a local `--remote=<url>` that is a tunnel to one, the CLI's Management API commands (`projects`, `branches`, `secrets`, `functions`, `storage`), and a runner other than those above. The `supabase link` login in the container's home volume makes those work. The per-user [agent sandboxes](harness-guide.md#agent-sandboxes) hide that login, within [their limits](harness-guide.md#what-the-sandboxes-dont-cover).
+  2. On Codex, a session in a project you haven't trusted yet ([Codex setup](harness-guide.md#codex-setup)).
+  3. A migration in an agent's pull request, whose SQL runs on the Preview project before anyone reviews it, a risk [ADR 0037](../adr/ADR0037-migrations-reach-separate-supabase-projects-through-github-workflows.md) accepts.
+  4. An agent that reads neither `.claude/` nor `.codex/`, and an edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
 
 ## Run the fast checks
 

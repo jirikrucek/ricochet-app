@@ -1,17 +1,13 @@
 import path from 'node:path';
 
-import {
-  hostedSupabaseAction,
-  productionDataPath,
-  supabaseArgs,
-} from './productionData.ts';
+import { hostedSupabaseAction, supabaseArgs } from './productionData.ts';
 import { type SimpleCommand, simpleCommands } from './shellCommands.ts';
 
 // The core of the block-merge-and-discard hook (docs/guides/hooks-guide.md):
 // which simple command of a Bash command line merges a pull request, discards
-// uncommitted work or reads production data, and the PreToolUse answer that
-// denies it. blockMergeAndDiscard.ts feeds it the hook input and a Host backed
-// by the file system.
+// uncommitted work or reaches a hosted Supabase project, and the PreToolUse
+// answer that denies it. blockMergeAndDiscard.ts feeds it the hook input and a
+// Host backed by the file system.
 
 /** What the hook asks the file system. Both take an absolute path. */
 export type Host = {
@@ -81,7 +77,7 @@ const VERBS =
   /merge|enqueuePullRequest|graphql|\b(auth|reset|clean|restore|stash|checkout|switch|worktree|rm|supabase)\b/i;
 
 /** A rule of the hook: what its denied commands do. */
-type Rule = 'merge-or-discard' | 'production-data';
+type Rule = 'merge-or-discard' | 'hosted-project';
 type Blocked = { action: string; rule: Rule };
 
 /** The words of a command from its name on, past assignments and wrappers. */
@@ -330,11 +326,6 @@ function checkCommand(
   dir: string,
   host: Host,
 ): Blocked | undefined {
-  const dataPath = productionDataPath([...command.words, ...(command.files ?? [])], dir);
-  if (dataPath !== undefined) {
-    return { action: `\`${dataPath}\` is under supabase/data/`,
-      rule: 'production-data' };
-  }
   if (words.length === 0) return undefined;
   if (SHELLS.has(words[0])) {
     for (const script of shellScripts(words.slice(1), command.stdin)) {
@@ -345,7 +336,7 @@ function checkCommand(
   }
   const cliArgs = supabaseArgs(words);
   const hosted = cliArgs && hostedSupabaseAction(cliArgs);
-  if (hosted) return { action: hosted, rule: 'production-data' };
+  if (hosted) return { action: hosted, rule: 'hosted-project' };
   const action = mergeOrDiscardAction(words, dir, host);
   return action ? { action, rule: 'merge-or-discard' } : undefined;
 }
@@ -372,8 +363,8 @@ function findBlocked(commandLine: string, cwd: string, host: Host): Blocked | un
 
 /**
  * The first action in a Bash command line that merges a pull request,
- * discards uncommitted work or reads production data, or undefined, as
- * findBlocked finds it.
+ * discards uncommitted work or reaches a hosted Supabase project, or
+ * undefined, as findBlocked finds it.
  */
 export function blockedAction(
   commandLine: string,
@@ -438,6 +429,6 @@ export function hookOutput(stdin: string, cwd: string, host: Host) {
   return deny(
     found.rule === 'merge-or-discard'
       ? `This command runs ${found.action}, which merges a pull request or discards uncommitted work. AGENTS.md (Rules) leaves both to the human: don't get it done another way; ask the human to run it.`
-      : `This command reaches production data, which is personal data that agents must not read, since what they read goes to their model provider (.devcontainer/devcontainer.json): ${found.action}. Don't get it done another way; ask the human to run it.`,
+      : `This command reaches a hosted Supabase project, which is left to the human (docs/guides/hooks-guide.md): ${found.action}. Don't get it done another way; ask the human to run it.`,
   );
 }

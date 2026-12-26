@@ -83,7 +83,6 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
      "filesystem": {
        "allowWrite": ["/workspaces"],
        "denyRead": [
-         "/workspaces/ricochet-app/supabase/data",
          "~/.claude/.credentials.json",
          "~/.codex",
          "~/.config/opencode",
@@ -100,19 +99,18 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
    }
    ```
 
-2. **Codex**: merge this into `~/.codex/config.toml`, with `default_permissions` above the first table and `network_proxy` in the `[features]` table it may already have, and start a new session. Keep the profile's name: in this repository, once you [trust the project](#codex-setup), the entries merge into the profile of that name in `.codex/config.toml`, whose `default_permissions` wins, so a profile with another name has no effect here. Keep `default_permissions` too: without it Codex can't load its configuration outside the repository, or in it before you trust the project.
+2. **Codex**: merge this into `~/.codex/config.toml`, with `default_permissions` above the first table and `network_proxy` in the `[features]` table it may already have, and start a new session. Keep `default_permissions`: without it Codex can't load its configuration.
 
    ```toml
-   default_permissions = "keep-out-of-production-data"
+   default_permissions = "keep-out-of-sensitive-data"
 
    [features]
    network_proxy = true
 
-   [permissions.keep-out-of-production-data]
+   [permissions.keep-out-of-sensitive-data]
    extends = ":workspace"
 
-   [permissions.keep-out-of-production-data.filesystem]
-   "/workspaces/ricochet-app/supabase/data" = "deny"
+   [permissions.keep-out-of-sensitive-data.filesystem]
    "~/.claude/.credentials.json" = "deny"
    "~/.codex/auth.json" = "deny"
    "~/.config/opencode" = "deny"
@@ -122,16 +120,16 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
    "~/.npm" = "write"
    "~/.supabase" = "deny"
 
-   [permissions.keep-out-of-production-data.network]
+   [permissions.keep-out-of-sensitive-data.network]
    enabled = true
 
-   [permissions.keep-out-of-production-data.network.domains]
+   [permissions.keep-out-of-sensitive-data.network.domains]
    "api.github.com" = "allow"
    "github.com" = "allow"
    "registry.npmjs.org" = "allow"
    ```
 
-   In the permissions menu, keep **keep-out-of-production-data** selected. Every built-in entry there, **Approve for me** and **Ask for approval** included, switches to a built-in profile, which drops everything this profile sets, its `deny` entries included.
+   In the permissions menu, keep **keep-out-of-sensitive-data** selected. Every built-in entry there, **Approve for me** and **Ask for approval** included, switches to a built-in profile, which drops everything this profile sets, its `deny` entries included.
 
 3. **Codex's approval reviewer** (optional): to have an AI reviewer answer Codex's approval prompts instead of you, add this beside `default_permissions` and start a new session:
 
@@ -159,7 +157,7 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
 - **Claude Code** runs the commands of `excludedCommands` outside the sandbox, but only when every command of the call is on that list: `git push | tail` stays inside and fails. A `cd <worktree path> && <command>` call, the form the [Git Guide](git-guide.md#worktrees) gives a session that couldn't move into its worktree, stays inside too, since `cd` isn't on the list. The list names only the Supabase CLI commands that work on the local stack, with `db reset` only without options, since options can point it at a hosted project. Claude Code repeats a call that failed inside with `dangerouslyDisableSandbox`, which goes through the normal permission check; in auto mode that check can approve it without asking you.
 - **Codex** asks to run a command outside the sandbox. Don't add an `allow` rule for one to `~/.codex/rules/`: it would run there without asking.
 - **`$TMPDIR`** inside Claude Code's sandbox differs from the one outside it, so a file that a command on one side writes there isn't found by that name on the other. Pass it by its literal absolute path.
-- **Placeholders**: while a command runs in Claude Code's sandbox, the working folder shows files that aren't there, such as `.zshrc` and `.vscode`. Codex leaves an empty file at `supabase/data` in a worktree, which `git status` then lists as untracked. Stage files by name, never with `git add -A`.
+- **Placeholders**: while a command runs in Claude Code's sandbox, the working folder shows files that aren't there, such as `.zshrc` and `.vscode`. Stage files by name, never with `git add -A`.
 - **`format:check` and `test:unit` fail in Claude Code's sandbox** on a change that is fine: Prettier can't read the placeholders, and `post-review.unit.test.ts` fails for a cause not traced. Judge both by a run outside it, such as `npm run verify`.
 
 ### What the sandboxes don't cover
@@ -169,7 +167,7 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
 3. **Most files the settings don't name**, which stay readable, such as `~/.claude.json` and the GitHub CLI's login, which `gh api` needs. Claude Code also hides some login folders by default, such as `~/.ssh` and `~/.aws`. `github.com` is an allowed host, so data can be sent there.
 4. **OpenCode and GitHub Copilot CLI**, which these settings don't reach.
 
-So they stop an accidental read or an unexpected host, not an agent set on getting out. Keep the [hooks and deny rules](hooks-guide.md#keep-out-of-production-data) beside them.
+So they stop an accidental read or an unexpected host, not an agent set on getting out. Keep the [hook and deny rules](hooks-guide.md#keep-out-of-the-hosted-supabase-projects) beside them.
 
 ## Ready-for-agent cloud sessions
 

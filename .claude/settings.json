@@ -22,7 +22,6 @@
       "Bash(git restore*)",
       "Bash(git stash drop*)",
       "Bash(git stash clear*)",
-      "Read(/supabase/data/**)",
       "Bash(*supabase db push*)",
       "Bash(*supabase link*)",
       "Bash(*supabase * --linked*)",
