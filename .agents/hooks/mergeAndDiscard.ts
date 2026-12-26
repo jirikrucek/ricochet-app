@@ -1,6 +1,6 @@
 import path from 'node:path';
 
-import { hostedSupabaseAction, supabaseArgs } from './productionData.ts';
+import { hostedSupabaseAction, supabaseArgs } from './hostedProject.ts';
 import {
   curlAccessAction,
   endpointPath,
