@@ -11,7 +11,7 @@ Vercel builds a Preview deployment for every pull request and a Production deplo
 
 GitHub workflows apply the migrations, because applying each by hand, twice, made it easy to apply one to the wrong project and left nothing to check that either step was done. A pull request's migration runs on Preview once its checks pass, before anyone has read the SQL. It runs with full rights, so it could open a table to every **visitor**, send rows to an outside server, or show them to the agent that wrote it. Closing the pull request undoes none of this, and exposed data can't be taken back.
 
-ADR 0037 loaded all **production data** into both projects. It accepted that risk because the app shows the data to every **visitor**, and said to weigh it again before the database holds private data, such as emails, phone numbers or user accounts. No table holds any yet, so the rule can be set before the first one does.
+ADR 0037 loaded all **production data** into both projects. It accepted that risk because the app shows the data to every **visitor**, and said to weigh it again before the database holds private data. No table holds any yet, so the rule can be set before the first one does.
 
 These facts limit the choice:
 
@@ -28,7 +28,7 @@ Preview and Production deployments use separate Supabase projects. Vercel's Prev
 - **Production**: a GitHub workflow applies the new migrations on `main` to the Production project on every push. The merge is the approval. Vercel holds the new frontend until the migrations are applied.
 - **Credentials**: each workflow connects with that one database's connection string, a secret of a GitHub environment that only `main` may use.
 - **Public production data**, which the app shows to every **visitor**: both projects hold it. A person loads it by hand with the same idempotent scripts kept outside Git.
-- **Private production data**, which is all other **production data**: only the Production project holds it. It is never loaded or copied into Preview, where a table that holds it in Production gets made-up rows instead.
+- **Private production data**, which is all other **production data**, such as emails, phone numbers or user accounts: only the Production project holds it. It is never loaded or copied into Preview, where a table that holds it in Production gets made-up rows instead.
 
 Tests use neither project; they reach only a local Supabase with **seed data** (ADR 0011).
 

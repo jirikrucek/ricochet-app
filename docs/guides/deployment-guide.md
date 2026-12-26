@@ -67,7 +67,7 @@ Which data goes into which project:
 
 - **Public production data**, the rows the app shows to every visitor, goes into both projects.
 - **Private production data**, such as emails, phone numbers or user accounts, goes only into Production. Never load or copy it into Preview, where a pull request's SQL runs before anyone has reviewed it.
-- **A table that holds private production data** gets made-up rows in Preview. The change that adds the table brings them, but not in a migration, which would add them to Production too.
+- **A table that holds private production data** gets made-up rows in Preview. The change that adds the table brings them, but not in a migration, which would add them to Production too, nor in `supabase/data/`, which Git ignores. The first such change decides where their script lives.
 
 Once per machine, authenticate: `npx supabase login`. The CLI acts on one linked project at a time: `npx supabase link --project-ref <ref>` (the ref is in the Supabase dashboard URL) switches it. The link lives in the gitignored `supabase/.temp/`, and the `--remote` flag makes a command act on it, after asking; pressing Enter declines. Without `--remote` a command acts on the local database.
 
