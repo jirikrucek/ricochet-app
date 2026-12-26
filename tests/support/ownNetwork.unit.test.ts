@@ -111,23 +111,26 @@ describe('relay', () => {
     expect(await received).toBe('late');
   });
 
-  it('closes the connection to the target when the client resets it', async () => {
-    const target = path.join(folder, 'target');
+  it('closes the connection to the target when the client leaves mid-answer', async () => {
+    const [target, entry] = [
+      path.join(folder, 'target'),
+      path.join(folder, 'entry'),
+    ];
     const closed = new Promise<void>((resolve) => {
       const server = net.createServer((socket) => {
         socket.on('error', () => undefined);
         socket.on('close', () => resolve());
-        socket.write('hello');
+        // More than the sockets buffer, so the relay is still writing it when
+        // the client leaves.
+        socket.write(Buffer.alloc(8 * 1024 * 1024));
       });
       servers.push(server);
       server.listen(target);
     });
-    const entry = await relay({ host: '127.0.0.1', port: 0 }, { path: target });
-    servers.push(entry);
+    servers.push(await relay({ path: entry }, { path: target }));
 
-    const { port } = entry.address() as net.AddressInfo;
-    const client = net.connect({ host: '127.0.0.1', port });
-    client.on('data', () => client.resetAndDestroy());
+    const client = net.connect({ path: entry });
+    client.once('data', () => client.destroy());
 
     await expect(closed).resolves.toBeUndefined();
   });

@@ -65,7 +65,7 @@ To restore the seed data, for example after editing `supabase/seed.sql` or a mig
 
 `npm run test:e2e` runs Playwright, its browser and its web server in a Linux network namespace of their own (`tests/support/runInOwnNetwork.ts`), because Chromium cancels waiting requests with `net::ERR_NETWORK_CHANGED` when the machine's network interfaces change, as they do when a Docker container starts or stops ([#701](https://github.com/jirikrucek/ricochet-app/issues/701)). Inside it, the run reaches the local Supabase API at its usual address and nothing else over the network, and nothing outside reaches a server it starts. To open Playwright's UI mode from a browser outside it, run `PLAYWRIGHT_BROWSERS_PATH="$PWD/.playwright-browsers" npx playwright test --ui-host=127.0.0.1` with the local Supabase running.
 
-Where the machine can't make a namespace, as on macOS and possibly on the GitHub runner, the command says so and uses the machine's network. If a test then fails with `net::ERR_NETWORK_CHANGED`, check whether a container started or stopped during the run.
+Where the machine can't make a namespace, as on macOS and on the GitHub runner, the command says so and uses the machine's network. If a test then fails with `net::ERR_NETWORK_CHANGED`, check whether a container started or stopped during the run.
 
 ### Worktrees
 

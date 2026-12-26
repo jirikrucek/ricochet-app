@@ -38,8 +38,8 @@ export function inOwnNetwork(command: string[]): string[] {
 
 /**
  * Why this machine can't run a command in a network namespace of its own, or
- * undefined when it can. macOS has none, and Ubuntu, the GitHub runner
- * included, may refuse them to a user without root.
+ * undefined when it can. macOS has none, and Ubuntu on the GitHub runner
+ * refuses them to a user without root.
  */
 export function ownNetworkFailure(): string | undefined {
   const [file, ...args] = inOwnNetwork(['true']);
