@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets a visitor see what the app stores and sends, and decide whether it may remember their language. Technical uses, such as remembering the decision and error reporting, stay on whatever they choose, and the cookie policy explains them.
+Lets a **visitor** see what the app stores and sends, and decide whether it may remember their language. Technical uses, such as remembering the decision and error reporting, stay on whatever they choose, and the cookie policy explains them.
 
 ## Requirements
 
