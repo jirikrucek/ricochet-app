@@ -71,18 +71,22 @@ const nl = {
       'Taal onthouden op dit apparaat? Je kunt je keuze onderaan de pagina wijzigen.',
     accept: 'Accepteren',
     decline: 'Weigeren',
-    technicalTitle: 'Technische functies staan altijd aan',
+    technicalTitle: 'Altijd aan (technisch)',
+    technicalLabel: 'Je keuze over personalisatie.',
     technical:
-      'We bewaren je keuze (personalization) lokaal totdat je die wijzigt of de sitegegevens wist.',
+      'We onthouden in de opslag van je browser of je hebt geaccepteerd of geweigerd, totdat je je keuze wijzigt of de gegevens van deze site wist.',
+    sentryLabel: 'Problemen oplossen.',
     sentry:
-      "Als Sentry is ingesteld, ontvangt het vanaf het opstarten foutmeldingen, prestatiegegevens, logs en een registratie van elk bezoek, ook als je weigert. Die bevatten je IP-adres, browsergegevens, de geopende pagina's met filters en de pagina waar je vandaan kwam. Ze kunnen ook je tijdzone, klikken, toetsaanslagen (niet wat je typt) en netwerkverzoeken bevatten. We gebruiken ze om problemen te vinden en op te lossen. Sentry bewaart ze maximaal 90 dagen, behalve bezoekregistraties, waarvoor het geen termijn noemt.",
+      "Vanaf het moment dat je de app opent, ook als je weigert, ontvangt een externe monitoringdienst (Sentry) foutmeldingen, prestatiegegevens, logs en een registratie van elk bezoek. Die bevatten je IP-adres, browsergegevens, de pagina's die je opent (met eventuele filters) en de pagina waar je vandaan kwam. Ze kunnen ook je tijdzone, klikken, toetsaanslagen (nooit wat je typt) en netwerkverzoeken bevatten. De dienst bewaart ze maximaal 90 dagen, maar noemt geen termijn voor bezoekregistraties.",
+    reloadLabel: 'Pagina herladen.',
     reload:
-      'Als een deel van de app niet laadt, zorgt een markering (tanstack_router_reload) in de sessieopslag ervoor dat de pagina maar één keer herlaadt. Die blijft staan totdat je het tabblad sluit.',
+      'Als een deel van de app niet laadt, herladen we de pagina één keer. Een tijdelijke notitie in de opslag van je browser voorkomt dat de pagina steeds opnieuw herlaadt. Die notitie verdwijnt als je het tabblad sluit.',
     unavailable:
-      'Als opslaan mislukt, geldt je nieuwe keuze of taal alleen op deze pagina. Bij het herladen kunnen eerdere instellingen terugkomen. Wis de sitegegevens in je browser om ze te verwijderen.',
-    preferenceTitle: 'Optionele taalvoorkeur',
+      'Als je browser je instellingen niet kan opslaan, gelden wijzigingen alleen totdat je de pagina herlaadt. Daarna kunnen oudere instellingen terugkomen. Wis de gegevens van deze site in je browser om ze te verwijderen.',
+    preferenceTitle: 'Optioneel (personalisatie)',
+    preferenceLabel: 'Je taal.',
     preference:
-      'Als je akkoord gaat, bewaren we je taal (i18nextLng) lokaal totdat je je toestemming intrekt of de sitegegevens wist. Bij weigering wissen we de opgeslagen taal. Je kunt altijd van taal wisselen.',
+      'Als je accepteert, bewaren we je taal in de opslag van je browser totdat je weigert of de gegevens van deze site wist. Je kunt altijd van taal wisselen, wat je ook kiest.',
     accepted: 'Je hebt personalisatie geaccepteerd.',
     declined: 'Je hebt personalisatie geweigerd.',
     close: 'Sluiten',
