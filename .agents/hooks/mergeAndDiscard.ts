@@ -70,7 +70,8 @@ const isGraphqlEndpoint = (endpoint: string) =>
   endpointPath(endpoint).split('/').pop() === 'graphql';
 const MERGE_MUTATION =
   /\b(mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\b/;
-// The verbs of the commands the hook denies, for a command it can't read.
+// The verbs and endpoint words of the commands the hook denies, for a command
+// it can't read.
 const VERBS =
   /merge|enqueuePullRequest|graphql|collaborators|rulesets|\/protection|\b(auth|reset|clean|restore|stash|checkout|switch|worktree|rm|supabase)\b/i;
 
