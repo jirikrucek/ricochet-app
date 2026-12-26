@@ -78,7 +78,7 @@ const de = {
       'Wir merken uns im Speicher Ihres Browsers, ob Sie zugestimmt oder abgelehnt haben, bis Sie Ihre Wahl ändern oder die Daten dieser Website löschen.',
     sentryLabel: 'Probleme beheben.',
     sentry:
-      'Ab dem Moment, in dem Sie die App öffnen, erhält, auch wenn Sie ablehnen, ein externer Überwachungsdienst (Sentry) Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch. Sie enthalten Ihre IP-Adresse, Browserangaben, die Seiten, die Sie öffnen (samt Filtern), und die Seite, von der Sie kamen. Sie können auch Ihre Zeitzone, Klicks, Tastendrücke (nie das, was Sie eingeben) und Netzwerkanfragen enthalten. Der Dienst speichert sie bis zu 90 Tage, nennt für Besuchseinträge aber keine Frist.',
+      'Ab dem Moment, in dem Sie die App öffnen, erhält ein externer Überwachungsdienst (Sentry) Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch, auch wenn Sie ablehnen. Sie enthalten Ihre IP-Adresse, Browserangaben, die Seiten, die Sie öffnen (samt Filtern), und die Seite, von der Sie kamen. Sie können auch Ihre Zeitzone, Klicks, Tastendrücke (nie das, was Sie eingeben) und Netzwerkanfragen enthalten. Der Dienst speichert sie bis zu 90 Tage, nennt für Besuchseinträge aber keine Frist.',
     reloadLabel: 'Neuladen der Seite.',
     reload:
       'Wenn ein Teil der App nicht lädt, laden wir die Seite einmal neu. Ein vorübergehender Vermerk im Speicher Ihres Browsers verhindert, dass sie immer wieder neu lädt, und wird entfernt, wenn Sie den Tab schließen.',

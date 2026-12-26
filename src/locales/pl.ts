@@ -74,7 +74,7 @@ const pl = {
     technicalTitle: 'Zawsze aktywne (techniczne)',
     technicalLabel: 'Twój wybór dotyczący personalizacji.',
     technical:
-      'Zapisujemy w pamięci Twojej przeglądarki Twoją zgodę lub odmowę, dopóki nie zmienisz wyboru lub nie usuniesz danych tej witryny.',
+      'Przechowujemy w pamięci Twojej przeglądarki Twoją zgodę lub odmowę, dopóki nie zmienisz wyboru lub nie usuniesz danych tej witryny.',
     sentryLabel: 'Rozwiązywanie problemów.',
     sentry:
       'Od chwili otwarcia aplikacji, nawet po odmowie, zewnętrzna usługa monitorująca (Sentry) otrzymuje raporty o błędach, dane o wydajności, logi i zapis każdej wizyty. Zawierają one Twój adres IP, dane przeglądarki, otwierane strony (wraz z filtrami) i stronę, z której trafiasz do aplikacji. Mogą też zawierać strefę czasową, kliknięcia, naciśnięcia klawiszy (nigdy to, co wpisujesz) i żądania sieciowe. Usługa przechowuje je do 90 dni, ale nie podaje okresu dla zapisów wizyt.',
