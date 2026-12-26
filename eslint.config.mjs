@@ -216,6 +216,8 @@ export default tseslint.config(
       '**/dist/**',
       '**/dist-e2e/**',
       '**/coverage/**',
+      'playwright-report/**',
+      'test-results/**',
       '**/node_modules/**',
       '**/.playwright-browsers/**',
       // Written by the `cn` build plugin (tools/vite/cnTables.ts).
