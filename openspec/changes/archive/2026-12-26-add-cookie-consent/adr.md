@@ -19,4 +19,4 @@ The [design](design.md) keeps configured Sentry startup independent of the langu
 
 ## New Durable ADRs Created
 
-[ADR 0039](../../../docs/adr/ADR0039-separate-technical-uses-from-personalization.md) records which purposes the saved choice covers. The [Cookie Consent Standard](../../../docs/standards/cookie-consent-standard.md) applies it to future changes.
+[ADR 0039](../../../../docs/adr/ADR0039-separate-technical-uses-from-personalization.md) records which purposes the saved choice covers. The [Cookie Consent Standard](../../../../docs/standards/cookie-consent-standard.md) applies it to future changes.
