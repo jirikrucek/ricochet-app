@@ -2,12 +2,18 @@ import i18n from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
+import { onDecisionSaved } from '@/config/personalization';
 import {
   defaultLanguage,
   resolveSupportedLanguage,
   supportedLanguages,
 } from '@/locales/languages';
 import { resources } from '@/locales/resources';
+
+import { forgetLanguage, languagePreference } from './languagePreference';
+
+const detector = new LanguageDetector();
+detector.addDetector(languagePreference);
 
 // The page language names the language the interface is shown in, so screen
 // readers, browser translation and `:lang()` rules treat the text as it is.
@@ -21,7 +27,7 @@ i18n.on('languageChanged', () => {
 });
 
 void i18n
-  .use(LanguageDetector)
+  .use(detector)
   .use(initReactI18next)
   .init({
     resources,
@@ -35,9 +41,18 @@ void i18n
       escapeValue: false,
     },
     detection: {
-      order: ['localStorage', 'navigator'],
-      caches: ['localStorage'],
+      order: [languagePreference.name, 'navigator'],
+      caches: [languagePreference.name],
     },
   });
+
+// Approval saves the language on screen, and withdrawal removes the saved one.
+onDecisionSaved((decision) => {
+  if (decision === 'declined') {
+    forgetLanguage();
+  } else if (i18n.resolvedLanguage) {
+    languagePreference.cacheUserLanguage(i18n.resolvedLanguage);
+  }
+});
 
 export default i18n;

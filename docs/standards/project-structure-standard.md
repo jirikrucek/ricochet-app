@@ -47,7 +47,7 @@ ricochet-app/
 │   ├── ui/                     # Shadcn primitives and cn
 │   ├── db/                     # Supabase client, generated database types, RLS test
 │   ├── lib/                    # Third-party setup: Sentry, i18next, QueryClient
-│   ├── config/                 # Static settings
+│   ├── config/                 # App settings, fixed or chosen by the visitor
 │   ├── locales/                # Translations and the list of supported languages
 │   ├── styles/                 # Tailwind directives and CSS design tokens (globals.css)
 │   └── assets/                 # Bundler-processed static assets (brand/, flags/)
@@ -97,7 +97,7 @@ A module's layers and their counterparts in `src/shared/` hold the same kind of 
 | `src/ui/` | Shadcn primitives and `cn`, whose merge tables the build generates into the gitignored `cnTables.gen.ts`. Domain-agnostic — must work with any product, not just Ricochet. |
 | `src/db/` | The Supabase client, the generated `supabase.types.ts`, and the row-level security test. Only the `data-access/api/` folders import it. |
 | `src/lib/` | Third-party tools configured once at startup (e.g. `sentry.ts`, `i18n.ts`, `queryClient.ts`). A configured REST client belongs in `data-access/api/` instead. |
-| `src/config/` | Static app settings with no better owner, such as the page size every list uses. |
+| `src/config/` | App settings with no better owner: fixed ones, such as the page size every list uses, and ones the visitor chooses and the browser stores, such as the personalization decision in `personalization.ts`. |
 | `src/locales/` | One translation file per language, `resources.ts`, and `languages.ts` (supported languages and their metadata). |
 | `src/styles/` | Tailwind theme tokens and global CSS. No JS/TS other than the unit tests that check the stylesheet. Components use tokens through Tailwind classes. |
 | `src/assets/` | Static files imported by code and processed by the bundler (as opposed to `public/`, which is copied verbatim). |
@@ -111,7 +111,7 @@ Server data belongs to TanStack Query ([ADR 0031](../adr/ADR0031-server-state-li
 - **`domain/` or `data-access/api/`?** A domain type and its schema go in `domain/`. A shape that exists only because of the backend, such as a row, goes in `data-access/api/`.
 - **`domain/` or `ui/`?** A schema that defines what something is goes in `domain/`. A schema for one form goes next to that form.
 - **`domain/` or the backend?** If the result must be trusted, it belongs in Supabase. If it only decides how something looks or which view is shown, it can stay in `domain/`.
-- **`lib/` or `config/`?** If it sets up a third-party tool, it goes in `lib/`. If it is plain settings, it goes in `config/`.
+- **`lib/` or `config/`?** If it sets up a third-party tool, it goes in `lib/`. If it is a setting, fixed or chosen by the visitor, it goes in `config/`.
 
 ## Imports
 
@@ -149,6 +149,7 @@ Rules of thumb:
 - **`domain` and `data-access/api` don't use React.** They also don't use TanStack or i18next. `domain` doesn't call `fetch` either.
 - **Components get translations from `useTranslation`, not from `lib/i18n`.** Calling `i18n.t()` directly doesn't re-render a component when the language changes. Likewise, use `useQueryClient`, not `lib/queryClient`.
 - **Features and `data-access` hooks import only `sentry.ts` from `lib`.** Failed queries and mutations are already reported by the shared `QueryCache` and `MutationCache`. Report only what they can't see, such as a dropped Realtime channel or a failure the code handles itself.
+- **Only `app` records the visitor's decision.** Any layer that may import `config` can call `readDecision` from `personalization.ts`, but only the consent UI in `app` imports `saveDecision`, so no module approves for the visitor. ESLint rejects a named import of it in every layer except `app` and `config`. It misses less direct routes, such as `import *`, a dynamic import, or a re-export from another file in `config/`, so review has to catch those.
 - **`src/ui` stays generic.** A component that needs app or domain knowledge belongs in a module's `ui/` or in `shared/ui/`.
 - **Tests of features and `ui` components may import `lib/i18n`.** They render with the configured i18n instance. This is the only test-specific exception.
 

@@ -65,6 +65,29 @@ const de = {
     NL: 'Niederlande',
     GB: 'Vereinigtes Königreich',
   },
+  cookies: {
+    label: 'Personalisierung',
+    title: 'Cookie-Richtlinie',
+    prompt:
+      'Sprache auf diesem Gerät speichern? Sie können Ihre Wahl in der Fußzeile ändern.',
+    accept: 'Akzeptieren',
+    decline: 'Ablehnen',
+    technicalTitle: 'Technische Funktionen sind immer aktiv',
+    technical:
+      'Ihre Wahl (personalization) bleibt im lokalen Speicher, bis Sie sie ändern oder die Websitedaten löschen.',
+    sentry:
+      'Wenn Sentry eingerichtet ist, erhält es ab dem Start Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch, auch bei Ablehnung. Sie enthalten Ihre IP-Adresse, Browserangaben, aufgerufene Seiten samt Filtern und die Seite, von der Sie kamen. Sie können auch Zeitzone, Klicks, Tastendrücke (nicht den eingegebenen Text) und Netzwerkanfragen enthalten. Wir nutzen sie, um Probleme zu finden und zu beheben. Sentry speichert sie bis zu 90 Tage, außer Besuchseinträge, für die es keine Frist nennt.',
+    reload:
+      'Wenn ein Teil der App nicht lädt, sorgt eine Markierung (tanstack_router_reload) im Sitzungsspeicher dafür, dass die Seite nur einmal neu lädt. Sie bleibt, bis Sie den Tab schließen.',
+    unavailable:
+      'Bei Speicherproblemen gilt die neue Wahl oder Sprache nur auf dieser Seite. Beim Neuladen können frühere Einstellungen wieder gelten. Löschen Sie die Websitedaten im Browser, um sie zu entfernen.',
+    preferenceTitle: 'Optionale Spracheinstellung',
+    preference:
+      'Bei Zustimmung speichern wir Ihre Sprache (i18nextLng) lokal, bis Sie die Zustimmung widerrufen oder die Websitedaten löschen. Bei Ablehnung löschen wir die gespeicherte Sprache. Sie können die Sprache jederzeit wechseln.',
+    accepted: 'Sie haben die Personalisierung akzeptiert.',
+    declined: 'Sie haben die Personalisierung abgelehnt.',
+    close: 'Schließen',
+  },
   footer: {
     legal: '© {{year}} Ricochet App',
   },

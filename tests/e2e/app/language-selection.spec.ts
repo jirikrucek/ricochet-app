@@ -26,7 +26,7 @@ test.describe('Choosing a language translates the interface', () => {
     await page.getByRole('option', { name: 'Deutsch' }).click();
 
     // UI should now render in German
-    await expect(page.getByText('Sprache')).toBeVisible();
+    await expect(page.getByText('Sprache', { exact: true })).toBeVisible();
     await expect(
       page.getByText('Die Initialisierung des Workspaces ist bereit.'),
     ).toBeVisible();

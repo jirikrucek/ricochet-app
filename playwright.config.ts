@@ -55,6 +55,8 @@ export default defineConfig({
       // envelopes it sends and assert that a failure was reported. Nothing
       // leaves the machine.
       VITE_SENTRY_DSN: `http://e2e@127.0.0.1:${port}/1`,
+      // The release, as on Vercel: without one Sentry sends no session records.
+      VERCEL_GIT_COMMIT_SHA: 'e2e',
     },
   },
   projects: [

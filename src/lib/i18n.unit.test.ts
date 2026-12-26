@@ -51,3 +51,136 @@ describe('i18n document language and title', () => {
     expect(document.title).toBe('Ricochet alkalmazás');
   });
 });
+
+describe('i18n language preference', () => {
+  beforeEach(() => {
+    vi.resetModules();
+    window.localStorage.clear();
+  });
+
+  afterEach(() => {
+    vi.restoreAllMocks();
+  });
+
+  it.each([null, 'invalid'])(
+    'ignores a legacy preference (%s) and never reads or caches a language without permission',
+    async (value) => {
+      localStorage.setItem('i18nextLng', 'de');
+      vi.spyOn(navigator, 'languages', 'get').mockReturnValue(['en-US']);
+      vi.spyOn(navigator, 'language', 'get').mockReturnValue('en-US');
+      if (value) localStorage.setItem('personalization', value);
+      const get = vi.spyOn(Storage.prototype, 'getItem');
+      const set = vi.spyOn(Storage.prototype, 'setItem');
+      const { default: i18n } = await import('./i18n');
+      expect(i18n.resolvedLanguage).toBe('en');
+      await i18n.changeLanguage('cs');
+      expect(i18n.resolvedLanguage).toBe('cs');
+      expect(get).not.toHaveBeenCalledWith('i18nextLng');
+      expect(set).not.toHaveBeenCalledWith('i18nextLng', expect.any(String));
+      expect(localStorage.getItem('i18nextLng')).toBeNull();
+    },
+  );
+
+  it('keeps decisions on the page and allows switching when storage is blocked', async () => {
+    vi.spyOn(window, 'localStorage', 'get').mockImplementation(() => {
+      throw new DOMException('Denied', 'SecurityError');
+    });
+    const { default: i18n } = await import('./i18n');
+    const { readDecision, saveDecision } =
+      await import('@/config/personalization');
+    saveDecision('accepted');
+    await i18n.changeLanguage('pl');
+    expect(i18n.resolvedLanguage).toBe('pl');
+    expect(readDecision()).toBe('accepted');
+  });
+
+  it('does not persist language after a failed acceptance write', async () => {
+    const { default: i18n } = await import('./i18n');
+    const { saveDecision } = await import('@/config/personalization');
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    saveDecision('accepted');
+    await i18n.changeLanguage('de');
+    expect(localStorage.getItem('i18nextLng')).toBeNull();
+  });
+
+  it('keeps refusal when another selection is made and never looks up a saved language', async () => {
+    localStorage.setItem('personalization', 'declined');
+    const set = vi.spyOn(Storage.prototype, 'setItem');
+    const get = vi.spyOn(Storage.prototype, 'getItem');
+    const { default: i18n } = await import('./i18n');
+    await i18n.changeLanguage('de');
+    expect(get).not.toHaveBeenCalledWith('i18nextLng');
+    expect(localStorage.getItem('i18nextLng')).toBeNull();
+    expect(set).not.toHaveBeenCalledWith('i18nextLng', expect.any(String));
+    expect(localStorage.getItem('personalization')).toBe('declined');
+  });
+
+  it('removes the saved language even if the browser refuses to save the withdrawal', async () => {
+    const { default: i18n } = await import('./i18n');
+    const { saveDecision } = await import('@/config/personalization');
+    saveDecision('accepted');
+    expect(localStorage.getItem('i18nextLng')).toBe(i18n.resolvedLanguage);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    saveDecision('declined');
+    expect(localStorage.getItem('i18nextLng')).toBeNull();
+  });
+
+  it('saves the active language on acceptance and tracks later changes', async () => {
+    const { default: i18n } = await import('./i18n');
+    const { saveDecision } = await import('@/config/personalization');
+    saveDecision('declined');
+    await i18n.changeLanguage('de');
+    saveDecision('accepted');
+    expect(localStorage.getItem('i18nextLng')).toBe('de');
+    await i18n.changeLanguage('cs');
+    expect(localStorage.getItem('i18nextLng')).toBe('cs');
+  });
+
+  it('removes just the saved language on withdrawal and leaves the screen alone', async () => {
+    const { default: i18n } = await import('./i18n');
+    const { saveDecision } = await import('@/config/personalization');
+    localStorage.setItem('other', 'unrelated');
+    saveDecision('accepted');
+    await i18n.changeLanguage('de');
+    expect(localStorage.getItem('i18nextLng')).toBe('de');
+    saveDecision('declined');
+    expect(i18n.resolvedLanguage).toBe('de');
+    expect(localStorage.getItem('i18nextLng')).toBeNull();
+    expect(localStorage.getItem('other')).toBe('unrelated');
+    await i18n.changeLanguage('cs');
+    expect(localStorage.getItem('i18nextLng')).toBeNull();
+  });
+
+  it('removes a preference when another tab withdraws during a language write', async () => {
+    const { default: i18n } = await import('./i18n');
+    const { saveDecision } = await import('@/config/personalization');
+    saveDecision('accepted');
+    const write = Storage.prototype.setItem;
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(
+      (key, value) => {
+        write.call(localStorage, 'personalization', 'declined');
+        localStorage.removeItem('i18nextLng');
+        write.call(localStorage, key, value);
+      },
+    );
+    await i18n.changeLanguage('de');
+    expect(localStorage.getItem('i18nextLng')).toBeNull();
+  });
+
+  it('removes the previous language if storage rejects a language update after approval', async () => {
+    const { default: i18n } = await import('./i18n');
+    const { saveDecision } = await import('@/config/personalization');
+    saveDecision('accepted');
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    await i18n.changeLanguage('de');
+    expect(i18n.resolvedLanguage).toBe('de');
+    expect(localStorage.getItem('personalization')).toBe('accepted');
+    expect(localStorage.getItem('i18nextLng')).toBeNull();
+  });
+});

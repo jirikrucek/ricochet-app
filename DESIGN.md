@@ -226,7 +226,7 @@ The shape language is **soft**. The default and large buttons are 20px radius (`
 - Custom variable type: `Inter`. Display weights sit at 500–700, body at 400. Modest weight is intentional — the system trusts content for visual heft.
 - Two-section top nav: Players, Tournaments — each link uses an underline rule on the active state (`{component.nav-link-active}`). Below 744px the links and the language picker move into a menu sheet.
 - The language picker is a select in the top nav (`{component.language-select}`).
-- The footer is a single muted legal line over the white canvas, below a hairline — no card surface, no shadow.
+- The footer is a single row over the white canvas, below a hairline: the muted legal line and an underlined ink link to the cookie policy — no card surface, no shadow.
 - Overlays (the menu sheet, select and popover menus) are the only elevated surfaces; everything else is flat.
 - 8px base spacing system, with major sections at `{spacing.section}` (64px).
 
@@ -327,7 +327,7 @@ Inter is used at its default metrics across the full type scale — no line-heig
 
 - **Max content width:** 1280px centered (`--container-app-shell`), the width of the top nav, the page content and the footer.
 - **Top nav:** a 3-column grid at tablet width and above (logo, nav links centered, language picker right); below 744px, the logo and a menu button.
-- **Footer:** one legal line in the same 1280px container.
+- **Footer:** the legal line and the cookie policy link in the same 1280px container, wrapping when they don't fit on one row.
 
 ### Whitespace Philosophy
 

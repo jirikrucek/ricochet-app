@@ -136,6 +136,16 @@ const boundaryPolicies = [
     },
     message: 'Import Supabase only inside src/db and the api folders.',
   },
+  // Any layer that may import config can read the visitor's decision, but only
+  // the consent UI records one.
+  {
+    from: { element: { type: '!app' } },
+    disallow: {
+      ...fileOf('config', 'src/config/personalization.ts'),
+      dependency: { specifiers: 'saveDecision' },
+    },
+    message: 'Only the consent UI in src/app records a decision.',
+  },
   ...['db', 'module-api', 'shared-api'].map((type) => ({
     from: { element: { type } },
     allow: {

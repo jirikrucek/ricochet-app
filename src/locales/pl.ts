@@ -64,6 +64,29 @@ const pl = {
     NL: 'Niderlandy',
     GB: 'Wielka Brytania',
   },
+  cookies: {
+    label: 'Personalizacja',
+    title: 'Polityka plików cookie',
+    prompt:
+      'Zapamiętać język na tym urządzeniu? Wybór możesz zmienić w stopce.',
+    accept: 'Akceptuję',
+    decline: 'Odrzucam',
+    technicalTitle: 'Funkcje techniczne są zawsze aktywne',
+    technical:
+      'Twój wybór (personalization) pozostaje w pamięci lokalnej, dopóki go nie zmienisz lub nie usuniesz danych witryny.',
+    sentry:
+      'Jeśli skonfigurowano Sentry, od uruchomienia otrzymuje ono raporty o błędach, dane o wydajności, logi i zapis każdej wizyty, nawet po odmowie. Zawierają one Twój adres IP, dane przeglądarki, otwierane strony wraz z filtrami i stronę, z której trafiasz do aplikacji. Mogą też zawierać strefę czasową, kliknięcia, naciśnięcia klawiszy (bez wpisywanego tekstu) i żądania sieciowe. Używamy ich do znajdowania i usuwania problemów. Sentry przechowuje je do 90 dni, z wyjątkiem zapisów wizyt, dla których nie podaje okresu.',
+    reload:
+      'Jeśli część aplikacji się nie wczyta, znacznik (tanstack_router_reload) w pamięci sesji sprawia, że strona wczyta się ponownie tylko raz. Pozostaje do zamknięcia karty.',
+    unavailable:
+      'Jeśli zapis się nie powiedzie, nowy wybór lub zmiana języka dotyczy tylko tej strony. Po ponownym wczytaniu mogą wrócić poprzednie ustawienia. Aby je usunąć, wyczyść dane witryny w przeglądarce.',
+    preferenceTitle: 'Opcjonalne zapisywanie języka',
+    preference:
+      'Po wyrażeniu zgody język (i18nextLng) pozostaje w pamięci lokalnej do wycofania zgody lub usunięcia danych witryny. Odmowa usuwa zapisany język. Język możesz zmienić w każdej chwili.',
+    accepted: 'Zaakceptowano personalizację.',
+    declined: 'Odrzucono personalizację.',
+    close: 'Zamknij',
+  },
   footer: {
     legal: '© {{year}} Ricochet App',
   },

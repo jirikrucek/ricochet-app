@@ -64,6 +64,29 @@ const cs = {
     NL: 'Nizozemsko',
     GB: 'Spojené království',
   },
+  cookies: {
+    label: 'Přizpůsobení',
+    title: 'Zásady používání cookies',
+    prompt:
+      'Zapamatovat si jazyk na tomto zařízení? Volbu můžete změnit v zápatí.',
+    accept: 'Přijmout',
+    decline: 'Odmítnout',
+    technicalTitle: 'Technické funkce jsou vždy aktivní',
+    technical:
+      'Vaši volbu (personalization) uchováváme v místním úložišti, dokud ji nezměníte nebo nesmažete data webu.',
+    sentry:
+      'Pokud je Sentry nastaveno, od spuštění přijímá hlášení o chybách, údaje o výkonu, protokoly a záznam o každé návštěvě, i když přizpůsobení odmítnete. Obsahují vaši IP adresu, údaje o prohlížeči, otevřené stránky včetně filtrů a stránku, ze které jste přišli. Mohou obsahovat i časové pásmo, kliknutí, stisky kláves (ne psaný text) a síťové požadavky. Používáme je k hledání a opravě problémů. Sentry je uchovává nejvýše 90 dní, kromě záznamů o návštěvách, pro které dobu neuvádí.',
+    reload:
+      'Pokud se část aplikace nenačte, značka (tanstack_router_reload) v úložišti relace dovolí stránce obnovit se jen jednou, ne opakovaně. Zůstane tam, dokud nezavřete kartu.',
+    unavailable:
+      'Při chybě úložiště platí nová volba nebo změna jazyka jen na této stránce. Po obnovení se může vrátit dřívější nastavení. Odstraníte ho smazáním dat webu v prohlížeči.',
+    preferenceTitle: 'Volitelné uložení jazyka',
+    preference:
+      'Pokud souhlasíte, uložíme jazyk (i18nextLng) do místního úložiště, dokud souhlas neodvoláte nebo nesmažete data webu. Při odmítnutí uložený jazyk smažeme. Jazyk můžete kdykoli přepnout.',
+    accepted: 'Přizpůsobení jste přijali.',
+    declined: 'Přizpůsobení jste odmítli.',
+    close: 'Zavřít',
+  },
   footer: {
     legal: '© {{year}} Ricochet App',
   },

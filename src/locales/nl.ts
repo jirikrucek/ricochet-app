@@ -64,6 +64,29 @@ const nl = {
     NL: 'Nederland',
     GB: 'Verenigd Koninkrijk',
   },
+  cookies: {
+    label: 'Personalisatie',
+    title: 'Cookiebeleid',
+    prompt:
+      'Taal onthouden op dit apparaat? Je kunt je keuze onderaan de pagina wijzigen.',
+    accept: 'Accepteren',
+    decline: 'Weigeren',
+    technicalTitle: 'Technische functies staan altijd aan',
+    technical:
+      'We bewaren je keuze (personalization) lokaal totdat je die wijzigt of de sitegegevens wist.',
+    sentry:
+      "Als Sentry is ingesteld, ontvangt het vanaf het opstarten foutmeldingen, prestatiegegevens, logs en een registratie van elk bezoek, ook als je weigert. Die bevatten je IP-adres, browsergegevens, de geopende pagina's met filters en de pagina waar je vandaan kwam. Ze kunnen ook je tijdzone, klikken, toetsaanslagen (niet wat je typt) en netwerkverzoeken bevatten. We gebruiken ze om problemen te vinden en op te lossen. Sentry bewaart ze maximaal 90 dagen, behalve bezoekregistraties, waarvoor het geen termijn noemt.",
+    reload:
+      'Als een deel van de app niet laadt, zorgt een markering (tanstack_router_reload) in de sessieopslag ervoor dat de pagina maar één keer herlaadt. Die blijft staan totdat je het tabblad sluit.',
+    unavailable:
+      'Als opslaan mislukt, geldt je nieuwe keuze of taal alleen op deze pagina. Bij het herladen kunnen eerdere instellingen terugkomen. Wis de sitegegevens in je browser om ze te verwijderen.',
+    preferenceTitle: 'Optionele taalvoorkeur',
+    preference:
+      'Als je akkoord gaat, bewaren we je taal (i18nextLng) lokaal totdat je je toestemming intrekt of de sitegegevens wist. Bij weigering wissen we de opgeslagen taal. Je kunt altijd van taal wisselen.',
+    accepted: 'Je hebt personalisatie geaccepteerd.',
+    declined: 'Je hebt personalisatie geweigerd.',
+    close: 'Sluiten',
+  },
   footer: {
     legal: '© {{year}} Ricochet App',
   },
