@@ -100,10 +100,10 @@ export function CookiePolicy({
 }
 
 function DecisionButtons({ onChoose }: { onChoose: () => void }) {
-  const { t, i18n } = useTranslation();
+  const { t } = useTranslation();
 
   function choose(choice: Decision) {
-    saveDecision(choice, i18n.resolvedLanguage);
+    saveDecision(choice);
     onChoose();
   }
 

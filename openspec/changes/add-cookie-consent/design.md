@@ -37,7 +37,7 @@ flowchart TD
 
 ### Check permission where language detection reads and writes
 
-Keep decision storage in `src/config/`, as a setting the visitor chooses, where the i18next setup in `src/lib/` can import it. Replace the unconditional local storage detector and cache with a consent-aware detector and cache, retaining navigator detection. A conditional check only at startup would miss changes during the page lifetime.
+Keep decision storage in `src/config/`, as a setting the visitor chooses, where the i18next setup in `src/lib/` can import it. Keep the language preference in `src/lib/`, as the adapter i18next calls: the setup listens for a saved decision, then saves or removes the language. Any module may read the decision, but only the consent UI in `src/app/` records one, and ESLint enforces this. Replace the unconditional local storage detector and cache with a consent-aware detector and cache, retaining navigator detection. A conditional check only at startup would miss changes during the page lifetime.
 
 Use one separate local storage key with explicit accepted and declined values. Treat missing and invalid values as undecided. Check permission before reading the language key and before every write. Ignore and remove legacy preferences without permission. On acceptance save the current resolved language, including a selection made before the decision. On decline record refusal and remove only the language key. Notify the shell in the current document and listen for storage changes from other tabs. Recheck permission on each write so a stale tab cannot repopulate the preference after withdrawal.
 

@@ -117,12 +117,24 @@ describe('i18n language preference', () => {
     expect(localStorage.getItem('personalization')).toBe('declined');
   });
 
+  it('removes the saved language even if the browser refuses to save the withdrawal', async () => {
+    const { default: i18n } = await import('./i18n');
+    const { saveDecision } = await import('@/config/personalization');
+    saveDecision('accepted');
+    expect(localStorage.getItem('i18nextLng')).toBe(i18n.resolvedLanguage);
+    vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
+      throw new DOMException('Full', 'QuotaExceededError');
+    });
+    saveDecision('declined');
+    expect(localStorage.getItem('i18nextLng')).toBeNull();
+  });
+
   it('saves the active language on acceptance and tracks later changes', async () => {
     const { default: i18n } = await import('./i18n');
     const { saveDecision } = await import('@/config/personalization');
     saveDecision('declined');
     await i18n.changeLanguage('de');
-    saveDecision('accepted', i18n.resolvedLanguage);
+    saveDecision('accepted');
     expect(localStorage.getItem('i18nextLng')).toBe('de');
     await i18n.changeLanguage('cs');
     expect(localStorage.getItem('i18nextLng')).toBe('cs');
@@ -132,7 +144,7 @@ describe('i18n language preference', () => {
     const { default: i18n } = await import('./i18n');
     const { saveDecision } = await import('@/config/personalization');
     localStorage.setItem('other', 'unrelated');
-    saveDecision('accepted', 'en');
+    saveDecision('accepted');
     await i18n.changeLanguage('de');
     expect(localStorage.getItem('i18nextLng')).toBe('de');
     saveDecision('declined');
@@ -146,7 +158,7 @@ describe('i18n language preference', () => {
   it('removes a preference when another tab withdraws during a language write', async () => {
     const { default: i18n } = await import('./i18n');
     const { saveDecision } = await import('@/config/personalization');
-    saveDecision('accepted', 'en');
+    saveDecision('accepted');
     const write = Storage.prototype.setItem;
     vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(
       (key, value) => {
@@ -162,7 +174,7 @@ describe('i18n language preference', () => {
   it('removes the previous language if storage rejects a language update after approval', async () => {
     const { default: i18n } = await import('./i18n');
     const { saveDecision } = await import('@/config/personalization');
-    saveDecision('accepted', 'cs');
+    saveDecision('accepted');
     vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
       throw new DOMException('Full', 'QuotaExceededError');
     });

@@ -149,6 +149,7 @@ Rules of thumb:
 - **`domain` and `data-access/api` don't use React.** They also don't use TanStack or i18next. `domain` doesn't call `fetch` either.
 - **Components get translations from `useTranslation`, not from `lib/i18n`.** Calling `i18n.t()` directly doesn't re-render a component when the language changes. Likewise, use `useQueryClient`, not `lib/queryClient`.
 - **Features and `data-access` hooks import only `sentry.ts` from `lib`.** Failed queries and mutations are already reported by the shared `QueryCache` and `MutationCache`. Report only what they can't see, such as a dropped Realtime channel or a failure the code handles itself.
+- **Only `app` records the visitor's decision.** Any layer that may import `config` can call `readDecision` from `personalization.ts`, but only the consent UI in `app` imports `saveDecision`, so no module can approve for the visitor. ESLint rejects a named import or re-export of it elsewhere, but not `import *`, `export *` or a dynamic import.
 - **`src/ui` stays generic.** A component that needs app or domain knowledge belongs in a module's `ui/` or in `shared/ui/`.
 - **Tests of features and `ui` components may import `lib/i18n`.** They render with the configured i18n instance. This is the only test-specific exception.
 

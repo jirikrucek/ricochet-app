@@ -1,10 +1,18 @@
-const languageKey = 'i18nextLng';
 const decisionKey = 'personalization';
 export type Decision = 'accepted' | 'declined';
 
 let pageDecision: Decision | null = null;
 
-const changed = 'personalizationchange';
+type DecisionListener = (decision: Decision) => void;
+const saveListeners = new Set<DecisionListener>();
+
+/** Runs `listener` after each decision made in this tab, not in another one. */
+export function onDecisionSaved(listener: DecisionListener) {
+  saveListeners.add(listener);
+  return () => {
+    saveListeners.delete(listener);
+  };
+}
 
 export function subscribeToDecision(notify: () => void) {
   function onStorage({ key, newValue }: StorageEvent) {
@@ -15,10 +23,10 @@ export function subscribeToDecision(notify: () => void) {
     }
     notify();
   }
-  window.addEventListener(changed, notify);
+  const unsubscribe = onDecisionSaved(notify);
   window.addEventListener('storage', onStorage);
   return () => {
-    window.removeEventListener(changed, notify);
+    unsubscribe();
     window.removeEventListener('storage', onStorage);
   };
 }
@@ -40,58 +48,23 @@ function readStoredDecision(): Decision | null {
   }
 }
 
-export function saveDecision(choice: Decision, currentLanguage?: string) {
+// Only the consent UI in src/app/ may record a choice (eslint.config.mjs).
+export function saveDecision(choice: Decision) {
   try {
     window.localStorage.setItem(decisionKey, choice);
     pageDecision = null;
   } catch {
     pageDecision = choice;
-    // Storage can be full even when removing an old approval still works.
-    if (choice === 'declined') removeStoredValue(decisionKey);
+    if (choice === 'declined') removeStoredDecision();
   }
-  if (choice === 'declined') {
-    removeStoredValue(languageKey);
-  } else if (currentLanguage) {
-    languagePreference.cacheUserLanguage(currentLanguage);
-  }
-  window.dispatchEvent(new Event(changed));
+  saveListeners.forEach((listener) => listener(choice));
 }
 
-function removeStoredValue(key: string) {
+// Storage can be full even when removing an old approval still works.
+function removeStoredDecision() {
   try {
-    window.localStorage.removeItem(key);
+    window.localStorage.removeItem(decisionKey);
   } catch {
-    // When storage is blocked, the decision still gates future lookups.
+    // When storage is blocked, the decision kept on this page still applies.
   }
 }
-
-function canSaveLanguage() {
-  return !hasTemporaryDecision() && readDecision() === 'accepted';
-}
-
-// i18next calls both methods at startup, before the prompt can render.
-export const languagePreference = {
-  name: 'preference',
-  lookup() {
-    if (!canSaveLanguage()) {
-      removeStoredValue(languageKey);
-      return undefined;
-    }
-    try {
-      return window.localStorage.getItem(languageKey) ?? undefined;
-    } catch {
-      return undefined;
-    }
-  },
-  cacheUserLanguage(language: string) {
-    if (!canSaveLanguage()) return;
-    try {
-      window.localStorage.setItem(languageKey, language.split('-')[0]);
-      // Withdrawal in another tab can race the check above.
-      if (!canSaveLanguage()) removeStoredValue(languageKey);
-    } catch {
-      // Avoid restoring an older language if the new value did not fit.
-      removeStoredValue(languageKey);
-    }
-  },
-};

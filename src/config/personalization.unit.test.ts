@@ -18,19 +18,17 @@ it('remembers the decision alone and treats unknown values as undecided', async 
 it('clears the previous approval if the browser refuses to overwrite it', async () => {
   const { saveDecision } = await import('./personalization');
   localStorage.setItem('personalization', 'accepted');
-  localStorage.setItem('i18nextLng', 'de');
   vi.spyOn(Storage.prototype, 'setItem').mockImplementationOnce(() => {
     throw new DOMException('Full', 'QuotaExceededError');
   });
   saveDecision('declined');
   expect(localStorage.getItem('personalization')).toBeNull();
-  expect(localStorage.getItem('i18nextLng')).toBeNull();
 });
 
 it('treats a blocked withdrawal as page-only even when an old approval survives', async () => {
   const { saveDecision, readDecision, hasTemporaryDecision } =
     await import('./personalization');
-  saveDecision('accepted', 'de');
+  saveDecision('accepted');
   const blocked = vi
     .spyOn(window, 'localStorage', 'get')
     .mockImplementation(() => {
