@@ -1,13 +1,20 @@
 import path from 'node:path';
 
 import { hostedSupabaseAction, supabaseArgs } from './productionData.ts';
+import {
+  curlAccessAction,
+  endpointPath,
+  ghApiAccessAction,
+  graphqlAccessAction,
+} from './repositoryAccess.ts';
 import { type SimpleCommand, simpleCommands } from './shellCommands.ts';
 
 // The core of the block-merge-and-discard hook (docs/guides/hooks-guide.md):
 // which simple command of a Bash command line merges a pull request, discards
-// uncommitted work or reaches a hosted Supabase project, and the PreToolUse
-// answer that denies it. blockMergeAndDiscard.ts feeds it the hook input and a
-// Host backed by the file system.
+// uncommitted work, changes who can access the repository or reaches a hosted
+// Supabase project, and the PreToolUse answer that denies it.
+// blockMergeAndDiscard.ts feeds it the hook input and a Host backed by the file
+// system.
 
 /** What the hook asks the file system. Both take an absolute path. */
 export type Host = {
@@ -59,26 +66,20 @@ const MERGE_ENDPOINT = /(^|\/)pulls\/[^/?#]+\/merge(?=$|[/?#])/;
 // Whether a gh api endpoint can reach the GraphQL endpoint, by the rule in
 // docs/guides/hooks-guide.md (What it denies, item 2): GitHub documents none
 // for its spellings, so the hook reads every spelling it lists as GraphQL.
-const isGraphqlEndpoint = (endpoint: string) => {
-  const raw = endpoint
-    .replace(/^https?:\/\/[^/?#]*/i, '')
-    .replace(/[?#].*$/, '')
-    .replace(/%([0-9a-f]{2})/gi, (_, hex: string) =>
-      String.fromCharCode(Number.parseInt(hex, 16)),
-    )
-    .toLowerCase();
-  return path.posix.normalize(`/${raw}`).replace(/\/+$/, '').split('/').pop() ===
-    'graphql';
-};
+const isGraphqlEndpoint = (endpoint: string) =>
+  endpointPath(endpoint).split('/').pop() === 'graphql';
 const MERGE_MUTATION =
   /\b(mergePullRequest|enablePullRequestAutoMerge|enqueuePullRequest)\b/;
 // The verbs of the commands the hook denies, for a command it can't read.
 const VERBS =
-  /merge|enqueuePullRequest|graphql|\b(auth|reset|clean|restore|stash|checkout|switch|worktree|rm|supabase)\b/i;
+  /merge|enqueuePullRequest|graphql|collaborators|rulesets|\/protection|\b(auth|reset|clean|restore|stash|checkout|switch|worktree|rm|supabase)\b/i;
 
 /** A rule of the hook: what its denied commands do. */
-type Rule = 'merge-or-discard' | 'hosted-project';
+type Rule = 'merge-or-discard' | 'repository-access' | 'hosted-project';
 type Blocked = { action: string; rule: Rule };
+
+const blockedBy = (rule: Rule, action: string | undefined): Blocked | undefined =>
+  action ? { action, rule } : undefined;
 
 /** The words of a command from its name on, past assignments and wrappers. */
 function commandWords(words: string[]): string[] {
@@ -256,12 +257,15 @@ function readArgFile(file: string, dir: string, host: Host) {
   return host.readFile(path.resolve(dir, file));
 }
 
-function checkGhApi(args: string[], dir: string, host: Host) {
+function checkGhApi(args: string[], dir: string, host: Host): Blocked | undefined {
   let endpoint: string | undefined;
+  let method: string | undefined;
   const texts: string[] = [];
   const files: string[] = [];
   for (let i = 0; i < args.length; i++) {
-    const arg = args[i];
+    // `-i`, the one short option without a value, can stand before another in
+    // the same word, as in `-iXPUT`.
+    const arg = args[i].replace(/^-i+(?=[A-Za-z])/, '-');
     let flag = arg;
     let value: string | undefined;
     if (arg.startsWith('--') && arg.includes('=')) {
@@ -269,14 +273,16 @@ function checkGhApi(args: string[], dir: string, host: Host) {
       value = arg.slice(arg.indexOf('=') + 1);
     } else if (/^-[A-Za-z]./.test(arg)) {
       flag = arg.slice(0, 2);
-      value = arg.slice(2);
+      value = arg.slice(2).replace(/^=/, '');
     }
     if (!GH_API_VALUED.has(flag)) {
       if (!arg.startsWith('-') && endpoint === undefined) endpoint = arg;
       continue;
     }
     value ??= args[++i] ?? '';
-    if (flag === '--input') {
+    if (flag === '-X' || flag === '--method') {
+      method = value;
+    } else if (flag === '--input') {
       files.push(value);
     } else if (['-f', '--raw-field', '-F', '--field'].includes(flag)) {
       const fieldValue = value.slice(value.indexOf('=') + 1);
@@ -285,39 +291,51 @@ function checkGhApi(args: string[], dir: string, host: Host) {
       else texts.push(fieldValue);
     }
   }
-  if (endpoint !== undefined && MERGE_ENDPOINT.test(endpoint)) {
-    return '`gh api` on the pull request merge endpoint';
+  if (endpoint === undefined) return undefined;
+  if (MERGE_ENDPOINT.test(endpoint)) {
+    return blockedBy(
+      'merge-or-discard',
+      '`gh api` on the pull request merge endpoint',
+    );
   }
-  if (endpoint === undefined || !isGraphqlEndpoint(endpoint)) return undefined;
-  // Only a GraphQL query can hold a merge mutation, so only it reads the files.
+  // gh sends a POST once a call has a field or an input file.
+  method ??= texts.length + files.length > 0 ? 'POST' : 'GET';
+  const write = ghApiAccessAction(endpoint, method);
+  if (write) return blockedBy('repository-access', write);
+  if (!isGraphqlEndpoint(endpoint)) return undefined;
+  // Only a GraphQL query can hold a mutation, so only it reads the files.
   texts.push(...files.map((file) => readArgFile(file, dir, host)));
-  return texts.some((text) => MERGE_MUTATION.test(text))
-    ? '`gh api graphql` with a merge mutation'
-    : undefined;
+  if (texts.some((text) => MERGE_MUTATION.test(text))) {
+    return blockedBy('merge-or-discard', '`gh api graphql` with a merge mutation');
+  }
+  return blockedBy('repository-access', graphqlAccessAction(texts.join('\n')));
 }
 
-function checkGh(args: string[], dir: string, host: Host) {
+function checkGh(args: string[], dir: string, host: Host): Blocked | undefined {
   const operands: number[] = [];
   for (let i = 0; i < args.length && operands.length < 2; i++) {
     if (args[i] === '-R' || args[i] === '--repo') i++;
     else if (!args[i].startsWith('-')) operands.push(i);
   }
   const [first, second] = operands.map((i) => args[i]);
-  if (first === 'pr' && second === 'merge') return '`gh pr merge`';
+  if (first === 'pr' && second === 'merge') {
+    return blockedBy('merge-or-discard', '`gh pr merge`');
+  }
   if (first === 'auth' && second === 'token') {
-    return '`gh auth token`, whose token can merge a pull request through the API';
+    return blockedBy(
+      'merge-or-discard',
+      '`gh auth token`, whose token can merge a pull request through the API',
+    );
   }
   return first === 'api'
     ? checkGhApi(args.slice(operands[0] + 1), dir, host)
     : undefined;
 }
 
-function mergeOrDiscardAction([name, ...args]: string[], dir: string, host: Host) {
-  if (name === 'git') return checkGit(args, dir, host);
-  if (name === 'gh') return checkGh(args, dir, host);
-  return name === 'curl' && args.some((arg) => MERGE_ENDPOINT.test(arg))
-    ? '`curl` on the pull request merge endpoint'
-    : undefined;
+function checkCurl(args: string[]): Blocked | undefined {
+  return args.some((arg) => MERGE_ENDPOINT.test(arg))
+    ? blockedBy('merge-or-discard', '`curl` on the pull request merge endpoint')
+    : blockedBy('repository-access', curlAccessAction(args));
 }
 
 function checkCommand(
@@ -335,10 +353,11 @@ function checkCommand(
     return undefined;
   }
   const cliArgs = supabaseArgs(words);
-  const hosted = cliArgs && hostedSupabaseAction(cliArgs);
-  if (hosted) return { action: hosted, rule: 'hosted-project' };
-  const action = mergeOrDiscardAction(words, dir, host);
-  return action ? { action, rule: 'merge-or-discard' } : undefined;
+  if (cliArgs) return blockedBy('hosted-project', hostedSupabaseAction(cliArgs));
+  const [name, ...args] = words;
+  if (name === 'git') return blockedBy('merge-or-discard', checkGit(args, dir, host));
+  if (name === 'gh') return checkGh(args, dir, host);
+  return name === 'curl' ? checkCurl(args) : undefined;
 }
 
 /**
@@ -363,8 +382,8 @@ function findBlocked(commandLine: string, cwd: string, host: Host): Blocked | un
 
 /**
  * The first action in a Bash command line that merges a pull request,
- * discards uncommitted work or reaches a hosted Supabase project, or
- * undefined, as findBlocked finds it.
+ * discards uncommitted work, changes who can access the repository or reaches
+ * a hosted Supabase project, or undefined, as findBlocked finds it.
  */
 export function blockedAction(
   commandLine: string,
@@ -382,11 +401,21 @@ const deny = (reason: string) => ({
   },
 });
 
+/** Why the hook denies an action, by its rule. */
+const REASONS: Record<Rule, (action: string) => string> = {
+  'merge-or-discard': (action) =>
+    `This command runs ${action}, which merges a pull request or discards uncommitted work. AGENTS.md (Rules) leaves both to the human: don't get it done another way; ask the human to run it.`,
+  'repository-access': (action) =>
+    `This command runs ${action}, which changes the repository's collaborators, rulesets or branch protection. That is left to the human (docs/guides/hooks-guide.md): don't get it done another way; ask the human to run it.`,
+  'hosted-project': (action) =>
+    `This command reaches a hosted Supabase project, which is left to the human (docs/guides/hooks-guide.md): ${action}. Don't get it done another way; ask the human to run it.`,
+};
+
 function unreadable(text: string, error: unknown) {
   if (!VERBS.test(text)) return undefined;
   const message = error instanceof Error ? error.message : String(error);
   return deny(
-    `The block-merge-and-discard hook couldn't read this command (${message}), and it names a verb of a command that merges a pull request, discards uncommitted work or reaches a hosted Supabase project, so the hook denies it. Rewrite it so the hook can read it, or leave it to the human; see docs/guides/hooks-guide.md.`,
+    `The block-merge-and-discard hook couldn't read this command (${message}), and it names a verb of a command that merges a pull request, discards uncommitted work, changes the repository's collaborators, rulesets or branch protection, or reaches a hosted Supabase project, so the hook denies it. Rewrite it so the hook can read it, or leave it to the human; see docs/guides/hooks-guide.md.`,
   );
 }
 
@@ -426,9 +455,5 @@ export function hookOutput(stdin: string, cwd: string, host: Host) {
     return unreadable(command, error);
   }
   if (found === undefined) return undefined;
-  return deny(
-    found.rule === 'merge-or-discard'
-      ? `This command runs ${found.action}, which merges a pull request or discards uncommitted work. AGENTS.md (Rules) leaves both to the human: don't get it done another way; ask the human to run it.`
-      : `This command reaches a hosted Supabase project, which is left to the human (docs/guides/hooks-guide.md): ${found.action}. Don't get it done another way; ask the human to run it.`,
-  );
+  return deny(REASONS[found.rule](found.action));
 }

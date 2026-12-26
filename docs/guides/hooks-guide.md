@@ -5,7 +5,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 | Hook | Runs | Config | Does |
 | --- | --- | --- | --- |
 | Ask before a test edit | Claude Code and Codex, before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Stops an edit to a test file that exists on `origin/main` |
-| Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, or [reaches a hosted Supabase project](#keep-out-of-the-hosted-supabase-projects) |
+| Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, [changes who can access the repository](#keep-repository-access-with-the-human), or [reaches a hosted Supabase project](#keep-out-of-the-hosted-supabase-projects) |
 | Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the checkout has [work to check](#run-the-fast-checks), and continues the turn on a failure |
 | Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged`, then runs `docs:check` and `harness:check` |
 
@@ -61,6 +61,20 @@ To see what it answers, pipe it a hook input, as the agent would. It prints the 
 echo '{"cwd":"'"$PWD"'","tool_name":"Bash","tool_input":{"command":"git -C . clean -fd"}}' \
   | node .agents/hooks/blockMergeAndDiscard.ts
 ```
+
+### Keep repository access with the human
+
+The `allow` rule `Bash(gh api *)` in `.claude/settings.json` approves every `gh api` call that no `deny` rule or hook stops, and the login may have admin rights. So the same hook leaves changes to the repository's collaborators, rulesets and branch protection to the human, in Claude Code and Codex alike. No text rule stands beside it, since none can tell a write from a read. The `main` ruleset, which covers the merges the hook misses, holds only while no agent can change it.
+
+- **What it denies**, in `.agents/hooks/repositoryAccess.ts`:
+  1. A `gh api` or `curl` call that writes to a path with a `collaborators` or `rulesets` segment, or with `branches/<branch>/protection`, and to anything under them. It reads the path past the same spellings as a GraphQL endpoint's (item 2 of What it denies [above](#block-merging-and-discarding)). A call writes when its method is not `GET` or `HEAD`. With no method given, `gh api` writes once it has a field or `--input`, and `curl` once it sends a body without `--get`.
+  2. `gh api graphql` with a mutation that creates, updates or deletes a repository ruleset or a branch protection rule, in a field or in a file.
+- **What it lets through**: reads of the same endpoints, and `rules/branches/main`, which `npm run pr:checks` reads.
+- **What it denies by mistake**: a write to another endpoint whose path has one of those segments, such as `contents/rulesets/<file>`.
+- **What it can't catch**, which no ruleset or review covers:
+  1. What the hook can't catch [above](#block-merging-and-discarding): a script or interpreter, a query in a variable, an unknown wrapper, and an edit to the hook itself. An endpoint that is wholly in a variable (`gh api -X DELETE "$URL"`) gets past it too.
+  2. A GraphQL mutation sent with `curl`, and a `curl` call whose method or URL comes from a config file (`-K`), or that sends a body after `--next` beside an explicit `GET`.
+  3. Other administrative endpoints, such as invitations, secrets, environments, webhooks, deploy keys, and the repository's own settings, transfer and deletion.
 
 ### Keep out of the hosted Supabase projects
 
