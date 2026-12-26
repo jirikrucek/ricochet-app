@@ -26,11 +26,12 @@ export default defineConfig({
   forbidOnly: true,
   // A flaky test is a bug, never retried (docs/standards/testing-standard.md).
   retries: 0,
-  // Playwright's default of half the CPU cores overloads a dev container:
-  // tests time out at random, while 7 workers pass and finish sooner. CI runs
-  // on a 4-vCPU GitHub runner that also hosts Supabase and the web server, so
-  // it gets one worker per vCPU.
-  workers: process.env.CI ? 4 : 7,
+  // Memory sets the limit, not CPU: when the dev container runs short of it,
+  // the kernel evicts files in use and reads them again, and page loads stall
+  // past their timeouts (#694). 7 workers stalled with 3.2 GB for the suite,
+  // while 4 passed with 2.8 GB. 4 is also one per vCPU of the GitHub runner,
+  // which hosts Supabase and the web server too.
+  workers: 4,
   reporter: [['list'], ['html', { open: 'never' }]],
   use: {
     channel: undefined,

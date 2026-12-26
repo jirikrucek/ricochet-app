@@ -63,7 +63,7 @@ To restore the seed data, for example after editing `supabase/seed.sql` or a mig
 
 ### Worktrees
 
-A local session runs `test:e2e` in a git worktree of its own, with its own Supabase stack and E2E port ([Git Guide](git-guide.md#worktrees)). Each `test:e2e` still runs 7 Playwright workers, so several at once share the machine's CPUs: when parallel runs time out, run fewer at a time.
+A local session runs `test:e2e` in a git worktree of its own, with its own Supabase stack and E2E port ([Git Guide](git-guide.md#worktrees)). Each `test:e2e` runs its own Playwright workers (`playwright.config.ts`), so several at once share the machine's memory and CPUs: when page loads stall or time out, check the free memory with `free -m` and run fewer at a time.
 
 ## macOS
 
@@ -84,4 +84,4 @@ Open the repo with **Dev Containers: Clone Repository in Container Volume**, so 
 
 ## GitHub Actions
 
-The Verification checks workflow (`.github/workflows/verification-checks.yml`) runs the integration and E2E tests in a job of their own (see the [GitHub Automation Guide](github-automation-guide.md) for the others), which installs the Supabase CLI with `supabase/setup-cli` (at the version in `package-lock.json`), starts Supabase in the background while `npm ci` and the Playwright browser install run, and excludes the services the tests don't need to cut start-up time. The tests read the URL and key through the same helper, so the workflow needs no secrets. It then runs `npm run test:integration` and `npm run test:e2e` on `ubuntu-latest`, where Playwright uses 4 workers (one per vCPU, set in `playwright.config.ts`) instead of the 7 used locally. A report is uploaded as an artifact when a run fails.
+The Verification checks workflow (`.github/workflows/verification-checks.yml`) runs the integration and E2E tests in a job of their own (see the [GitHub Automation Guide](github-automation-guide.md) for the others), which installs the Supabase CLI with `supabase/setup-cli` (at the version in `package-lock.json`), starts Supabase in the background while `npm ci` and the Playwright browser install run, and excludes the services the tests don't need to cut start-up time. The tests read the URL and key through the same helper, so the workflow needs no secrets. It then runs `npm run test:integration` and `npm run test:e2e` on `ubuntu-latest`, with the same number of Playwright workers as locally (`playwright.config.ts`). A report is uploaded as an artifact when a run fails.
