@@ -56,8 +56,8 @@
   // production data stays opt-in. It's a --volume run arg, not a mount: --volume reads a path as a
   // bind mount and a name as a volume, while a mount's type is fixed, and a localEnv default can't
   // hold another variable such as ${localEnv:HOME}, so a per-user fallback folder isn't possible.
-  // Coding agents in the container can read and write the folder, and so the host's files, so it
-  // may hold only what docs/guides/deployment-guide.md#loading-production-data allows.
+  // Coding agents in the container can read and write the mounted folder, so it may hold only what
+  // docs/guides/deployment-guide.md#loading-production-data allows.
   "runArgs": [
     "--volume",
     "${localEnv:RICOCHET_APP_SUPABASE_DATA:ricochet-app-supabase-data}:${containerWorkspaceFolder}/supabase/data",
