@@ -75,19 +75,19 @@ const de = {
     technicalTitle: 'Immer aktiv (technisch)',
     technicalLabel: 'Ihre Wahl zur Personalisierung.',
     technical:
-      'Wir merken uns in Ihrem Browser, ob Sie zugestimmt oder abgelehnt haben, bis Sie Ihre Wahl ändern oder die Daten dieser Website löschen.',
+      'Wir merken uns im Speicher Ihres Browsers, ob Sie zugestimmt oder abgelehnt haben, bis Sie Ihre Wahl ändern oder die Daten dieser Website löschen.',
     sentryLabel: 'Probleme beheben.',
     sentry:
-      'Auch wenn Sie ablehnen, erhält ein externer Überwachungsdienst (Sentry) Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch. Sie enthalten Ihre IP-Adresse, Browserangaben, die Seiten, die Sie öffnen (samt Filtern), und die Seite, von der Sie kamen. Sie können auch Ihre Zeitzone, Klicks, Tastendrücke (nie das, was Sie eingeben) und Netzwerkanfragen enthalten. Der Dienst speichert sie bis zu 90 Tage, nennt für Besuchseinträge aber keine Frist.',
+      'Ab dem Moment, in dem Sie die App öffnen, erhält, auch wenn Sie ablehnen, ein externer Überwachungsdienst (Sentry) Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch. Sie enthalten Ihre IP-Adresse, Browserangaben, die Seiten, die Sie öffnen (samt Filtern), und die Seite, von der Sie kamen. Sie können auch Ihre Zeitzone, Klicks, Tastendrücke (nie das, was Sie eingeben) und Netzwerkanfragen enthalten. Der Dienst speichert sie bis zu 90 Tage, nennt für Besuchseinträge aber keine Frist.',
     reloadLabel: 'Neuladen der Seite.',
     reload:
-      'Wenn ein Teil der App nicht lädt, laden wir die Seite einmal neu. Ein Vermerk in Ihrem Browser verhindert, dass sie immer wieder neu lädt, und wird entfernt, wenn Sie den Tab schließen.',
+      'Wenn ein Teil der App nicht lädt, laden wir die Seite einmal neu. Ein vorübergehender Vermerk im Speicher Ihres Browsers verhindert, dass sie immer wieder neu lädt, und wird entfernt, wenn Sie den Tab schließen.',
     unavailable:
       'Wenn Ihr Browser Ihre Einstellungen nicht speichern kann, gelten Änderungen nur, bis Sie die Seite neu laden. Danach können ältere Einstellungen zurückkehren. Um sie zu entfernen, löschen Sie die Daten dieser Website in Ihrem Browser.',
     preferenceTitle: 'Optional (Personalisierung)',
     preferenceLabel: 'Ihre Sprache.',
     preference:
-      'Wenn Sie zustimmen, speichern wir Ihre Sprache in Ihrem Browser, bis Sie ablehnen oder die Daten dieser Website löschen. Sie können die Sprache jederzeit wechseln, egal wie Sie sich entscheiden.',
+      'Wenn Sie zustimmen, legen wir Ihre Sprache im Speicher Ihres Browsers ab, bis Sie ablehnen oder die Daten dieser Website löschen. Sie können die Sprache jederzeit wechseln, egal wie Sie sich entscheiden.',
     accepted: 'Sie haben die Personalisierung akzeptiert.',
     declined: 'Sie haben die Personalisierung abgelehnt.',
     close: 'Schließen',

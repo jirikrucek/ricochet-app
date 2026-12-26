@@ -74,19 +74,19 @@ const en = {
     technicalTitle: 'Always on (technical)',
     technicalLabel: 'Your personalization choice.',
     technical:
-      "We remember in your browser whether you accepted or declined, until you change your choice or clear this site's data.",
+      "We remember in your browser's storage whether you accepted or declined, until you change your choice or clear this site's data.",
     sentryLabel: 'Fixing problems.',
     sentry:
-      'Even if you decline, an outside monitoring service (Sentry) receives error reports, performance data, logs and a record of each visit. These include your IP address, browser details, the pages you open (with any filters) and the page that brought you here. They may also include your time zone, clicks, key presses (never what you type) and network requests. The service keeps them for up to 90 days, but gives no time limit for visit records.',
+      'From the moment you open the app, even if you decline, an outside monitoring service (Sentry) receives error reports, performance data, logs and a record of each visit. These include your IP address, browser details, the pages you open (with any filters) and the page that brought you here. They may also include your time zone, clicks, key presses (never what you type) and network requests. The service keeps them for up to 90 days, but gives no time limit for visit records.',
     reloadLabel: 'Page reloads.',
     reload:
-      'If part of the app fails to load, we reload the page once. A note in your browser stops it from reloading again and again, and is removed when you close the tab.',
+      "If part of the app fails to load, we reload the page once. A temporary note in your browser's storage stops it from reloading again and again, and is removed when you close the tab.",
     unavailable:
       "If your browser can't save your settings, changes apply only until you reload the page. Older settings may then return. To remove them, clear this site's data in your browser.",
     preferenceTitle: 'Optional (personalization)',
     preferenceLabel: 'Your language.',
     preference:
-      "If you accept, we save your language in your browser until you decline or clear this site's data. You can switch languages at any time, whatever you choose.",
+      "If you accept, we save your language in your browser's storage until you decline or clear this site's data. You can switch languages at any time, whatever you choose.",
     accepted: 'You accepted personalization.',
     declined: 'You declined personalization.',
     close: 'Close',

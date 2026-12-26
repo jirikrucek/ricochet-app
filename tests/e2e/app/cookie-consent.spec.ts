@@ -21,7 +21,9 @@ test.describe('Informed choice on first visit', () => {
     await expect(policy).toContainText('i když přizpůsobení odmítnete');
     await expect(policy).toContainText('záznam o každé návštěvě');
     await expect(policy).toContainText('IP adresu');
-    await expect(policy).toContainText('uložíme váš jazyk v prohlížeči');
+    await expect(policy).toContainText(
+      'uložíme váš jazyk do úložiště prohlížeče',
+    );
     await expect(
       policy.getByRole('button', { name: 'Přijmout' }),
     ).toBeVisible();

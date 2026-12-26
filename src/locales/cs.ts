@@ -74,19 +74,19 @@ const cs = {
     technicalTitle: 'Vždy aktivní (technické)',
     technicalLabel: 'Vaše volba přizpůsobení.',
     technical:
-      'Ve vašem prohlížeči si pamatujeme, zda jste přizpůsobení přijali, nebo odmítli, dokud volbu nezměníte nebo nesmažete data tohoto webu.',
+      'V úložišti vašeho prohlížeče si pamatujeme, zda jste přizpůsobení přijali, nebo odmítli, dokud volbu nezměníte nebo nesmažete data tohoto webu.',
     sentryLabel: 'Řešení problémů.',
     sentry:
-      'Externí monitorovací služba (Sentry) dostává hlášení o chybách, údaje o výkonu, protokoly a záznam o každé návštěvě, i když přizpůsobení odmítnete. Obsahují vaši IP adresu, údaje o prohlížeči, stránky, které otevřete (včetně filtrů), a stránku, ze které jste přišli. Mohou obsahovat i časové pásmo, kliknutí, stisky kláves (nikdy to, co píšete) a síťové požadavky. Služba je uchovává nejvýše 90 dní, u záznamů o návštěvách ale žádnou lhůtu neuvádí.',
+      'Od chvíle, kdy aplikaci otevřete, i když přizpůsobení odmítnete, dostává externí monitorovací služba (Sentry) hlášení o chybách, údaje o výkonu, protokoly a záznam o každé návštěvě. Obsahují vaši IP adresu, údaje o prohlížeči, stránky, které otevřete (včetně filtrů), a stránku, ze které jste přišli. Mohou obsahovat i časové pásmo, kliknutí, stisky kláves (nikdy to, co píšete) a síťové požadavky. Služba je uchovává nejvýše 90 dní, u záznamů o návštěvách ale žádnou lhůtu neuvádí.',
     reloadLabel: 'Obnovení stránky.',
     reload:
-      'Pokud se část aplikace nenačte, stránku jednou obnovíme. Poznámka ve vašem prohlížeči zabrání tomu, aby se obnovovala stále dokola, a odstraní se, když kartu zavřete.',
+      'Pokud se část aplikace nenačte, stránku jednou obnovíme. Dočasná poznámka v úložišti vašeho prohlížeče zabrání tomu, aby se obnovovala stále dokola, a odstraní se, když kartu zavřete.',
     unavailable:
       'Pokud prohlížeč nemůže uložit vaše nastavení, změny platí jen do obnovení stránky. Potom se může vrátit starší nastavení. Odstraníte ho smazáním dat tohoto webu v prohlížeči.',
     preferenceTitle: 'Volitelné (přizpůsobení)',
     preferenceLabel: 'Váš jazyk.',
     preference:
-      'Pokud souhlasíte, uložíme váš jazyk v prohlížeči, dokud přizpůsobení neodmítnete nebo nesmažete data tohoto webu. Jazyk můžete kdykoli přepnout, ať se rozhodnete jakkoli.',
+      'Pokud souhlasíte, uložíme váš jazyk do úložiště prohlížeče, dokud přizpůsobení neodmítnete nebo nesmažete data tohoto webu. Jazyk můžete kdykoli přepnout, ať se rozhodnete jakkoli.',
     accepted: 'Přizpůsobení jste přijali.',
     declined: 'Přizpůsobení jste odmítli.',
     close: 'Zavřít',

@@ -74,19 +74,19 @@ const hu = {
     technicalTitle: 'Mindig aktív (technikai)',
     technicalLabel: 'Döntése a személyre szabásról.',
     technical:
-      'A böngészőjében megjegyezzük, hogy elfogadta vagy elutasította-e, amíg meg nem változtatja a döntését, vagy nem törli a webhely adatait.',
+      'A böngészője tárhelyén megjegyezzük, hogy elfogadta vagy elutasította-e, amíg meg nem változtatja a döntését, vagy nem törli a webhely adatait.',
     sentryLabel: 'Hibaelhárítás.',
     sentry:
-      'Egy külső megfigyelő szolgáltatás (Sentry) elutasítás esetén is megkapja a hibajelentéseket, a teljesítményadatokat, a naplókat és minden látogatás bejegyzését. Ezek tartalmazzák az IP-címét, a böngészője adatait, a megnyitott oldalakat (a szűrőkkel együtt) és azt az oldalt, ahonnan érkezett. Tartalmazhatják az időzónáját, a kattintásait, a billentyűleütéseit (azt soha, amit beír) és a hálózati kéréseit is. A szolgáltatás legfeljebb 90 napig őrzi meg őket, de a látogatások bejegyzéseire nem ad meg időkorlátot.',
+      'Az alkalmazás megnyitásától kezdve egy külső megfigyelő szolgáltatás (Sentry) elutasítás esetén is megkapja a hibajelentéseket, a teljesítményadatokat, a naplókat és minden látogatás bejegyzését. Ezek tartalmazzák az IP-címét, a böngészője adatait, a megnyitott oldalakat (a szűrőkkel együtt) és azt az oldalt, ahonnan érkezett. Tartalmazhatják az időzónáját, a kattintásait, a billentyűleütéseit (azt soha, amit beír) és a hálózati kéréseit is. A szolgáltatás legfeljebb 90 napig őrzi meg őket, de a látogatások bejegyzéseire nem ad meg időkorlátot.',
     reloadLabel: 'Az oldal újratöltése.',
     reload:
-      'Ha az alkalmazás egy része nem töltődik be, egyszer újratöltjük az oldalt. Egy feljegyzés a böngészőjében megakadályozza, hogy az oldal újra és újra betöltődjön, és a lap bezárásakor törlődik.',
+      'Ha az alkalmazás egy része nem töltődik be, egyszer újratöltjük az oldalt. Egy ideiglenes feljegyzés a böngészője tárhelyén megakadályozza, hogy az oldal újra és újra betöltődjön, és a lap bezárásakor törlődik.',
     unavailable:
       'Ha a böngészője nem tudja menteni a beállításait, a módosítások csak az oldal újratöltéséig érvényesek. Utána a régebbi beállítások visszatérhetnek. Eltávolításukhoz törölje a webhely adatait a böngészőben.',
     preferenceTitle: 'Választható (személyre szabás)',
     preferenceLabel: 'Az Ön nyelve.',
     preference:
-      'Ha elfogadja, a nyelvét a böngészőjében tároljuk, amíg el nem utasítja a személyre szabást, vagy nem törli a webhely adatait. A nyelvet bármikor módosíthatja, bárhogyan is dönt.',
+      'Ha elfogadja, a nyelvét a böngészője tárhelyén tároljuk, amíg el nem utasítja a személyre szabást, vagy nem törli a webhely adatait. A nyelvet bármikor módosíthatja, bárhogyan is dönt.',
     accepted: 'Elfogadta a személyre szabást.',
     declined: 'Elutasította a személyre szabást.',
     close: 'Bezárás',
