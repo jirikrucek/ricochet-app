@@ -80,7 +80,7 @@ const nl = {
       "Ook als je weigert, ontvangt een externe monitoringdienst (Sentry) foutmeldingen, prestatiegegevens, logs en een registratie van elk bezoek. Die bevatten je IP-adres, browsergegevens, de pagina's die je opent (met eventuele filters) en de pagina waar je vandaan kwam. Ze kunnen ook je tijdzone, klikken, toetsaanslagen (nooit wat je typt) en netwerkverzoeken bevatten. De dienst bewaart ze maximaal 90 dagen, maar noemt geen termijn voor bezoekregistraties.",
     reloadLabel: 'Pagina herladen.',
     reload:
-      'Als een deel van de app niet laadt, herladen we de pagina één keer. Een notitie in je browser voorkomt dat de pagina steeds opnieuw herlaadt en verdwijnt als je het tabblad sluit.',
+      'Als een deel van de app niet laadt, herladen we de pagina één keer. Een notitie in je browser voorkomt dat de pagina steeds opnieuw herlaadt. Die notitie verdwijnt als je het tabblad sluit.',
     unavailable:
       'Als je browser je instellingen niet kan opslaan, gelden wijzigingen alleen totdat je de pagina herlaadt. Daarna kunnen oudere instellingen terugkomen. Wis de gegevens van deze site in je browser om ze te verwijderen.',
     preferenceTitle: 'Optioneel (personalisatie)',

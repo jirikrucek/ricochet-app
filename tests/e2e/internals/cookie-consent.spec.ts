@@ -93,7 +93,9 @@ test('Blocked storage shows a page-only withdrawal warning', async ({
   });
   await policy.getByRole('button', { name: 'Decline' }).click();
   await expect(
-    page.getByRole('status').filter({ hasText: 'Old settings may return' }),
+    page
+      .getByRole('status')
+      .filter({ hasText: 'Older settings may then return' }),
   ).toBeVisible();
   await page.reload();
   await expect(cookiePrompt(page)).toHaveCount(0);
