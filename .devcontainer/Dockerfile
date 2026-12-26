@@ -16,7 +16,9 @@ FROM mcr.microsoft.com/devcontainers/base:resolute@sha256:e15941f70f26542ef9b0ef
 # iptables (iptables, ip6tables and their -restore variants). The rest of its requirements come
 # from the container runtime, not packages: /dev/net/tun, the nf_conntrack kernel module and
 # unprivileged user and network namespaces. The docker-in-docker feature runs the container
-# privileged, which provides them. Codex's Linux sandbox uses bubblewrap too.
+# privileged, which provides them. Codex's Linux sandbox uses bubblewrap too,
+# and `npm run test:e2e` uses util-linux (unshare, setpriv), iproute2 and those namespaces
+# (tests/support/ownNetwork.ts).
 #   https://docs.github.com/en/copilot/concepts/about-cloud-and-local-sandboxes
 RUN set -eux; \
     apt-get update; \
