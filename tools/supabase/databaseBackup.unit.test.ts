@@ -22,6 +22,7 @@ import {
   backUp,
   checkBeforeBackup,
   countRows,
+  findProject,
   listProjects,
   parseEnvironment,
 } from './databaseBackup';
@@ -149,6 +150,27 @@ describe('listProjects', () => {
   it('names the login when the CLI fails', () => {
     spawnSync.mockReturnValue({ status: 1, stdout: '' });
     expect(() => listProjects(root)).toThrow('supabase login');
+  });
+});
+
+describe('findProject', () => {
+  const production = { ref: 'productionref', name: 'Ricochet' };
+
+  it('takes a project by its exact name only', () => {
+    const projects = [production, PREVIEW];
+    expect(findProject(projects, 'Ricochet Preview')).toBe(PREVIEW);
+    for (const answer of ['', '1', 'preview', 'ricochet', 'previewref']) {
+      expect(() => findProject(projects, answer)).toThrow(
+        `No project has the name "${answer}". Nothing was saved.`,
+      );
+    }
+  });
+
+  it('refuses a name that two projects have', () => {
+    const twin = { ref: 'otherref', name: PREVIEW.name };
+    expect(() => findProject([PREVIEW, twin], PREVIEW.name)).toThrow(
+      'More than one project has the name',
+    );
   });
 });
 

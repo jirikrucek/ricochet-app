@@ -11,7 +11,7 @@ export type Environment = (typeof ENVIRONMENTS)[number];
 /** A hosted Supabase project, or the local stack, whose ref is `local`. */
 export type Project = { ref: string; name: string };
 
-export const LOCAL_STACK: Project = { ref: 'local', name: 'local stack' };
+export const LOCAL_STACK: Project = { ref: 'local', name: 'local' };
 
 /** What backup.json holds. A backup without the file is incomplete. */
 export type BackupRecord = {
@@ -125,6 +125,21 @@ export function listProjects(root: string): Project[] {
     projects: { id: string; name: string }[];
   };
   return projects.map(({ id, name }) => ({ ref: id, name }));
+}
+
+/**
+ * The project a person named. They type the whole name, not a number or a
+ * yes, because a backup of Production in the folder of Preview's backups would
+ * put private data where agents can read it.
+ */
+export function findProject(projects: Project[], name: string): Project {
+  const named = projects.filter((project) => project.name === name);
+  if (named.length !== 1) {
+    throw new Error(
+      `${named.length === 0 ? 'No project' : 'More than one project'} has the name "${name}". Nothing was saved.`,
+    );
+  }
+  return named[0];
 }
 
 /** The rows of each table in a data dump, counted in its COPY blocks. */

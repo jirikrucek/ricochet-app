@@ -17,9 +17,8 @@ Once per machine:
 
 1. Start Docker Desktop, and check that no `Preview migrations` or `Production migrations` run is in progress: the five dumps run one after the other, so a migration between two of them would leave them not matching.
 2. In the main checkout, from an up-to-date `main`, run `npm run supabase:backup -- preview` or `npm run supabase:backup -- production`.
-3. Type the number of the environment's project. **Check the project's name**: the script can't tell that you chose the Production project for a Preview backup, which would put private production data where agents can read it.
-4. Type the environment's name to start.
-5. [Check the backup](#check-a-backup), and for Production [move it](#keep-and-delete-a-backup).
+3. The script shows the environment and your Supabase projects. Type the full name of that environment's project to start. **The script can't tell which project is which**: Production's name typed for a Preview backup would put private production data where agents can read it.
+4. [Check the backup](#check-a-backup), and for Production [move it](#keep-and-delete-a-backup).
 
 When a dump fails or is empty, the script says which, removes the folder it started and exits with an error.
 

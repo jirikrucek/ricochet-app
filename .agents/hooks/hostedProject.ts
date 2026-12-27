@@ -2,7 +2,7 @@ import path from 'node:path';
 
 // The hosted-project check of the block-merge-and-discard hook
 // (docs/guides/hooks-guide.md#keep-out-of-the-hosted-supabase-projects): a
-// Supabase CLI command that reaches a hosted project.
+// Supabase CLI command, or the backup script, that reaches a hosted project.
 
 // The Supabase CLI's global options that take the next word as their value.
 const SUPABASE_VALUED = new Set([
@@ -82,4 +82,24 @@ export function hostedSupabaseAction(args: string[]): string | undefined {
   }
   if (operands[0] === 'link') return '`supabase link` links a hosted project';
   return operands[0] === 'db' && operands[1] === 'push' ? '`supabase db push` targets the linked hosted project' : undefined;
+}
+
+/**
+ * What a command's words do when they start the backup script
+ * (tools/supabase/takeBackup.ts) for anything but the local stack, or
+ * undefined: `npm run supabase:backup -- preview`, the same with another
+ * runner or `node --run`, or `node tools/supabase/takeBackup.ts preview`.
+ */
+export function backupScriptAction([name, ...args]: string[]): string | undefined {
+  const starts =
+    name === 'node'
+      ? /(^|=)supabase:backup$|(^|\/)takeBackup\.ts$/
+      : RUNNERS.has(name) && /^supabase:backup$/;
+  if (!starts) return undefined;
+  const script = args.findIndex((arg) => starts.test(arg));
+  if (script === -1) return undefined;
+  const environment = args.slice(script + 1).filter((arg) => arg !== '--');
+  return environment.join(' ') === 'local'
+    ? undefined
+    : '`supabase:backup` backs up a hosted project, unless its only argument is `local`';
 }

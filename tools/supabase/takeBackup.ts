@@ -8,10 +8,10 @@ import {
   checkBeforeBackup,
   ENVIRONMENTS,
   type Environment,
+  findProject,
   listProjects,
   LOCAL_STACK,
   parseEnvironment,
-  type Project,
 } from './databaseBackup.ts';
 
 async function ask(question: string): Promise<string> {
@@ -26,31 +26,19 @@ async function ask(question: string): Promise<string> {
   }
 }
 
-async function chooseProject(
-  root: string,
-  environment: Environment,
-): Promise<Project> {
-  if (environment === 'local') return LOCAL_STACK;
-  const projects = listProjects(root);
-  projects.forEach(({ ref, name }, index) => {
-    console.log(`${index + 1}. ${name} (${ref})`);
-  });
-  const answer = await ask(`Number of the ${environment} project: `);
-  const project = projects[Number(answer) - 1];
-  if (!project) throw new Error(`No project has the number "${answer}".`);
-  return project;
-}
-
 async function main(environment: Environment) {
   const root = findRepoRoot(import.meta.dirname);
   const folder = checkBeforeBackup(root, environment);
 
-  const project = await chooseProject(root, environment);
+  const projects = environment === 'local' ? [LOCAL_STACK] : listProjects(root);
   console.log(
-    `\nEnvironment: ${environment}\nProject:     ${project.name} (${project.ref})\nSaved in:    ${folder}`,
+    `\nEnvironment: ${environment}\nSaved in:    ${folder}\nProjects:`,
   );
-  const answer = await ask(`Type "${environment}" to back it up: `);
-  if (answer !== environment) throw new Error('Not confirmed. Nothing saved.');
+  for (const { ref, name } of projects) console.log(`  ${name} (${ref})`);
+  const project = findProject(
+    projects,
+    await ask(`Type the name of the ${environment} project to back it up: `),
+  );
 
   const { target, record } = backUp(root, folder, environment, project);
   console.log(`\nBackup saved in ${target}. Rows per table that has any:`);
