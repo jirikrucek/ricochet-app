@@ -2,8 +2,11 @@
 .branches
 .temp
 
-# Production data scripts and their sources, and made-up rows for Preview, run by hand; never committed
+# Data scripts and their sources, for Preview and for Production, run by hand; never committed
 data/
+
+# Backups of the hosted projects, taken by hand; never committed
+backups/
 
 # dotenvx
 .env.keys

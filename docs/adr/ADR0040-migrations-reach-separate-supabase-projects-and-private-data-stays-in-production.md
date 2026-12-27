@@ -27,8 +27,9 @@ Preview and Production deployments use separate Supabase projects. Vercel's Prev
 - **Preview**: a GitHub workflow applies a pull request's new migrations to the Preview project once its verification checks pass. It runs from `main` and takes only the migration files from the pull request.
 - **Production**: a GitHub workflow applies the new migrations on `main` to the Production project on every push. The merge is the approval. Vercel holds the new frontend until the migrations are applied.
 - **Credentials**: each workflow connects with that one database's connection string, a secret of a GitHub environment that only `main` may use.
-- **Public production data**, which the app shows to every **visitor**: both projects hold it. A person loads it by hand with the same idempotent scripts kept outside Git.
-- **Private production data**, which is all other **production data**, such as emails, phone numbers or user accounts: only the Production project holds it. It is never loaded or copied into Preview, where a table that holds it in Production gets made-up rows instead, loaded by hand from a script kept with those of the **public production data**.
+- **Public production data**, which the app shows to every **visitor**: both projects hold it.
+- **Private production data**, which is all other **production data**, such as emails, phone numbers or user accounts: only the Production project holds it. It is never loaded or copied into Preview, where a table that holds it in Production gets made-up rows instead.
+- **Loading**: a person loads the data of each project by hand, with idempotent scripts kept outside Git in a folder per project. Agents may read and write the scripts for Preview, and have no access to those for Production.
 
 Tests use neither project; they reach only a local Supabase with **seed data** (ADR 0011).
 
@@ -54,5 +55,5 @@ Tests use neither project; they reach only a local Supabase with **seed data** (
 - Negative: a migration is live before the frontend that needs it, so it must work with the one before. A frontend that needs new **production data** takes a second pull request.
 - Negative: a Production database that can't be reached, such as a paused project, holds back every new frontend, also one without a migration.
 - Negative: all open pull requests share the one Preview project, so the unmerged migration of one stops the Preview migrations of the others, and a person repairs Preview after a pull request with a migration is closed unmerged.
-- Negative: **public production data** lives in two projects, so each script runs twice, and the two copies can drift if one run is missed.
+- Negative: **public production data** lives in two projects, so each script exists and runs twice, and the two copies can drift if one is missed.
 - Follow-up: the change that adds the first table with **private production data** brings its made-up rows for Preview.
