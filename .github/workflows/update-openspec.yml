@@ -21,7 +21,7 @@ jobs:
       contents: read
     outputs:
       changed: ${{ steps.package.outputs.changed }}
-      version: ${{ steps.detect.outputs.latest }}
+      version: ${{ steps.detect.outputs.version }}
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
@@ -39,42 +39,41 @@ jobs:
           corepack enable npm
           npm -v
 
-      # A release is taken once it is a week old, like in
+      # Takes the newest release that is at least a week old, like
       # update-dependencies.yml and the GitHub Actions entry of
       # .github/dependabot.yml, so a compromised one is likely pulled before it
-      # runs here.
+      # runs here. Not the latest one: OpenSpec releases about weekly, so the
+      # latest is almost always too new.
       - name: Detect new OpenSpec release
         id: detect
         env:
           GH_TOKEN: ${{ github.token }}
         run: |
-          release=$(gh release view --repo Fission-AI/OpenSpec --json tagName,publishedAt --jq '.tagName + " " + .publishedAt')
-          latest="${release%% *}"
-          published="${release#* }"
-          latest="${latest#v}"
-          # The tag name comes from another repository: accept only a plain
-          # x.y.z version before it reaches logs, outputs, branch names or PRs.
-          if ! [[ "$latest" =~ ^[0-9]+\.[0-9]+\.[0-9]+$ ]]; then
-            echo "::error::Unexpected OpenSpec release tag, expected x.y.z"
+          # The tag names come from another repository: keep only plain x.y.z
+          # versions before they reach logs, outputs, branch names or PRs. When
+          # the latest release has another tag, OpenSpec may have changed its
+          # tags: list nothing, so the run fails instead of missing releases.
+          releases=$(gh release list --repo Fission-AI/OpenSpec --limit 100 \
+            --exclude-drafts --exclude-pre-releases --json tagName,publishedAt,isLatest \
+            --jq 'def plain: .tagName | test("^v?[0-9]+\\.[0-9]+\\.[0-9]+$");
+              select(any(.[]; .isLatest and plain)) | .[] | select(plain)
+              | (.tagName | ltrimstr("v")) + " "
+              + (if (.publishedAt | fromdateiso8601) <= now - 7 * 86400 then "aged" else "new" end)')
+          if [ -z "$releases" ]; then
+            echo "::error::The latest OpenSpec release is missing or not tagged x.y.z"
             exit 1
           fi
-          if ! [[ "$published" =~ ^[0-9]{4}-[0-9]{2}-[0-9]{2}T[0-9:]+Z$ ]] || ! published_at=$(date -u -d "$published" +%s); then
-            echo "::error::Unexpected OpenSpec release date, expected an ISO 8601 UTC timestamp"
-            exit 1
-          fi
+          version=$(awk '$2 == "aged" { print $1 }' <<< "$releases" | sort -V | tail -n1)
           current=$(node -p "require('./package.json').devDependencies?.['@fission-ai/openspec'] ?? require('./package.json').dependencies['@fission-ai/openspec']")
           current="${current#^}"
-          echo "latest=$latest current=$current published=$published"
-          echo "latest=$latest" >> "$GITHUB_OUTPUT"
-          highest=$(printf '%s\n%s\n' "$current" "$latest" | sort -V | tail -n1)
-          if [ "$latest" = "$current" ] || [ "$highest" != "$latest" ]; then
+          echo "version=$version current=$current"
+          highest=$(printf '%s\n%s\n' "$current" "$version" | sort -V | tail -n1)
+          if [ "$highest" = "$current" ]; then
             echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "OpenSpec $current is the latest release." >> "$GITHUB_STEP_SUMMARY"
-          elif [ $(( $(date -u +%s) - published_at )) -lt $(( 7 * 86400 )) ]; then
-            echo "changed=false" >> "$GITHUB_OUTPUT"
-            echo "OpenSpec $latest was published less than 7 days ago, so no pull request is opened. It is taken once it is a week old." >> "$GITHUB_STEP_SUMMARY"
+            echo "No OpenSpec release newer than $current is at least 7 days old, so no pull request is opened." >> "$GITHUB_STEP_SUMMARY"
           else
             echo "changed=true" >> "$GITHUB_OUTPUT"
+            echo "version=$version" >> "$GITHUB_OUTPUT"
           fi
 
       # --min-release-age keeps npm from installing a release under 7 days
@@ -83,7 +82,7 @@ jobs:
       - name: Update @fission-ai/openspec
         if: steps.detect.outputs.changed == 'true'
         env:
-          VERSION: ${{ steps.detect.outputs.latest }}
+          VERSION: ${{ steps.detect.outputs.version }}
         run: |
           # An older npm ignores --min-release-age without a word.
           npm_version=$(npm --version)
@@ -102,7 +101,7 @@ jobs:
         id: package
         if: steps.detect.outputs.changed == 'true'
         env:
-          VERSION: ${{ steps.detect.outputs.latest }}
+          VERSION: ${{ steps.detect.outputs.version }}
         run: |
           git add --all
           if git diff --cached --quiet; then

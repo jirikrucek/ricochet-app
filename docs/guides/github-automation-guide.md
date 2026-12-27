@@ -10,10 +10,10 @@ What runs on GitHub, when it runs and how its parts fit together: the workflows 
 | [verification-checks.yml](../../.github/workflows/verification-checks.yml) | A PR opened, updated or reopened; by hand (`workflow_dispatch`) on any branch | The Definition of Done's automated checks, in three jobs that run side by side | `npm run` scripts, `checks/` |
 | [pr-title.yml](../../.github/workflows/pr-title.yml) | A PR opened, reopened, updated or its title edited | The PR title follows Conventional Commits | `checks/checkPrTitle.ts` |
 | **Scheduled updates** | | | |
-| [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Weekly, on Sunday; by hand | Minor and patch npm updates, after a release-age cooldown, and removal of overrides nothing needs; fails on a Dependabot alert left open | `check-overrides.mjs`, `open-update-pr.sh`, `check-stale-alerts.mjs` |
-| [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand | Moves `@fission-ai/openspec` to a release that is at least 7 days old and refreshes its skills | `open-update-pr.sh` |
+| [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Weekly, on Sunday; by hand | Minor and patch npm updates, except OpenSpec's, after a release-age cooldown, and removal of overrides nothing needs; fails on a Dependabot alert left open | `check-overrides.mjs`, `open-update-pr.sh`, `check-stale-alerts.mjs` |
+| [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand | Moves `@fission-ai/openspec` to the newest release that is at least 7 days old and refreshes its skills | `open-update-pr.sh` |
 | [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand | Updates the agent skills in `skills-lock.json` from their upstream repositories | `open-update-pr.sh` |
-| [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday, for the GitHub Actions and the dev container; a security alert on an npm package | Updates the GitHub Actions the workflows pin to a commit and the dev container's base image and features, and opens npm security updates only | npm version updates are `update-dependencies.yml`'s; a failed security update is caught as [Stale Dependabot alerts](#stale-dependabot-alerts) says |
+| [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday, for the GitHub Actions and the dev container; a security alert on an npm package | Updates the GitHub Actions the workflows pin to a commit and the dev container's base image and features, and opens npm security updates only | npm version updates are `update-dependencies.yml`'s and, for OpenSpec, `update-openspec.yml`'s; a failed security update is caught as [Stale Dependabot alerts](#stale-dependabot-alerts) says |
 | **Migrations** | | | |
 | [preview-migrations.yml](../../.github/workflows/preview-migrations.yml) | The verification checks passed on a PR | Applies the PR's new migrations to the Preview database, and reports the commit status `Preview migration` | `take-migrations.sh`, `apply-migrations.mjs` |
 | [production-migrations.yml](../../.github/workflows/production-migrations.yml) | A push to `main` | Applies the new migrations to the Production database, before Vercel releases the frontend | `apply-migrations.mjs` |
@@ -106,15 +106,15 @@ What differs per workflow:
 
 | Workflow | Update step |
 | --- | --- |
-| `update-dependencies` | `ncu` for minor and patch versions after a release-age cooldown and within the peer ranges of the installed packages, `npm install --ignore-scripts`, then `check-overrides.mjs --fix` |
-| `update-openspec` | Reads the latest OpenSpec release, bumps the dependency when it is newer and at least 7 days old (`npm install --min-release-age=7`), runs `openspec update` |
+| `update-dependencies` | `ncu` for minor and patch versions after a release-age cooldown and within the peer ranges of the installed packages, `npm install --ignore-scripts`, then `check-overrides.mjs --fix`. `ncu` leaves `@fission-ai/openspec` to `update-openspec`, which updates it together with its skills |
+| `update-openspec` | Finds the newest OpenSpec release that is at least 7 days old, bumps the dependency when that is newer (`npm install --min-release-age=7`), runs `openspec update` |
 | `update-skills` | `skills update --project --yes` |
 
 Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the paths its patch may change (`BRANCH`, `ALLOWED_PATHS`).
 
 `open-update-pr.sh` refuses to touch a branch that already exists. When it has a PR, both are left as they are and the run succeeds. When it has none, an earlier run failed after its push, so this run fails until a human opens a PR for the branch or deletes it.
 
-`update-dependencies.yml` also writes a run summary that lists the updates it skipped (major versions, releases still in the cooldown and updates a peer range holds back) and each override it removed with its reason. Read it before merging the PR. The [Dependencies Guide](dependencies-guide.md) covers how a dependency's install script is approved.
+`update-dependencies.yml` also writes a run summary that lists the updates it skipped (major versions, releases still in the cooldown, updates a peer range holds back and a pending OpenSpec release) and each override it removed with its reason. Read it before merging the PR. The [Dependencies Guide](dependencies-guide.md) covers how a dependency's install script is approved.
 
 ### Stale Dependabot alerts
 
