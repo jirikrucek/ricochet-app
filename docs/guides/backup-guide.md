@@ -11,14 +11,15 @@ Once per machine:
 1. Install Git, Docker Desktop and the Node version that `engines.node` in `package.json` names.
 2. Turn on FileVault, since a backup isn't encrypted.
 3. Clone the repository on the Mac. It needs no `npm ci`: the script gets the Supabase CLI through `npx`, in the version `package-lock.json` pins.
-4. Log in with `npx supabase login`. The script needs neither a linked project nor the database password: the CLI creates a temporary login role for the project you choose, and a checkout stays linked to the project it was linked to.
+4. Log in with `npx supabase login`. The script needs neither a linked project nor the database password: the CLI creates a temporary login role for the environment's project, and a checkout stays linked to the project it was linked to.
 
 ## Take a backup
 
 1. Start Docker Desktop, and check that no `Preview migrations` or `Production migrations` run is in progress: the five dumps run one after the other, so a migration between two of them would leave them not matching.
 2. In the main checkout, from an up-to-date `main`, run `npm run supabase:backup -- preview` or `npm run supabase:backup -- production`.
-3. The script shows the environment and your Supabase projects. Type the full name of that environment's project to start. **The script can't tell which project is which**: Production's name typed for a Preview backup would put private production data where agents can read it.
-4. [Check the backup](#check-a-backup), and for Production [move it](#keep-and-delete-a-backup).
+3. [Check the backup](#check-a-backup), and for Production [move it](#keep-and-delete-a-backup).
+
+The script knows each environment's project and starts at once. When an environment moves to another Supabase project, change its ref in `PROJECT_REFS` in `tools/supabase/databaseBackup.ts`.
 
 When a dump fails or is empty, the script says which, removes the folder it started and exits with an error.
 
@@ -64,7 +65,7 @@ It leaves out the following. Note these down, or be ready to set them again:
 
 ## Take a backup by hand
 
-When the script doesn't work, the same dumps by hand, in the main checkout on the Mac. The ref is in the project's dashboard URL.
+When the script doesn't work, the same dumps by hand, in the main checkout on the Mac. Take the environment's project ref from `PROJECT_REFS` in `tools/supabase/databaseBackup.ts`, and check that the folder names the same environment.
 
 ```sh
 umask 077

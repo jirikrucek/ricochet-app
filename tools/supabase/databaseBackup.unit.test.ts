@@ -22,9 +22,8 @@ import {
   backUp,
   checkBeforeBackup,
   countRows,
-  findProject,
-  listProjects,
   parseEnvironment,
+  PROJECT_REFS,
 } from './databaseBackup';
 
 const DUMPS: Record<string, string> = {
@@ -38,7 +37,6 @@ const DUMPS: Record<string, string> = {
   'history_data.sql':
     'COPY "supabase_migrations"."schema_migrations" ("version") FROM stdin;\n20261019120000\n\\.\n',
 };
-const PREVIEW = { ref: 'previewref', name: 'Ricochet Preview' };
 
 let root: string;
 let folder: string;
@@ -133,47 +131,6 @@ describe('checkBeforeBackup', () => {
   );
 });
 
-describe('listProjects', () => {
-  it('reads the ref and the name of each project with the pinned CLI', () => {
-    spawnSync.mockReturnValue({
-      status: 0,
-      stdout: JSON.stringify({
-        projects: [{ id: 'previewref', name: 'Ricochet Preview', region: 'x' }],
-        message: '',
-      }),
-    });
-
-    expect(listProjects(root)).toEqual([PREVIEW]);
-    expect(spawnSync.mock.calls[0][1]).toContain('supabase@1.2.3');
-  });
-
-  it('names the login when the CLI fails', () => {
-    spawnSync.mockReturnValue({ status: 1, stdout: '' });
-    expect(() => listProjects(root)).toThrow('supabase login');
-  });
-});
-
-describe('findProject', () => {
-  const production = { ref: 'productionref', name: 'Ricochet' };
-
-  it('takes a project by its exact name only', () => {
-    const projects = [production, PREVIEW];
-    expect(findProject(projects, 'Ricochet Preview')).toBe(PREVIEW);
-    for (const answer of ['', '1', 'preview', 'ricochet', 'previewref']) {
-      expect(() => findProject(projects, answer)).toThrow(
-        `No project has the name "${answer}". Nothing was saved.`,
-      );
-    }
-  });
-
-  it('refuses a name that two projects have', () => {
-    const twin = { ref: 'otherref', name: PREVIEW.name };
-    expect(() => findProject([PREVIEW, twin], PREVIEW.name)).toThrow(
-      'More than one project has the name',
-    );
-  });
-});
-
 describe('countRows', () => {
   it('counts the rows of each table, an empty one included', () => {
     const dump = [
@@ -207,7 +164,7 @@ describe('backUp', () => {
   it('saves the five dumps and the record in a folder named by date and time', () => {
     fakeDumps(DUMPS);
 
-    const { target } = backUp(root, folder, 'preview', PREVIEW, now);
+    const { target } = backUp(root, 'preview', now);
 
     expect(target).toBe(path.join(folder, '2026-12-27T21-05-33Z'));
     expect(readdirSync(target).sort()).toEqual(
@@ -217,7 +174,7 @@ describe('backUp', () => {
       JSON.parse(readFileSync(path.join(target, 'backup.json'), 'utf8')),
     ).toEqual({
       environment: 'preview',
-      project: PREVIEW,
+      project: PROJECT_REFS.preview,
       createdAt: '2026-12-27T21:05:33.123Z',
       rows: { 'public.players': 2, 'supabase_migrations.schema_migrations': 1 },
     });
@@ -226,7 +183,7 @@ describe('backUp', () => {
   it('lets only the user read the backup', () => {
     fakeDumps(DUMPS);
 
-    const { target } = backUp(root, folder, 'preview', PREVIEW, now);
+    const { target } = backUp(root, 'preview', now);
 
     expect(statSync(target).mode & 0o777).toBe(0o700);
     for (const file of readdirSync(target)) {
@@ -234,15 +191,34 @@ describe('backUp', () => {
     }
   });
 
-  it('dumps the chosen project, and the local stack without a remote', () => {
-    fakeDumps(DUMPS);
-    backUp(root, folder, 'preview', PREVIEW, now);
-    for (const [, args] of spawnSync.mock.calls) {
-      expect(args).toContain('--remote=previewref');
-    }
+  // The refs written out: a mix-up of the two would put Production where agents
+  // can read it.
+  it.each([
+    ['preview', 'vjqulnvzjhryhflypsfu'],
+    ['production', 'rhikwydspekvxdauvcmx'],
+  ] as const)(
+    'backs up only the %s project, into its own folder',
+    (environment, ref) => {
+      fakeDumps(DUMPS);
 
-    spawnSync.mockClear();
-    backUp(root, path.join(root, 'local'), 'local', PREVIEW, now);
+      const { target, record } = backUp(root, environment, now);
+
+      expect(path.dirname(target)).toBe(
+        path.join(root, 'supabase/data', environment, 'backups'),
+      );
+      expect(record.project).toBe(ref);
+      expect(spawnSync.mock.calls).toHaveLength(5);
+      for (const [, args] of spawnSync.mock.calls) {
+        expect(args).toContain(`--remote=${ref}`);
+      }
+    },
+  );
+
+  it('backs up the local stack without a remote', () => {
+    fakeDumps(DUMPS);
+
+    backUp(root, 'local', now);
+
     expect(spawnSync.mock.calls).toHaveLength(5);
     for (const [, args] of spawnSync.mock.calls) {
       expect(args.join(' ')).not.toContain('--remote');
@@ -254,7 +230,7 @@ describe('backUp', () => {
     (file) => {
       fakeDumps({ ...DUMPS, [file]: undefined });
 
-      expect(() => backUp(root, folder, 'preview', PREVIEW, now)).toThrow(
+      expect(() => backUp(root, 'preview', now)).toThrow(
         `The dump of ${file} failed. No backup was saved.`,
       );
       expect(readdirSync(folder)).toEqual([]);
@@ -272,7 +248,7 @@ describe('backUp', () => {
     (file, text) => {
       fakeDumps({ ...DUMPS, [file]: text });
 
-      expect(() => backUp(root, folder, 'preview', PREVIEW, now)).toThrow(
+      expect(() => backUp(root, 'preview', now)).toThrow(
         `The dump of ${file} is empty. No backup was saved.`,
       );
       expect(readdirSync(folder)).toEqual([]);
@@ -284,7 +260,7 @@ describe('backUp', () => {
     mkdirSync(earlier, { recursive: true });
     fakeDumps({ ...DUMPS, 'data.sql': undefined });
 
-    expect(() => backUp(root, folder, 'preview', PREVIEW, now)).toThrow();
+    expect(() => backUp(root, 'preview', now)).toThrow();
     expect(existsSync(earlier)).toBe(true);
   });
 });
