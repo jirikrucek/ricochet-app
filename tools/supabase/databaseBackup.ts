@@ -11,9 +11,9 @@ export type Environment = (typeof ENVIRONMENTS)[number];
 /**
  * The Supabase project ref of each environment. Fixed here and never asked
  * for, so a slip at the keyboard can't save Production in the folder of
- * Preview's backups, where agents can read it. Nothing checks the refs
- * themselves. A ref is no secret: the app sends it to every browser as part of
- * the Supabase URL.
+ * Preview's backups, where agents can read it. The unit test only repeats the
+ * refs: nothing checks them against the Supabase projects. A ref is no secret:
+ * the app sends it to every browser as part of the Supabase URL.
  */
 export const PROJECT_REFS: Record<Environment, string> = {
   preview: 'vjqulnvzjhryhflypsfu',
