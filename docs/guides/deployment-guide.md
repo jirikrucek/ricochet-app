@@ -67,11 +67,11 @@ Which data goes into which project:
 
 - **Public production data**, the rows the app shows to every visitor, goes into both projects.
 - **Private production data**, such as emails, phone numbers or user accounts, goes only into Production. Never load or copy it into Preview, where a pull request's SQL runs before anyone has reviewed it.
-- **A table that holds private production data** gets made-up rows in Preview. The change that adds the table brings them, but not in a migration, which would add them to Production too, nor in `supabase/data/`, which Git ignores. The first such change decides where their script lives.
+- **A table that holds private production data** gets made-up rows in Preview. The change that adds the table brings them in a script in `supabase/data/`, which is run only against Preview. Never put them in a migration, which would add them to Production too.
 
 Once per machine, authenticate: `npx supabase login`. The CLI acts on one linked project at a time: `npx supabase link --project-ref <ref>` (the ref is in the Supabase dashboard URL) switches it. The link lives in the gitignored `supabase/.temp/`, and the `--remote` flag makes a command act on it, after asking; pressing Enter declines. Without `--remote` a command acts on the local database.
 
-The scripts live in `supabase/data/`, which may hold only public production data. Agents may read and write the folder, and what they read goes to their model provider, so never put private data there, nor a source file with columns the app doesn't show. It is gitignored because no production data, public included, is stored on GitHub.
+The scripts live in `supabase/data/`, which may hold only public production data and made-up rows for Preview. Agents may read and write the folder, and what they read goes to their model provider, so never put private data there, nor a source file with columns the app doesn't show. It is gitignored because no production data, public included, is stored on GitHub.
 
 The scripts are idempotent (`insert … on conflict`, relying on the table's natural key), so running one again is safe. Agents can change these scripts and no pull request shows it, so read the whole script before each run against a hosted project. Run each script against the linked project: `npx supabase db query -f ./supabase/data/<script>.sql --remote`. Never run one against a local or CI database, which is what the command does if `--remote` is left out (see `docs/standards/testing-standard.md`). In the dev container, `supabase/data/` is the host folder that the `RICOCHET_APP_SUPABASE_DATA` environment variable names on the host (see `.devcontainer/devcontainer.json`); without it, the folder is empty.
 

@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-12-26
-- Updated: 2026-12-26
+- Updated: 2026-12-27
 - Supersedes: ADR 0037
 
 ## Context
@@ -28,7 +28,7 @@ Preview and Production deployments use separate Supabase projects. Vercel's Prev
 - **Production**: a GitHub workflow applies the new migrations on `main` to the Production project on every push. The merge is the approval. Vercel holds the new frontend until the migrations are applied.
 - **Credentials**: each workflow connects with that one database's connection string, a secret of a GitHub environment that only `main` may use.
 - **Public production data**, which the app shows to every **visitor**: both projects hold it. A person loads it by hand with the same idempotent scripts kept outside Git.
-- **Private production data**, which is all other **production data**, such as emails, phone numbers or user accounts: only the Production project holds it. It is never loaded or copied into Preview, where a table that holds it in Production gets made-up rows instead.
+- **Private production data**, which is all other **production data**, such as emails, phone numbers or user accounts: only the Production project holds it. It is never loaded or copied into Preview, where a table that holds it in Production gets made-up rows instead, loaded by hand from a script kept with those of the **public production data**.
 
 Tests use neither project; they reach only a local Supabase with **seed data** (ADR 0011).
 
