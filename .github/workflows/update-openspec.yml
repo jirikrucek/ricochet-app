@@ -50,14 +50,17 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           # The tag names come from another repository: keep only plain x.y.z
-          # versions before they reach logs, outputs, branch names or PRs.
+          # versions before they reach logs, outputs, branch names or PRs. When
+          # the latest release has another tag, OpenSpec may have changed its
+          # tags: list nothing, so the run fails instead of missing releases.
           releases=$(gh release list --repo Fission-AI/OpenSpec --limit 100 \
-            --exclude-drafts --exclude-pre-releases --json tagName,publishedAt \
-            --jq '.[] | select(.tagName | test("^v?[0-9]+\\.[0-9]+\\.[0-9]+$"))
+            --exclude-drafts --exclude-pre-releases --json tagName,publishedAt,isLatest \
+            --jq 'def plain: .tagName | test("^v?[0-9]+\\.[0-9]+\\.[0-9]+$");
+              select(any(.[]; .isLatest and plain)) | .[] | select(plain)
               | (.tagName | ltrimstr("v")) + " "
               + (if (.publishedAt | fromdateiso8601) <= now - 7 * 86400 then "aged" else "new" end)')
           if [ -z "$releases" ]; then
-            echo "::error::Found no OpenSpec release tagged x.y.z"
+            echo "::error::The latest OpenSpec release is missing or not tagged x.y.z"
             exit 1
           fi
           version=$(awk '$2 == "aged" { print $1 }' <<< "$releases" | sort -V | tail -n1)
