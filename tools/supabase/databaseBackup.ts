@@ -128,9 +128,10 @@ export function listProjects(root: string): Project[] {
 }
 
 /**
- * The project a person named. They type the whole name, not a number or a
- * yes, because a backup of Production in the folder of Preview's backups would
- * put private data where agents can read it.
+ * The project a person named. They type the whole name, so a slip on a number
+ * or a yes can't save Production in the folder of Preview's backups, where
+ * agents can read it. It can't catch a wrong environment argument: only the
+ * person knows which project is Preview's.
  */
 export function findProject(projects: Project[], name: string): Project {
   const named = projects.filter((project) => project.name === name);
