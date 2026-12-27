@@ -55,23 +55,27 @@ export function graphqlAccessAction(query: string): string | undefined {
 
 // curl's short options that take a value, the rest of the word or the next one.
 const CURL_VALUED_SHORT = 'AbcCdDeEFHKmoPQrtTuUwxXyYz';
-// The options that send a body, whose value is no URL.
-const CURL_BODY =
-  /^(-d|-F|-T|--data(-ascii|-binary|-raw|-urlencode)?|--form(-string)?|--json|--upload-file)$/;
+// The options that send a body, whose value is no URL: data, which `--get` turns
+// into query parameters, and a file or a form, which curl sends even with `--get`.
+const CURL_DATA = /^(-d|--data(-ascii|-binary|-raw|-urlencode)?|--json)$/;
+const CURL_UPLOAD = /^(-F|-T|--form(-string)?|--upload-file)$/;
 
 /**
  * The action of a `curl` command's arguments that writes to an access
  * endpoint, or undefined. curl writes when a method other than GET or HEAD is
- * given, or, with no method, when it sends a body and not with `--get`.
+ * given, or, with no method, when it sends a file or a form, or data without
+ * `--get`.
  */
 export function curlAccessAction(args: string[]): string | undefined {
   const urls: string[] = [];
   const methods: string[] = [];
-  let body = false;
+  let data = false;
+  let upload = false;
   let get = false;
   const option = (flag: string, value: string) => {
     if (flag === '-X' || flag === '--request') methods.push(value);
-    else if (CURL_BODY.test(flag)) body = true;
+    else if (CURL_DATA.test(flag)) data = true;
+    else if (CURL_UPLOAD.test(flag)) upload = true;
     else if (flag === '--url') urls.push(value);
   };
   for (let i = 0; i < args.length; i++) {
@@ -80,7 +84,11 @@ export function curlAccessAction(args: string[]): string | undefined {
       const [flag, ...value] = arg.split('=');
       if (flag === '--get') get = true;
       else if (value.length > 0) option(flag, value.join('='));
-      else if (['--request', '--url'].includes(flag) || CURL_BODY.test(flag)) {
+      else if (
+        ['--request', '--url'].includes(flag) ||
+        CURL_DATA.test(flag) ||
+        CURL_UPLOAD.test(flag)
+      ) {
         option(flag, args[++i] ?? '');
       }
     } else if (/^-./.test(arg)) {
@@ -95,7 +103,8 @@ export function curlAccessAction(args: string[]): string | undefined {
       urls.push(arg);
     }
   }
-  const writes = methods.length > 0 ? methods.some(isWriteMethod) : body && !get;
+  const writes =
+    methods.length > 0 ? methods.some(isWriteMethod) : upload || (data && !get);
   if (!writes) return undefined;
   const resource = urls.map(accessResource).find((found) => found !== undefined);
   return resource && `\`curl\` with a write to the ${resource} endpoint`;
