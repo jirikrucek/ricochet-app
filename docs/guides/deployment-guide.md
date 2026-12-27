@@ -67,7 +67,7 @@ Which data goes into which project:
 
 - **Public production data**, the rows the app shows to every visitor, goes into both projects.
 - **Private production data**, such as emails, phone numbers or user accounts, goes only into Production. Never load or copy it into Preview, where a pull request's SQL runs before anyone has reviewed it.
-- **A table that holds private production data** gets made-up rows in Preview. The change that adds the table brings them in a script, never in a migration, which would add them to Production too.
+- **A table that holds private production data** gets made-up rows in Preview. The change that adds the table brings them in a script for `supabase/data/preview/`, never in a migration, which would add them to Production too.
 
 The scripts live in one folder per project, both gitignored because no production data, public included, is stored on GitHub:
 
@@ -76,7 +76,9 @@ The scripts live in one folder per project, both gitignored because no productio
 | `supabase/data/preview/` | Data for Preview only: mostly made-up rows, and public production data | Read and write |
 | `supabase/data/production/` | Data for Production only: public production data | No access |
 
-- **Never put private data in either**, nor a source file with columns the app doesn't show. What an agent reads goes to its model provider, and nothing enforces the last column yet ([#717](https://github.com/jirikrucek/ricochet-app/issues/717)).
+Nothing enforces the **Agents** column yet ([#717](https://github.com/jirikrucek/ricochet-app/issues/717)).
+
+- **Never put private data anywhere in `supabase/data/`**, nor a source file with columns the app doesn't show: what an agent reads goes to its model provider. Put no file outside the two folders.
 - **A script for both projects has a copy in each folder.** An agent writes the one for Preview, and a person reads it and copies it to `supabase/data/production/`.
 - **Use the main checkout's folders.** The pull request doesn't carry a script, and a copy in a worktree is deleted with the worktree.
 
@@ -86,7 +88,7 @@ The scripts are idempotent (`insert … on conflict`, relying on the table's nat
 
 ### Backing up Production
 
-Supabase's Free plan has no automatic backups. With the Production project linked, create `supabase/backups/production/` if it isn't there, run `npx supabase db dump --remote --data-only -f ./supabase/backups/production/<file>.sql`, and check that the file holds the rows. The folder is gitignored, and agents must not read it. Nothing enforces that yet ([#717](https://github.com/jirikrucek/ricochet-app/issues/717)), so save a backup there only while Production holds no private data. Keep it there only as long as necessary, then move it out of the repository's folders or delete it. No workflow does this: anyone can download the files a workflow saves in a public repository.
+Supabase's Free plan has no automatic backups. In the main checkout, since a copy in a worktree is deleted with the worktree, link the Production project, create `supabase/backups/production/` if it isn't there, run `npx supabase db dump --remote --data-only -f ./supabase/backups/production/<file>.sql`, and check that the file holds the rows. The folder is gitignored, and agents have no access to it. Nothing enforces that yet ([#717](https://github.com/jirikrucek/ricochet-app/issues/717)), so save a backup there only while Production holds no private data. Keep it there only as long as necessary, at most until the release is checked, then move it out of the repository's folders or delete it. No workflow does this: anyone can download the files a workflow saves in a public repository.
 
 ### Repairing Preview
 
