@@ -25,7 +25,7 @@ Client-side routes are rewritten to `index.html` via `vercel.json`, so direct na
 
 ## Environment variables
 
-Set these in the Vercel project settings for both Preview and Production. Preview and Production use separate Supabase projects (ADR 0037) and separate Sentry projects (ADR 0014), so each environment gets its own project's values. The build reads them, Vite inlining the `VITE_` ones into the app, so a change needs a redeploy.
+Set these in the Vercel project settings for both Preview and Production. Preview and Production use separate Supabase projects (ADR 0040) and separate Sentry projects (ADR 0014), so each environment gets its own project's values. The build reads them, Vite inlining the `VITE_` ones into the app, so a change needs a redeploy.
 
 | Variable | Required | Value |
 | --- | --- | --- |
@@ -49,10 +49,10 @@ Each environment's `SENTRY_AUTH_TOKEN` comes from a Sentry service account of it
 
 ## Releasing a database change
 
-GitHub workflows apply the migrations, and a person loads the production data by hand ([ADR 0037](../adr/ADR0037-migrations-reach-separate-supabase-projects-through-github-workflows.md)). What a migration must respect is in the [Security Standard](../standards/security-standard.md#releasing-a-migration).
+GitHub workflows apply the migrations, and a person loads the data by hand ([ADR 0040](../adr/ADR0040-migrations-reach-separate-supabase-projects-and-private-data-stays-in-production.md)). What a migration must respect is in the [Security Standard](../standards/security-standard.md#releasing-a-migration).
 
 1. **Pull request**: once the verification checks pass on a pull request that changes `supabase/migrations/`, `preview-migrations.yml` applies its new migrations to Preview and reports the commit status `Preview migration`. It runs again after each push. When it fails, open its run: the error says what to do, or names the section of this guide that does.
-2. **Review**: load the production data the change needs [into Preview](#loading-production-data), then check the pull request's Preview deployment.
+2. **Review**: load the data the change needs [into Preview](#loading-production-data), where a table with private production data gets made-up rows, then check the pull request's Preview deployment.
 3. **Before merging**: when a migration deletes data, take a [backup](#backing-up-production) of Production.
 4. **Merge**: `production-migrations.yml` applies the new migrations to Production, in the job `Production migration`. Vercel releases the new frontend to the production domain only after that job passes.
 5. **After merging**: wait until `Production migration` passes, and open its run: a warning there means [an edited migration](#an-edited-migration-in-production). Then load the production data [into Production](#loading-production-data) when the change needs any, and smoke-check the app: the page lists rows, and `VITE_SENTRY_DSN` is set so a failure would be reported.
@@ -63,15 +63,34 @@ Adding a value the database restricts needs more than a migration. A new nationa
 
 ### Loading production data
 
+Which data goes into which project:
+
+- **Public production data**, the rows the app shows to every visitor, goes into both projects.
+- **Private production data**, such as emails, phone numbers or user accounts, goes only into Production. Never load or copy it into Preview, where a pull request's SQL runs before anyone has reviewed it. The scripts below don't cover it: the change that adds the first table with such data says how its real rows get into Production.
+- **A table that holds private production data** gets made-up rows in Preview. The change that adds the table brings them in a script for `supabase/data/preview/scripts/`, never in a migration, which would add them to Production too.
+
+The scripts and the backups live in one folder per project, all gitignored because no production data, public included, is stored on GitHub:
+
+| Folder | Holds | Agents |
+| --- | --- | --- |
+| `supabase/data/preview/scripts/` | Data for Preview only: mostly made-up rows, and public production data | Read and write |
+| `supabase/data/preview/backups/` | Backups of Preview | Read only |
+| `supabase/data/production/scripts/` | Data for Production only: public production data | No access |
+| `supabase/data/production/backups/` | [Backups of Production](#backing-up-production) | No access |
+
+Nothing enforces the **Agents** column yet ([#717](https://github.com/jirikrucek/ricochet-app/issues/717)).
+
+- **Never put private data anywhere in `supabase/data/`**, until #717 not even in a backup of Production, nor a source file with columns the app doesn't show: what an agent reads goes to its model provider. Put no file outside the four folders.
+- **A script for both projects has a copy in each project's `scripts/`.** An agent writes the one for Preview, and a person reads it and copies it to `supabase/data/production/scripts/`.
+- **Use the main checkout's folders.** The pull request doesn't carry a script, and a copy in a worktree is deleted with the worktree.
+
 Once per machine, authenticate: `npx supabase login`. The CLI acts on one linked project at a time: `npx supabase link --project-ref <ref>` (the ref is in the Supabase dashboard URL) switches it. The link lives in the gitignored `supabase/.temp/`, and the `--remote` flag makes a command act on it, after asking; pressing Enter declines. Without `--remote` a command acts on the local database.
 
-The scripts live in `supabase/data/`, which may hold only **public production data**: rows the app shows to every visitor. Agents may read and write the folder, and what they read goes to their model provider, so never put private data there, nor a source file with columns the app doesn't show. It is gitignored because no production data, public included, is stored on GitHub.
-
-The scripts are idempotent (`insert … on conflict`, relying on the table's natural key), so running one again is safe. Agents can change these scripts and no pull request shows it, so read the whole script before each run against a hosted project. Run each script against the linked project: `npx supabase db query -f ./supabase/data/<script>.sql --remote`. Never run one against a local or CI database, which is what the command does if `--remote` is left out (see `docs/standards/testing-standard.md`). In the dev container, `supabase/data/` is the host folder that the `RICOCHET_APP_SUPABASE_DATA` environment variable names on the host (see `.devcontainer/devcontainer.json`); without it, the folder is empty.
+The scripts are idempotent (`insert … on conflict`, relying on the table's natural key), so running one again is safe. Agents can change the scripts for Preview, and those for Production too until #717, and no pull request shows it, so read the whole script before each run against a hosted project. Run each script against the linked project, which must be the one its path names: `npx supabase db query -f ./supabase/data/<preview|production>/scripts/<script>.sql --remote`. Never run one against a local or CI database, which is what the command does if `--remote` is left out (see `docs/standards/testing-standard.md`). In the dev container, `supabase/data/` is the host folder that the `RICOCHET_APP_SUPABASE_DATA` environment variable names on the host (see `.devcontainer/devcontainer.json`); without it, the folder is empty.
 
 ### Backing up Production
 
-Supabase's Free plan has no automatic backups. With the Production project linked, run `npx supabase db dump --remote --data-only -f ./supabase/data/<file>.sql`, and check that the file holds the rows. The file is a temporary exception to [what that folder may hold](#loading-production-data): agents can read it, so save one there only while Production holds no private data, and delete it once the release is checked. No workflow does this: anyone can download the files a workflow saves in a public repository.
+Supabase's Free plan has no automatic backups. In the main checkout, since a copy in a worktree is deleted with the worktree, link the Production project, create `supabase/data/production/backups/` if it isn't there, run `npx supabase db dump --remote --data-only -f ./supabase/data/production/backups/<file>.sql`, and check that the file holds the rows. Until [#717](https://github.com/jirikrucek/ricochet-app/issues/717) keeps agents out of [the folder](#loading-production-data), save one there only while Production holds no private data. Keep it there only as long as necessary, at most until the release is checked, then move it out of the repository's folders or delete it. No workflow does this: anyone can download the files a workflow saves in a public repository.
 
 ### Repairing Preview
 

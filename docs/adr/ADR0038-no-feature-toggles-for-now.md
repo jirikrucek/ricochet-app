@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Created: 2026-12-25
-- Updated: 2026-12-25
+- Updated: 2026-12-26
 
 ## Context
 
@@ -20,11 +20,11 @@ The app has none. The vendored `shipping-and-launch` skill, which `/assess-produ
 These facts, as of this ADR's date, decide the question:
 
 - Branches are short-lived. Of the 60 pull requests merged last before this ADR, 56 were merged within an hour of being opened, and the other four within four hours.
-- Vercel builds a Preview deployment for every pull request, on a Supabase project that holds the **production data** (ADR 0037), so a change is seen running before it is merged.
+- Vercel builds a Preview deployment for every pull request, on a Supabase project that holds the **public production data** (ADR 0040), so a change is seen running before it is merged.
 - Reverting the Vercel deploy brings the previous frontend back ([Deployment Guide](../guides/deployment-guide.md#rolling-back)).
 - The app has one **module** with **features**, players. The tournaments **module** is one route that shows a heading.
 - The app has no sign-in and no product analytics. It reports only errors, traces and logs, to Sentry (ADR 0014).
-- A migration reaches Production when its pull request is merged, before the frontend that needs it (ADR 0037). A toggle in the client doesn't change that.
+- A migration reaches Production when its pull request is merged, before the frontend that needs it (ADR 0040). A toggle in the client doesn't change that.
 
 ## Decision
 
