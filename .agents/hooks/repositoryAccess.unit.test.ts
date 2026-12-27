@@ -64,6 +64,21 @@ describe.each(ENDPOINTS)('a call to %s', (endpoint, resource) => {
     expect(blocked(command)).toContain(named);
   });
 
+  // curl still sends a file as PUT and a form as POST with --get.
+  it.each(
+    ['-G', '--get'].flatMap((get) =>
+      [
+        '-T body.json',
+        '--upload-file body.json',
+        '-F a=b',
+        '--form a=b',
+        '--form-string a=b',
+      ].map((upload) => `curl ${get} ${upload} https://api.github.com/${endpoint}`),
+    ),
+  )('denies an upload with --get: %s', (command) => {
+    expect(blocked(command)).toContain(named);
+  });
+
   it.each([
     `gh api ${endpoint}`,
     `gh api -i ${endpoint}`,
@@ -73,6 +88,8 @@ describe.each(ENDPOINTS)('a call to %s', (endpoint, resource) => {
     `curl https://api.github.com/${endpoint}`,
     `curl -sX GET https://api.github.com/${endpoint}`,
     `curl -G -d per_page=100 https://api.github.com/${endpoint}`,
+    `curl --get -d per_page=100 https://api.github.com/${endpoint}`,
+    `curl --get --json '{}' https://api.github.com/${endpoint}`,
     `curl -sSI https://api.github.com/${endpoint}`,
   ])('lets a read through: %s', (command) => {
     expect(blocked(command)).toBeUndefined();
