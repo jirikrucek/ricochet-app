@@ -8,7 +8,7 @@ Write an issue's title and body with the `/write-issue` skill, using this repo's
 
 - **Kind**: a `feature` or `improvement` is a feature, a `feature-bug` or `bug` is a bug, and an issue of any other type, `refactor` included, is a chore.
 - **Type**: exactly one, picked as the [Triage Guide](triage-guide.md#type) says. Rewriting an issue gives it one when it has none.
-- **Labels**: `ready-for-human` on a new issue. Rewriting an issue leaves its turn label as it is.
+- **Labels**: the turn label the [Triage Guide](triage-guide.md#labels) gives a new issue. Rewriting an issue leaves its turn label as it is.
 - **Terms**: the terms in [`glossary/`](../../glossary/); a user story's role comes from `glossary/business.md` (a visitor, a player).
 - **Environments**: a bug's steps to reproduce name local, Preview or Production.
 - **Language**: English, for the title and the body.
