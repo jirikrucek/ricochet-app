@@ -1,5 +1,6 @@
 import path from 'node:path';
 
+import { dataFolderAction, patchDataFolderAction } from './dataFolders.ts';
 import { hostedSupabaseAction, supabaseArgs } from './hostedProject.ts';
 import {
   curlAccessAction,
@@ -11,10 +12,11 @@ import { type SimpleCommand, simpleCommands } from './shellCommands.ts';
 
 // The core of the block-merge-and-discard hook (docs/guides/hooks-guide.md):
 // which simple command of a Bash command line merges a pull request, discards
-// uncommitted work, changes who can access the repository or reaches a hosted
-// Supabase project, and the PreToolUse answer that denies it.
-// blockMergeAndDiscard.ts feeds it the hook input and a Host backed by the file
-// system.
+// uncommitted work, changes who can access the repository, reaches a hosted
+// Supabase project or uses a Supabase data folder agents may not, and the
+// PreToolUse answer that denies it. Of a Codex patch it checks the data folders
+// alone. blockMergeAndDiscard.ts feeds it the hook input and a Host backed by
+// the file system.
 
 /** What the hook asks the file system. Both take an absolute path. */
 export type Host = {
@@ -76,7 +78,11 @@ const VERBS =
   /merge|enqueuePullRequest|graphql|collaborators|rulesets|\/protection|\b(auth|reset|clean|restore|stash|checkout|switch|worktree|rm|supabase)\b/i;
 
 /** A rule of the hook: what its denied commands do. */
-type Rule = 'merge-or-discard' | 'repository-access' | 'hosted-project';
+type Rule =
+  | 'merge-or-discard'
+  | 'repository-access'
+  | 'hosted-project'
+  | 'data-folder';
 type Blocked = { action: string; rule: Rule };
 
 const blockedBy = (rule: Rule, action: string | undefined): Blocked | undefined =>
@@ -345,6 +351,8 @@ function checkCommand(
   dir: string,
   host: Host,
 ): Blocked | undefined {
+  const data = dataFolderAction(command, words, dir);
+  if (data) return blockedBy('data-folder', data);
   if (words.length === 0) return undefined;
   if (SHELLS.has(words[0])) {
     for (const script of shellScripts(words.slice(1), command.stdin)) {
@@ -383,8 +391,9 @@ function findBlocked(commandLine: string, cwd: string, host: Host): Blocked | un
 
 /**
  * The first action in a Bash command line that merges a pull request,
- * discards uncommitted work, changes who can access the repository or reaches
- * a hosted Supabase project, or undefined, as findBlocked finds it.
+ * discards uncommitted work, changes who can access the repository, reaches a
+ * hosted Supabase project or uses a Supabase data folder agents may not, or
+ * undefined, as findBlocked finds it.
  */
 export function blockedAction(
   commandLine: string,
@@ -410,13 +419,15 @@ const REASONS: Record<Rule, (action: string) => string> = {
     `This command runs ${action}, which changes the repository's collaborators, rulesets or branch protection. That is left to the human (docs/guides/hooks-guide.md): don't get it done another way; ask the human to run it.`,
   'hosted-project': (action) =>
     `This command reaches a hosted Supabase project, which is left to the human (docs/guides/hooks-guide.md): ${action}. Don't get it done another way; ask the human to run it.`,
+  'data-folder': (action) =>
+    `This uses a Supabase data folder in a way agents may not (docs/guides/hooks-guide.md): ${action}. Don't get it done another way; ask the human to run it.`,
 };
 
 function unreadable(text: string, error: unknown) {
   if (!VERBS.test(text)) return undefined;
   const message = error instanceof Error ? error.message : String(error);
   return deny(
-    `The block-merge-and-discard hook couldn't read this command (${message}), and it names a verb of a command that merges a pull request, discards uncommitted work, changes the repository's collaborators, rulesets or branch protection, or reaches a hosted Supabase project, so the hook denies it. Rewrite it so the hook can read it, or leave it to the human; see docs/guides/hooks-guide.md.`,
+    `The block-merge-and-discard hook couldn't read this command (${message}), and it names a verb of a command that merges a pull request, discards uncommitted work, changes the repository's collaborators, rulesets or branch protection, reaches a hosted Supabase project, or uses a Supabase data folder, so the hook denies it. Rewrite it so the hook can read it, or leave it to the human; see docs/guides/hooks-guide.md.`,
   );
 }
 
@@ -434,21 +445,36 @@ function commandLine(command: unknown): unknown {
 
 /**
  * The hook's PreToolUse output for its raw stdin, or undefined to let the
- * command through. `cwd` is the folder to use when the input names none.
+ * command, or Codex's patch, through. `cwd` is the folder to use when the input names none.
  */
 export function hookOutput(stdin: string, cwd: string, host: Host) {
-  let input: { cwd?: unknown; tool_input?: { command?: unknown } } | null;
+  let input: {
+    cwd?: unknown;
+    tool_name?: unknown;
+    tool_input?: { command?: unknown };
+  } | null;
   try {
     input = JSON.parse(stdin) as typeof input;
   } catch (error) {
     return unreadable(stdin, error);
   }
-  const command = commandLine(input?.tool_input?.command);
+  const dir = typeof input?.cwd === 'string' ? input.cwd : cwd;
+  const given = input?.tool_input?.command;
+  if (input?.tool_name === 'apply_patch') {
+    const lines: unknown[] = Array.isArray(given) ? given : [given];
+    if (!lines.every((line) => typeof line === 'string')) {
+      return deny(
+        "The block-merge-and-discard hook couldn't read this patch, so it can't tell whether it changes a Supabase data folder agents may not. Tell the human; see docs/guides/hooks-guide.md.",
+      );
+    }
+    const action = patchDataFolderAction(lines.join('\n'), dir);
+    return action ? deny(REASONS['data-folder'](action)) : undefined;
+  }
+  const command = commandLine(given);
   if (command === undefined) return undefined;
   if (typeof command !== 'string') {
     return unreadable(JSON.stringify(command), 'the command is neither text nor words');
   }
-  const dir = typeof input?.cwd === 'string' ? input.cwd : cwd;
   let found;
   try {
     found = findBlocked(command, dir, host);

@@ -224,6 +224,9 @@ export default tseslint.config(
       '**/cnTables.gen.ts',
       'supabase/.temp/**',
       'supabase/.branches/**',
+      // An agent's sandbox can't read supabase/data/production/, and ESLint
+      // stops when it scans a folder it can't read.
+      'supabase/data/**',
     ],
   },
   js.configs.recommended,

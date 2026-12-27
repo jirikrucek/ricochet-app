@@ -28,7 +28,9 @@
       "Bash(*supabase link*)",
       "Bash(*supabase * --linked*)",
       "Bash(*supabase * --remote)",
-      "Bash(*supabase * --remote *)"
+      "Bash(*supabase * --remote *)",
+      "Read(//**/supabase/data/production/**)",
+      "Edit(//**/supabase/data/preview/backups/**)"
     ]
   },
   "hooks": {

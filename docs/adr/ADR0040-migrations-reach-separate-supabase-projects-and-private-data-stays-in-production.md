@@ -50,7 +50,7 @@ Tests use neither project; they reach only a local Supabase with **seed data** (
 - Positive: a failed migration leaves the old frontend live.
 - Positive: SQL that no one has reviewed can't reach **private production data**.
 - Negative, accepted risk: SQL no one has reviewed yet, an agent's included, runs with full rights on Preview and can delete or expose what Preview holds. It is accepted while that is public or made up, and only collaborators can open pull requests.
-- Negative: nothing enforces that **private production data** stays out of Preview. It depends on the person who loads the data. Nothing enforces the agents' access to the scripts yet either (#717).
+- Negative: nothing enforces that **private production data** stays out of Preview. It depends on the person who loads the data. The agents' access to the scripts is enforced, with the gaps the Hooks Guide lists.
 - Negative: a table with **private production data** shows other rows on a Preview than in Production, so a problem that only the real rows cause shows up in Production first.
 - Negative: a migration is live before the frontend that needs it, so it must work with the one before. A frontend that needs new **production data** takes a second pull request.
 - Negative: a Production database that can't be reached, such as a paused project, holds back every new frontend, also one without a migration.
