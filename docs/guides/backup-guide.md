@@ -22,7 +22,7 @@ Once per machine:
 
 When a dump fails or is empty, the script says which, removes the folder it started and exits with an error.
 
-To test the script with seed data, run `npm run supabase:backup -- local`, which also works in the dev container and saves to `supabase/data/local/backups/`.
+To test the script with seed data, start the local stack with `npx supabase start`, then run `npm run supabase:backup -- local`. It also works in the dev container, and saves to `supabase/data/local/backups/`.
 
 ## What a backup holds
 
