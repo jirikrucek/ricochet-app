@@ -60,7 +60,7 @@ Claude Code and Codex each run their shell commands in a sandbox: the operating 
 
 ### Set up the sandboxes
 
-In the dev container, which has the `bubblewrap` and `socat` that the sandboxes need:
+In the dev container, which has the `bubblewrap` and `socat` that the sandboxes need, first create the two [data folders](deployment-guide.md#loading-production-data) the settings name, when they aren't there: `mkdir -p supabase/data/preview/backups supabase/data/production` in the main checkout. For a folder that is missing, each sandbox puts a placeholder in its place, and an agent then can't create `supabase/data/preview/scripts/`. Then:
 
 1. **Claude Code**: add this to `~/.claude/settings.json`. An open session picks it up too.
 
