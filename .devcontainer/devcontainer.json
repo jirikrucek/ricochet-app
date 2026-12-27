@@ -44,8 +44,8 @@
   ],
 
   // Mounts the host folder named by RICOCHET_APP_SUPABASE_DATA (an absolute path, e.g. a host
-  // checkout's supabase/data) at supabase/data, read-write, so the gitignored production data
-  // scripts can be run from the container (docs/guides/deployment-guide.md). The variable must be
+  // checkout's supabase/data) at supabase/data, read-write, so the gitignored data scripts for
+  // Preview can be run from the container (docs/guides/deployment-guide.md). The variable must be
   // in VS Code's own environment on the host, e.g. exported in ~/.zshrc: VS Code on macOS reads
   // the login shell's environment once, when it starts, so quit it (Cmd+Q) and reopen it after
   // setting the variable. A file in the repo, such as .env.local, can't set it: the config is
@@ -53,7 +53,7 @@
   // ${localEnv:...} is filled in from the host even in a cloned volume, though Dev Containers runs
   // there in a bootstrap container whose shell lacks the host's variables.
   // Unset, the folder is an empty named volume instead, so the container still starts: mounting
-  // production data stays opt-in. It's a --volume run arg, not a mount: --volume reads a path as a
+  // the data folder stays opt-in. It's a --volume run arg, not a mount: --volume reads a path as a
   // bind mount and a name as a volume, while a mount's type is fixed, and a localEnv default can't
   // hold another variable such as ${localEnv:HOME}, so a per-user fallback folder isn't possible.
   // The second --volume lays an empty, read-only volume over supabase/data/production/, so the

@@ -7,8 +7,9 @@ import { patchFiles } from './testEdit.ts';
 // The data-folder check of the block-merge-and-discard hook
 // (docs/guides/hooks-guide.md#keep-to-the-supabase-data-folders-agents-may-use):
 // a command that names a path in supabase/data/production/, or that changes
-// the backups of Preview, and a Codex patch to a file in either. It goes by the path alone, so it holds in every
-// checkout, and ignores case, as the file system of a Mac does.
+// the backups of Preview, and a Codex patch to a file in either. It goes by the
+// path alone, so it holds in every checkout, and ignores case, as the file
+// system of a Mac does.
 
 const PRODUCTION = /(^|\/)supabase\/data\/production(\/|$)/i;
 const PREVIEW_BACKUPS = /(^|\/)supabase\/data\/preview\/backups(\/|$)/i;
@@ -38,13 +39,14 @@ const IN_PLACE = /^(--in-place|-[nErszupla0w]*i)/;
 /**
  * Whether a word names a path the pattern matches, resolved from `dir`. It
  * reads the word whole, the value glued to a short option (`-f<path>`), the
- * value after its first `=` (`--file=<path>`), and one after a leading `@`
- * (`-F body=@<path>`).
+ * value after its first `=` (`--file=<path>`), and what follows the first `@`
+ * (`-F body=@<path>`, `-d@<path>`).
  */
 function names(word: string, dir: string, pattern: RegExp) {
   const value = word.slice(word.indexOf('=') + 1);
   const glued = /^-[A-Za-z]./.test(word) ? word.slice(2) : word;
-  return [word, glued, value, value.replace(/^@/, '')].some((candidate) =>
+  const file = word.slice(word.indexOf('@') + 1);
+  return [word, glued, value, file].some((candidate) =>
     pattern.test(path.posix.resolve(dir, candidate)),
   );
 }
@@ -53,7 +55,8 @@ function names(word: string, dir: string, pattern: RegExp) {
 function destination(name: string, args: string[]) {
   // `-t` is another option in rsync, which has no `--target-directory`.
   if (name !== 'rsync') {
-    const flag = args.findIndex((arg) => /^(-t|--target-directory)/.test(arg));
+    // `-t` can end a cluster (`-ft <dir>`) or have the folder glued to it.
+    const flag = args.findIndex((arg) => /^(-t|-[A-Za-z]+t$|--t)/.test(arg));
     if (flag !== -1) return args.slice(flag, flag + 2);
   }
   return args.filter((arg) => !arg.startsWith('-')).slice(-1);

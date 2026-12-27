@@ -14,8 +14,9 @@ import { type SimpleCommand, simpleCommands } from './shellCommands.ts';
 // which simple command of a Bash command line merges a pull request, discards
 // uncommitted work, changes who can access the repository, reaches a hosted
 // Supabase project or uses a Supabase data folder agents may not, and the
-// PreToolUse answer that denies it. blockMergeAndDiscard.ts feeds it the hook
-// input and a Host backed by the file system.
+// PreToolUse answer that denies it. Of a Codex patch it checks the data folders
+// alone. blockMergeAndDiscard.ts feeds it the hook input and a Host backed by
+// the file system.
 
 /** What the hook asks the file system. Both take an absolute path. */
 export type Host = {
@@ -460,10 +461,13 @@ export function hookOutput(stdin: string, cwd: string, host: Host) {
   const dir = typeof input?.cwd === 'string' ? input.cwd : cwd;
   const given = input?.tool_input?.command;
   if (input?.tool_name === 'apply_patch') {
-    const action = patchDataFolderAction(
-      Array.isArray(given) ? given.join('\n') : String(given),
-      dir,
-    );
+    const patch = Array.isArray(given) ? given.join('\n') : given;
+    if (typeof patch !== 'string') {
+      return deny(
+        "The block-merge-and-discard hook couldn't read this patch, so it can't tell whether it changes a Supabase data folder agents may not. Tell the human; see docs/guides/hooks-guide.md.",
+      );
+    }
+    const action = patchDataFolderAction(patch, dir);
     return action ? deny(REASONS['data-folder'](action)) : undefined;
   }
   const command = commandLine(given);
