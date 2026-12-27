@@ -90,7 +90,7 @@ The scripts are idempotent (`insert … on conflict`, relying on the table's nat
 
 ### Backing up Production
 
-A person takes a backup as the [Backup Guide](backup-guide.md) says, on the Mac and not in the dev container. No workflow does it: anyone can download the files a workflow saves in a public repository.
+A person takes a backup as the [Backup Guide](backup-guide.md) says.
 
 ### Repairing Preview
 

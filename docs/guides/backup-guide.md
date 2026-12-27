@@ -60,7 +60,7 @@ It leaves out what isn't in the database. Note these down, or be ready to set th
 
 - **Where to**: an encrypted disk that isn't part of a repository, and off-site too, such as an encrypted external disk. Never the dev container, GitHub or a workflow: the repository is public, and so are the files its workflows save.
 - **When to delete it**: once a newer backup is checked, and the release it was taken for is checked too. A backup of Production holds the emails of everyone who has an account, also of those who have deleted theirs since, so don't collect old ones.
-- **Agents can read a backup of Preview**, its `auth` tables included, and what an agent reads goes to its model provider. So nobody signs up on Preview with real personal data.
+- **Agents can read a backup of Preview**, its `auth` tables included, so nobody signs up on Preview with real personal data ([which data goes where](deployment-guide.md#loading-production-data)).
 
 ## Take a backup by hand
 
@@ -68,14 +68,15 @@ When the script doesn't work, the same dumps by hand, in the main checkout on th
 
 ```sh
 umask 077
+cli=supabase@$(node -p "require('./package-lock.json').packages['node_modules/supabase'].version")
 ref=<project ref>
 folder=supabase/data/<preview|production>/backups/$(date -u +%Y-%m-%dT%H-%M-%SZ)
 mkdir -p "$folder"
-npx supabase db dump --remote=$ref -f "$folder/roles.sql" --role-only
-npx supabase db dump --remote=$ref -f "$folder/schema.sql"
-npx supabase db dump --remote=$ref -f "$folder/data.sql" --data-only --use-copy -x storage.buckets_vectors -x storage.vector_indexes
-npx supabase db dump --remote=$ref -f "$folder/history_schema.sql" --schema supabase_migrations
-npx supabase db dump --remote=$ref -f "$folder/history_data.sql" --data-only --use-copy --schema supabase_migrations
+npx $cli db dump --remote=$ref -f "$folder/roles.sql" --role-only
+npx $cli db dump --remote=$ref -f "$folder/schema.sql"
+npx $cli db dump --remote=$ref -f "$folder/data.sql" --data-only --use-copy -x storage.buckets_vectors -x storage.vector_indexes
+npx $cli db dump --remote=$ref -f "$folder/history_schema.sql" --schema supabase_migrations
+npx $cli db dump --remote=$ref -f "$folder/history_data.sql" --data-only --use-copy --schema supabase_migrations
 ```
 
 Check that each command succeeded and that `data.sql` has the players under `COPY "public"."players"`. There is no `backup.json`, so write down the environment and the project's ref beside the files.

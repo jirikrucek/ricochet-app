@@ -20,12 +20,10 @@ vi.mock('node:child_process', () => ({
 
 import {
   backUp,
+  checkBeforeBackup,
   countRows,
   listProjects,
   parseEnvironment,
-  requireDocker,
-  requireHostForHosted,
-  requireIgnored,
 } from './databaseBackup';
 
 const DUMPS: Record<string, string> = {
@@ -83,36 +81,55 @@ describe('parseEnvironment', () => {
   });
 });
 
-describe('the checks before a backup', () => {
+describe('checkBeforeBackup', () => {
+  /** Plays Git and Docker, each with the exit status given. */
+  function fakeStatus(status: { git: number; docker: number | null }) {
+    spawnSync.mockImplementation((command: 'git' | 'docker') => ({
+      status: status[command],
+    }));
+  }
+
   it.each(['preview', 'production'] as const)(
-    'refuses %s in the dev container, and takes it on macOS',
+    'refuses %s in the dev container before it runs anything, and takes it on macOS',
     (environment) => {
-      expect(() => requireHostForHosted(environment, 'linux')).toThrow(
+      fakeStatus({ git: 0, docker: 0 });
+
+      expect(() => checkBeforeBackup(root, environment, 'linux')).toThrow(
         'never in the dev container',
       );
-      expect(() => requireHostForHosted(environment, 'darwin')).not.toThrow();
+      expect(spawnSync).not.toHaveBeenCalled();
+      expect(checkBeforeBackup(root, environment, 'darwin')).toBe(
+        path.join(root, 'supabase/data', environment, 'backups'),
+      );
     },
   );
 
   it('takes the local stack in the dev container', () => {
-    expect(() => requireHostForHosted('local', 'linux')).not.toThrow();
+    fakeStatus({ git: 0, docker: 0 });
+    expect(checkBeforeBackup(root, 'local', 'linux')).toBe(
+      path.join(root, 'supabase/data/local/backups'),
+    );
   });
 
-  it("refuses a folder that Git doesn't ignore, or can't tell about", () => {
-    spawnSync.mockReturnValue({ status: 1 });
-    expect(() => requireIgnored(root, folder)).toThrow("Git doesn't ignore");
-    spawnSync.mockReturnValue({ status: 128 });
-    expect(() => requireIgnored(root, folder)).toThrow("Git doesn't ignore");
-    spawnSync.mockReturnValue({ status: 0 });
-    expect(() => requireIgnored(root, folder)).not.toThrow();
-  });
+  it.each([1, 128])(
+    "refuses a folder that Git doesn't ignore or can't tell about (exit %i)",
+    (git) => {
+      fakeStatus({ git, docker: 0 });
+      expect(() => checkBeforeBackup(root, 'preview', 'darwin')).toThrow(
+        "Git doesn't ignore",
+      );
+    },
+  );
 
-  it('refuses to start without Docker', () => {
-    spawnSync.mockReturnValue({ status: 1 });
-    expect(() => requireDocker()).toThrow('Docker is not running');
-    spawnSync.mockReturnValue({ status: null, error: new Error('ENOENT') });
-    expect(() => requireDocker()).toThrow('Docker is not running');
-  });
+  it.each([1, null])(
+    'refuses to start without Docker (exit status %s)',
+    (docker) => {
+      fakeStatus({ git: 0, docker });
+      expect(() => checkBeforeBackup(root, 'preview', 'darwin')).toThrow(
+        'Docker is not running',
+      );
+    },
+  );
 });
 
 describe('listProjects', () => {

@@ -2,7 +2,7 @@
 .branches
 .temp
 
-# Data scripts and backups of Preview and Production, run and taken by hand; never committed
+# Data scripts and database backups; never committed
 data/
 
 # dotenvx

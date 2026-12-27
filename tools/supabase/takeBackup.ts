@@ -4,17 +4,14 @@ import { createInterface } from 'node:readline/promises';
 
 import { findRepoRoot } from '../../checks/repoRoot.ts';
 import {
-  backupsFolder,
   backUp,
+  checkBeforeBackup,
   ENVIRONMENTS,
   type Environment,
   listProjects,
   LOCAL_STACK,
   parseEnvironment,
   type Project,
-  requireDocker,
-  requireHostForHosted,
-  requireIgnored,
 } from './databaseBackup.ts';
 
 async function ask(question: string): Promise<string> {
@@ -46,10 +43,7 @@ async function chooseProject(
 
 async function main(environment: Environment) {
   const root = findRepoRoot(import.meta.dirname);
-  const folder = backupsFolder(root, environment);
-  requireHostForHosted(environment);
-  requireIgnored(root, folder);
-  requireDocker();
+  const folder = checkBeforeBackup(root, environment);
 
   const project = await chooseProject(root, environment);
   console.log(

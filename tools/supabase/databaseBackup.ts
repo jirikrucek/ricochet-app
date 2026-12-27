@@ -26,8 +26,10 @@ export const RECORD_FILE = 'backup.json';
 
 // The dumps of Supabase's guide, in the order a restore reads them:
 // https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore
+// The Backup Guide has the same dumps by hand: change both together.
 // `holds` is what a dump that isn't empty has: the CLI writes its `SET` lines
-// even when it dumps nothing.
+// even when it dumps nothing. A database may have no role statement to dump,
+// so for the roles only a blank file counts as empty.
 const DUMPS: { file: string; args: string[]; holds: RegExp }[] = [
   { file: 'roles.sql', args: ['--role-only'], holds: /\S/ },
   { file: 'schema.sql', args: [], holds: /^CREATE /m },
@@ -59,48 +61,42 @@ export function parseEnvironment(args: string[]): Environment | undefined {
     : undefined;
 }
 
-export function backupsFolder(root: string, environment: Environment): string {
-  return path.join(root, 'supabase/data', environment, 'backups');
-}
-
 /**
- * Refuses a hosted project anywhere but on macOS. The dev container is Linux,
- * and unlike a variable that marks a container, an agent there can't change
- * the platform to get past the hook that blocks hosted projects.
+ * Checks what a backup needs, and returns the folder to save it in. It refuses
+ * a hosted project anywhere but on macOS, which keeps an agent in the dev
+ * container, a Linux one, from using the script to get past the hook that
+ * blocks hosted projects.
  */
-export function requireHostForHosted(
+export function checkBeforeBackup(
+  root: string,
   environment: Environment,
   platform: NodeJS.Platform = process.platform,
-) {
+): string {
   if (environment !== 'local' && platform !== 'darwin') {
     throw new Error(
       `A person backs up ${environment} on macOS, never in the dev container (docs/guides/backup-guide.md). Only \`local\` works here.`,
     );
   }
-}
 
-export function requireIgnored(root: string, folder: string) {
-  const { status } = spawnSync(
+  const folder = path.join(root, 'supabase/data', environment, 'backups');
+  const ignored = spawnSync(
     'git',
     ['-C', root, 'check-ignore', '--quiet', path.join(folder, RECORD_FILE)],
     { stdio: 'ignore' },
   );
-  if (status !== 0) {
+  if (ignored.status !== 0) {
     throw new Error(
       `Git doesn't ignore ${folder}, so a backup there could be committed. Nothing was saved.`,
     );
   }
-}
 
-export function requireDocker() {
-  const { status } = spawnSync('docker', ['ps', '--quiet'], {
-    stdio: 'ignore',
-  });
-  if (status !== 0) {
+  const docker = spawnSync('docker', ['ps', '--quiet'], { stdio: 'ignore' });
+  if (docker.status !== 0) {
     throw new Error(
       'Docker is not running. Start it and try again: the Supabase CLI runs pg_dump in a container.',
     );
   }
+  return folder;
 }
 
 // `npx` with the version package-lock.json pins: it uses node_modules when it
