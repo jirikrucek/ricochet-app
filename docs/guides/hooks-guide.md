@@ -5,7 +5,7 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 | Hook | Runs | Config | Does |
 | --- | --- | --- | --- |
 | Ask before a test edit | Claude Code and Codex, before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Stops an edit to a test file that exists on `origin/main` |
-| Block merging and discarding | Claude Code and Codex, before a Bash command (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, [changes who can access the repository](#keep-repository-access-with-the-human), or [reaches a hosted Supabase project](#keep-out-of-the-hosted-supabase-projects) |
+| Block merging and discarding | Claude Code and Codex, before a Bash command, and in Codex before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, [changes who can access the repository](#keep-repository-access-with-the-human), [reaches a hosted Supabase project](#keep-out-of-the-hosted-supabase-projects), or [uses a Supabase data folder agents may not](#keep-to-the-supabase-data-folders-agents-may-use); in Codex, also a file edit in such a folder |
 | Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the checkout has [work to check](#run-the-fast-checks), and continues the turn on a failure |
 | Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged`, then runs `docs:check` and `harness:check` |
 
@@ -89,6 +89,24 @@ The Preview and Production Supabase projects are left to the human: a command th
   2. On Codex, a session in a project you haven't trusted yet ([Codex setup](harness-guide.md#codex-setup)).
   3. A migration in an agent's pull request, whose SQL runs on the Preview project before anyone reviews it, so it can delete or expose what Preview holds. [ADR 0040](../adr/ADR0040-migrations-reach-separate-supabase-projects-and-private-data-stays-in-production.md) accepts this risk while that is only public production data and made-up rows.
   4. An agent that reads neither `.claude/` nor `.codex/`, and an edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
+
+### Keep to the Supabase data folders agents may use
+
+Git ignores `supabase/data/`, so no pull request shows what an agent does there, and what it reads goes to its model provider. The [Deployment Guide](deployment-guide.md#loading-production-data) says what each folder holds and what agents may do in it: nothing in `production/`, and only read in `preview/backups/`. Four things enforce that:
+
+1. **The dev container** lays an empty, read-only volume over `supabase/data/production/` (`.devcontainer/devcontainer.json`), so the real files aren't there to read. It covers the main checkout, the only one with the mount.
+2. **The hook**, in `.agents/hooks/dataFolders.ts`, in every checkout:
+   - It denies a command with a word or a redirection target that names a path in `production/`, resolved from the folder the command runs in, also glued to a short option (`-f<path>`), after a `=` (`--file=<path>`) or after a leading `@` (`-F body=@<path>`).
+   - It denies a command that writes to a path in `preview/backups/`: an output redirection; `rm`, `rmdir`, `unlink`, `shred`, `mv`, `touch`, `mkdir`, `truncate`, `tee`, `chmod`, `chown` and `chgrp`; the destination of `cp`, `install`, `ln` and `rsync`; `sed -i`, `perl -i`, `dd of=`, `find -delete` and `supabase db dump`. It also denies `rm`, `mv` and `find -delete` on `supabase/data/` or `preview/` as a whole.
+   - In Codex, it denies an `apply_patch` edit to a file in either folder. The sandbox alone doesn't stop one: Codex asks for approval instead, and its [approval reviewer](harness-guide.md#set-up-the-sandboxes) approved such a patch in a test.
+3. **Claude Code's deny rules** in `.claude/settings.json`: `Read` on `production/`, which also refuses Edit and Write, and `Edit` on `preview/backups/`. They start with `//**/`, so they hold in every checkout.
+4. **The per-user [agent sandboxes](harness-guide.md#set-up-the-sandboxes)**, for the main checkout: they stop a shell command that the hook doesn't recognize.
+
+- **What the hook denies by mistake**: a command that only spells such a path, such as `grep -rn supabase/data/production docs`; write the pattern so that it isn't the path, such as `'supabase/data/productio[n]'`.
+- **What the hook can't catch**. The sandboxes stop these in the main checkout, except in a command that runs [outside them](harness-guide.md#what-the-sandboxes-dont-cover):
+  1. A path the command doesn't spell: a glob (`cat supabase/data/prod*/scripts/a.sql`), a variable, a symlink, a read of a parent folder (`grep -r x supabase`, `cp -r supabase/data /tmp`), and a script or interpreter that opens the file itself.
+  2. A write to `preview/backups/` by a command not named above, such as `curl -o`, `tar -x` or `gzip`.
+- **What nothing here catches**: `sudo umount` in the dev container, which uncovers the host's files in `production/`; an agent that reads neither `.claude/` nor `.codex/`, outside the dev container for `production/`; on Codex, a project or a hook you haven't trusted yet ([Codex setup](harness-guide.md#codex-setup)); and an edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
 
 ## Run the fast checks
 

@@ -50,7 +50,7 @@ The repo-local skills that dispatch sub-agents, or give `assess-through-lenses` 
 
 What the repository's hooks and rules need in Codex before they work. What each one does is in the [Hooks Guide](hooks-guide.md).
 
-- **Trust**: Codex runs a project hook only after you trust it. Review and trust it with `/hooks` in the Codex CLI, once per change to the hook.
+- **Trust**: Codex runs a project hook only after you trust it, and skips one you haven't without an error. Review and trust it with `/hooks` in the Codex CLI, once per change to the hook.
 - **Rules and config**: Codex loads the rules in `.codex/rules/` and `.codex/config.toml` only once you trust the project. Test a command against a rules file with `codex execpolicy check --rules .codex/rules/merge-and-discard.rules -- <command>`, which prints `forbidden` for a command they block.
 - **Worktrees**: in a git worktree, Codex reads `.codex/hooks.json` from the main checkout, not from the worktree. A change to that file takes effect in every worktree once the main checkout has it. Each hook's command finds its script from the session's folder, so each worktree runs its own copy of the script.
 
@@ -82,7 +82,9 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
      ],
      "filesystem": {
        "allowWrite": ["/workspaces"],
+       "denyWrite": ["/workspaces/ricochet-app/supabase/data/preview/backups"],
        "denyRead": [
+         "/workspaces/ricochet-app/supabase/data/production",
          "~/.claude/.credentials.json",
          "~/.codex",
          "~/.config/opencode",
@@ -111,6 +113,8 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
    extends = ":workspace"
 
    [permissions.keep-out-of-sensitive-data.filesystem]
+   "/workspaces/ricochet-app/supabase/data/preview/backups" = "read"
+   "/workspaces/ricochet-app/supabase/data/production" = "deny"
    "~/.claude/.credentials.json" = "deny"
    "~/.codex/auth.json" = "deny"
    "~/.config/opencode" = "deny"
@@ -167,7 +171,7 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
 3. **Most files the settings don't name**, which stay readable, such as `~/.claude.json` and the GitHub CLI's login, which `gh api` needs. Claude Code also hides some login folders by default, such as `~/.ssh` and `~/.aws`. `github.com` is an allowed host, so data can be sent there.
 4. **OpenCode and GitHub Copilot CLI**, which these settings don't reach.
 
-So they stop an accidental read or an unexpected host, not an agent set on getting out. Keep the [hook and deny rules](hooks-guide.md#keep-out-of-the-hosted-supabase-projects) beside them.
+So they stop an accidental read or an unexpected host, not an agent set on getting out. Keep the hook and deny rules for the [hosted projects](hooks-guide.md#keep-out-of-the-hosted-supabase-projects) and the [data folders](hooks-guide.md#keep-to-the-supabase-data-folders-agents-may-use) beside them.
 
 ## Ready-for-agent cloud sessions
 

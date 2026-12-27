@@ -56,11 +56,17 @@
   // production data stays opt-in. It's a --volume run arg, not a mount: --volume reads a path as a
   // bind mount and a name as a volume, while a mount's type is fixed, and a localEnv default can't
   // hold another variable such as ${localEnv:HOME}, so a per-user fallback folder isn't possible.
-  // Coding agents in the container can read and write the mounted folder, so it may hold only what
-  // docs/guides/deployment-guide.md#loading-production-data allows.
+  // The second --volume lays an empty, read-only volume over supabase/data/production/, so the
+  // container, and any agent in it, never sees the host's Production scripts and backups: a person
+  // uses those from a checkout on the host. Docker creates the folder in the mounted one when it
+  // isn't there. supabase/data/preview/backups/ has no read-only mount of its own, since Docker
+  // refuses a path inside a named volume, which the source would be when the variable is unset.
+  // docs/guides/hooks-guide.md says what keeps agents from changing it.
   "runArgs": [
     "--volume",
     "${localEnv:RICOCHET_APP_SUPABASE_DATA:ricochet-app-supabase-data}:${containerWorkspaceFolder}/supabase/data",
+    "--volume",
+    "ricochet-app-no-production-data:${containerWorkspaceFolder}/supabase/data/production:ro",
     // Linux gives outbound connections local ports from 32768 up, so one could take a port of the
     // local Supabase and keep the stack from starting (#639). This keeps it from picking any port
     // of the stacks, the main checkout's or a worktree's, while a server can still bind them.

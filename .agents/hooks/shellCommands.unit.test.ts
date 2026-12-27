@@ -56,9 +56,29 @@ describe('simpleCommands', () => {
       "cat <<'EOF' > f\ngit reset --hard\nEOF\nnext",
     );
     expect(commands).toEqual([
-      { words: ['cat'], stdin: ['git reset --hard'] },
+      {
+        words: ['cat'],
+        stdin: ['git reset --hard'],
+        files: [{ path: 'f', write: true }],
+      },
       { words: ['next'], stdin: [] },
     ]);
+  });
+
+  it('gives the files of redirections, and which of them it can write', () => {
+    const files = (commandLine: string) =>
+      simpleCommands(commandLine).map((command) => command.files);
+
+    expect(files('a < in > out 2>> log <> both')).toEqual([
+      [
+        { path: 'in', write: false },
+        { path: 'out', write: true },
+        { path: 'log', write: true },
+        { path: 'both', write: true },
+      ],
+    ]);
+    expect(files('> out')).toEqual([[{ path: 'out', write: true }]]);
+    expect(files("a 2>&1 <&- <<< 'text'")).toEqual([undefined]);
   });
 
   it('reads the substitutions in a heredoc whose delimiter is unquoted', () => {

@@ -269,9 +269,10 @@ export type DeniedReadsOptions = {
  * - the home folder, with the logins and the records of the sessions that
  *   wrote the cases, and a login folder a variable moves out of it;
  * - the folder that holds each checkout of the repository, since every
- *   checkout has the case files. The folder and not the checkout, because Codex
- *   tells the model the paths it denies, and a worktree's name has its branch
- *   in it.
+ *   checkout has the case files, and the main one can have the production data
+ *   in `supabase/data/production/`. The folder and not the checkout, because
+ *   Codex tells the model the paths it denies, and a worktree's name has its
+ *   branch in it.
  *
  * Throws when the runs' own checkouts would be inside one of them.
  */
