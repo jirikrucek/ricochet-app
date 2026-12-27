@@ -2,7 +2,7 @@
 .branches
 .temp
 
-# Production data scripts and their sources, run by hand; never committed
+# Production data scripts and their sources, and made-up rows for Preview, run by hand; never committed
 data/
 
 # dotenvx
