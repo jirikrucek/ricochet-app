@@ -74,7 +74,7 @@ The `allow` rule `Bash(gh api *)` in `.claude/settings.json` approves every `gh 
 - **What it can't catch**, which no ruleset or review covers:
   1. What the hook can't catch [above](#block-merging-and-discarding): a script or interpreter, a query in a variable, an unknown wrapper, and an edit to the hook itself. A hook that can't start lets the command through.
   2. A variable that holds the `collaborators`, `rulesets`, `branches` or `protection` segment (`"repos/o/r/$E"`) or the method's flag (`gh api $OPTS …`), a `${…}` with a `#` or `?` before the segment, since the hook cuts the path there, and a segment spelled with a brace list or a curl URL glob (`{rulesets}`).
-  3. A GraphQL mutation sent with `curl`, and a `curl` call whose method or URL comes from a config file (`-K`), that sends a body with `--expand-data`, or that cancels an earlier `--get` with `--no-get`. With `--next`, a part that sends a body with no `-X` gets past it when another part names `GET`, and one that sends only data also when another part takes `--get`.
+  3. A GraphQL mutation sent with `curl`, and a `curl` call whose method or URL comes from a config file (`-K`), that sends a body with `--expand-data`, or that sends only data and cancels an earlier `--get` with `--no-get`. With `--next`, a part that sends a body with no `-X` gets past it when another part names `GET`, and one that sends only data also when another part takes `--get`.
   4. Other administrative endpoints, such as invitations, secrets, environments, webhooks, deploy keys, and the repository's own settings, transfer and deletion.
 
 ### Keep out of the hosted Supabase projects
