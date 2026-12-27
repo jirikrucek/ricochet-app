@@ -202,7 +202,7 @@ sequenceDiagram
     C->>PR: Watch checks and reviews until merged or closed
 ```
 
-- **Who can start one**: only an issue opened by the repository's owner or a collaborator starts a session, because its title and body become the agent's specification. To hand someone else's issue to the agent, open a new issue with the content you've checked, and close theirs as a duplicate. Sessions act as the owner, so their issues would pass too: the Triage Guide's [Labels](triage-guide.md#labels) section says which label an issue opens with and who changes it.
+- **Who can start one**: only an issue opened by the repository's owner or a collaborator starts a session, because its title and body become the agent's specification. To hand someone else's issue to the agent, open a new issue with the content you've checked, and close theirs as a duplicate. Sessions act as the owner, so their issues would pass too. What holds them back is the rule on who changes a turn label, in the Triage Guide's [Labels](triage-guide.md#labels) section.
 - **Before labelling**: move the issue to Todo. A session implements no issue in Backlog: [Take the issue](../../.github/claude/implement-prompt.md#1-take-the-issue) in its prompt says what it does instead.
 - **Cost**: every labelled issue starts its own session at once, on the maintainer's Claude plan, and the scheduled task takes at most 30 starts an hour. Label a batch one issue at a time.
 - **Continue or retry**: remove and add `ready-for-agent` again. A new session continues from the issue's workflow checklist.
