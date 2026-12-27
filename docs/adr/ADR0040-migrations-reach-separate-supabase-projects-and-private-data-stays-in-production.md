@@ -29,7 +29,7 @@ Preview and Production deployments use separate Supabase projects. Vercel's Prev
 - **Credentials**: each workflow connects with that one database's connection string, a secret of a GitHub environment that only `main` may use.
 - **Public production data**, which the app shows to every **visitor**: both projects hold it.
 - **Private production data**, which is all other **production data**, such as emails, phone numbers or user accounts: only the Production project holds it. It is never loaded or copied into Preview, where a table that holds it in Production gets made-up rows instead.
-- **Loading**: a person loads the data of each project by hand, with idempotent scripts kept outside Git in a folder per project. Agents may read and write the scripts for Preview, and have no access to those for Production.
+- **Loading**: a person loads the **public production data** and the made-up rows by hand, with idempotent scripts kept outside Git in a folder per project. No script there holds **private production data**. Agents may read and write the scripts for Preview, and have no access to those for Production.
 
 Tests use neither project; they reach only a local Supabase with **seed data** (ADR 0011).
 
@@ -56,4 +56,4 @@ Tests use neither project; they reach only a local Supabase with **seed data** (
 - Negative: a Production database that can't be reached, such as a paused project, holds back every new frontend, also one without a migration.
 - Negative: all open pull requests share the one Preview project, so the unmerged migration of one stops the Preview migrations of the others, and a person repairs Preview after a pull request with a migration is closed unmerged.
 - Negative: **public production data** lives in two projects, so each script exists and runs twice, and the two copies can drift if one is missed.
-- Follow-up: the change that adds the first table with **private production data** brings its made-up rows for Preview.
+- Follow-up: the change that adds the first table with **private production data** brings its made-up rows for Preview, and decides how the real rows reach Production where no agent can read them.

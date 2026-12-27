@@ -66,7 +66,7 @@ Adding a value the database restricts needs more than a migration. A new nationa
 Which data goes into which project:
 
 - **Public production data**, the rows the app shows to every visitor, goes into both projects.
-- **Private production data**, such as emails, phone numbers or user accounts, goes only into Production. Never load or copy it into Preview, where a pull request's SQL runs before anyone has reviewed it.
+- **Private production data**, such as emails, phone numbers or user accounts, goes only into Production. Never load or copy it into Preview, where a pull request's SQL runs before anyone has reviewed it. The scripts below don't cover it: the change that adds the first table with such data says how its real rows get into Production.
 - **A table that holds private production data** gets made-up rows in Preview. The change that adds the table brings them in a script for `supabase/data/preview/`, never in a migration, which would add them to Production too.
 
 The scripts live in one folder per project, both gitignored because no production data, public included, is stored on GitHub:
