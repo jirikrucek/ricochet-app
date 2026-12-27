@@ -1,7 +1,7 @@
 # Dependabot keeps the GitHub Actions and the dev container's base image and
 # features current: each is pinned, and nothing else updates it. For npm it
 # opens only security updates; .github/workflows/update-dependencies.yml makes
-# the version updates.
+# the version updates, except OpenSpec's, which update-openspec.yml makes.
 version: 2
 updates:
   - package-ecosystem: github-actions

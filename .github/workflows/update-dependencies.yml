@@ -73,9 +73,9 @@ jobs:
       # Read-only (no -u): after the update above, what is left is what it
       # did not apply, the major bumps and the releases still in cooldown
       # (so no --cooldown here) and the updates a peer range holds back (so
-      # no --peer here), which nothing else reports, and a pending OpenSpec
-      # release. Informational, so a registry error here doesn't block the
-      # update.
+      # no --peer here), which nothing else reports. It also lists a pending
+      # OpenSpec release. Informational, so a registry error here doesn't
+      # block the update.
       - name: List updates not applied
         continue-on-error: true
         run: |
