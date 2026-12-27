@@ -19,7 +19,7 @@ Once per machine:
 2. In the main checkout, from an up-to-date `main`, run `npm run supabase:backup -- preview` or `npm run supabase:backup -- production`.
 3. [Check the backup](#check-a-backup), and for Production [move it](#keep-and-delete-a-backup).
 
-The script knows each environment's project and starts at once. When an environment moves to another Supabase project, change its ref in `PROJECT_REFS` in `tools/supabase/databaseBackup.ts`.
+The script knows each environment's project and starts at once. When an environment moves to another Supabase project, change its ref in `PROJECT_REFS` in `tools/supabase/databaseBackup.ts` and in the unit test beside it, and compare it with the ref in that project's dashboard URL: **Production's ref under `preview` would save private data where agents can read it**.
 
 When a dump fails or is empty, the script says which, removes the folder it started and exits with an error.
 
