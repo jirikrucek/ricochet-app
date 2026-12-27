@@ -37,7 +37,7 @@ A folder named by its date and time in UTC, which only the user who ran the scri
 | `history_schema.sql`, `history_data.sql` | The migration history, which `production-migrations.yml` and `preview-migrations.yml` compare with the migration files |
 | `backup.json` | The environment, the project, the time, and the number of rows of each table |
 
-It leaves out what isn't in the database. Note these down, or be ready to set them again:
+It leaves out what isn't in the database, and one thing that is, the last below. Note these down, or be ready to set them again:
 
 1. The files in Supabase Storage; the backup has only their metadata. The app stores none.
 2. Edge Functions.
@@ -45,6 +45,7 @@ It leaves out what isn't in the database. Note these down, or be ready to set th
 4. API keys.
 5. Project settings, such as network restrictions and Realtime settings.
 6. The root key that decrypts Supabase Vault secrets. The app has none.
+7. What a migration adds to the schemas Supabase manages, `auth` and `storage`, such as a trigger on `auth.users`: `schema.sql` has neither schema, since every project comes with both. Their rows are in `data.sql`. The app has no such migration.
 
 ## Check a backup
 
