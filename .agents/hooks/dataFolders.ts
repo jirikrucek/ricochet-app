@@ -39,11 +39,11 @@ const IN_PLACE = /^(--in-place|-[nErszupla0w]*i)/;
 /**
  * Whether a word names a path the pattern matches, resolved from `dir`. It
  * reads the word whole, the value glued to a short option (`-f<path>`), the
- * value after its first `=` (`--file=<path>`), and what follows the first `@`
- * (`-F body=@<path>`, `-d@<path>`).
+ * value after its first `=`, also past an `@` or `<` (`--file=<path>`,
+ * `-F body=@<path>`), and what follows its first `@` (`-d@<path>`).
  */
 function names(word: string, dir: string, pattern: RegExp) {
-  const value = word.slice(word.indexOf('=') + 1);
+  const value = word.slice(word.indexOf('=') + 1).replace(/^[@<]/, '');
   const glued = /^-[A-Za-z]./.test(word) ? word.slice(2) : word;
   const file = word.slice(word.indexOf('@') + 1);
   return [word, glued, value, file].some((candidate) =>
@@ -55,9 +55,13 @@ function names(word: string, dir: string, pattern: RegExp) {
 function destination(name: string, args: string[]) {
   // `-t` is another option in rsync, which has no `--target-directory`.
   if (name !== 'rsync') {
-    // `-t` can end a cluster (`-ft <dir>`) or have the folder glued to it.
-    const flag = args.findIndex((arg) => /^(-t|-[A-Za-z]+t$|--t)/.test(arg));
-    if (flag !== -1) return args.slice(flag, flag + 2);
+    for (const [i, arg] of args.entries()) {
+      if (arg.startsWith('--t')) return args.slice(i, i + 2);
+      // `-t` can end a cluster (`-ft <dir>`) and have the folder glued to it.
+      // The letters left out take a value themselves, as in `-oroot`.
+      const folder = /^-[^-gmoSt]*t(.*)$/.exec(arg)?.[1];
+      if (folder !== undefined) return folder ? [folder] : args.slice(i + 1, i + 2);
+    }
   }
   return args.filter((arg) => !arg.startsWith('-')).slice(-1);
 }

@@ -461,13 +461,13 @@ export function hookOutput(stdin: string, cwd: string, host: Host) {
   const dir = typeof input?.cwd === 'string' ? input.cwd : cwd;
   const given = input?.tool_input?.command;
   if (input?.tool_name === 'apply_patch') {
-    const patch = Array.isArray(given) ? given.join('\n') : given;
-    if (typeof patch !== 'string') {
+    const lines: unknown[] = Array.isArray(given) ? given : [given];
+    if (!lines.every((line) => typeof line === 'string')) {
       return deny(
         "The block-merge-and-discard hook couldn't read this patch, so it can't tell whether it changes a Supabase data folder agents may not. Tell the human; see docs/guides/hooks-guide.md.",
       );
     }
-    const action = patchDataFolderAction(patch, dir);
+    const action = patchDataFolderAction(lines.join('\n'), dir);
     return action ? deny(REASONS['data-folder'](action)) : undefined;
   }
   const command = commandLine(given);
