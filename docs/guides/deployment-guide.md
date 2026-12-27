@@ -80,7 +80,7 @@ The scripts and the backups live in one folder per project, all gitignored becau
 
 Nothing enforces the **Agents** column yet ([#717](https://github.com/jirikrucek/ricochet-app/issues/717)).
 
-- **Never put private data anywhere in `supabase/data/`**, nor a source file with columns the app doesn't show: what an agent reads goes to its model provider. Put no file outside the four folders.
+- **Never put private data anywhere in `supabase/data/`**, until #717 not even in a backup of Production, nor a source file with columns the app doesn't show: what an agent reads goes to its model provider. Put no file outside the four folders.
 - **A script for both projects has a copy in each project's `scripts/`.** An agent writes the one for Preview, and a person reads it and copies it to `supabase/data/production/scripts/`.
 - **Use the main checkout's folders.** The pull request doesn't carry a script, and a copy in a worktree is deleted with the worktree.
 
@@ -90,7 +90,7 @@ The scripts are idempotent (`insert … on conflict`, relying on the table's nat
 
 ### Backing up Production
 
-Supabase's Free plan has no automatic backups. In the main checkout, since a copy in a worktree is deleted with the worktree, link the Production project, create `supabase/data/production/backups/` if it isn't there, run `npx supabase db dump --remote --data-only -f ./supabase/data/production/backups/<file>.sql`, and check that the file holds the rows. Save one there only while Production holds no private data, since agents can still reach [the folder](#loading-production-data). Keep it there only as long as necessary, at most until the release is checked, then move it out of the repository's folders or delete it. No workflow does this: anyone can download the files a workflow saves in a public repository.
+Supabase's Free plan has no automatic backups. In the main checkout, since a copy in a worktree is deleted with the worktree, link the Production project, create `supabase/data/production/backups/` if it isn't there, run `npx supabase db dump --remote --data-only -f ./supabase/data/production/backups/<file>.sql`, and check that the file holds the rows. Until [#717](https://github.com/jirikrucek/ricochet-app/issues/717) keeps agents out of [the folder](#loading-production-data), save one there only while Production holds no private data. Keep it there only as long as necessary, at most until the release is checked, then move it out of the repository's folders or delete it. No workflow does this: anyone can download the files a workflow saves in a public repository.
 
 ### Repairing Preview
 
