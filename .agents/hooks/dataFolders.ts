@@ -53,9 +53,12 @@ function names(word: string, dir: string, pattern: RegExp) {
 
 /** The words that name where cp, install, ln or rsync writes. */
 function destination(name: string, args: string[]) {
+  // Every word after `--` is an operand, also one that starts with `-`.
+  const end = args.includes('--') ? args.indexOf('--') : args.length;
+  const options = args.slice(0, end);
   // `-t` is another option in rsync, which has no `--target-directory`.
   if (name !== 'rsync') {
-    for (const [i, arg] of args.entries()) {
+    for (const [i, arg] of options.entries()) {
       if (arg.startsWith('--t')) return args.slice(i, i + 2);
       // `-t` can end a cluster (`-ft <dir>`) and have the folder glued to it.
       // The letters left out take a value themselves, as in `-oroot`.
@@ -63,7 +66,10 @@ function destination(name: string, args: string[]) {
       if (folder !== undefined) return folder ? [folder] : args.slice(i + 1, i + 2);
     }
   }
-  return args.filter((arg) => !arg.startsWith('-')).slice(-1);
+  return [
+    ...options.filter((arg) => !arg.startsWith('-')),
+    ...args.slice(end + 1),
+  ].slice(-1);
 }
 
 /** The words of a command that name what it writes, as far as the hook knows. */
