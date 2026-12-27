@@ -67,28 +67,30 @@ Which data goes into which project:
 
 - **Public production data**, the rows the app shows to every visitor, goes into both projects.
 - **Private production data**, such as emails, phone numbers or user accounts, goes only into Production. Never load or copy it into Preview, where a pull request's SQL runs before anyone has reviewed it. The scripts below don't cover it: the change that adds the first table with such data says how its real rows get into Production.
-- **A table that holds private production data** gets made-up rows in Preview. The change that adds the table brings them in a script for `supabase/data/preview/`, never in a migration, which would add them to Production too.
+- **A table that holds private production data** gets made-up rows in Preview. The change that adds the table brings them in a script for `supabase/data/preview/scripts/`, never in a migration, which would add them to Production too.
 
-The scripts live in one folder per project, both gitignored because no production data, public included, is stored on GitHub:
+The scripts and the backups live in one folder per project, all gitignored because no production data, public included, is stored on GitHub:
 
 | Folder | Holds | Agents |
 | --- | --- | --- |
-| `supabase/data/preview/` | Data for Preview only: mostly made-up rows, and public production data | Read and write |
-| `supabase/data/production/` | Data for Production only: public production data | No access |
+| `supabase/data/preview/scripts/` | Data for Preview only: mostly made-up rows, and public production data | Read and write |
+| `supabase/data/preview/backups/` | Backups of Preview | Read only |
+| `supabase/data/production/scripts/` | Data for Production only: public production data | No access |
+| `supabase/data/production/backups/` | [Backups of Production](#backing-up-production) | No access |
 
 Nothing enforces the **Agents** column yet ([#717](https://github.com/jirikrucek/ricochet-app/issues/717)).
 
-- **Never put private data anywhere in `supabase/data/`**, nor a source file with columns the app doesn't show: what an agent reads goes to its model provider. Put no file outside the two folders.
-- **A script for both projects has a copy in each folder.** An agent writes the one for Preview, and a person reads it and copies it to `supabase/data/production/`.
+- **Never put private data in a `scripts/` folder**, nor a source file with columns the app doesn't show: what an agent reads goes to its model provider. Put no file outside the four folders.
+- **A script for both projects has a copy in each folder.** An agent writes the one for Preview, and a person reads it and copies it to `supabase/data/production/scripts/`.
 - **Use the main checkout's folders.** The pull request doesn't carry a script, and a copy in a worktree is deleted with the worktree.
 
 Once per machine, authenticate: `npx supabase login`. The CLI acts on one linked project at a time: `npx supabase link --project-ref <ref>` (the ref is in the Supabase dashboard URL) switches it. The link lives in the gitignored `supabase/.temp/`, and the `--remote` flag makes a command act on it, after asking; pressing Enter declines. Without `--remote` a command acts on the local database.
 
-The scripts are idempotent (`insert … on conflict`, relying on the table's natural key), so running one again is safe. Agents can change the scripts for Preview, and those for Production too until #717, and no pull request shows it, so read the whole script before each run against a hosted project. Run each script against the linked project, which must be the one its folder names: `npx supabase db query -f ./supabase/data/<preview|production>/<script>.sql --remote`. Never run one against a local or CI database, which is what the command does if `--remote` is left out (see `docs/standards/testing-standard.md`). In the dev container, `supabase/data/` is the host folder that the `RICOCHET_APP_SUPABASE_DATA` environment variable names on the host (see `.devcontainer/devcontainer.json`); without it, the folder is empty.
+The scripts are idempotent (`insert … on conflict`, relying on the table's natural key), so running one again is safe. Agents can change the scripts for Preview, and those for Production too until #717, and no pull request shows it, so read the whole script before each run against a hosted project. Run each script against the linked project, which must be the one its folder names: `npx supabase db query -f ./supabase/data/<preview|production>/scripts/<script>.sql --remote`. Never run one against a local or CI database, which is what the command does if `--remote` is left out (see `docs/standards/testing-standard.md`). In the dev container, `supabase/data/` is the host folder that the `RICOCHET_APP_SUPABASE_DATA` environment variable names on the host (see `.devcontainer/devcontainer.json`); without it, the folder is empty.
 
 ### Backing up Production
 
-Supabase's Free plan has no automatic backups. In the main checkout, since a copy in a worktree is deleted with the worktree, link the Production project, create `supabase/backups/production/` if it isn't there, run `npx supabase db dump --remote --data-only -f ./supabase/backups/production/<file>.sql`, and check that the file holds the rows. The folder is gitignored, and agents have no access to it. Nothing enforces that yet ([#717](https://github.com/jirikrucek/ricochet-app/issues/717)), so save a backup there only while Production holds no private data. Keep it there only as long as necessary, at most until the release is checked, then move it out of the repository's folders or delete it. No workflow does this: anyone can download the files a workflow saves in a public repository.
+Supabase's Free plan has no automatic backups. In the main checkout, since a copy in a worktree is deleted with the worktree, link the Production project, create `supabase/data/production/backups/` if it isn't there, run `npx supabase db dump --remote --data-only -f ./supabase/data/production/backups/<file>.sql`, and check that the file holds the rows. The folder is gitignored, and agents have no access to it. Nothing enforces that yet ([#717](https://github.com/jirikrucek/ricochet-app/issues/717)), so save a backup there only while Production holds no private data. Keep it there only as long as necessary, at most until the release is checked, then move it out of the repository's folders or delete it. No workflow does this: anyone can download the files a workflow saves in a public repository.
 
 ### Repairing Preview
 
