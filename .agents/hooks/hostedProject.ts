@@ -2,7 +2,8 @@ import path from 'node:path';
 
 // The hosted-project check of the block-merge-and-discard hook
 // (docs/guides/hooks-guide.md#keep-out-of-the-hosted-supabase-projects): a
-// Supabase CLI command, or the backup script, that reaches a hosted project.
+// Supabase CLI command, or the backup or restore script, that reaches a hosted
+// project.
 
 // The Supabase CLI's global options that take the next word as their value.
 const SUPABASE_VALUED = new Set([
@@ -85,21 +86,27 @@ export function hostedSupabaseAction(args: string[]): string | undefined {
 }
 
 /**
- * What a command's words do when they start the backup script
- * (tools/supabase/takeBackup.ts) for anything but the local stack, or
- * undefined: `npm run supabase:backup -- preview`, the same with another
- * runner or `node --run`, or `node tools/supabase/takeBackup.ts preview`.
+ * What a command's words do when they start the backup or the restore script
+ * (tools/supabase/takeBackup.ts and restoreBackup.ts) for anything but the
+ * local stack, or undefined: `npm run supabase:backup -- preview`, the same
+ * with another runner or `node --run`, or
+ * `node tools/supabase/restoreBackup.ts preview <folder>`.
  */
-export function backupScriptAction([name, ...args]: string[]): string | undefined {
+export function databaseScriptAction([name, ...args]: string[]): string | undefined {
   const starts =
     name === 'node'
-      ? /(^|=)supabase:backup$|(^|\/)takeBackup\.ts$/
-      : RUNNERS.has(name) && /^supabase:backup$/;
+      ? /(^|=)supabase:(backup|restore)$|(^|\/)(takeBackup|restoreBackup)\.ts$/
+      : RUNNERS.has(name) && /^supabase:(backup|restore)$/;
   if (!starts) return undefined;
   const script = args.findIndex((arg) => starts.test(arg));
   if (script === -1) return undefined;
-  const environment = args.slice(script + 1).filter((arg) => arg !== '--');
-  return environment.join(' ') === 'local'
+  const [environment, ...rest] = args.slice(script + 1).filter((arg) => arg !== '--');
+  if (/(supabase:restore|restoreBackup\.ts)$/.test(args[script])) {
+    return environment === 'local'
+      ? undefined
+      : '`supabase:restore` restores a hosted project, unless its first argument is `local`';
+  }
+  return environment === 'local' && rest.length === 0
     ? undefined
     : '`supabase:backup` backs up a hosted project, unless its only argument is `local`';
 }

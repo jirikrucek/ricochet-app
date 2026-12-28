@@ -1,7 +1,7 @@
 import path from 'node:path';
 
 import { dataFolderAction, patchDataFolderAction } from './dataFolders.ts';
-import { backupScriptAction, hostedSupabaseAction, supabaseArgs } from './hostedProject.ts';
+import { databaseScriptAction, hostedSupabaseAction, supabaseArgs } from './hostedProject.ts';
 import {
   curlAccessAction,
   endpointPath,
@@ -363,8 +363,8 @@ function checkCommand(
   }
   const cliArgs = supabaseArgs(words);
   if (cliArgs) return blockedBy('hosted-project', hostedSupabaseAction(cliArgs));
-  const backup = backupScriptAction(words);
-  if (backup) return blockedBy('hosted-project', backup);
+  const script = databaseScriptAction(words);
+  if (script) return blockedBy('hosted-project', script);
   const [name, ...args] = words;
   if (name === 'git') return blockedBy('merge-or-discard', checkGit(args, dir, host));
   if (name === 'gh') return checkGh(args, dir, host);

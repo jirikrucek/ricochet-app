@@ -1,6 +1,7 @@
 // The parts of `npm run supabase:backup` (takeBackup.ts): its checks, its dumps
-// and the record it writes. Only Node.js built-ins, because it runs from a
-// checkout without `npm ci` (docs/guides/backup-guide.md).
+// and the record it writes. `npm run supabase:restore` shares them. Only Node.js
+// built-ins, because both run from a checkout without `npm ci`
+// (docs/guides/backup-guide.md).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -39,7 +40,7 @@ export const RECORD_FILE = 'backup.json';
 // `holds` is what a dump that isn't empty has: the CLI writes its `SET` lines
 // even when it dumps nothing. A database may have no role statement to dump,
 // so for the roles only a blank file counts as empty.
-const DUMPS: { file: string; args: string[]; holds: RegExp }[] = [
+export const DUMPS: { file: string; args: string[]; holds: RegExp }[] = [
   { file: 'roles.sql', args: ['--role-only'], holds: /\S/ },
   { file: 'schema.sql', args: [], holds: /^CREATE /m },
   {
@@ -75,10 +76,10 @@ function backupsFolder(root: string, environment: Environment): string {
 }
 
 /**
- * Checks what a backup needs, and returns the folder to save it in. It refuses
- * a hosted project anywhere but on macOS, which keeps an agent in the dev
- * container, a Linux one, from using the script to get past the hook that
- * blocks hosted projects.
+ * Checks what a backup needs, and a restore too, since it takes a backup first.
+ * Returns the folder to save the backup in. It refuses a hosted project
+ * anywhere but on macOS, which keeps an agent in the dev container, a Linux
+ * one, from using the scripts to get past the hook that blocks hosted projects.
  */
 export function checkBeforeBackup(
   root: string,
@@ -87,7 +88,7 @@ export function checkBeforeBackup(
 ): string {
   if (environment !== 'local' && platform !== 'darwin') {
     throw new Error(
-      `A person backs up ${environment} on macOS, never in the dev container (docs/guides/backup-guide.md). Only \`local\` works here.`,
+      `A person backs up and restores ${environment} on macOS, never in the dev container (docs/guides/backup-guide.md). Only \`local\` works here.`,
     );
   }
 
@@ -106,7 +107,7 @@ export function checkBeforeBackup(
   const docker = spawnSync('docker', ['ps', '--quiet'], { stdio: 'ignore' });
   if (docker.status !== 0) {
     throw new Error(
-      'Docker is not running. Start it and try again: the Supabase CLI runs pg_dump in a container.',
+      'Docker is not running. Start it and try again: pg_dump and psql run in a container.',
     );
   }
   return folder;
@@ -114,7 +115,7 @@ export function checkBeforeBackup(
 
 // `npx` with the version package-lock.json pins: it uses node_modules when it
 // has that version, and otherwise downloads it, so no `npm ci` is needed.
-function supabaseCli(root: string): string[] {
+export function supabaseCli(root: string): string[] {
   const lock = JSON.parse(
     readFileSync(path.join(root, 'package-lock.json'), 'utf8'),
   ) as { packages: Record<string, { version?: string } | undefined> };
@@ -151,6 +152,15 @@ export function countRows(dump: Buffer): Record<string, number> {
   return rows;
 }
 
+/** The rows of a dump's tables, or undefined when the dump is empty. */
+export function readDump(
+  dump: Buffer,
+  { args, holds }: (typeof DUMPS)[number],
+): Record<string, number> | undefined {
+  if (!holds.test(dump.toString('utf8', 0, 1024 * 1024))) return undefined;
+  return args.includes('--data-only') ? countRows(dump) : {};
+}
+
 /**
  * Dumps the environment's database into a new folder among its backups, and
  * returns the folder's path and the record. The record is written last, and a
@@ -180,7 +190,8 @@ export function backUp(
     // password, since the CLI creates a temporary login role.
     const remote = environment === 'local' ? [] : [`--remote=${project}`];
     const rows: Record<string, number> = {};
-    for (const { file, args, holds } of DUMPS) {
+    for (const dump of DUMPS) {
+      const { file, args } = dump;
       const saved = path.join(target, file);
       const { status } = spawnSync(
         'npx',
@@ -188,11 +199,9 @@ export function backUp(
         { cwd: root, stdio: 'inherit' },
       );
       if (status !== 0) throw new Error(`The dump of ${file} failed.`);
-      const dump = readFileSync(saved);
-      if (!holds.test(dump.toString('utf8', 0, 1024 * 1024))) {
-        throw new Error(`The dump of ${file} is empty.`);
-      }
-      if (args.includes('--data-only')) Object.assign(rows, countRows(dump));
+      const dumped = readDump(readFileSync(saved), dump);
+      if (!dumped) throw new Error(`The dump of ${file} is empty.`);
+      Object.assign(rows, dumped);
     }
     const record = { environment, project, createdAt, rows };
     writeFileSync(

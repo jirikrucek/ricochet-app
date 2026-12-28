@@ -80,7 +80,7 @@ The scripts and the backups live in one folder per project, all gitignored becau
 
 What enforces the **Agents** column, and what gets past it, is in the [Hooks Guide](hooks-guide.md#keep-to-the-supabase-data-folders-agents-may-use).
 
-- **Never put private data in `supabase/data/`**, except in a backup of Production, nor a source file with columns the app doesn't show: what an agent reads goes to its model provider. Put no file outside the four folders; only a test of the [backup script](backup-guide.md#take-a-backup) adds one, `supabase/data/local/backups/`, with seed data.
+- **Never put private data in `supabase/data/`**, except in a backup of Production, nor a source file with columns the app doesn't show: what an agent reads goes to its model provider. Put no file outside the four folders; only a test of the [backup and restore scripts](backup-guide.md) adds one, `supabase/data/local/backups/`, with seed data.
 - **A script for both projects has a copy in each project's `scripts/`.** An agent writes the one for Preview, and a person reads it and copies it to `supabase/data/production/scripts/`.
 - **Use the main checkout's folders.** The pull request doesn't carry a script, and a copy in a worktree is deleted with the worktree.
 
@@ -109,6 +109,8 @@ To take a migration back, in the Preview project only and never one that Product
 3. With the Preview project linked, remove it from the history: `npx supabase migration repair --status reverted <version> --remote`, with the timestamp Preview applied it under as the version, which is the old one if you renamed the file.
 4. Once all are taken back, re-run all jobs of the pull request's `Preview migrations` run. **Re-run failed jobs** skips the check that the run's commit is still the newest one.
 
+When Preview is damaged beyond these cases, [restore a backup](backup-guide.md#restore-a-backup) of it.
+
 ### An edited migration in Production
 
 A warning on the `Production migration` run names each migration whose file no longer matches what Production applied. Production keeps the old version, while local and CI databases get the new one, so the tests can prove an access rule that Production doesn't have.
@@ -130,7 +132,7 @@ After resetting a database password, update the secret.
 
 ## Rolling back
 
-This undoes a bad release, with or without a migration. A rollback points the production domain at an earlier deployment, and [stops later ones from reaching it](https://vercel.com/docs/instant-rollback#undo-a-rollback) until step 4. The bad commit stays on `main` until step 3, and the database stays as it is.
+This undoes a bad release, with or without a migration. A rollback points the production domain at an earlier deployment, and [stops later ones from reaching it](https://vercel.com/docs/instant-rollback#undo-a-rollback) until step 4. The bad commit stays on `main` until step 3, and the database stays as it is: when the release also deleted or damaged data, [restore a backup](backup-guide.md#restore-a-backup) once the frontend is back.
 
 1. **Take the frontend back**: on the project's overview page in Vercel, click **Instant Rollback** on the Production Deployment tile, select the previous deployment, and confirm ([Vercel's steps](https://vercel.com/docs/instant-rollback#how-to-roll-back-deployments)). It [doesn't rebuild](https://vercel.com/docs/deployments/rollback-production-deployment). The project is on Vercel's Hobby plan, which can roll back [only to the production deployment right before the current one](https://vercel.com/docs/instant-rollback#who-can-roll-back-deployments). When that one is bad too, for example because another merge followed the bad one, skip to step 3.
 2. **Check Production**: open the production domain, and check that the failure is gone and the page lists rows.
