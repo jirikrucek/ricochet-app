@@ -9,6 +9,7 @@ import { findRepoRoot } from '../../checks/repoRoot.ts';
 import { backUp, DUMPS, ENVIRONMENTS } from './databaseBackup.ts';
 import {
   parseRestoreRequest,
+  restorableRoles,
   restore,
   type RestoreRequest,
 } from './databaseRestore.ts';
@@ -41,7 +42,8 @@ function* restoreSql(folder: string) {
   yield 'begin;\n';
   yield EMPTY_DATABASE;
   for (const { file } of DUMPS) {
-    yield readFileSync(path.join(folder, file));
+    const sql = readFileSync(path.join(folder, file));
+    yield file === 'roles.sql' ? restorableRoles(sql.toString()) : sql;
     yield '\nreset all;\n';
   }
   yield 'commit;\n';

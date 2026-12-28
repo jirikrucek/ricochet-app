@@ -110,7 +110,7 @@ Before the first restore of Production, do one of Preview, so you have seen the 
 
 The script refuses an incomplete backup and one of another environment. Only the project that `PROJECT_REFS` names for the environment may hold something, and only when the backup came from it: any other must be empty, and the other environment's is always refused. It first [takes a backup](#take-a-backup) of the database as it is now, in the environment's folder, so the restore can be undone with another one; when that fails, it stops. Then it restores everything in one transaction, so an error leaves the database as it was. The exception is a connection lost at the very end, when it may be restored already: run the script again. A new project that it then refuses as not empty has been restored. At the end it compares each table's number of rows with the backup: a table that differs was written to since, or needs a look.
 
-What the backup doesn't hold stays as it is in the same project, an extension or a role added after the backup included. One thing goes: a trigger, a policy or an event trigger outside the app's own schemas that uses a function the restore replaces. When the backup has a role you created yourself, the script stops with `role … already exists`: drop the role first. The app has none.
+What the backup doesn't hold stays as it is in the same project, an extension or a role added after the backup included. One thing goes: a trigger, a policy or an event trigger outside the app's own schemas that uses a function the restore replaces. The settings of Supabase's own roles, such as `supabase_admin`, are left out in either project, since only Supabase may change them. When the backup has a role you created yourself, the script stops with `role … already exists`: drop the role first. The app has none.
 
 To test the script with seed data, run it with `local` and a [backup of the local stack](#take-a-backup). It also works in the dev container.
 
@@ -174,7 +174,9 @@ folder=<backup folder>
 url=<connection string without the password>
 read -rs PGPASSWORD
 export PGPASSWORD
-(echo 'begin;' && cat tools/supabase/emptyDatabase.sql "$folder"/{roles,schema,data,history_schema,history_data}.sql && echo 'commit;') |
+(echo 'begin;' && cat tools/supabase/emptyDatabase.sql &&
+  grep -vE '^ALTER ROLE "(supabase_|cli_login_|dashboard_user|pgbouncer|pgsodium_|pgtle_admin)' "$folder/roles.sql" &&
+  cat "$folder"/{schema,data,history_schema,history_data}.sql && echo 'commit;') |
   docker run --rm -i -e PGPASSWORD -e PGSSLMODE=verify-ca -e PGSSLROOTCERT=/ca.crt \
     -e CA_CERTIFICATES="$(cat tools/supabase/supabase-ca.crt)" \
     postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 \

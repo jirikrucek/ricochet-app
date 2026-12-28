@@ -12,6 +12,7 @@ vi.mock('node:child_process', () => ({
 import { type Environment, PROJECT_REFS } from './databaseBackup';
 import {
   parseRestoreRequest,
+  restorableRoles,
   restore,
   type RestoreSteps,
 } from './databaseRestore';
@@ -319,6 +320,26 @@ describe('restore', () => {
     expect(output.at(-1)).toContain('public.players: 1, not 2');
     expect(output.at(-1)).toContain(
       'supabase_migrations.schema_migrations: no such table, not 1',
+    );
+  });
+});
+
+describe('restorableRoles', () => {
+  it("leaves out the settings of Supabase's own roles, which postgres may not change", () => {
+    const kept = [
+      "SET client_encoding = 'UTF8';",
+      'ALTER ROLE "anon" SET "statement_timeout" TO \'3s\';',
+      'CREATE ROLE "reporting";',
+      'ALTER ROLE "reporting" SET "statement_timeout" TO \'0\';',
+      'ALTER ROLE "postgres" SET "statement_timeout" TO \'0\';',
+      'RESET ALL;',
+    ];
+    const leftOut = [
+      'ALTER ROLE "supabase_admin" SET "statement_timeout" TO \'0\';',
+      'ALTER ROLE "pgbouncer" SET "statement_timeout" TO \'0\';',
+    ];
+    expect(restorableRoles([...leftOut, ...kept, ''].join('\n')).trim()).toBe(
+      kept.join('\n'),
     );
   });
 });
