@@ -128,7 +128,7 @@ To test the script with seed data, run it with `local` and a [backup of the loca
 
 ### When a migration did the damage
 
-A restore to before the migration also takes it out of the history, while its file stays where it was. **The next run of the migration jobs would then apply it again, with the same damage.** When only an open pull request has the migration, push the corrected file to it before anyone re-runs its jobs, then go on with [After a restore](#after-a-restore). When `main` has it, take these steps right after the restore, before anyone merges, pushes to a pull request with a migration, or re-runs a job:
+A restore to before the migration also takes it out of the history, while its file stays where it was. **The next run of the migration jobs would then apply it again, with the same damage.** When only an open pull request has the migration, make the corrected file the next push to it, re-run none of its jobs before that, then go on with [After a restore](#after-a-restore). When `main` has it, take these steps right after the restore, before anyone merges, pushes to a pull request with a migration, or re-runs a job:
 
 1. When the backup also lacks older migrations, run each one's file in the SQL editor and mark it as in step 2, oldest first.
 2. Mark the damaging migration as applied, which runs none of its SQL: with the restored project linked, the `--status applied` command of [An edited migration in Production](deployment-guide.md#an-edited-migration-in-production), for Preview too, with the CLI version that `package-lock.json` pins. Here, unlike there, the schema doesn't match the file yet; step 5 corrects that.
