@@ -17,6 +17,10 @@ const POSTGRES_IMAGE =
   'postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325';
 
 const CERTIFICATE = '/supabase-ca.crt';
+const CA_CERTIFICATES = readFileSync(
+  path.join(import.meta.dirname, 'supabase-ca.crt'),
+  'utf8',
+);
 
 // Writes the certificates in the container instead of mounting their file:
 // Docker Desktop mounts only the folders it is set to share.
@@ -98,10 +102,7 @@ export async function runSql(
     ...connection,
     PGHOST: 'host.docker.internal',
     PGPORT: String((relay.address() as AddressInfo).port),
-    CA_CERTIFICATES: readFileSync(
-      path.join(import.meta.dirname, 'supabase-ca.crt'),
-      'utf8',
-    ),
+    CA_CERTIFICATES,
   };
   try {
     const psql = spawn(
