@@ -91,7 +91,7 @@ A restore replaces the whole database: **everything written after the backup is 
 | --- | --- |
 | A bad release, with the data intact | [Roll back](deployment-guide.md#rolling-back) the frontend, and correct the schema with a new migration |
 | A few wrong or deleted rows | Correct them with SQL; look the old values up in the backup's `data.sql` |
-| Data lost or damaged beyond that, with the project itself working | Restore into the project the backup came from |
+| Data lost or damaged beyond that, with the project itself working | Restore into the [same project](#restore-into-the-same-project) |
 | The project is gone or can't be reached | Restore into an [empty project](#restore-into-an-empty-project) |
 
 Before the first restore of Production, do one of Preview, so you have seen the script work.
@@ -108,7 +108,7 @@ Before the first restore of Production, do one of Preview, so you have seen the 
 3. Compare the project and the date it shows with what you expect, then type the environment's name. Any other answer changes nothing.
 4. Continue with [After a restore](#after-a-restore).
 
-The script refuses an incomplete backup, one of another environment, and a project that is neither the backup's own nor empty. It first [takes a backup](#take-a-backup) of the database as it is now, in the environment's folder, so the restore can be undone with another one; when that fails, it stops. Then it restores everything in one transaction, so an error leaves the database as it was. At the end it compares each table's number of rows with the backup: a table that differs was written to since, or needs a look.
+The script refuses an incomplete backup and one of another environment. Only the project that `PROJECT_REFS` names for the environment may hold something, and only when the backup came from it: any other must be empty. It first [takes a backup](#take-a-backup) of the database as it is now, in the environment's folder, so the restore can be undone with another one; when that fails, it stops. Then it restores everything in one transaction, so an error leaves the database as it was. At the end it compares each table's number of rows with the backup: a table that differs was written to since, or needs a look.
 
 What the backup doesn't hold stays as it is in the same project, with two exceptions. A trigger, a policy or an event trigger outside the app's own schemas goes when it uses a function that the restore replaces. An extension or a role added after the backup stays. When the backup has a role you created yourself, the script stops with `role … already exists`: drop the role first. The app has none.
 
@@ -132,7 +132,7 @@ In the same project:
 
 1. When the backup is older than the newest migration, apply the missing ones: re-run all jobs of the newest `Production migrations` run, or, for Preview, of the `Preview migrations` run of each open pull request with a migration.
 2. Run the [data scripts](deployment-guide.md#loading-production-data) again that were loaded after the backup.
-3. Once the app has accounts, delete those again that were deleted after the backup: a restore brings them back, with their passwords and sessions. The backup that the script took first shows which ones.
+3. Once the app has accounts, undo what a restore brings back: end all sessions, and delete the accounts again that were deleted after the backup. The backup that the script took first shows which ones; for a new project, only the old project or a newer backup can.
 4. If automatic RLS was on, check that it still is.
 5. Check the app: the players page of the environment's deployment lists rows.
 6. For Production, [move the backup](#keep-and-delete-a-backup) that the script took out of the repository's folders.

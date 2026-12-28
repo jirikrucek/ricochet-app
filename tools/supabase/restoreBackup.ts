@@ -102,9 +102,13 @@ try {
   console.log('What to do next: docs/guides/backup-guide.md#after-a-restore');
   if (!complete) process.exitCode = 1;
 } catch (error) {
-  // With its causes, which say why a restore failed.
+  // With its causes, which say why a restore failed. A failed backup's message
+  // already holds its cause's.
+  let shown = '';
   for (let cause = error; cause; cause = (cause as Error).cause) {
-    console.error(cause instanceof Error ? cause.message : cause);
+    const message = cause instanceof Error ? cause.message : String(cause);
+    if (!shown.includes(message)) console.error(message);
+    shown = message;
   }
   process.exitCode = 1;
 }

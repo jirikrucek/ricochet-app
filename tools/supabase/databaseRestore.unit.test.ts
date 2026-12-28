@@ -167,7 +167,7 @@ describe('restore', () => {
     expect(output.join('\n')).toContain('2026-12-27T21:05:33.123Z');
   });
 
-  it("refuses a project that is neither the backup's own nor empty", async () => {
+  it("refuses another project that isn't empty", async () => {
     saveBackup('preview');
     const { steps, done } = fakeSteps();
 

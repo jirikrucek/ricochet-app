@@ -2,8 +2,8 @@
 // `npm run supabase:restore` (restoreBackup.ts).
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
-import path from 'node:path';
 import { type AddressInfo, connect, createServer } from 'node:net';
+import path from 'node:path';
 import { text } from 'node:stream/consumers';
 import { pipeline } from 'node:stream/promises';
 

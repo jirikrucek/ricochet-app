@@ -95,9 +95,9 @@ export function compareRows(
 }
 
 /**
- * The project to restore into: the one the backup came from, or a new one. A
- * new one must be empty, which only its database can tell. Refuses what never
- * fits, so Production's private data can't end up in Preview.
+ * The project to restore into. Any but the environment's own one, when the
+ * backup came from it, must be empty, which only its database can tell. Refuses
+ * what never fits, so Production's private data can't end up in Preview.
  */
 export function chooseTarget(
   { environment, newProject }: RestoreRequest,
@@ -125,8 +125,7 @@ export function chooseTarget(
       `The backup came from the project ${project}, which is no longer ${environment}. To restore it, add the ref of an empty project.`,
     );
   }
-  // Only the environment's own project may hold something, because the backup
-  // before the restore is always one of that project.
+  // The backup before the restore is always one of the environment's project.
   const isOwn =
     project === record.project && project === PROJECT_REFS[environment];
   return { project, mustBeEmpty: !isOwn };
@@ -176,7 +175,7 @@ export async function restore(
     counts = await steps.countTables(project);
   } catch (error) {
     throw new Error(
-      'The backup is restored, but its rows could not be counted.',
+      'The backup is restored, but its rows could not be counted. Check them, and go on with docs/guides/backup-guide.md#after-a-restore.',
       { cause: error },
     );
   }
