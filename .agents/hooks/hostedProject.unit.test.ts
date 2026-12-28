@@ -45,6 +45,21 @@ const HOSTED = [
   'npx supabase --workdir . db push',
   'npx supabase -o json db query --remote "select 1"',
   'SUPABASE_YES=1 env npx supabase db push',
+  // The backup script, which reaches one on macOS (issue #705).
+  'npm run supabase:backup -- preview',
+  'npm run supabase:backup -- production',
+  'npm run supabase:backup production',
+  'npm run -s supabase:backup -- production',
+  'npm --prefix . run-script supabase:backup -- preview',
+  'npm run supabase:backup -- "$ENVIRONMENT"',
+  'npm run supabase:backup -- local production',
+  'pnpm supabase:backup preview',
+  'yarn run supabase:backup preview',
+  'node --run supabase:backup -- production',
+  'node --run=supabase:backup -- production',
+  'node tools/supabase/takeBackup.ts production',
+  'cd tools/supabase && node --no-warnings ./takeBackup.ts preview',
+  "printf 'Ricochet\\n' | npm run supabase:backup -- production 2>&1 | tail -5",
 ];
 
 const ALLOWED = [
@@ -64,6 +79,11 @@ const ALLOWED = [
   'cat supabase/data/players.sql',
   'cat <<EOF > supabase/data/players.sql\nselect 1;\nEOF',
   'echo hi 2>&1 >&2',
+  'npm run supabase:backup -- local',
+  'echo local | npm run supabase:backup -- local 2>&1 | tail -5',
+  'node tools/supabase/takeBackup.ts local',
+  'npx prettier --check tools/supabase/takeBackup.ts',
+  'grep -n supabase:backup package.json',
 ];
 
 describe('supabaseArgs', () => {

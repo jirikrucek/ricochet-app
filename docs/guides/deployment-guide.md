@@ -80,7 +80,7 @@ The scripts and the backups live in one folder per project, all gitignored becau
 
 What enforces the **Agents** column, and what gets past it, is in the [Hooks Guide](hooks-guide.md#keep-to-the-supabase-data-folders-agents-may-use).
 
-- **Never put private data in `supabase/data/`**, except in a backup of Production, nor a source file with columns the app doesn't show: what an agent reads goes to its model provider. Put no file outside the four folders.
+- **Never put private data in `supabase/data/`**, except in a backup of Production, nor a source file with columns the app doesn't show: what an agent reads goes to its model provider. Put no file outside the four folders; only a test of the [backup script](backup-guide.md#take-a-backup) adds one, `supabase/data/local/backups/`, with seed data.
 - **A script for both projects has a copy in each project's `scripts/`.** An agent writes the one for Preview, and a person reads it and copies it to `supabase/data/production/scripts/`.
 - **Use the main checkout's folders.** The pull request doesn't carry a script, and a copy in a worktree is deleted with the worktree.
 
@@ -90,7 +90,7 @@ The scripts are idempotent (`insert … on conflict`, relying on the table's nat
 
 ### Backing up Production
 
-Supabase's Free plan has no automatic backups. In the main checkout on the host, since the dev container can't write the folder and a copy in a worktree is deleted with the worktree, link the Production project, create `supabase/data/production/backups/` if it isn't there, run `npx supabase db dump --remote --data-only -f ./supabase/data/production/backups/<file>.sql`, and check that the file holds the rows. Keep it there only as long as necessary, at most until the release is checked, then move it out of the repository's folders or delete it. No workflow does this: anyone can download the files a workflow saves in a public repository.
+A person takes a backup as the [Backup Guide](backup-guide.md) says.
 
 ### Repairing Preview
 
