@@ -82,10 +82,12 @@ export function readBackup(folder: string): BackupRecord {
 }
 
 /**
- * The SQL of `roles.sql` without the settings of Supabase's own roles, as the
- * CLI's dump names them. A hosted project's dump has some, which only a
- * superuser may change. The restore by hand in the Backup Guide leaves out the
- * same: change both together.
+ * The SQL of `roles.sql` without the settings of Supabase's own roles. A hosted
+ * project's dump has some, which only a superuser may change. These are the
+ * roles the CLI's dump calls reserved, except `anon`, `authenticated`,
+ * `authenticator`, `postgres` and `service_role`, whose settings are restored.
+ * The restore by hand in the Backup Guide leaves out the same: change both
+ * together.
  */
 export function restorableRoles(sql: string): string {
   return sql.replaceAll(

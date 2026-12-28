@@ -331,6 +331,7 @@ describe('restorableRoles', () => {
       'ALTER ROLE "anon" SET "statement_timeout" TO \'3s\';',
       'CREATE ROLE "pgbouncer_stats";',
       'ALTER ROLE "pgbouncer_stats" SET "statement_timeout" TO \'0\';',
+      'ALTER ROLE "pgsodium_reports" SET "statement_timeout" TO \'0\';',
       'ALTER ROLE "postgres" SET "statement_timeout" TO \'0\';',
       'RESET ALL;',
     ];
@@ -339,6 +340,8 @@ describe('restorableRoles', () => {
       'cli_login_postgres',
       'dashboard_user',
       'pgbouncer',
+      'pgsodium_keyholder',
+      'pgsodium_keyiduser',
       'pgsodium_keymaker',
       'pgtle_admin',
     ].map((role) => `ALTER ROLE "${role}" SET "statement_timeout" TO '0';`);
