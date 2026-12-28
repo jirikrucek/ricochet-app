@@ -69,6 +69,7 @@ const HOSTED = [
   'pnpm supabase:restore preview backup',
   'node --run supabase:restore -- preview backup',
   'node tools/supabase/restoreBackup.ts preview backup',
+  'node /work/706-supabase-restore/tools/supabase/takeBackup.ts local production',
   'echo preview | npm run supabase:restore -- preview backup 2>&1 | tail -5',
 ];
 

@@ -2,6 +2,7 @@
 // `npm run supabase:restore` (restoreBackup.ts).
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
+import path from 'node:path';
 import { type AddressInfo, connect, createServer } from 'node:net';
 import { text } from 'node:stream/consumers';
 import { pipeline } from 'node:stream/promises';
@@ -9,9 +10,12 @@ import { pipeline } from 'node:stream/promises';
 import { PROJECT_REFS, supabaseCli } from './databaseBackup.ts';
 
 // The major version of supabase/config.toml. The restore by hand in the Backup
-// Guide names the same image: change both together.
+// Guide names the same image and checks the same certificate: change both
+// together.
 const POSTGRES_IMAGE =
   'postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325';
+
+const CERTIFICATE = '/supabase-ca.crt';
 
 /** The `PG…` variables that a script of `supabase db dump --dry-run` exports. */
 export function readConnection(script: string): Record<string, string> {
@@ -46,7 +50,9 @@ function connectionOf(root: string, project: string): Record<string, string> {
   }
   const connection = readConnection(stdout);
   return remote.length > 0
-    ? { ...connection, PGSSLMODE: 'require' }
+    ? // As the CLI does for a dump. Not verify-full, which compares the host's
+      // name: psql connects to the relay's.
+      { ...connection, PGSSLMODE: 'verify-ca', PGSSLROOTCERT: CERTIFICATE }
     : connection;
 }
 
@@ -61,8 +67,8 @@ async function relayTo(host: string, port: number) {
     client.on('error', () => database.destroy());
     database.on('error', () => client.destroy());
   });
-  // Docker Desktop's containers reach the loopback address, those on Linux,
-  // where only the local stack is restored, don't.
+  // Containers reach the loopback address on Docker Desktop, but not on Linux,
+  // where only the local stack is restored.
   relay.listen(0, process.platform === 'darwin' ? '127.0.0.1' : '0.0.0.0');
   await once(relay, 'listening');
   return relay;
@@ -88,6 +94,7 @@ export async function runSql(
       [
         ...['run', '--rm', '--interactive'],
         '--add-host=host.docker.internal:host-gateway',
+        `--volume=${path.join(import.meta.dirname, 'supabase-ca.crt')}:${CERTIFICATE}:ro`,
         // Only the names, so the password shows in no list of processes.
         ...Object.keys(environment).flatMap((name) => ['--env', name]),
         ...[POSTGRES_IMAGE, 'psql', '--no-psqlrc', '--quiet'],

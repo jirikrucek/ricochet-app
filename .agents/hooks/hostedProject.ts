@@ -92,7 +92,7 @@ export function hostedSupabaseAction(args: string[]): string | undefined {
  * with another runner or `node --run`, or
  * `node tools/supabase/restoreBackup.ts preview <folder>`.
  */
-export function backupScriptAction([name, ...args]: string[]): string | undefined {
+export function databaseScriptAction([name, ...args]: string[]): string | undefined {
   const starts =
     name === 'node'
       ? /(^|=)supabase:(backup|restore)$|(^|\/)(takeBackup|restoreBackup)\.ts$/
@@ -101,7 +101,7 @@ export function backupScriptAction([name, ...args]: string[]): string | undefine
   const script = args.findIndex((arg) => starts.test(arg));
   if (script === -1) return undefined;
   const [environment, ...rest] = args.slice(script + 1).filter((arg) => arg !== '--');
-  if (/restore/.test(args[script])) {
+  if (/(supabase:restore|restoreBackup\.ts)$/.test(args[script])) {
     return environment === 'local'
       ? undefined
       : '`supabase:restore` restores a hosted project, unless its first argument is `local`';

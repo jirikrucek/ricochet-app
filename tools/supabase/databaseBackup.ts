@@ -1,5 +1,5 @@
 // The parts of `npm run supabase:backup` (takeBackup.ts): its checks, its dumps
-// and the record it writes. Only Node.js built-ins, because it runs from a
+// and the record it writes. `npm run supabase:restore` shares them. Only Node.js built-ins, because it runs from a
 // checkout without `npm ci` (docs/guides/backup-guide.md).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
@@ -151,6 +151,15 @@ export function countRows(dump: Buffer): Record<string, number> {
   return rows;
 }
 
+/** The rows of a dump's tables, or undefined when the dump is empty. */
+export function readDump(
+  dump: Buffer,
+  { args, holds }: (typeof DUMPS)[number],
+): Record<string, number> | undefined {
+  if (!holds.test(dump.toString('utf8', 0, 1024 * 1024))) return undefined;
+  return args.includes('--data-only') ? countRows(dump) : {};
+}
+
 /**
  * Dumps the environment's database into a new folder among its backups, and
  * returns the folder's path and the record. The record is written last, and a
@@ -180,7 +189,8 @@ export function backUp(
     // password, since the CLI creates a temporary login role.
     const remote = environment === 'local' ? [] : [`--remote=${project}`];
     const rows: Record<string, number> = {};
-    for (const { file, args, holds } of DUMPS) {
+    for (const dump of DUMPS) {
+      const { file, args } = dump;
       const saved = path.join(target, file);
       const { status } = spawnSync(
         'npx',
@@ -188,11 +198,9 @@ export function backUp(
         { cwd: root, stdio: 'inherit' },
       );
       if (status !== 0) throw new Error(`The dump of ${file} failed.`);
-      const dump = readFileSync(saved);
-      if (!holds.test(dump.toString('utf8', 0, 1024 * 1024))) {
-        throw new Error(`The dump of ${file} is empty.`);
-      }
-      if (args.includes('--data-only')) Object.assign(rows, countRows(dump));
+      const dumped = readDump(readFileSync(saved), dump);
+      if (!dumped) throw new Error(`The dump of ${file} is empty.`);
+      Object.assign(rows, dumped);
     }
     const record = { environment, project, createdAt, rows };
     writeFileSync(

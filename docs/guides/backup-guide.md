@@ -10,8 +10,8 @@ Once per machine:
 
 1. Install Git, Docker Desktop and the Node version that `engines.node` in `package.json` names.
 2. Turn on FileVault, since a backup isn't encrypted.
-3. Clone the repository on the Mac. It needs no `npm ci`: the script gets the Supabase CLI through `npx`, in the version `package-lock.json` pins.
-4. Log in with `npx supabase login`. The script needs neither a linked project nor the database password: the CLI creates a temporary login role for the environment's project, and a checkout stays linked to the project it was linked to.
+3. Clone the repository on the Mac. It needs no `npm ci`: the scripts get the Supabase CLI through `npx`, in the version `package-lock.json` pins.
+4. Log in with `npx supabase login`. The scripts need neither a linked project nor the database password: the CLI creates a temporary login role for the environment's project, and a checkout stays linked to the project it was linked to.
 
 ## Take a backup
 
@@ -132,14 +132,16 @@ In the same project:
 
 1. When the backup is older than the newest migration, apply the missing ones: re-run all jobs of the newest `Production migrations` run, or, for Preview, of the `Preview migrations` run of each open pull request with a migration.
 2. Run the [data scripts](deployment-guide.md#loading-production-data) again that were loaded after the backup.
-3. Check the app: the players page of the environment's deployment lists rows.
-4. For Production, [move the backup](#keep-and-delete-a-backup) that the script took out of the repository's folders.
+3. Once the app has accounts, delete those again that were deleted after the backup: a restore brings them back, with their passwords and sessions. The backup that the script took first shows which ones.
+4. If automatic RLS was on, check that it still is.
+5. Check the app: the players page of the environment's deployment lists rows.
+6. For Production, [move the backup](#keep-and-delete-a-backup) that the script took out of the repository's folders.
 
 In a new project, first point everything at it:
 
 1. In Vercel, set `VITE_SUPABASE_URL` and `VITE_SUPABASE_PUBLISHABLE_KEY` of the [environment](deployment-guide.md#environment-variables) to the new project's.
 2. In GitHub, set the `MIGRATIONS_DB_URL` secret of [its environment](deployment-guide.md#setting-up-the-workflows), `supabase-preview` or `supabase-production`.
-3. Change its ref in `PROJECT_REFS`, as [Take a backup](#take-a-backup) says. The older backups then need the ref as the third argument, and an empty project.
+3. Change its ref in `PROJECT_REFS`, as [Take a backup](#take-a-backup) says. The older backups can then be restored only into an empty project.
 4. Set again what [the backup leaves out](#what-a-backup-holds), such as the Auth settings.
 5. Take the steps for the same project above, but redeploy the environment in Vercel before you check the app.
 
@@ -159,9 +161,12 @@ Copy the **Session pooler** connection string (Supabase dashboard, **Connect**) 
 folder=<backup folder>
 url=<connection string without the password>
 read -rs PGPASSWORD
-export PGPASSWORD PGSSLMODE=require
+export PGPASSWORD
 (echo 'begin;' && cat tools/supabase/emptyDatabase.sql "$folder"/{roles,schema,data,history_schema,history_data}.sql && echo 'commit;') |
-  docker run --rm -i -e PGPASSWORD -e PGSSLMODE postgres:17-alpine psql "$url" -X -q -v ON_ERROR_STOP=1 -f -
+  docker run --rm -i -e PGPASSWORD -e PGSSLMODE=verify-ca -e PGSSLROOTCERT=/ca.crt \
+    -v "$PWD/tools/supabase/supabase-ca.crt:/ca.crt:ro" \
+    postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 \
+    psql "$url" -X -q -v ON_ERROR_STOP=1 -f -
 unset PGPASSWORD
 ```
 

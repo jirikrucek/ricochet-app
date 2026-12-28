@@ -172,7 +172,7 @@ describe('restore', () => {
     const { steps, done } = fakeSteps();
 
     await expect(run('preview', steps, NEW_PROJECT)).rejects.toThrow(
-      'neither empty nor the one the backup came from',
+      'neither empty nor the preview project the backup came from',
     );
     expect(done).toEqual([`list ${NEW_PROJECT}`]);
   });
@@ -208,6 +208,24 @@ describe('restore', () => {
 
     await expect(run('preview', steps)).rejects.toThrow('no longer preview');
     expect(done).toEqual([]);
+  });
+
+  // The backup before the restore would be one of the environment's new project.
+  it.each([
+    ['the old project, which the backup came from', NEW_PROJECT],
+    ['the new project', PROJECT_REFS.preview],
+  ])('refuses %s after a move, unless it is empty', async (_which, project) => {
+    saveBackup('preview', NEW_PROJECT);
+
+    const full = fakeSteps();
+    await expect(run('preview', full.steps, project)).rejects.toThrow(
+      'neither empty nor',
+    );
+    expect(full.done).toEqual([`list ${project}`]);
+
+    const empty = fakeSteps({ content: [] });
+    await run('preview', empty.steps, project);
+    expect(empty.done.at(-1)).toBe(`replace ${project}`);
   });
 
   it.each([...Object.keys(FILES), 'backup.json'])(
@@ -280,6 +298,16 @@ describe('restore', () => {
     await run('local', steps, undefined, 'linux');
 
     expect(done).toContain('replace local');
+  });
+
+  it('says that the backup is restored when only the count fails', async () => {
+    saveBackup('preview');
+    const { steps } = fakeSteps();
+    steps.countTables = () => Promise.reject(new Error('psql failed.'));
+
+    await expect(run('preview', steps)).rejects.toThrow(
+      'The backup is restored, but',
+    );
   });
 
   it('reports each table that has another number of rows than the backup', async () => {

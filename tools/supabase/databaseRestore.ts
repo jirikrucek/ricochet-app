@@ -7,11 +7,11 @@ import path from 'node:path';
 import {
   type BackupRecord,
   checkBeforeBackup,
-  countRows,
   DUMPS,
   type Environment,
   parseEnvironment,
   PROJECT_REFS,
+  readDump,
   RECORD_FILE,
 } from './databaseBackup.ts';
 
@@ -63,12 +63,14 @@ export function readBackup(folder: string): BackupRecord {
 
   const record = JSON.parse(read(RECORD_FILE).toString()) as BackupRecord;
   const rows: Record<string, number> = {};
-  for (const { file, args, holds } of DUMPS) {
-    const dump = read(file);
-    if (!holds.test(dump.toString('utf8', 0, 1024 * 1024))) {
-      throw new Error(`The backup in ${folder} is incomplete: empty ${file}.`);
+  for (const dump of DUMPS) {
+    const dumped = readDump(read(dump.file), dump);
+    if (!dumped) {
+      throw new Error(
+        `The backup in ${folder} is incomplete: empty ${dump.file}.`,
+      );
     }
-    if (args.includes('--data-only')) Object.assign(rows, countRows(dump));
+    Object.assign(rows, dumped);
   }
   const differences = compareRows(record.rows, rows);
   if (differences.length > 0) {
@@ -120,10 +122,14 @@ export function chooseTarget(
   }
   if (!newProject && project !== PROJECT_REFS[environment]) {
     throw new Error(
-      `The backup came from the project ${project}, which is no longer ${environment}. To restore it into an empty project, add that project's ref.`,
+      `The backup came from the project ${project}, which is no longer ${environment}. To restore it, add the ref of an empty project.`,
     );
   }
-  return { project, mustBeEmpty: project !== record.project };
+  // Only the environment's own project may hold something, because the backup
+  // before the restore is always one of that project.
+  const isOwn =
+    project === record.project && project === PROJECT_REFS[environment];
+  return { project, mustBeEmpty: !isOwn };
 }
 
 /** Restores a backup, and returns whether every table has the backup's rows. */
@@ -141,7 +147,7 @@ export async function restore(
   const isEmpty = (await steps.listContent(project)).length === 0;
   if (mustBeEmpty && !isEmpty) {
     throw new Error(
-      `The project ${project} is neither empty nor the one the backup came from. Nothing was changed.`,
+      `The project ${project} is neither empty nor the ${environment} project the backup came from. Nothing was changed.`,
     );
   }
 
@@ -165,10 +171,16 @@ export async function restore(
   steps.log('\nRestoring.');
   await steps.replaceContent(project, folder);
 
-  const differences = compareRows(
-    record.rows,
-    await steps.countTables(project),
-  );
+  let counts: Record<string, number>;
+  try {
+    counts = await steps.countTables(project);
+  } catch (error) {
+    throw new Error(
+      'The backup is restored, but its rows could not be counted.',
+      { cause: error },
+    );
+  }
+  const differences = compareRows(record.rows, counts);
   steps.log(
     differences.length === 0
       ? '\nRestored. Every table has as many rows as the backup.'

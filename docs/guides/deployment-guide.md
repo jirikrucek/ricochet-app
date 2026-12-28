@@ -94,7 +94,7 @@ A person takes a backup as the [Backup Guide](backup-guide.md) says.
 
 ### Repairing Preview
 
-All open pull requests share the one Preview database, so `preview-migrations.yml` stops before it changes anything when the database and the pull request's files don't fit. When Preview is damaged beyond the cases below, [restore a backup](backup-guide.md#restore-a-backup) of it.
+All open pull requests share the one Preview database, so `preview-migrations.yml` stops before it changes anything when the database and the pull request's files don't fit:
 
 - **Preview has a migration the pull request doesn't**: when `main` has it, update the branch from `main`. When another open pull request has it, merge that one first. When its pull request was closed unmerged, or removed or renamed it, take it back as below.
 - **This pull request edited an applied migration**: undo the edit and add a new migration. When Production doesn't have the migration, you can instead take it back as below, so the edited one is applied in its place.
@@ -108,6 +108,8 @@ To take a migration back, in the Preview project only and never one that Product
 2. Undo what it did in the dashboard's SQL editor, for example `drop table public.courts;`.
 3. With the Preview project linked, remove it from the history: `npx supabase migration repair --status reverted <version> --remote`, with the timestamp Preview applied it under as the version, which is the old one if you renamed the file.
 4. Once all are taken back, re-run all jobs of the pull request's `Preview migrations` run. **Re-run failed jobs** skips the check that the run's commit is still the newest one.
+
+When Preview is damaged beyond these cases, [restore a backup](backup-guide.md#restore-a-backup) of it.
 
 ### An edited migration in Production
 
