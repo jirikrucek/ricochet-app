@@ -82,13 +82,14 @@ export function readBackup(folder: string): BackupRecord {
 }
 
 /**
- * The SQL of `roles.sql` without the settings of Supabase's own roles. A hosted
- * project's dump has some, which only a superuser may change. The restore by
- * hand in the Backup Guide leaves out the same: change both together.
+ * The SQL of `roles.sql` without the settings of Supabase's own roles, as the
+ * CLI's dump names them. A hosted project's dump has some, which only a
+ * superuser may change. The restore by hand in the Backup Guide leaves out the
+ * same: change both together.
  */
 export function restorableRoles(sql: string): string {
   return sql.replaceAll(
-    /^ALTER ROLE "(supabase_|cli_login_|dashboard_user|pgbouncer|pgsodium_|pgtle_admin).*\n/gm,
+    /^ALTER ROLE "(supabase_[^"]*|cli_login_[^"]*|dashboard_user|pgbouncer|pgsodium_key(holder|iduser|maker)|pgtle_admin)" .*\n/gm,
     '',
   );
 }

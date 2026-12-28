@@ -329,15 +329,19 @@ describe('restorableRoles', () => {
     const kept = [
       "SET client_encoding = 'UTF8';",
       'ALTER ROLE "anon" SET "statement_timeout" TO \'3s\';',
-      'CREATE ROLE "reporting";',
-      'ALTER ROLE "reporting" SET "statement_timeout" TO \'0\';',
+      'CREATE ROLE "pgbouncer_stats";',
+      'ALTER ROLE "pgbouncer_stats" SET "statement_timeout" TO \'0\';',
       'ALTER ROLE "postgres" SET "statement_timeout" TO \'0\';',
       'RESET ALL;',
     ];
     const leftOut = [
-      'ALTER ROLE "supabase_admin" SET "statement_timeout" TO \'0\';',
-      'ALTER ROLE "pgbouncer" SET "statement_timeout" TO \'0\';',
-    ];
+      'supabase_admin',
+      'cli_login_postgres',
+      'dashboard_user',
+      'pgbouncer',
+      'pgsodium_keymaker',
+      'pgtle_admin',
+    ].map((role) => `ALTER ROLE "${role}" SET "statement_timeout" TO '0';`);
     expect(restorableRoles([...leftOut, ...kept, ''].join('\n')).trim()).toBe(
       kept.join('\n'),
     );
