@@ -2,6 +2,7 @@
 // `npm run supabase:restore` (restoreBackup.ts).
 import { spawn, spawnSync } from 'node:child_process';
 import { once } from 'node:events';
+import { readFileSync } from 'node:fs';
 import { type AddressInfo, connect, createServer } from 'node:net';
 import path from 'node:path';
 import { text } from 'node:stream/consumers';
@@ -16,6 +17,10 @@ const POSTGRES_IMAGE =
   'postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325';
 
 const CERTIFICATE = '/supabase-ca.crt';
+
+// Writes the certificates in the container instead of mounting their file:
+// Docker Desktop mounts only the folders it is set to share.
+const PSQL = `printf %s "$CA_CERTIFICATES" > ${CERTIFICATE} && exec psql "$@"`;
 
 /** The `PG…` variables that a script of `supabase db dump --dry-run` exports. */
 export function readConnection(script: string): Record<string, string> {
@@ -93,6 +98,10 @@ export async function runSql(
     ...connection,
     PGHOST: 'host.docker.internal',
     PGPORT: String((relay.address() as AddressInfo).port),
+    CA_CERTIFICATES: readFileSync(
+      path.join(import.meta.dirname, 'supabase-ca.crt'),
+      'utf8',
+    ),
   };
   try {
     const psql = spawn(
@@ -100,10 +109,9 @@ export async function runSql(
       [
         ...['run', '--rm', '--interactive'],
         '--add-host=host.docker.internal:host-gateway',
-        `--volume=${path.join(import.meta.dirname, 'supabase-ca.crt')}:${CERTIFICATE}:ro`,
         // Only the names, so the password shows in no list of processes.
         ...Object.keys(environment).flatMap((name) => ['--env', name]),
-        ...[POSTGRES_IMAGE, 'psql', '--no-psqlrc', '--quiet'],
+        ...[POSTGRES_IMAGE, 'sh', '-c', PSQL, 'psql', '--no-psqlrc', '--quiet'],
         ...['--tuples-only', '--no-align', '--file=-'],
         ...['ON_ERROR_STOP=1', ...variables].map((set) => `--set=${set}`),
       ],

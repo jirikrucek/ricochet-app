@@ -176,8 +176,9 @@ read -rs PGPASSWORD
 export PGPASSWORD
 (echo 'begin;' && cat tools/supabase/emptyDatabase.sql "$folder"/{roles,schema,data,history_schema,history_data}.sql && echo 'commit;') |
   docker run --rm -i -e PGPASSWORD -e PGSSLMODE=verify-ca -e PGSSLROOTCERT=/ca.crt \
-    -v "$PWD/tools/supabase/supabase-ca.crt:/ca.crt:ro" \
+    -e CA_CERTIFICATES="$(cat tools/supabase/supabase-ca.crt)" \
     postgres:17-alpine@sha256:84962f84a57fd2e6333de040999ad81cb6497e10bbf428579955fec06c5db325 \
+    sh -c 'printf %s "$CA_CERTIFICATES" > /ca.crt && exec psql "$@"' \
     psql "$url" -X -q -v ON_ERROR_STOP=1 -f -
 unset PGPASSWORD
 ```

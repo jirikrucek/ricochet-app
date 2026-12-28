@@ -83,7 +83,10 @@ describe('runSql', () => {
       PGSSLMODE: 'verify-ca',
       PGSSLROOTCERT: '/supabase-ca.crt',
     });
-    expect(args.join(' ')).toContain('supabase-ca.crt:/supabase-ca.crt:ro');
+    // Docker Desktop mounts only the folders it is set to share.
+    expect(options.env.CA_CERTIFICATES).toContain('BEGIN CERTIFICATE');
+    expect(args.join(' ')).toContain('--env CA_CERTIFICATES');
+    expect(args.join(' ')).not.toMatch(/--volume|--mount/);
     expect(args.join(' ')).not.toContain('a"b$c=');
   });
 
