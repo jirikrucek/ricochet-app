@@ -76,7 +76,7 @@ function run(request: RestoreRequest): Promise<boolean> {
         await runSql(root, project, restoreSql(folder));
       } catch (error) {
         throw new Error(
-          'The restore failed, and the database is as it was before. Only if the connection was lost at the very end, compare its rows with backup.json before you try again.',
+          'The restore failed, and the database is as it was before. If the connection was lost at the very end, it may be restored already: run this again.',
           { cause: error },
         );
       }

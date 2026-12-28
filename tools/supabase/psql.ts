@@ -65,9 +65,11 @@ async function relayTo(host: string, port: number) {
     const database = connect({ host, port });
     client.pipe(database).pipe(client);
     client.on('error', () => database.destroy());
-    database.on('error', (error) => {
-      // psql only learns that its connection to the relay ended.
-      console.error(`The connection to ${host} failed: ${error.message}`);
+    database.on('error', (error: NodeJS.ErrnoException) => {
+      // psql only learns that its connection to the relay ended. The message is
+      // empty when the host has several addresses and each failed.
+      const reason = error.message || error.code;
+      console.error(`The connection to ${host} failed: ${reason}`);
       client.destroy();
     });
   });
