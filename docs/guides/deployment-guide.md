@@ -132,7 +132,7 @@ After resetting a database password, update the secret.
 
 ## Rolling back
 
-This undoes a bad release, with or without a migration. A rollback points the production domain at an earlier deployment, and [stops later ones from reaching it](https://vercel.com/docs/instant-rollback#undo-a-rollback) until step 4. The bad commit stays on `main` until step 3, and the database stays as it is: when the release also deleted or damaged data, [restore a backup](backup-guide.md#restore-a-backup) once the frontend is back.
+This undoes a bad release, with or without a migration. A rollback points the production domain at an earlier deployment, and [stops later ones from reaching it](https://vercel.com/docs/instant-rollback#undo-a-rollback) until step 4. The bad commit stays on `main` until step 3, and the database stays as it is: when the release also deleted or damaged data, [restore a backup](backup-guide.md#restore-a-backup) once the frontend is back, and [correct a migration that did it](backup-guide.md#when-a-migration-did-the-damage) before that.
 
 1. **Take the frontend back**: on the project's overview page in Vercel, click **Instant Rollback** on the Production Deployment tile, select the previous deployment, and confirm ([Vercel's steps](https://vercel.com/docs/instant-rollback#how-to-roll-back-deployments)). It [doesn't rebuild](https://vercel.com/docs/deployments/rollback-production-deployment). The project is on Vercel's Hobby plan, which can roll back [only to the production deployment right before the current one](https://vercel.com/docs/instant-rollback#who-can-roll-back-deployments). When that one is bad too, for example because another merge followed the bad one, skip to step 3.
 2. **Check Production**: open the production domain, and check that the failure is gone and the page lists rows.
@@ -144,4 +144,4 @@ This undoes a bad release, with or without a migration. A rollback points the pr
 
 ### Taking a migration back
 
-A migration that only adds a table is safe to leave in place, so the previous frontend keeps working. If it must go, add a new migration that drops what it added, for example `drop table public.players; drop type public.player_sex;`. Never delete or edit a migration that was applied to Production, also when reverting its pull request: the `Production migration` job fails when the database has a migration that `main` doesn't.
+A migration that only adds a table is safe to leave in place, so the previous frontend keeps working. If it must go, add a new migration that drops what it added, for example `drop table public.players; drop type public.player_sex;`. Never delete or edit a migration that was applied to Production, also when reverting its pull request, except to edit one [before a restore](backup-guide.md#when-a-migration-did-the-damage): the `Production migration` job fails when the database has a migration that `main` doesn't.

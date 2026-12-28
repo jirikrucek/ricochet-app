@@ -96,6 +96,14 @@ A restore replaces the whole database: **everything written after the backup is 
 
 Before the first restore of Production, do one of Preview, so you have seen the script work.
 
+### When a migration did the damage
+
+A restore to before the migration also takes it out of the history, while its file stays on `main`: the next merge would apply it again and **do the same damage again**. So correct the file first, although an applied migration is [otherwise never edited](deployment-guide.md#taking-a-migration-back):
+
+1. Open a pull request that edits the migration under the same file name, so it no longer does the damage. Its `Preview migrations` run stops, because Preview has the old version: restore a backup of Preview from before the migration, or [take the migration back](deployment-guide.md#repairing-preview) there, then re-run all jobs.
+2. Merge it, and nothing else until you finish. The `Production migration` job only warns about the edit, and changes nothing.
+3. Restore Production, and go on with [After a restore](#after-a-restore), whose first step applies the corrected migration.
+
 ### Restore into the same project
 
 1. Start Docker Desktop, and check that no `Preview migrations` or `Production migrations` run is in progress and that nobody merges until you finish.
@@ -108,9 +116,9 @@ Before the first restore of Production, do one of Preview, so you have seen the 
 3. Compare the project and the date it shows with what you expect, then type the environment's name. Any other answer changes nothing.
 4. Continue with [After a restore](#after-a-restore).
 
-The script refuses an incomplete backup and one of another environment. Only the project that `PROJECT_REFS` names for the environment may hold something, and only when the backup came from it: any other must be empty. It first [takes a backup](#take-a-backup) of the database as it is now, in the environment's folder, so the restore can be undone with another one; when that fails, it stops. Then it restores everything in one transaction, so an error leaves the database as it was. At the end it compares each table's number of rows with the backup: a table that differs was written to since, or needs a look.
+The script refuses an incomplete backup and one of another environment. Only the project that `PROJECT_REFS` names for the environment may hold something, and only when the backup came from it: any other must be empty, and the other environment's is always refused. It first [takes a backup](#take-a-backup) of the database as it is now, in the environment's folder, so the restore can be undone with another one; when that fails, it stops. Then it restores everything in one transaction, so an error leaves the database as it was; only when the connection is lost at the very end can't the script tell. At the end it compares each table's number of rows with the backup: a table that differs was written to since, or needs a look.
 
-What the backup doesn't hold stays as it is in the same project, with two exceptions. A trigger, a policy or an event trigger outside the app's own schemas goes when it uses a function that the restore replaces. An extension or a role added after the backup stays. When the backup has a role you created yourself, the script stops with `role … already exists`: drop the role first. The app has none.
+What the backup doesn't hold stays as it is in the same project, an extension or a role added after the backup included. One thing goes: a trigger, a policy or an event trigger outside the app's own schemas that uses a function the restore replaces. When the backup has a role you created yourself, the script stops with `role … already exists`: drop the role first. The app has none.
 
 To test the script with seed data, run it with `local` and a [backup of the local stack](#take-a-backup). It also works in the dev container.
 
@@ -130,9 +138,9 @@ To test the script with seed data, run it with `local` and a [backup of the loca
 
 In the same project:
 
-1. When the backup is older than the newest migration, apply the missing ones: re-run all jobs of the newest `Production migrations` run, or, for Preview, of the `Preview migrations` run of each open pull request with a migration.
+1. When the backup is older than the newest migration, apply the missing ones: re-run all jobs of the newest `Production migrations` run, or, for Preview, of the `Preview migrations` run of each open pull request with a migration. When no open pull request has one, apply those of an up-to-date `main` to Preview by hand: `npx supabase db push --remote=<project ref>`.
 2. Run the [data scripts](deployment-guide.md#loading-production-data) again that were loaded after the backup.
-3. Once the app has accounts, undo what a restore brings back: end all sessions, and delete the accounts again that were deleted after the backup. The backup that the script took first shows which ones; for a new project, only the old project or a newer backup can.
+3. Once the app has accounts, undo what a restore brings back: end all sessions by deleting the rows of `auth.sessions`, have everyone who changed their password or sign-in settings after the backup set them again, and delete the accounts again that were deleted after it. The backup that the script took first shows which ones they are; for a new project, only the old project or a newer backup can show them.
 4. If automatic RLS was on, check that it still is.
 5. Check the app: the players page of the environment's deployment lists rows.
 6. For Production, [move the backup](#keep-and-delete-a-backup) that the script took out of the repository's folders.
@@ -170,4 +178,4 @@ export PGPASSWORD
 unset PGPASSWORD
 ```
 
-An error leaves the database as it was. Don't leave out `emptyDatabase.sql`, not even for an empty project, and don't follow [Supabase's own steps](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) instead: without its part on default privileges, `anon` and `authenticated` get every right on the restored tables. Then compare the number of `public.players` rows with `backup.json`.
+An error leaves the database as it was. Don't leave out `emptyDatabase.sql`, not even for an empty project, and don't follow [Supabase's own steps](https://supabase.com/docs/guides/platform/migrating-within-supabase/backup-restore) instead: without its part on default privileges, `anon` and `authenticated` get every right on the restored tables. Then compare the number of `public.players` rows with `backup.json`, and go on with [After a restore](#after-a-restore).

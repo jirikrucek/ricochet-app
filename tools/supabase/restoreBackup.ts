@@ -76,7 +76,7 @@ function run(request: RestoreRequest): Promise<boolean> {
         await runSql(root, project, restoreSql(folder));
       } catch (error) {
         throw new Error(
-          'The restore failed, and the database is as it was before.',
+          'The restore failed, and the database is as it was before. Only if the connection was lost at the very end, compare its rows with backup.json before you try again.',
           { cause: error },
         );
       }
@@ -104,11 +104,11 @@ try {
 } catch (error) {
   // With its causes, which say why a restore failed. A failed backup's message
   // already holds its cause's.
-  let shown = '';
+  let previous = '';
   for (let cause = error; cause; cause = (cause as Error).cause) {
     const message = cause instanceof Error ? cause.message : String(cause);
-    if (!shown.includes(message)) console.error(message);
-    shown = message;
+    if (!previous.includes(message)) console.error(message);
+    previous = message;
   }
   process.exitCode = 1;
 }

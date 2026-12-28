@@ -95,8 +95,8 @@ export function compareRows(
 }
 
 /**
- * The project to restore into. Any but the environment's own one, when the
- * backup came from it, must be empty, which only its database can tell. Refuses
+ * The project to restore into. It must be empty, which only its database can
+ * tell, unless it is the environment's own and the backup came from it. Refuses
  * what never fits, so Production's private data can't end up in Preview.
  */
 export function chooseTarget(
@@ -125,7 +125,8 @@ export function chooseTarget(
       `The backup came from the project ${project}, which is no longer ${environment}. To restore it, add the ref of an empty project.`,
     );
   }
-  // The backup before the restore is always one of the environment's project.
+  // Only the environment's project may hold something, because the backup
+  // before the restore is always one of that project.
   const isOwn =
     project === record.project && project === PROJECT_REFS[environment];
   return { project, mustBeEmpty: !isOwn };

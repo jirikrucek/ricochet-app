@@ -65,7 +65,11 @@ async function relayTo(host: string, port: number) {
     const database = connect({ host, port });
     client.pipe(database).pipe(client);
     client.on('error', () => database.destroy());
-    database.on('error', () => client.destroy());
+    database.on('error', (error) => {
+      // psql only learns that its connection to the relay ended.
+      console.error(`The connection to ${host} failed: ${error.message}`);
+      client.destroy();
+    });
   });
   // Containers reach the loopback address on Docker Desktop, but not on Linux,
   // where only the local stack is restored.
