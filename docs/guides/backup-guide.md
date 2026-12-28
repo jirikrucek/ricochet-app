@@ -98,7 +98,7 @@ Before the first restore of Production, do one of Preview, so you have seen the 
 
 ### Restore into the same project
 
-1. Start Docker Desktop, and check that no `Preview migrations` or `Production migrations` run is in progress and that nobody merges until you finish.
+1. Start Docker Desktop, and check that no `Preview migrations` or `Production migrations` run is in progress and that nobody merges or pushes to a pull request with a migration until you finish.
 2. In the main checkout, from an up-to-date `main`, run the script with the environment and the backup's folder, wherever you moved it:
 
    ```sh
@@ -106,9 +106,9 @@ Before the first restore of Production, do one of Preview, so you have seen the 
    ```
 
 3. Compare the project and the date it shows with what you expect, then type the environment's name. Any other answer changes nothing.
-4. Continue with [After a restore](#after-a-restore), or first with [When a migration did the damage](#when-a-migration-did-the-damage).
+4. Continue with [After a restore](#after-a-restore).
 
-The script refuses an incomplete backup and one of another environment. Only the project that `PROJECT_REFS` names for the environment may hold something, and only when the backup came from it: any other must be empty, and the other environment's is always refused. It first [takes a backup](#take-a-backup) of the database as it is now, in the environment's folder, so the restore can be undone with another one; when that fails, it stops. Then it restores everything in one transaction, so an error leaves the database as it was. The exception is a connection lost at the very end, when it may be restored already: run the script again. At the end it compares each table's number of rows with the backup: a table that differs was written to since, or needs a look.
+The script refuses an incomplete backup and one of another environment. Only the project that `PROJECT_REFS` names for the environment may hold something, and only when the backup came from it: any other must be empty, and the other environment's is always refused. It first [takes a backup](#take-a-backup) of the database as it is now, in the environment's folder, so the restore can be undone with another one; when that fails, it stops. Then it restores everything in one transaction, so an error leaves the database as it was. The exception is a connection lost at the very end, when it may be restored already: run the script again. A new project that it then refuses as not empty has been restored. At the end it compares each table's number of rows with the backup: a table that differs was written to since, or needs a look.
 
 What the backup doesn't hold stays as it is in the same project, an extension or a role added after the backup included. One thing goes: a trigger, a policy or an event trigger outside the app's own schemas that uses a function the restore replaces. When the backup has a role you created yourself, the script stops with `role … already exists`: drop the role first. The app has none.
 
@@ -124,26 +124,30 @@ To test the script with seed data, run it with `local` and a [backup of the loca
    npm run supabase:restore -- <preview|production> <backup folder> <project ref>
    ```
 
-4. Continue with [After a restore](#after-a-restore), or first with [When a migration did the damage](#when-a-migration-did-the-damage).
+4. Continue with [After a restore](#after-a-restore).
 
 ### When a migration did the damage
 
-A restore to before the migration also takes it out of the history, while its file stays on `main`. **The next merge would then apply it again, with the same damage**, so right after the restore, before anyone merges or re-runs anything:
+A restore to before the migration also takes it out of the history, while its file stays where it was. **The next run of the migration jobs would then apply it again, with the same damage.** When only an open pull request has the migration, correct the file there before its next push. When `main` has it, take these steps right after the restore, before anyone merges, pushes to a pull request with a migration, or re-runs a job:
 
-1. With the restored project linked, mark the migration as applied, which runs none of its SQL: the `--status applied` command of [An edited migration in Production](deployment-guide.md#an-edited-migration-in-production), for Preview too. When the backup also lacks older migrations, first run each one's file in the SQL editor and mark it, oldest first.
-2. Go on with [After a restore](#after-a-restore).
-3. Correct the schema with a new migration. It has to work on both kinds of database: a restored one, which never got the changes of the damaging migration, and every other one, which did.
+1. When the backup also lacks older migrations, run each one's file in the SQL editor and mark it as in step 2, oldest first.
+2. Mark the damaging migration as applied, which runs none of its SQL: with the restored project linked, the `--status applied` command of [An edited migration in Production](deployment-guide.md#an-edited-migration-in-production), for Preview too, with the CLI version that `package-lock.json` pins. Here, unlike there, the schema doesn't match the file yet; step 5 corrects that.
+3. When a newer migration needs something the damaging one added, run that part of its file in the SQL editor, without the statements that did the damage.
+4. Take the steps of [After a restore](#after-a-restore).
+5. Correct the schema with a new migration, and check the app again once it is applied. It has to work on both kinds of database: a restored one, which has at most the parts you ran in step 3, and every other one, which has all the changes of the damaging migration. It has to set every access rule of that migration again: the tests can't show that the restored database lacks one, so check them there.
 
 ### After a restore
+
+When a migration did the damage, start with [its own steps](#when-a-migration-did-the-damage), or step 1 repeats it.
 
 In the same project:
 
 1. When the backup is older than the newest migration, apply the missing ones: re-run all jobs of the newest `Production migrations` run, or, for Preview, of the `Preview migrations` run of each open pull request with a migration. When no open pull request has one, apply those of an up-to-date `main` to Preview by hand, with the CLI version that `package-lock.json` pins: `npx supabase@<version> db push --remote=<Preview's ref>`.
 2. Run the [data scripts](deployment-guide.md#loading-production-data) again that were loaded after the backup.
-3. Once the app has accounts, undo what a restore brings back: end all sessions by deleting the rows of `auth.sessions`, have everyone who changed their password or sign-in settings after the backup set them again, and delete the accounts again that were deleted after it. The backup taken right before the restore shows which ones they are; for a new project, only the old project or a newer backup can show them.
+3. Once the app has accounts, undo what a restore brings back: end all sessions by deleting the rows of `auth.sessions`, have everyone who changed their password or sign-in settings after the backup set them again, and delete the accounts again that were deleted after it. The backup taken before the first run of the restore shows which ones they are; for a new project, only the old project or a newer backup can show them.
 4. If automatic RLS was on, check that it still is.
 5. Check the app: the players page of the environment's deployment lists rows.
-6. For Production, [move the backup](#keep-and-delete-a-backup) taken right before the restore out of the repository's folders.
+6. For Production, [move every backup](#keep-and-delete-a-backup) taken before the restore out of the repository's folders.
 
 In a new project, first point everything at it:
 
