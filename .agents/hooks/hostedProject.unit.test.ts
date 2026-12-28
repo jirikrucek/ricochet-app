@@ -60,6 +60,16 @@ const HOSTED = [
   'node tools/supabase/takeBackup.ts production',
   'cd tools/supabase && node --no-warnings ./takeBackup.ts preview',
   "printf 'Ricochet\\n' | npm run supabase:backup -- production 2>&1 | tail -5",
+  // The restore script, which reaches one there too (issue #706).
+  'npm run supabase:restore -- preview supabase/data/preview/backups/x',
+  'npm run supabase:restore production /Volumes/backups/x',
+  'npm run supabase:restore -- production /Volumes/backups/x abcdefghijklmnopqrst',
+  'npm run supabase:restore -- "$ENVIRONMENT" backup',
+  'npm run supabase:restore',
+  'pnpm supabase:restore preview backup',
+  'node --run supabase:restore -- preview backup',
+  'node tools/supabase/restoreBackup.ts preview backup',
+  'echo preview | npm run supabase:restore -- preview backup 2>&1 | tail -5',
 ];
 
 const ALLOWED = [
@@ -82,6 +92,8 @@ const ALLOWED = [
   'npm run supabase:backup -- local',
   'echo local | npm run supabase:backup -- local 2>&1 | tail -5',
   'node tools/supabase/takeBackup.ts local',
+  'npm run supabase:restore -- local supabase/data/local/backups/x',
+  'echo local | node tools/supabase/restoreBackup.ts local /tmp/x',
   'npx prettier --check tools/supabase/takeBackup.ts',
   'grep -n supabase:backup package.json',
 ];

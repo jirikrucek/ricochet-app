@@ -22,7 +22,7 @@ A React and TypeScript single-page app on Supabase, hosted on Vercel and built w
 - **hooks**: when adding, changing or debugging a hook, or when one stops an edit or a commit, read `docs/guides/hooks-guide.md` first
 - **observability**: when verifying instrumentation or setting up Sentry alerts, read `docs/guides/observability-guide.md` first
 - **deployment**: when touching `vercel.json`, build/deploy config, or debugging a deploy, read `docs/guides/deployment-guide.md` first
-- **backup**: when backing up the Preview or Production database, or changing the backup script, read `docs/guides/backup-guide.md` first
+- **backup**: when backing up or restoring the Preview or Production database, or changing the backup or restore script, read `docs/guides/backup-guide.md` first
 - **GitHub automation**: when changing or debugging a workflow or script under `.github/`, or asked how they fit together, read `docs/guides/github-automation-guide.md` first
 - **dependencies**: when `npm run licenses:check` fails, or an install script needs approval or fails an install, read `docs/guides/dependencies-guide.md` first
 - **harness**: when dispatching a sub-agent or choosing its model, setting up Codex or an agent's sandbox, fixing a command that fails in a sandbox, starting or managing a `ready-for-agent` cloud session, or changing or debugging the OpenCode review, read `docs/guides/harness-guide.md` first
