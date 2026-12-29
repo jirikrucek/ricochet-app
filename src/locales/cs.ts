@@ -63,6 +63,7 @@ const cs = {
     PL: 'Polsko',
     NL: 'Nizozemsko',
     GB: 'Spojené království',
+    FR: 'Francie',
   },
   cookies: {
     label: 'Přizpůsobení',

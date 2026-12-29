@@ -98,7 +98,7 @@ test.describe('Visitor can filter players by nationality', () => {
   test('An applied nationality that no player has stays offered', async ({
     page,
   }) => {
-    // The seed has all six nationalities, so this state needs interception.
+    // The seed has all seven nationalities, so this state needs interception.
     await page.route(NATIONALITIES_API, (route) =>
       route.fulfill({
         status: 200,

@@ -34,7 +34,7 @@ test.describe('Visitor can filter players by nationality', () => {
   test('Only nationalities present among players are offered', async ({
     page,
   }) => {
-    // The seed has all six nationalities, so this state needs interception.
+    // The seed has all seven nationalities, so this state needs interception.
     await page.route(NATIONALITIES_API, (route) =>
       route.fulfill({
         status: 200,
@@ -78,7 +78,7 @@ test.describe('The view is kept in the URL', () => {
   test('Invalid URL values fall back to the defaults: an unknown nationality code', async ({
     page,
   }) => {
-    await openOverview(page, 'nationality=FR');
+    await openOverview(page, 'nationality=ZZ');
 
     await expectFilterValue(page, 'Nationality', 'All');
     await expect

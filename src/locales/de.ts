@@ -64,6 +64,7 @@ const de = {
     PL: 'Polen',
     NL: 'Niederlande',
     GB: 'Vereinigtes Königreich',
+    FR: 'Frankreich',
   },
   cookies: {
     label: 'Personalisierung',

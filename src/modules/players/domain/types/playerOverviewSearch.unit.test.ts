@@ -32,11 +32,11 @@ describe('playerOverviewSearchSchema nationality', () => {
   });
 
   it("falls back to 'all' for an unknown code", () => {
-    expect(parse({ nationality: 'FR' }).nationality).toBe('all');
+    expect(parse({ nationality: 'ZZ' }).nationality).toBe('all');
   });
 
   it('keeps the other params when the nationality is unknown', () => {
-    expect(parse({ nationality: 'FR', sort: 'desc' }).sort).toBe('desc');
+    expect(parse({ nationality: 'ZZ', sort: 'desc' }).sort).toBe('desc');
   });
 });
 
@@ -90,7 +90,7 @@ describe('playerFiltersSchema', () => {
 
   it("falls back to 'all' for a value that is not a nationality or a sex", () => {
     expect(
-      playerFiltersSchema.parse({ nationality: 'FR', sex: 'other' }),
+      playerFiltersSchema.parse({ nationality: 'ZZ', sex: 'other' }),
     ).toEqual({ nationality: 'all', sex: 'all' });
   });
 

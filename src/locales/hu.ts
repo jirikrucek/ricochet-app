@@ -63,6 +63,7 @@ const hu = {
     PL: 'Lengyelország',
     NL: 'Hollandia',
     GB: 'Egyesült Királyság',
+    FR: 'Franciaország',
   },
   cookies: {
     label: 'Személyre szabás',
