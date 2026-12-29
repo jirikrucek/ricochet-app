@@ -61,11 +61,11 @@ describe('seed data', () => {
     expect(await countPlayers({ nationality: 'GB', sex: 'female' })).toBe(0);
   });
 
-  it('covers all six nationalities and both sexes', async () => {
+  it('covers all seven nationalities and both sexes', async () => {
     const players = await allPlayers();
 
     expect(new Set(players.map((p) => p.nationality))).toEqual(
-      new Set(['CZ', 'DE', 'HU', 'PL', 'NL', 'GB']),
+      new Set(['CZ', 'DE', 'HU', 'PL', 'NL', 'GB', 'FR']),
     );
     expect(new Set(players.map((p) => p.sex))).toEqual(
       new Set(['male', 'female']),

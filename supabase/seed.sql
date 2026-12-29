@@ -1,7 +1,7 @@
 -- Seed data: 100 fictional players for local runs and CI (docs/standards/testing-standard.md).
 -- Never put production data here. E2E expectations depend on these rows, and
 -- src/modules/players/data-access/api/seed.integration.test.ts checks the agreed facts:
--- 100 players, 40 female, 24 CZ, 4 HU, no female GB, all six nationalities,
+-- 100 players, 40 female, 24 CZ, 4 HU, no female GB, all seven nationalities,
 -- surname prefixes (de Vries files under V), a jr./sr. pair with the same name,
 -- Horák/Chládek (Czech sorts "Ch" after "H"), Macbeth/MacDonald (case), and
 -- shared surnames (Szabó, Kovář).
@@ -107,5 +107,5 @@ values
   ('Alfie', null, 'Walker', null, 'GB', 'male'),
   ('Oscar', null, 'Wright', null, 'GB', 'male'),
   ('Arthur', null, 'Hughes', null, 'GB', 'male'),
-  ('Leo', null, 'Green', null, 'GB', 'male'),
-  ('Freddie', null, 'Hall', null, 'GB', 'male');
+  ('Freddie', null, 'Hall', null, 'GB', 'male'),
+  ('Hugo', null, 'Moreau', null, 'FR', 'male');

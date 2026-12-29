@@ -1,5 +1,6 @@
 import cz from '@/assets/flags/cz.svg';
 import de from '@/assets/flags/de.svg';
+import fr from '@/assets/flags/fr.svg';
 import gb from '@/assets/flags/gb.svg';
 import hu from '@/assets/flags/hu.svg';
 import nl from '@/assets/flags/nl.svg';
@@ -14,6 +15,7 @@ export const flagsByCountryCode: Record<string, string> = {
   pl,
   nl,
   hu,
+  fr,
 };
 
 export function flagSrc(countryCode: string): string | undefined {

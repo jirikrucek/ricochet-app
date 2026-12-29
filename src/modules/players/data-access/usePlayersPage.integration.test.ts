@@ -45,7 +45,7 @@ describe('usePlayerNationalities', () => {
     });
     await waitFor(() => expect(result.current.isSuccess).toBe(true));
 
-    expect(result.current.data).toHaveLength(6);
+    expect(result.current.data).toHaveLength(7);
     expect(queryClient.getQueryData(['player_nationalities'])).toBe(
       result.current.data,
     );

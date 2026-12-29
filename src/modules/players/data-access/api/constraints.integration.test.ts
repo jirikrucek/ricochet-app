@@ -43,7 +43,8 @@ begin
       ('Test', 'Other', null, null, 'CZ', 'female'),
       ('Test', 'Player', 'de', null, 'CZ', 'female'),
       ('Test', 'Player', null, 'jr.', 'CZ', 'female'),
-      ('Test', 'Player', null, null, 'GB', 'female');
+      ('Test', 'Player', null, null, 'GB', 'female'),
+      ('Test', 'Player', null, null, 'FR', 'female');
   begin
     insert into pg_temp.players_constraint_probe
       (first_name, surname, nationality, sex)

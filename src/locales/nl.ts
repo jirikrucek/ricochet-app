@@ -63,6 +63,7 @@ const nl = {
     PL: 'Polen',
     NL: 'Nederland',
     GB: 'Verenigd Koninkrijk',
+    FR: 'Frankrijk',
   },
   cookies: {
     label: 'Personalisatie',

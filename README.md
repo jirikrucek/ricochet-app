@@ -8,4 +8,4 @@ Ricochet App is licensed under the [GNU Affero General Public License v3.0](LICE
 
 ## Third-party assets
 
-1. **Flags**: `src/assets/flags/cz.svg`, `de.svg`, `gb.svg`, `hu.svg`, `nl.svg` and `pl.svg` come from the [circle-flags](https://github.com/HatScripts/circle-flags) project and keep its MIT license.
+1. **Flags**: `src/assets/flags/cz.svg`, `de.svg`, `fr.svg`, `gb.svg`, `hu.svg`, `nl.svg` and `pl.svg` come from the [circle-flags](https://github.com/HatScripts/circle-flags) project and keep its MIT license.

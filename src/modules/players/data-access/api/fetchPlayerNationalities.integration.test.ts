@@ -9,6 +9,7 @@ describe('fetchPlayerNationalities', () => {
     expect([...nationalities].sort()).toEqual([
       'CZ',
       'DE',
+      'FR',
       'GB',
       'HU',
       'NL',

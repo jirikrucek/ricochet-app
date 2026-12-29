@@ -37,7 +37,7 @@ describe('toPlayer', () => {
   });
 
   it('rejects an unknown nationality', () => {
-    expect(() => toPlayer(buildPlayerRow({ nationality: 'FR' }))).toThrow();
+    expect(() => toPlayer(buildPlayerRow({ nationality: 'ZZ' }))).toThrow();
   });
 
   it('rejects an unknown sex', () => {
