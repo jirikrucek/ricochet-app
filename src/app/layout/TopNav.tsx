@@ -58,7 +58,7 @@ export function TopNav() {
           <PreviewBadge />
         </div>
 
-        <nav className="hidden items-center justify-self-center gap-xl tablet:flex">
+        <nav className="hidden items-center gap-xl justify-self-center tablet:flex">
           <NavLink to="/players">{t('nav.players')}</NavLink>
           <NavLink to="/tournaments">{t('nav.tournaments')}</NavLink>
         </nav>

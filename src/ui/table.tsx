@@ -9,7 +9,7 @@ function Table({ className, ...props }: React.ComponentProps<'table'>) {
     >
       <table
         data-slot="table"
-        className={cn('w-full caption-bottom type-body-sm', className)}
+        className={cn('type-body-sm w-full caption-bottom', className)}
         {...props}
       />
     </div>
@@ -41,7 +41,7 @@ function TableFooter({ className, ...props }: React.ComponentProps<'tfoot'>) {
     <tfoot
       data-slot="table-footer"
       className={cn(
-        'border-t bg-surface-soft type-caption [&>tr]:last:border-b-0',
+        'type-caption border-t bg-surface-soft [&>tr]:last:border-b-0',
         className,
       )}
       {...props}
@@ -67,7 +67,7 @@ function TableHead({ className, ...props }: React.ComponentProps<'th'>) {
     <th
       data-slot="table-head"
       className={cn(
-        'h-10 px-sm text-left align-middle type-caption whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0',
+        'type-caption h-10 px-sm text-left align-middle whitespace-nowrap text-foreground [&:has([role=checkbox])]:pr-0',
         className,
       )}
       {...props}
@@ -95,7 +95,7 @@ function TableCaption({
   return (
     <caption
       data-slot="table-caption"
-      className={cn('mt-base type-body-sm text-muted-foreground', className)}
+      className={cn('type-body-sm mt-base text-muted-foreground', className)}
       {...props}
     />
   );
