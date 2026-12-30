@@ -2,10 +2,10 @@
 {
   "name": "ricochet-app",
   // The Dockerfile builds on the Ubuntu base image and installs GitHub CLI, Claude Code and
-  // Node.js from their apt repositories, then Codex CLI, OpenCode CLI and GitHub Copilot CLI from
-  // npm. They aren't features: a feature bakes a fixed version into the cached image layer, which
-  // only a no-cache rebuild refreshes, while apt and npm can upgrade the CLIs on every start
-  // (postStartCommand).
+  // Node.js from their apt repositories, then Codex CLI, OpenCode CLI, GitHub Copilot CLI and T3
+  // Code from npm. They aren't features: a feature bakes a fixed version into the cached image
+  // layer, which only a no-cache rebuild refreshes, while apt and npm can upgrade the CLIs on every
+  // start (postStartCommand).
   "build": {
     "dockerfile": "Dockerfile"
   },
@@ -22,8 +22,9 @@
   // Use 'forwardPorts' to make a list of ports inside the container available locally.
   // 5173 is the default port for Vite. 54321-54324 are the local Supabase API, database, Studio
   // and Inbucket (email) ports from supabase/config.toml: `supabase start` runs inside the
-  // container's own Docker, and forwarding them keeps the URLs the same on the host.
-  "forwardPorts": [5173, 54321, 54322, 54323, 54324],
+  // container's own Docker, and forwarding them keeps the URLs the same on the host. 3773 is the
+  // default port of T3 Code (docs/guides/harness-guide.md).
+  "forwardPorts": [3773, 5173, 54321, 54322, 54323, 54324],
 
   // Open the repo with "Dev Containers: Clone Repository in Container Volume": the checkout lives
   // in a Docker volume, not on the host, so node_modules and .playwright-browsers (Linux builds)
@@ -32,9 +33,9 @@
   // only for the OS it runs on, so a shared node_modules breaks Vite/Vitest on one side.
   // The whole home folder is one named volume, so Claude Code, GitHub CLI, Codex, OpenCode and
   // Copilot CLI logins (~/.claude, ~/.claude.json, ~/.config/gh, ~/.codex, ~/.local/share/opencode,
-  // ~/.copilot) survive a rebuild. Docker fills a new volume from the image's /home/vscode,
-  // ownership included, so no chown is needed. It's filled only once: dotfiles the image changes
-  // later reach the container only after the volume is deleted.
+  // ~/.copilot) and T3 Code's data (~/.t3) survive a rebuild. Docker fills a new volume from the
+  // image's /home/vscode, ownership included, so no chown is needed. It's filled only once:
+  // dotfiles the image changes later reach the container only after the volume is deleted.
   // ${devcontainerId} is stable across rebuilds and unique per workspace, which keeps clones from
   // sharing a home by accident. It is not a security boundary: the docker-in-docker feature runs the
   // container privileged, with access to the disk of the VM that holds every clone's volumes, so
@@ -100,13 +101,15 @@
   "postCreateCommand": "sudo env \"PATH=$PATH\" npx playwright install-deps chromium && npm run test:e2e:setup",
 
   // Runs on every container start, including restarts that don't rebuild it, so GitHub CLI, Claude
-  // Code, Codex, OpenCode and Copilot CLI are on the latest release before the first session. A
-  // failed or timed-out update (e.g. offline) doesn't fail the start: it prints the exit code (124
-  // is a timeout) and the next start tries again. Each task ends by printing the installed version.
+  // Code, Codex, OpenCode, Copilot CLI and T3 Code are on the latest release before the first
+  // session. A failed or timed-out update (e.g. offline) doesn't fail the start: it prints the exit
+  // code (124 is a timeout) and the next start tries again. Each task ends by printing the
+  // installed version.
   // Nothing else upgrades these CLIs: the image keeps the version from its last build.
-  // Codex, OpenCode and Copilot CLI are npm global packages in a prefix the vscode user owns (see
-  // the Dockerfile), so no sudo. One npm call upgrades all three, so two installs never write it
-  // at once.
+  // Codex, OpenCode, Copilot CLI and T3 Code are npm global packages in a prefix the vscode user
+  // owns (see the Dockerfile), so no sudo. One npm call upgrades all four, so two installs never
+  // write it at once. `t3 --version` has a timeout because it can download a release (see the
+  // Dockerfile).
   // Node.js isn't upgraded here: a new node swapped in while npm ci or Playwright runs could
   // break them, so it moves to the latest 24.x only when the image is rebuilt.
   // installPlaywrightBrowsers repeats postCreateCommand's browser download: Dev Containers marks
@@ -115,7 +118,7 @@
   "postStartCommand": {
     "installPlaywrightBrowsers": "npm run test:e2e:setup",
     "updateGhAndClaude": "sudo timeout 120 apt-get update -qq --error-on=any || echo \"apt update failed or timed out (exit $?); GitHub CLI and Claude Code may be out of date\"; sudo timeout 300 apt-get install -y -qq --only-upgrade gh claude-code || echo \"apt upgrade failed or timed out (exit $?)\"; gh --version | head -1; claude --version || true",
-    "updateNpmClis": "timeout 300 npm install -g --no-fund --no-audit --loglevel=error @openai/codex@latest @opencode/cli@latest @github/copilot@latest || echo \"npm install failed or timed out (exit $?); Codex, OpenCode and Copilot CLI may be out of date\"; codex --version || true; opencode --version || true; copilot --version || true"
+    "updateNpmClis": "timeout 300 npm install -g --no-fund --no-audit --loglevel=error @openai/codex@latest @opencode/cli@latest @github/copilot@latest t3@latest || echo \"npm install failed or timed out (exit $?); Codex, OpenCode, Copilot CLI and T3 Code may be out of date\"; codex --version || true; opencode --version || true; copilot --version || true; timeout 300 t3 --version || echo \"t3 --version failed or timed out (exit $?); T3 Code may not be downloaded\""
   },
 
   // Configure tool-specific properties.
