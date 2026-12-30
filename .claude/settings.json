@@ -17,6 +17,7 @@
       "Bash(gh api graphql *mergePullRequest*)",
       "Bash(gh api graphql *enablePullRequestAutoMerge*)",
       "mcp__t3-code__pull_request_merge",
+      "mcp__t3-code__pull_request_review",
       "Bash(git * --hard*)",
       "Bash(git clean*)",
       "Bash(git checkout -- *)",

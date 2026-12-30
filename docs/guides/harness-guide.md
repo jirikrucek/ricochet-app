@@ -189,11 +189,26 @@ So they stop an accidental read or an unexpected host, not an agent set on getti
 
 Do this once, before the first thread, with the server running. T3 Code keeps its settings, threads and paired clients in `~/.t3`, which survives a rebuild:
 
-1. **Permissions**: in **Settings → Threads → New threads → Permissions**, pick **Auto**. The default, **Full access**, runs commands and edits without asking. No mode except a read-only one asks about T3 Code's own tools, `mcp__t3-code__*`: they are approved in advance and run outside the sandbox. Only its merge tool is [denied](hooks-guide.md#block-merging-and-discarding).
+1. **Permissions**: in **Settings → Threads → New threads → Permissions**, pick **Auto**. The default, **Full access**, runs commands and edits without asking. No mode except a read-only one asks about T3 Code's own tools, `mcp__t3-code__*`: they are approved in advance and run outside the sandbox. Only two are [denied](hooks-guide.md#block-merging-and-discarding): `mcp__t3-code__pull_request_merge` and `mcp__t3-code__pull_request_review`.
 2. **Providers**: in **Settings → Providers**, leave only Claude turned on. T3 Code sends Codex a sandbox policy of its own in every permission mode ([source of T3 Code 0.1.18](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts)), which is expected to replace the profile from [Set up the sandboxes](#set-up-the-sandboxes). The other agents have no setup here yet.
 3. **Project**: add the main checkout as a project, in the app or with `t3 project add /workspaces/ricochet-app`. `t3 serve` doesn't add the folder it starts in.
 4. **Worktrees**: start threads in the current checkout, not in a new worktree. A worktree T3 Code makes lands in `~/.t3/worktrees`, without the setup that [`npm run worktree:add`](git-guide.md#worktrees) does, so let the agent create its worktree with that command.
 5. **Secrets**: check that your own settings hide `~/.t3/userdata/secrets`, as [Set up the sandboxes](#set-up-the-sandboxes) shows. It holds the key that signs T3 Code's sessions and the secrets you save in T3 Code.
+6. **Usage data**: T3 Code sends usage data by default, at the level **Minimal** ([what each level sends](https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/user/telemetry.md)). To turn it off, pick **Off** in **Settings → General → Privacy & telemetry**, or start the server with `T3CODE_TELEMETRY_ENABLED=false t3 serve`, which overrides the setting.
+
+### Revoke a paired client
+
+`t3 auth session list` prints each paired client with its session ID, and `t3 auth session revoke <session-id>` revokes one. **Settings → Sharing & access** does the same in the app. Revoke a client you no longer use or don't recognize.
+
+### Clear old versions
+
+Each release the container updates to is downloaded to `~/.t3/runtime/versions`, about 480 MB unpacked, and nothing in the container removes the old ones. Stop the server first, since it may still run an older version. `ls ~/.t3/runtime/versions` lists the downloads and `t3 --version` prints the one in use. Remove each other one with `rm -r ~/.t3/runtime/versions/<version>`.
+
+### Remove it
+
+1. Stop the server with Ctrl+C in its terminal.
+2. Check `~/.t3/worktrees` for work you want to keep, then delete T3 Code's data, which includes its threads, settings, paired clients, saved secrets and downloaded versions: `rm -rf ~/.t3 ~/.cache/t3code`. `t3 uninstall` isn't enough: it keeps `~/.t3/userdata` and the npm package.
+3. Remove the npm package with `npm uninstall -g t3`. The next container start installs it and downloads a release again, so to keep it away, also take `t3` out of `.devcontainer/Dockerfile` and `updateNpmClis` in `.devcontainer/devcontainer.json`.
 
 ## Ready-for-agent cloud sessions
 
