@@ -91,7 +91,8 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
          "~/.copilot",
          "~/.docker/config.json",
          "~/.local/share/opencode",
-         "~/.supabase"
+         "~/.supabase",
+         "~/.t3/userdata/secrets"
        ]
      },
      "network": {
@@ -123,6 +124,7 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
    "~/.local/share/opencode" = "deny"
    "~/.npm" = "write"
    "~/.supabase" = "deny"
+   "~/.t3/userdata/secrets" = "deny"
 
    [permissions.keep-out-of-sensitive-data.network]
    enabled = true
@@ -191,6 +193,7 @@ Do this once, before the first thread, with the server running. T3 Code keeps it
 2. **Providers**: in **Settings → Providers**, leave only Claude turned on. T3 Code sends Codex a sandbox policy of its own in every permission mode ([source of T3 Code 0.1.18](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts)), which is expected to replace the profile from [Set up the sandboxes](#set-up-the-sandboxes). The other agents have no setup here yet.
 3. **Project**: add the main checkout as a project, in the app or with `t3 project add /workspaces/ricochet-app`. `t3 serve` doesn't add the folder it starts in.
 4. **Worktrees**: start threads in the current checkout, not in a new worktree. A worktree T3 Code makes lands in `~/.t3/worktrees`, without the setup that [`npm run worktree:add`](git-guide.md#worktrees) does, so let the agent create its worktree with that command.
+5. **Secrets**: check that your own settings hide `~/.t3/userdata/secrets`, as [Set up the sandboxes](#set-up-the-sandboxes) shows. It holds the key that signs T3 Code's sessions and the secrets you save in T3 Code.
 
 ## Ready-for-agent cloud sessions
 
