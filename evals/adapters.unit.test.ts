@@ -5,6 +5,7 @@ import {
   type Config,
   configLabel,
   deniedReads,
+  failureReason,
   parseConfig,
   runEnv,
 } from './adapters';
@@ -261,6 +262,80 @@ describe('the Codex adapter', () => {
     expect(() =>
       ADAPTERS.codex.parse(events(message('Partial.')), codexConfig),
     ).toThrow('Codex ended without a report (no completed turn).');
+  });
+});
+
+describe('failureReason', () => {
+  const approvalWarning = [
+    'Reading additional input from stdin.',
+    '- To review requests yourself, run this turn from the TUI.',
+    "- To change the thread's saved reviewer, pass `--approvals-reviewer auto-review` to `codex exec resume`.",
+    '- To disable approval prompts for this and future turns, pass `--config \'approval_policy="never"\'` to `codex exec resume`.',
+  ].join('\n');
+  const failedTurn = JSON.stringify({
+    type: 'turn.failed',
+    error: {
+      message:
+        "The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.",
+    },
+  });
+  const reasonOf = (stdout: string, stderr: string, config = codexConfig) =>
+    failureReason({ stdout, stderr }, () =>
+      ADAPTERS[config.harness].parse(stdout, config),
+    );
+
+  it('gives the error the harness reports on stdout over the end of stderr', () => {
+    expect(reasonOf(failedTurn, approvalWarning)).toBe(
+      "Codex ended without a report (The 'gpt-6.2-sol' model is not supported when using Codex with a ChatGPT account.).",
+    );
+  });
+
+  it("gives Claude Code's error result over the end of stderr", () => {
+    const stdout = JSON.stringify({
+      is_error: true,
+      result: 'Not logged in · Please run /login',
+    });
+
+    expect(reasonOf(stdout, 'a warning', claudeConfig)).toBe(
+      'Claude Code ended without a report (Not logged in · Please run /login).',
+    );
+  });
+
+  it('gives the end of stderr when stdout holds no error', () => {
+    const stderr = ['one', 'two', 'three', 'four'].join('\n');
+
+    expect(reasonOf('', stderr)).toBe('two | three | four');
+    expect(reasonOf('not JSON', stderr, claudeConfig)).toBe(
+      'two | three | four',
+    );
+  });
+
+  it('gives stderr over a general error of the adapter', () => {
+    const stdout = JSON.stringify({ type: 'thread.started' });
+
+    expect(reasonOf(stdout, 'It crashed.')).toBe('It crashed.');
+  });
+
+  it('gives stderr over a Claude Code output that has no result and reports no error', () => {
+    const stdout = JSON.stringify({ subtype: 'success' });
+
+    expect(reasonOf(stdout, 'It crashed.', claudeConfig)).toBe('It crashed.');
+    expect(reasonOf(stdout, '', claudeConfig)).toBe(
+      'Claude Code ended without a report (success).',
+    );
+  });
+
+  it('gives the adapter general error when stderr is empty', () => {
+    const stdout = JSON.stringify({ type: 'thread.started' });
+
+    expect(reasonOf(stdout, '  \n')).toBe(
+      'Codex ended without a report (no completed turn).',
+    );
+  });
+
+  it('gives the end of stdout when the adapter cannot read it, and says when there is none', () => {
+    expect(reasonOf('not JSON', '', claudeConfig)).toBe('not JSON');
+    expect(reasonOf('', '', claudeConfig)).toBe('it printed nothing');
   });
 });
 

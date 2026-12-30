@@ -16,6 +16,7 @@ import {
   type Config,
   deniedReads,
   configLabel,
+  failureReason,
   type Harness,
   parseConfig,
   runEnv,
@@ -163,24 +164,6 @@ function runHarness(
     });
     child.stdin.end(options.input);
   });
-}
-
-// Why a harness failed, in one line: the end of what it wrote to stderr, or,
-// for a harness that reports its error on stdout, what its adapter reads there.
-function failureReason(
-  { stdout, stderr }: HarnessExit,
-  parse: () => unknown,
-): string {
-  const lastLines = stderr.trim().split('\n').slice(-3).join(' | ');
-  if (lastLines !== '') return lastLines.slice(-500);
-  try {
-    parse();
-  } catch (error) {
-    if (error instanceof Error && !(error instanceof SyntaxError)) {
-      return error.message;
-    }
-  }
-  return stdout.trim().slice(-500) || 'it printed nothing';
 }
 
 const versions = new Map<Harness, string>();
