@@ -77,7 +77,7 @@ export function TopNav() {
           <SheetContent
             side="right"
             showCloseButton={false}
-            className="max-w-80 gap-lg p-base data-[side=right]:tablet:max-w-80"
+            className="max-w-xs gap-lg p-base data-[side=right]:tablet:max-w-xs"
           >
             <div className="flex items-center justify-between">
               <SheetTitle className="type-display-sm">

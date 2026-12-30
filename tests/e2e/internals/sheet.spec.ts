@@ -26,7 +26,7 @@ test.describe('Sheet width at the tablet breakpoint and wider', () => {
 
   // The probe below stands in for a menu at the tablet breakpoint, and relies
   // on the menu closing there: a menu left open would be capped by its
-  // `data-[side=right]:tablet:max-w-80` override, which no other test covers.
+  // `data-[side=right]:tablet:max-w-xs` override, which no other test covers.
   test('Menu closes at the tablet breakpoint', async ({ page }) => {
     await openAt(page, MENU_VIEWPORT);
     await openMenu(page);
@@ -66,8 +66,8 @@ test.describe('Sheet width at the tablet breakpoint and wider', () => {
           probe.className = sheetClasses
             .filter(
               (name) =>
-                name !== 'max-w-80' &&
-                name !== 'data-[side=right]:tablet:max-w-80',
+                name !== 'max-w-xs' &&
+                name !== 'data-[side=right]:tablet:max-w-xs',
             )
             .concat(`data-[side=${sheetSide}]:tablet:max-w-sm`)
             .join(' ');
