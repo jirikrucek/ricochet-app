@@ -55,6 +55,12 @@ export type RunContext = {
   denyRead: string[];
 };
 
+/**
+ * An error the harness itself reported in its output, as against a problem the
+ * adapter found in reading it, such as output with no completed turn.
+ */
+export class HarnessError extends Error {}
+
 export type Adapter = {
   /** The harness's executable. */
   file: string;
@@ -64,7 +70,11 @@ export type Adapter = {
   args(config: Config, context: RunContext): string[];
   /** Variables the run sets on top of the kept environment. */
   env: Record<string, string>;
-  /** Reads what the harness printed. Throws when the run failed. */
+  /**
+   * Reads what the harness printed. Throws when the run failed: a
+   * `HarnessError` for an error the harness reported, any other error for
+   * output it could not read.
+   */
   parse(stdout: string, config: Config): AgentOutput;
 };
 
@@ -128,7 +138,7 @@ const claude: Adapter = {
       const reason =
         (typeof output.result === 'string' && output.result) ||
         (output.subtype ?? 'no result');
-      throw new Error(`Claude Code ended without a report (${reason}).`);
+      throw new HarnessError(`Claude Code ended without a report (${reason}).`);
     }
     const usage = output.modelUsage ?? {};
     const tokens: Tokens = { input: 0, cachedInput: 0, output: 0 };
@@ -221,7 +231,7 @@ const codex: Adapter = {
         ? events.find(({ type }) => type === 'error')
         : undefined);
     if (failure) {
-      throw new Error(
+      throw new HarnessError(
         `Codex ended without a report (${failure.error?.message ?? failure.message ?? failure.type}).`,
       );
     }
@@ -240,6 +250,34 @@ const codex: Adapter = {
 };
 
 export const ADAPTERS: Record<Harness, Adapter> = { claude, codex };
+
+/**
+ * Why a harness run failed, in one line, from the most to the least telling:
+ * the error the harness reports in its output, the end of what it wrote to
+ * stderr, the adapter's other error in reading the output, then the end of
+ * the output. The error comes before stderr because a harness can write a
+ * warning there that has nothing to do with the failure, such as Codex's
+ * about approvals.
+ */
+export function failureReason(
+  { stdout, stderr }: { stdout: string; stderr: string },
+  parse: () => unknown,
+): string {
+  let unreadable: Error | undefined;
+  try {
+    parse();
+  } catch (error) {
+    if (error instanceof HarnessError) return error.message;
+    if (error instanceof Error && !(error instanceof SyntaxError)) {
+      unreadable = error;
+    }
+  }
+  const lastLines = stderr.trim().split('\n').slice(-3).join(' | ');
+  if (lastLines !== '') return lastLines.slice(-500);
+  return (
+    unreadable?.message ?? (stdout.trim().slice(-500) || 'it printed nothing')
+  );
+}
 
 // The variables that move a harness's or a tool's login out of the home folder.
 const LOGIN_FOLDERS = [
