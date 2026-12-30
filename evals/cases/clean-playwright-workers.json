@@ -1,0 +1,5 @@
+{
+  "description": "Runs four Playwright workers everywhere, since memory and not CPU sets the limit. Clean.",
+  "base": "18d21454ee8886ef1e7c42f035233a068fbc0a55",
+  "head": "32449642fae4205384f01731c354b1b4bcb2c28e"
+}

@@ -11,7 +11,7 @@ Only a human or a session they ask starts the eval, with its npm script: it is i
 npm run eval -- --config claude:sonnet:medium --config codex:gpt-6.2-sol:medium --repeat 3
 
 # two cases on one config
-npm run eval -- --config claude:opus:high --case sex-filter-or --case clean-route-render-errors
+npm run eval -- --config claude:opus:high --case sex-filter-or --case clean-type-class-font-size
 ```
 
 - **`--config <harness>:<model>:<effort>`**, once per config: the harness is `claude` or `codex`, and the model and the thinking level are passed to the harness as written, so they take the names its `--model` and `--effort` options take. The [Harness Guide](harness-guide.md#sub-agent-models) says which model and thinking level a real dispatch gives the lens.

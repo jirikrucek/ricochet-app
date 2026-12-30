@@ -1,0 +1,5 @@
+{
+  "description": "Checks that each `.type-*` class takes its font size from its own token. Clean.",
+  "base": "98f45c8a1af89df4119cd1aafa89ff72d8fb8276",
+  "head": "d38af6c4b0d8e4ca372126aaa9dd82c9080afd65"
+}
