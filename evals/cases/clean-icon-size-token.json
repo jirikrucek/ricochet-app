@@ -1,0 +1,5 @@
+{
+  "description": "Sizes the app's 16px icons and flags with the `size-base` token and lists the sizes no token matches. Clean.",
+  "base": "52b170d31079897765e5d3d93501c6ffaae539c0",
+  "head": "0ba1d669160717749561ef2ea9a9060796313218"
+}
