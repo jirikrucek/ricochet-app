@@ -195,7 +195,7 @@ Do this once, before the first thread, with the server running. T3 Code keeps it
 4. **Worktrees**: start threads in the current checkout, not in a new worktree. A worktree T3 Code makes lands in `~/.t3/worktrees`, without the setup that [`npm run worktree:add`](git-guide.md#worktrees) does, so let the agent create its worktree with that command.
 5. **Secrets**: check that your own settings hide `~/.t3/userdata/secrets`, as [Set up the sandboxes](#set-up-the-sandboxes) shows. It holds the key that signs T3 Code's sessions and the secrets you save in T3 Code.
 6. **Usage data**: T3 Code sends usage data by default, at the level **Minimal** ([what each level sends](https://github.com/pingdotgg/t3code/blob/v0.1.18/docs/user/telemetry.md)). To turn it off, pick **Off** in **Settings → General → Privacy & telemetry**, or start the server with `T3CODE_TELEMETRY_ENABLED=false t3 serve`, which overrides the setting.
-7. **Keep awake**: in **Settings → Maintenance → Background activity**, turn off **Keep awake while agents work**, which is on by default. On Linux it needs `systemd-inhibit`, which the container doesn't have, so it keeps nothing awake and `t3 serve` logs `keep-awake sleep inhibitor stopped` on each retry. To keep the host awake during a long run, use the host's own sleep settings.
+7. **Keep awake**: in **Settings → Maintenance → Background activity**, turn off **Keep awake while agents work**, which is on by default. It needs `systemd-inhibit`, or `powershell.exe` on a WSL 2 kernel, and the container has neither, so it keeps nothing awake and `t3 serve` logs `keep-awake sleep inhibitor stopped` on each retry. To keep the host awake during a long run, use the host's own sleep settings.
 
 ### Revoke a paired client
 
