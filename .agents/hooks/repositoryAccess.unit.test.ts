@@ -122,6 +122,24 @@ describe('the spellings of an endpoint', () => {
   });
 });
 
+// The line breaks that `.` in a regular expression doesn't match (#747).
+const LINE_BREAKS = [
+  ['LF', '\n'],
+  ['CR', '\r'],
+  ['U+2028', '\u2028'],
+  ['U+2029', '\u2029'],
+];
+
+describe.each(LINE_BREAKS)('an endpoint with %s in its fragment', (_, lineBreak) => {
+  it.each([
+    `gh api -X POST 'repos/o/r/rulesets#a${lineBreak}b'`,
+    `gh api -X DELETE 'repos/o/r/branches/main/protection#a${lineBreak}b'`,
+    `curl -X POST 'https://api.github.com/repos/o/r/rulesets#a${lineBreak}b'`,
+  ])('denies a write: %j', (command) => {
+    expect(blocked(command)).toBeDefined();
+  });
+});
+
 describe('gh api graphql', () => {
   it.each(MUTATIONS)('denies the %s mutation in a field and in a file', (name) => {
     for (const command of [

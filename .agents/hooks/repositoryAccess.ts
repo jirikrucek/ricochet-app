@@ -13,7 +13,7 @@ import path from 'node:path';
 export function endpointPath(endpoint: string): string {
   const raw = endpoint
     .replace(/^https?:\/\/[^/?#]*/i, '')
-    .replace(/[?#].*$/, '')
+    .replace(/[?#].*$/s, '')
     .replace(/%([0-9a-f]{2})/gi, (_, hex: string) =>
       String.fromCharCode(Number.parseInt(hex, 16)),
     )
