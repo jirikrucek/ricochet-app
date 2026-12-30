@@ -173,6 +173,24 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
 
 So they stop an accidental read or an unexpected host, not an agent set on getting out. Keep the hook and deny rules for the [hosted projects](hooks-guide.md#keep-out-of-the-hosted-supabase-projects) and the [data folders](hooks-guide.md#keep-to-the-supabase-data-folders-agents-may-use) beside them.
 
+## T3 Code
+
+[T3 Code](https://github.com/pingdotgg/t3code) is a web and desktop interface for coding agents. In the dev container it runs Claude Code only, with the container's own Claude Code, its login and its settings.
+
+### Start it
+
+1. Run `t3 serve` in a VS Code terminal in the main checkout, and keep the terminal open. `t3 up`, the background service, needs systemd, which the container doesn't run. The server doesn't start with the container on purpose: a paired client can run agents with your logins.
+2. Open the pairing link it prints in the host's browser, or add it to the desktop app under **Settings → Environments**. VS Code forwards the server's port, 3773. When the port shown in VS Code's **Ports** view differs, because the host already uses 3773, put that port in the link.
+3. A link works once and expires after 5 minutes: `t3 pair` prints a new one. Run it in the main checkout too: in a git worktree it looks for the server's data in that worktree instead of `~/.t3`, and finds no server. Treat the link as a password.
+
+### Set it up
+
+Do this once, before the first thread. T3 Code keeps its settings, threads and paired clients in `~/.t3`, which survives a rebuild:
+
+1. **Permissions**: in **Settings → Threads → New threads → Permissions**, pick **Auto**. The default, **Full access**, runs commands and edits without asking.
+2. **Providers**: in **Settings → Providers**, leave only Claude turned on. T3 Code sends Codex a sandbox policy of its own in every permission mode ([source of T3 Code 0.1.18](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts)), which is expected to replace the profile from [Set up the sandboxes](#set-up-the-sandboxes). The other agents have no setup here yet.
+3. **Worktrees**: start threads in the current checkout, not in a new worktree. A worktree T3 Code makes lands in `~/.t3/worktrees`, without the setup that [`npm run worktree:add`](git-guide.md#worktrees) does, so let the agent create its worktree with that command.
+
 ## Ready-for-agent cloud sessions
 
 Adding `ready-for-agent` to an issue runs `.github/workflows/claude-code-implement.yml`, which starts a Claude Code cloud session for it and comments the session's link on the issue ([ADR 0029](../adr/ADR0029-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-started-by-the-label-alone.md)). The session follows [`.github/claude/implement-prompt.md`](../../.github/claude/implement-prompt.md) up to an open PR and watches the PR until it is merged or closed. The workflow does no more than start the session: what the session does, and every instruction it follows, is in that prompt. Why it is built this way: ADR 0029 and the ADRs it builds on, [ADR 0026](../adr/ADR0026-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions.md), [ADR 0027](../adr/ADR0027-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-gated-by-issue-author.md) and [ADR 0028](../adr/ADR0028-ready-for-agent-issues-are-implemented-in-claude-code-cloud-sessions-that-read-the-live-issue.md). ADR 0029 also explains the two guards on the task's token, the issue's author and the `claude-code-implement` environment: keep both.

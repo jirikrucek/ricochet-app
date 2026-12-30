@@ -48,23 +48,26 @@ RUN set -eux; \
     node --version; \
     rm -rf /var/lib/apt/lists/*
 
-# Codex CLI, OpenCode CLI and GitHub Copilot CLI have no apt repository, so they come from npm:
-# `@openai/codex`, `@opencode/cli` (OpenCode's 2.x package line) and `@github/copilot`. npm's
-# global prefix is a folder the vscode user owns, so their own update commands and
+# Codex CLI, OpenCode CLI, GitHub Copilot CLI and T3 Code have no apt repository, so they come from
+# npm: `@openai/codex`, `@opencode/cli` (OpenCode's 2.x package line), `@github/copilot` and `t3`.
+# npm's global prefix is a folder the vscode user owns, so their own update commands and
 # postStartCommand upgrade them without sudo. The
 # folder is outside the home volume, which Docker fills from the image only once, so a rebuilt
 # image's versions still reach an existing container. Their logins live in ~/.codex,
-# ~/.local/share/opencode and ~/.copilot, inside the home volume.
+# ~/.local/share/opencode and ~/.copilot, inside the home volume. `t3` is only a launcher: its first
+# run downloads T3 Code itself into ~/.t3, so it doesn't run here, where the download would land in
+# the image's home folder. postStartCommand runs it.
 #   Codex: https://github.com/openai/codex
 #   OpenCode: https://opencode.ai/docs
 #   GitHub Copilot CLI: https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli
+#   T3 Code: https://github.com/pingdotgg/t3code
 ENV NPM_CONFIG_PREFIX=/usr/local/share/npm-global
 ENV PATH=/usr/local/share/npm-global/bin:$PATH
 RUN install -d -o vscode -g vscode "$NPM_CONFIG_PREFIX"
 USER vscode
 RUN set -eux; \
     npm install -g --no-fund --no-audit --loglevel=error \
-        @openai/codex@latest @opencode/cli@latest @github/copilot@latest; \
+        @openai/codex@latest @opencode/cli@latest @github/copilot@latest t3@latest; \
     npm cache clean --force; \
     codex --version; \
     opencode --version; \
