@@ -54,9 +54,10 @@ RUN set -eux; \
 # postStartCommand upgrade them without sudo. The
 # folder is outside the home volume, which Docker fills from the image only once, so a rebuilt
 # image's versions still reach an existing container. Their logins live in ~/.codex,
-# ~/.local/share/opencode and ~/.copilot, inside the home volume. `t3` is only a launcher: its first
-# run downloads T3 Code itself into ~/.t3, so it doesn't run here, where the download would land in
-# the image's home folder. postStartCommand runs it.
+# ~/.local/share/opencode and ~/.copilot, inside the home volume. `t3` is only a launcher: a
+# run downloads the T3 Code release of the launcher's own version into ~/.t3 when it isn't there
+# yet. So it doesn't run here, where the download would land in the image's home folder, but in
+# postStartCommand.
 #   Codex: https://github.com/openai/codex
 #   OpenCode: https://opencode.ai/docs
 #   GitHub Copilot CLI: https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli
