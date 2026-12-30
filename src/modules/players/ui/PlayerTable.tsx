@@ -62,7 +62,7 @@ export function PlayerTable({
 
   return (
     // scroll-mt keeps the table's top clear of the sticky top nav.
-    <Table ref={tableRef} className="scroll-mt-nav-height table-fixed">
+    <Table ref={tableRef} className="table-fixed scroll-mt-nav-height">
       <TableCaption ref={captionRef} tabIndex={-1} className="sr-only">
         {t('players.caption')}
       </TableCaption>
