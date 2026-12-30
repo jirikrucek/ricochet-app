@@ -316,6 +316,15 @@ describe('failureReason', () => {
     expect(reasonOf(stdout, 'It crashed.')).toBe('It crashed.');
   });
 
+  it('gives stderr over a Claude Code output that has no result and reports no error', () => {
+    const stdout = JSON.stringify({ subtype: 'success' });
+
+    expect(reasonOf(stdout, 'It crashed.', claudeConfig)).toBe('It crashed.');
+    expect(reasonOf(stdout, '', claudeConfig)).toBe(
+      'Claude Code ended without a report (success).',
+    );
+  });
+
   it('gives the adapter general error when stderr is empty', () => {
     const stdout = JSON.stringify({ type: 'thread.started' });
 

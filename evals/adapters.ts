@@ -138,7 +138,10 @@ const claude: Adapter = {
       const reason =
         (typeof output.result === 'string' && output.result) ||
         (output.subtype ?? 'no result');
-      throw new HarnessError(`Claude Code ended without a report (${reason}).`);
+      const message = `Claude Code ended without a report (${reason}).`;
+      // Only `is_error` is an error the harness reported: a result that is
+      // missing without it is a problem in reading the output.
+      throw output.is_error ? new HarnessError(message) : new Error(message);
     }
     const usage = output.modelUsage ?? {};
     const tokens: Tokens = { input: 0, cachedInput: 0, output: 0 };
