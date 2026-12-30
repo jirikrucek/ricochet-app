@@ -1,4 +1,5 @@
 import js from '@eslint/js';
+import tanstackQuery from '@tanstack/eslint-plugin-query';
 import prettierConfig from 'eslint-config-prettier/flat';
 import globals from 'globals';
 import boundaries from 'eslint-plugin-boundaries';
@@ -299,6 +300,12 @@ export default tseslint.config(
     // in every E2E test (docs/standards/testing-standard.md).
     files: ['src/**/*.tsx'],
     ...jsxA11y.configs.recommended,
+  },
+  {
+    // TanStack Query usage, such as a query key that leaves out a value its
+    // queryFn reads (ADR 0031).
+    files: ['src/**/*.{ts,tsx}'],
+    extends: [tanstackQuery.configs['flat/recommended']],
   },
   {
     files: ['src/**/*.{ts,tsx}'],
