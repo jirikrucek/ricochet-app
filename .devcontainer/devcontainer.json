@@ -108,8 +108,8 @@
   // Nothing else upgrades these CLIs: the image keeps the version from its last build.
   // Codex, OpenCode, Copilot CLI and T3 Code are npm global packages in a prefix the vscode user
   // owns (see the Dockerfile), so no sudo. One npm call upgrades all four, so two installs never
-  // write it at once. `t3 --version` also downloads the T3 Code release its launcher names, when
-  // ~/.t3 doesn't have it yet, hence its timeout.
+  // write it at once. `t3 --version` has a timeout because it can download a release (see the
+  // Dockerfile).
   // Node.js isn't upgraded here: a new node swapped in while npm ci or Playwright runs could
   // break them, so it moves to the latest 24.x only when the image is rebuilt.
   // installPlaywrightBrowsers repeats postCreateCommand's browser download: Dev Containers marks

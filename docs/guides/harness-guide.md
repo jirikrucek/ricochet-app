@@ -1,6 +1,6 @@
 # Harness Guide
 
-How the agent harnesses, Claude Code, Codex and OpenCode, are set up to run the repository's agents.
+How the agent harnesses, Claude Code, Codex and OpenCode, and T3 Code, an interface to them, are set up to run the repository's agents.
 
 ## Sub-agent models
 
@@ -175,7 +175,7 @@ So they stop an accidental read or an unexpected host, not an agent set on getti
 
 ## T3 Code
 
-[T3 Code](https://github.com/pingdotgg/t3code) is a web and desktop interface for coding agents. In the dev container it runs Claude Code only, with the container's own Claude Code, its login and its settings.
+[T3 Code](https://github.com/pingdotgg/t3code) is a web and desktop interface for coding agents. In the dev container, [set it up](#set-it-up) to run Claude Code only. It uses the container's own Claude Code, with its login and its settings.
 
 ### Start it
 
@@ -185,11 +185,12 @@ So they stop an accidental read or an unexpected host, not an agent set on getti
 
 ### Set it up
 
-Do this once, before the first thread. T3 Code keeps its settings, threads and paired clients in `~/.t3`, which survives a rebuild:
+Do this once, before the first thread, with the server running. T3 Code keeps its settings, threads and paired clients in `~/.t3`, which survives a rebuild:
 
 1. **Permissions**: in **Settings → Threads → New threads → Permissions**, pick **Auto**. The default, **Full access**, runs commands and edits without asking.
 2. **Providers**: in **Settings → Providers**, leave only Claude turned on. T3 Code sends Codex a sandbox policy of its own in every permission mode ([source of T3 Code 0.1.18](https://github.com/pingdotgg/t3code/blob/v0.1.18/apps/server/src/orchestration-v2/Adapters/CodexAdapter.ts)), which is expected to replace the profile from [Set up the sandboxes](#set-up-the-sandboxes). The other agents have no setup here yet.
-3. **Worktrees**: start threads in the current checkout, not in a new worktree. A worktree T3 Code makes lands in `~/.t3/worktrees`, without the setup that [`npm run worktree:add`](git-guide.md#worktrees) does, so let the agent create its worktree with that command.
+3. **Project**: add the main checkout as a project, in the app or with `t3 project add /workspaces/ricochet-app`. `t3 serve` doesn't add the folder it starts in.
+4. **Worktrees**: start threads in the current checkout, not in a new worktree. A worktree T3 Code makes lands in `~/.t3/worktrees`, without the setup that [`npm run worktree:add`](git-guide.md#worktrees) does, so let the agent create its worktree with that command.
 
 ## Ready-for-agent cloud sessions
 
