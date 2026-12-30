@@ -217,6 +217,23 @@ describe('blockedAction', () => {
     );
   });
 
+  // The line breaks that `.` in a regular expression doesn't match (#747).
+  it.each([
+    ['LF', '\n'],
+    ['CR', '\r'],
+    ['U+2028', '\u2028'],
+    ['U+2029', '\u2029'],
+  ])(
+    'treats graphql with %s in its fragment as the GraphQL endpoint',
+    (_, lineBreak) => {
+      expect(
+        blocked(
+          `gh api 'graphql#a${lineBreak}b' -f query='mutation { mergePullRequest(input: {}) { clientMutationId } }'`,
+        ),
+      ).toBeDefined();
+    },
+  );
+
   it('does not take a path whose segment only contains graphql for the GraphQL endpoint', () => {
     expect(blocked('gh api R/issues/1 -F body=@missing.md')).toBeUndefined();
     expect(blocked('gh api R/graphql-notes -F body=@missing.md')).toBeUndefined();
