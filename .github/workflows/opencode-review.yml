@@ -106,8 +106,9 @@ jobs:
               cat "$RUNNER_TEMP/extract.log"
               exit 1
             fi
-            # The run can still succeed, so its error is only a warning here.
-            sed '1s/^::error::/::warning::Running the model once more. /' "$RUNNER_TEMP/extract.log"
+            # The run can still succeed, so print the error as plain text.
+            echo "::warning::The first reply holds no valid review; running the model once more"
+            sed '1s/^::error:://' "$RUNNER_TEMP/extract.log"
           done
 
           # A pull request could talk the model into echoing the key; never
