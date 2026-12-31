@@ -54,7 +54,7 @@ A new dependency is the usual cause of a bigger bundle. `BUDGET_BYTES` in [`chec
 
 ## Install scripts
 
-- **Approve a dependency's install script only after reading its source in the exact version that needs it**, and commit the approval with the dependency that brought it. Enforced by `strict-allow-scripts` for the approval, on npm 11.18 or newer only, and by nothing for the reading. The [Dependencies Guide](../guides/dependencies-guide.md#install-scripts) has the steps and the npm version caveat.
+- **Approve a dependency's install script only after reading its source in the exact version that needs it**, and commit the approval with the dependency that brought it, except in the dev container's global installs of its CLIs, for the reason the [Dependencies Guide's known gaps](../guides/dependencies-guide.md#known-gaps) give. Enforced by `strict-allow-scripts` for the approval, on npm 11.18 or newer only, and by nothing for the reading. The [Dependencies Guide](../guides/dependencies-guide.md#install-scripts) has the steps and the npm version caveat.
 
 ## CI jobs
 
