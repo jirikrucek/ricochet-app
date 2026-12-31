@@ -59,9 +59,9 @@ RUN set -eux; \
 # yet. So it doesn't run here, where the download would land in the image's home folder, but in
 # postStartCommand.
 # --allow-scripts approves OpenCode's install script, which puts its program in place
-# (docs/guides/dependencies-guide.md). The npm 11 that runs here also runs a script nothing
-# approves, but npm 12, which postStartCommand runs, skips it, and `opencode` then only prints an
-# error.
+# (docs/guides/dependencies-guide.md). Without the approval, the npm 11 that runs here still runs
+# the script, but the npm 12 that postStartCommand runs skips it, which leaves an `opencode` that
+# only prints an error.
 #   Codex: https://github.com/openai/codex
 #   OpenCode: https://opencode.ai/docs
 #   GitHub Copilot CLI: https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli
