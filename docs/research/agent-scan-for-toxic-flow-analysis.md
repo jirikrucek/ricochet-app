@@ -8,7 +8,7 @@ The Thoughtworks Radar Vol. 35 (November 2026) puts "Toxic flow analysis for AI"
 
 ## Recommendation
 
-**Try it once, locally, by hand, on the vendored skills. Do not add it to the repo or to CI.** It is Apache-2.0 and active, but it has no offline mode: every scan sends skill file contents to Snyk's API at `api.snyk.io` and needs a Snyk token. It also does not auto-discover a project's `.agents/skills/` or `.claude/skills/`, so a run must pass `.agents/skills` as an explicit path, which is untested here (symlink and project-folder handling are not documented). Its toxic-flow checks target MCP servers, whose config lives in the user's home folder, so that part is a personal run. If a check in the repo is wanted, a local static scanner (see Alternatives) fits the sandbox and the no-account rule better, at the cost of weaker detection.
+**Try it once, locally, by hand, on the vendored skills. Do not add it to the repo or to CI.** It is Apache-2.0 and active, but it has no offline mode: every scan sends skill file contents to Snyk's API at `api.snyk.io` and needs a Snyk token. It also does not auto-discover a project's `.agents/skills/` or `.claude/skills/`, so a run must pass `.agents/skills` as an explicit path, which is untested here (symlink and project-folder handling are not documented). Its toxic-flow checks target MCP servers, whose config lives in the user's home folder, so that part is a personal run. If a check in the repo is wanted, a local static scanner (see Alternatives) fits better: it needs no vendor account or token and uploads no skill files, at the cost of weaker detection.
 
 ## 1. What it is, who maintains it, how active
 
