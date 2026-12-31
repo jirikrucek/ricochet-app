@@ -91,7 +91,7 @@ jobs:
           export OPENCODE_CONFIG_CONTENT
 
           # A reply can hold no valid review, such as JSON with an unescaped
-          # quote in a string. A second reply usually does, so ask once more.
+          # quote in a string. A second reply usually holds one, so ask once more.
           for attempt in 1 2; do
             timeout 900 opencode run --standalone --archived --agent reviewer \
               --model "$MODEL" --format json --title "PR review" \
