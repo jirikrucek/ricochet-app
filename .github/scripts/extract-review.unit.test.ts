@@ -127,6 +127,15 @@ describe('extract-review', () => {
     expect(stdout).toContain('::error::The reply holds no JSON object');
   });
 
+  it('fails when a string holds an unescaped double quote', () => {
+    const { status, stdout } = extract(
+      '{"summary": "Fixes the "retry" button", "comments": []}',
+    );
+    expect(status).toBe(1);
+    expect(stdout).toContain('::error::The reply holds no review:');
+    expect(stdout).toContain('is not valid JSON');
+  });
+
   it('names the problem of each candidate when none is a review', () => {
     const reply = `${fence}json\n{"summary": "x", "comments": [\n${fence}\n${fence}json\n{"a": 1}\n${fence}\n`;
     const { status, stdout } = extract(reply);
