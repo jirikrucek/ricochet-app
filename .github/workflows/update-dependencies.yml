@@ -49,8 +49,8 @@ jobs:
       # .github/dependabot.yml: a release is taken only once it is a week old,
       # so a compromised one is likely pulled before it runs here. ncu applies
       # it to the ranges it writes and npm (11.10 or later, which Node 24
-      # ships) to the versions it installs, transitive ones included; npm runs
-      # no lifecycle scripts.
+      # ships), through min-release-age in .npmrc, to the versions it installs,
+      # transitive ones included; npm runs no lifecycle scripts.
       # --reject also leaves @fission-ai/openspec to update-openspec.yml: its
       # version and the skills `openspec update` writes must change together,
       # and this job doesn't refresh the skills.
@@ -60,27 +60,27 @@ jobs:
       # update at all.
       - name: Update dependencies (skip major bumps, releases under 7 days old and peer conflicts)
         run: |
-          # An older npm ignores --min-release-age without a word.
+          # An older npm ignores min-release-age (.npmrc) without a word.
           npm_version=$(npm --version)
           if [ "$(printf '%s\n11.10.0\n' "$npm_version" | sort -V | head -n 1)" != 11.10.0 ]; then
-            echo "::error::npm $npm_version ignores --min-release-age, which needs npm 11.10 or later"
+            echo "::error::npm $npm_version ignores min-release-age in .npmrc, which needs npm 11.10 or later"
             exit 1
           fi
           npx --no-install ncu --target minor --cooldown 7 --peer --reject npm-check-updates,@fission-ai/openspec -u
-          npm install --ignore-scripts --min-release-age=7
+          npm install --ignore-scripts
           git diff --stat
 
       # Read-only (no -u): after the update above, what is left is what it
       # did not apply, the major bumps and the releases still in cooldown
-      # (so no --cooldown here) and the updates a peer range holds back (so
-      # no --peer here), which nothing else reports. It also lists a pending
-      # OpenSpec release. Informational, so a registry error here doesn't
-      # block the update.
+      # (so --cooldown 0 here, since ncu otherwise takes min-release-age from
+      # .npmrc) and the updates a peer range holds back (so no --peer here),
+      # which nothing else reports. It also lists a pending OpenSpec release.
+      # Informational, so a registry error here doesn't block the update.
       - name: List updates not applied
         continue-on-error: true
         run: |
           # Capture first, so a failure leaves no half-written summary.
-          skipped=$(npx --no-install ncu --target latest 2>&1) || {
+          skipped=$(npx --no-install ncu --target latest --cooldown 0 2>&1) || {
             echo "Could not list the updates not applied, see the step log." >> "$GITHUB_STEP_SUMMARY"
             exit 1
           }
@@ -107,7 +107,7 @@ jobs:
           cp package.json package-lock.json "$backup"
           # Capture first, so a failure leaves no half-written summary.
           if overrides=$(node .github/scripts/check-overrides.mjs --fix) &&
-            { cmp -s package.json "$backup/package.json" || npm install --ignore-scripts --min-release-age=7; }; then
+            { cmp -s package.json "$backup/package.json" || npm install --ignore-scripts; }; then
             echo "$overrides" >> "$GITHUB_STEP_SUMMARY"
           else
             cp "$backup/package.json" "$backup/package-lock.json" .

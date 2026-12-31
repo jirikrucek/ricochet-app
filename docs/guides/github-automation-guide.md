@@ -107,7 +107,7 @@ What differs per workflow:
 | Workflow | Update step |
 | --- | --- |
 | `update-dependencies` | `ncu` for minor and patch versions after a release-age cooldown and within the peer ranges of the installed packages, `npm install --ignore-scripts`, then `check-overrides.mjs --fix`. `ncu` leaves `@fission-ai/openspec` to `update-openspec`, which updates it together with its skills |
-| `update-openspec` | Finds the newest OpenSpec release that is at least 7 days old, bumps the dependency when that is newer (`npm install --min-release-age=7`), runs `openspec update` |
+| `update-openspec` | Finds the newest OpenSpec release that is at least 7 days old, bumps the dependency when that is newer (`npm install`), runs `openspec update` |
 | `update-skills` | `skills update --project --yes` |
 
 Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the paths its patch may change (`BRANCH`, `ALLOWED_PATHS`).
