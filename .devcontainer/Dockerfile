@@ -58,6 +58,8 @@ RUN set -eux; \
 # run downloads the T3 Code release of the launcher's own version into ~/.t3 when it isn't there
 # yet. So it doesn't run here, where the download would land in the image's home folder, but in
 # postStartCommand.
+# --allow-scripts approves OpenCode's install script, which puts its program in place: npm 12 skips
+# a script nothing approves, and `opencode` then only prints an error (docs/guides/dependencies-guide.md).
 #   Codex: https://github.com/openai/codex
 #   OpenCode: https://opencode.ai/docs
 #   GitHub Copilot CLI: https://docs.github.com/en/copilot/how-tos/set-up/install-copilot-cli
@@ -67,7 +69,7 @@ ENV PATH=/usr/local/share/npm-global/bin:$PATH
 RUN install -d -o vscode -g vscode "$NPM_CONFIG_PREFIX"
 USER vscode
 RUN set -eux; \
-    npm install -g --no-fund --no-audit --loglevel=error \
+    npm install -g --no-fund --no-audit --loglevel=error --allow-scripts=@opencode/cli \
         @openai/codex@latest @opencode/cli@latest @github/copilot@latest t3@latest; \
     npm cache clean --force; \
     codex --version; \
