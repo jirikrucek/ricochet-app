@@ -59,7 +59,7 @@ RUN set -eux; \
 # yet. So it doesn't run here, where the download would land in the image's home folder, but in
 # postStartCommand.
 # --allow-scripts approves OpenCode's install script, which puts its program in place
-# (docs/guides/dependencies-guide.md). The npm 11 that runs here only warns about a script nothing
+# (docs/guides/dependencies-guide.md). The npm 11 that runs here also runs a script nothing
 # approves, but npm 12, which postStartCommand runs, skips it, and `opencode` then only prints an
 # error.
 #   Codex: https://github.com/openai/codex
