@@ -108,8 +108,8 @@
   // Nothing else upgrades these CLIs: the image keeps the version from its last build.
   // Codex, OpenCode, Copilot CLI and T3 Code are npm global packages in a prefix the vscode user
   // owns (see the Dockerfile), so no sudo. One npm call upgrades all four, so two installs never
-  // write it at once. `t3 --version` has a timeout because it can download a release (see the
-  // Dockerfile).
+  // write it at once. --allow-scripts is there for the reason the Dockerfile gives. `t3
+  // --version` has a timeout because it can download a release (see the Dockerfile).
   // Node.js isn't upgraded here: a new node swapped in while npm ci or Playwright runs could
   // break them, so it moves to the latest 24.x only when the image is rebuilt.
   // installPlaywrightBrowsers repeats postCreateCommand's browser download: Dev Containers marks
@@ -118,7 +118,7 @@
   "postStartCommand": {
     "installPlaywrightBrowsers": "npm run test:e2e:setup",
     "updateGhAndClaude": "sudo timeout 120 apt-get update -qq --error-on=any || echo \"apt update failed or timed out (exit $?); GitHub CLI and Claude Code may be out of date\"; sudo timeout 300 apt-get install -y -qq --only-upgrade gh claude-code || echo \"apt upgrade failed or timed out (exit $?)\"; gh --version | head -1; claude --version || true",
-    "updateNpmClis": "timeout 300 npm install -g --no-fund --no-audit --loglevel=error @openai/codex@latest @opencode/cli@latest @github/copilot@latest t3@latest || echo \"npm install failed or timed out (exit $?); Codex, OpenCode, Copilot CLI and T3 Code may be out of date\"; codex --version || true; opencode --version || true; copilot --version || true; timeout 300 t3 --version || echo \"t3 --version failed or timed out (exit $?); T3 Code may not be downloaded\""
+    "updateNpmClis": "timeout 300 npm install -g --no-fund --no-audit --loglevel=error --allow-scripts=@opencode/cli @openai/codex@latest @opencode/cli@latest @github/copilot@latest t3@latest || echo \"npm install failed or timed out (exit $?); Codex, OpenCode, Copilot CLI and T3 Code may be out of date\"; codex --version || true; opencode --version || true; copilot --version || true; timeout 300 t3 --version || echo \"t3 --version failed or timed out (exit $?); T3 Code may not be downloaded\""
   },
 
   // Configure tool-specific properties.
