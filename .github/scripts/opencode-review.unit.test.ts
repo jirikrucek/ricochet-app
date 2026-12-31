@@ -60,7 +60,7 @@ function runStep(...replies: string[]) {
     );
   }
   // As GitHub runs a step that names no shell.
-  const { status } = spawnSync('bash', ['-e', '-c', script], {
+  const { status, stdout } = spawnSync('bash', ['-e', '-c', script], {
     cwd: root,
     encoding: 'utf8',
     env: {
@@ -78,12 +78,18 @@ function runStep(...replies: string[]) {
     review: existsSync(output)
       ? JSON.parse(readFileSync(output, 'utf8'))
       : undefined,
+    annotations: stdout.match(/^::\w+::/gm) ?? [],
   };
 }
 
 describe('the Review step of opencode-review.yml', () => {
   it('runs the model once when the first reply holds a review', () => {
-    expect(runStep(valid)).toEqual({ status: 0, runs: 1, review });
+    expect(runStep(valid)).toEqual({
+      status: 0,
+      runs: 1,
+      review,
+      annotations: [],
+    });
   });
 
   it('runs the model once more when the first reply holds no valid review', () => {
@@ -91,6 +97,7 @@ describe('the Review step of opencode-review.yml', () => {
       status: 0,
       runs: 2,
       review,
+      annotations: ['::warning::'],
     });
     expect(readFileSync(join(directory, 'summary.md'), 'utf8')).toContain(
       '20 input, 0 cache read, 6 output tokens',
@@ -102,6 +109,7 @@ describe('the Review step of opencode-review.yml', () => {
       status: 1,
       runs: 2,
       review: undefined,
+      annotations: ['::warning::', '::error::'],
     });
   });
 

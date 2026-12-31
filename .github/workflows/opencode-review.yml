@@ -98,11 +98,16 @@ jobs:
               --file "$RUNNER_TEMP/pr.diff" \
               "$(cat .github/opencode/review-prompt.md)" > "$RUNNER_TEMP/events-$attempt.jsonl"
 
-            if node .github/scripts/extract-review.mjs "$RUNNER_TEMP/events-$attempt.jsonl" "$RUNNER_TEMP/review.json"; then
+            if node .github/scripts/extract-review.mjs "$RUNNER_TEMP/events-$attempt.jsonl" "$RUNNER_TEMP/review.json" > "$RUNNER_TEMP/extract.log"; then
+              cat "$RUNNER_TEMP/extract.log"
               break
             fi
-            if [ "$attempt" = 2 ]; then exit 1; fi
-            echo "::warning::The first reply holds no valid review; running the model once more"
+            if [ "$attempt" = 2 ]; then
+              cat "$RUNNER_TEMP/extract.log"
+              exit 1
+            fi
+            # The run can still succeed, so its error is only a warning here.
+            sed '1s/^::error::/::warning::Running the model once more. /' "$RUNNER_TEMP/extract.log"
           done
 
           # A pull request could talk the model into echoing the key; never
