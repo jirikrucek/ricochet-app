@@ -66,6 +66,12 @@ const nl = {
       message: 'De toernooien konden niet worden geladen.',
     },
     empty: 'Nog geen toernooien',
+    filters: {
+      country: 'Land',
+    },
+    noMatch: {
+      message: 'Geen toernooien voldoen aan de gekozen filters',
+    },
     columns: {
       name: 'Naam',
       date: 'Datum',

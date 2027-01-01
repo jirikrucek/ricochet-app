@@ -117,3 +117,27 @@ describe('fetchTournamentsPage sorted by name', () => {
     ).toEqual(names);
   });
 });
+
+describe('fetchTournamentsPage filtered by host country', () => {
+  it('returns and counts only the tournaments in the country, in the sort order', async () => {
+    const result = await fetchView({ country: 'HU' });
+
+    expect(result).toMatchObject({ total: 3, page: 1, pageCount: 1 });
+    expect(
+      result.rows.map(({ endDate, hostCountry }) => [endDate, hostCountry]),
+    ).toEqual([
+      ['2026-07-05', 'HU'],
+      ['2026-03-29', 'HU'],
+      ['2025-03-30', 'HU'],
+    ]);
+  });
+
+  it('answers a country without tournaments with an empty page', async () => {
+    expect(await fetchView({ country: 'FR' })).toEqual({
+      rows: [],
+      total: 0,
+      page: 1,
+      pageCount: 1,
+    });
+  });
+});

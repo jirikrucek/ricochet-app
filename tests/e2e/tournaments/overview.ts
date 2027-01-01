@@ -63,3 +63,4 @@ export function sortButton(page: Page, column: string) {
 // The two backend calls behind the overview, for the states the seed can't
 // produce (docs/standards/testing-standard.md).
 export const TOURNAMENTS_API = '**/rest/v1/rpc/tournaments_sorted*';
+export const HOST_COUNTRIES_API = '**/rest/v1/tournament_host_countries*';

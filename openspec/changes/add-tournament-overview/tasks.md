@@ -35,9 +35,9 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 5. Filter by host country
 
-- [ ] 5.1 Write the failing tests: E2E for "Visitor can filter tournaments by host country" and "No tournaments match the filter", and integration for the filtered page and the offered countries.
-- [ ] 5.2 Add `country` to the search schema and the request, and show the **filters panel** and the chip.
-- [ ] 5.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 5.1 Write the failing tests: E2E for "Visitor can filter tournaments by host country" and "No tournaments match the filter", and integration for the filtered page and the offered countries.
+- [x] 5.2 Add `country` to the search schema and the request, and show the **filters panel** and the chip.
+- [x] 5.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 6. Page through the list and keep the view in the URL
 

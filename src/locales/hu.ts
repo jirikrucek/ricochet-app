@@ -66,6 +66,12 @@ const hu = {
       message: 'Nem sikerült betölteni a tornákat.',
     },
     empty: 'Még nincsenek tornák',
+    filters: {
+      country: 'Ország',
+    },
+    noMatch: {
+      message: 'Egy torna sem felel meg a kiválasztott szűrőknek',
+    },
     columns: {
       name: 'Név',
       date: 'Dátum',

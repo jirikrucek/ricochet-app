@@ -67,6 +67,12 @@ const de = {
       message: 'Die Turniere konnten nicht geladen werden.',
     },
     empty: 'Noch keine Turniere',
+    filters: {
+      country: 'Land',
+    },
+    noMatch: {
+      message: 'Keine Turniere entsprechen den gewählten Filtern',
+    },
     columns: {
       name: 'Name',
       date: 'Datum',

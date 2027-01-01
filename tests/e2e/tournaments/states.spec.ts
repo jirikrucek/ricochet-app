@@ -2,16 +2,19 @@ import { expect, test } from '../fixtures';
 
 import {
   DESKTOP,
+  HOST_COUNTRIES_API,
   TOURNAMENTS_API,
   expectTournamentsListed,
   fulfillRows,
   listTable,
   openOverview,
   pagination,
+  removeFilter,
 } from './overview';
 
-// The seed can't produce these states, so these tests intercept the request
-// behind the overview (docs/standards/testing-standard.md).
+// These tests intercept the requests behind the overview for states the seed can't
+// produce (docs/standards/testing-standard.md). A country without tournaments is in
+// the seed's reach, so its test needs no interception.
 
 test.use({ viewport: DESKTOP });
 
@@ -63,11 +66,23 @@ test.describe('Tournament overview shows loading, error, and empty states', () =
 
   test('No tournaments exist', async ({ page }) => {
     await page.route(TOURNAMENTS_API, (route) => fulfillRows(route, []));
+    await page.route(HOST_COUNTRIES_API, (route) => fulfillRows(route, []));
 
     await openOverview(page);
 
     await expect(page.getByText('No tournaments yet')).toBeVisible();
     await expect(listTable(page)).toHaveCount(0);
     await expect(pagination(page)).toHaveCount(0);
+  });
+
+  test('No tournaments match the filter', async ({ page }) => {
+    await openOverview(page, 'country=FR');
+
+    await expect(
+      page.getByText('No tournaments match the selected filters'),
+    ).toBeVisible();
+    const chip = removeFilter(page, 'France');
+    await expect(chip).toContainText('France');
+    await expect(chip.locator('img[data-country="FR"]')).toBeVisible();
   });
 });

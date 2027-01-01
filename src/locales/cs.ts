@@ -66,6 +66,12 @@ const cs = {
       message: 'Turnaje se nepodařilo načíst.',
     },
     empty: 'Zatím žádné turnaje',
+    filters: {
+      country: 'Země',
+    },
+    noMatch: {
+      message: 'Vybraným filtrům neodpovídá žádný turnaj',
+    },
     columns: {
       name: 'Název',
       date: 'Datum',

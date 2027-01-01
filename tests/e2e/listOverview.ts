@@ -18,6 +18,16 @@ export function bodyRows(page: Page) {
   return listTable(page).getByRole('rowgroup').nth(1).getByRole('row');
 }
 
+// The country codes of the listed rows, read from the flags.
+export async function shownCountries(page: Page) {
+  await expect(bodyRows(page).first()).toBeVisible();
+  return bodyRows(page)
+    .locator('img[data-country]')
+    .evaluateAll((flags) =>
+      flags.map((flag) => flag.getAttribute('data-country')),
+    );
+}
+
 // Seed a previously accepted choice and its saved language before startup.
 export async function useUiLanguage(page: Page, language: string) {
   await page.addInitScript((lng) => {

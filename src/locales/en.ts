@@ -66,6 +66,12 @@ const en = {
       message: "Tournaments couldn't be loaded.",
     },
     empty: 'No tournaments yet',
+    filters: {
+      country: 'Country',
+    },
+    noMatch: {
+      message: 'No tournaments match the selected filters',
+    },
     columns: {
       name: 'Name',
       date: 'Date',

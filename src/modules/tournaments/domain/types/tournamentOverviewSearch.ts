@@ -1,6 +1,7 @@
 import * as z from 'zod/mini';
 
-import { sortDirections } from '@/shared/domain/types/listSearch';
+import { countryCodeSchema } from '@/shared/domain/types/countryCode';
+import { all, orAll, sortDirections } from '@/shared/domain/types/listSearch';
 
 // The columns the overview can be sorted by.
 export const tournamentSorts = ['date', 'name'] as const;
@@ -12,6 +13,7 @@ export type TournamentSort = (typeof tournamentSorts)[number];
 export const tournamentOverviewSearchDefaults = {
   sort: 'date',
   direction: 'desc',
+  country: all,
 } as const satisfies Record<string, unknown>;
 
 export const tournamentOverviewSearchSchema = z.object({
@@ -26,8 +28,23 @@ export const tournamentOverviewSearchSchema = z.object({
     ),
     tournamentOverviewSearchDefaults.direction,
   ),
+  country: z.catch(
+    z._default(
+      orAll(countryCodeSchema),
+      tournamentOverviewSearchDefaults.country,
+    ),
+    tournamentOverviewSearchDefaults.country,
+  ),
 });
 
 export type TournamentOverviewView = z.output<
   typeof tournamentOverviewSearchSchema
 >;
+
+// The filter on its own: what the filters panel's form holds, validated the same
+// way as the URL, so the form and the URL agree on what a filter is.
+export const tournamentFiltersSchema = z.pick(tournamentOverviewSearchSchema, {
+  country: true,
+});
+
+export type TournamentFilters = z.output<typeof tournamentFiltersSchema>;

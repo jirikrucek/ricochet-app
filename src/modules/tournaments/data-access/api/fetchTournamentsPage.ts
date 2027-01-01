@@ -3,7 +3,7 @@ import type { TournamentOverviewView } from '@/modules/tournaments/domain/types/
 import { supabase } from '@/db/supabaseClient';
 import { fetchListPage } from '@/shared/data-access/api/fetchListPage';
 import type { FetchOptions } from '@/shared/data-access/api/fetchOptions';
-import { firstPage } from '@/shared/domain/types/listSearch';
+import { all, firstPage } from '@/shared/domain/types/listSearch';
 import { toTournament } from './toTournament';
 import { tournamentColumns } from './tournamentRow';
 
@@ -26,6 +26,9 @@ export function fetchTournamentsPage(
           { count: 'exact', get: true },
         )
         .select(tournamentColumns);
+      if (view.country !== all) {
+        query = query.eq('host_country', view.country);
+      }
       if (signal) {
         query = query.abortSignal(signal);
       }

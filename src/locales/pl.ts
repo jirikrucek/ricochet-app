@@ -66,6 +66,12 @@ const pl = {
       message: 'Nie udało się wczytać turniejów.',
     },
     empty: 'Nie ma jeszcze turniejów',
+    filters: {
+      country: 'Kraj',
+    },
+    noMatch: {
+      message: 'Żaden turniej nie pasuje do wybranych filtrów',
+    },
     columns: {
       name: 'Nazwa',
       date: 'Data',

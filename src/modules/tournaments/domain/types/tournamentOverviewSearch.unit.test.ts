@@ -5,27 +5,26 @@ import { tournamentOverviewSearchSchema } from './tournamentOverviewSearch';
 const parse = (search: Record<string, unknown>) =>
   tournamentOverviewSearchSchema.parse(search);
 
+const defaults = { sort: 'date', direction: 'desc', country: 'all' };
+const valid = { sort: 'name', direction: 'asc', country: 'PL' };
+
 describe('tournamentOverviewSearchSchema', () => {
-  it('defaults to the newest first', () => {
-    expect(parse({})).toEqual({ sort: 'date', direction: 'desc' });
+  it('defaults to the newest first, in every country', () => {
+    expect(parse({})).toEqual(defaults);
   });
 
   it('keeps valid values', () => {
-    const search = { sort: 'name', direction: 'asc' };
-
-    expect(parse(search)).toEqual(search);
+    expect(parse(valid)).toEqual(valid);
   });
 
   it.each([
-    [
-      { sort: 'venue', direction: 'asc' },
-      { sort: 'date', direction: 'asc' },
-    ],
-    [
-      { sort: 'name', direction: 'up' },
-      { sort: 'name', direction: 'desc' },
-    ],
-  ])('replaces only the invalid value in %j', (search, expected) => {
-    expect(parse(search)).toEqual(expected);
+    ['sort', 'venue', 'date'],
+    ['direction', 'up', 'desc'],
+    ['country', 'XX', 'all'],
+  ])('replaces only an invalid %s', (param, value, expected) => {
+    expect(parse({ ...valid, [param]: value })).toEqual({
+      ...valid,
+      [param]: expected,
+    });
   });
 });

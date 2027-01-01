@@ -22,7 +22,10 @@ export async function openOverview(
   await waitForFonts(page);
 }
 
-export { listTable as playersTable } from '../listOverview';
+export {
+  listTable as playersTable,
+  shownCountries as shownNationalities,
+} from '../listOverview';
 
 export async function expectPlayersListed(page: Page) {
   await expect(bodyRows(page).first()).toBeVisible();
@@ -107,16 +110,6 @@ export function surnameHeader(page: Page) {
 
 export function surnameSortButton(page: Page) {
   return surnameHeader(page).getByRole('button', { name: 'Surname' });
-}
-
-// Nationality codes of the listed rows, read from the flags.
-export async function shownNationalities(page: Page) {
-  await expectPlayersListed(page);
-  return bodyRows(page)
-    .locator('img[data-country]')
-    .evaluateAll((flags) =>
-      flags.map((flag) => flag.getAttribute('data-country')),
-    );
 }
 
 // The players a PostgREST filter returns from the local seed, as the overview
