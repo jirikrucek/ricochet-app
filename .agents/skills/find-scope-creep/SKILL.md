@@ -33,7 +33,7 @@ Done when every changed file, or every hunk of a mixed file, has a class and, fo
 
 ### 3. Report
 
-Write the report:
+Write the report. It lists each unplanned change in full and counts the rest, so the human reads only what needs a decision. The classes and citations from step 2 stay in your working notes, not in the report:
 
 ```markdown
 ## Scope creep: <change-name>
@@ -44,15 +44,11 @@ Write the report:
 
 1. `<file>` (<hunk or lines, when the file is mixed>): <what the change does>. Options: fold it into the plan with `/openspec-update-change`, revert it, or move it to a follow-up issue.
 
-### Classification
+### Plan items
 
-| File | Hunk | Class | Because |
-| ---- | ---- | ----- | ------- |
-| `<file>` | all | planned | <plan item> |
-| `<file>` | <lines> | consequence | follows from <planned change> |
-| `<file>` | <lines> | unplanned | <what it does> |
+1. <plan item>: <p> planned, <c> consequence
 ```
 
 With no unplanned change, the **Unplanned changes** section reads `None.` An unplanned change is listed for the human to decide; the report names the options and picks none.
 
-A change is a whole file, whose **Hunk** reads `all`, or one hunk of a mixed file. Done when the report holds one table row per change, and one numbered item under **Unplanned changes** per unplanned file or hunk, or `None.`
+A change is a whole file or one hunk of a mixed file, as step 2 counts it. **Plan items** has one line per plan item that has a planned or consequence change, counting the planned changes it asks for and the consequence changes that follow from its planned changes. Done when the planned counts of **Plan items** add up to <P>, its consequence counts add up to <C>, <P> + <C> + <U> equals <N>, and **Unplanned changes** holds one numbered item per unplanned file or hunk, or `None.`
