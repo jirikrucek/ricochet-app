@@ -1,6 +1,6 @@
 // The parts of `npm run supabase:restore` (restoreBackup.ts): its checks, and
-// the order of its steps. Only Node.js built-ins, because it runs from a
-// checkout without `npm ci` (docs/guides/backup-guide.md).
+// the order of its steps. Only Node.js built-ins, so that it starts even
+// before `npm ci`, which the Supabase CLI may need (databaseBackup.ts).
 import { readFileSync } from 'node:fs';
 import path from 'node:path';
 

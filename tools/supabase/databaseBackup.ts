@@ -1,7 +1,7 @@
 // The parts of `npm run supabase:backup` (takeBackup.ts): its checks, its dumps
 // and the record it writes. `npm run supabase:restore` shares them. Only Node.js
-// built-ins, because both run from a checkout without `npm ci`
-// (docs/guides/backup-guide.md).
+// built-ins, so that both start even before `npm ci`, which the Supabase CLI
+// may need (supabaseCli below).
 import { spawnSync } from 'node:child_process';
 import { mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import path from 'node:path';
@@ -114,7 +114,8 @@ export function checkBeforeBackup(
 }
 
 // `npx` with the version package-lock.json pins: it uses node_modules when it
-// has that version, and otherwise downloads it, so no `npm ci` is needed.
+// has that version, as after `npm ci`, and otherwise downloads it, which fails
+// while that version is under 7 days old (min-release-age in .npmrc).
 export function supabaseCli(root: string): string[] {
   const lock = JSON.parse(
     readFileSync(path.join(root, 'package-lock.json'), 'utf8'),

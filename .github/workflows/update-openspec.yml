@@ -76,22 +76,22 @@ jobs:
             echo "version=$version" >> "$GITHUB_OUTPUT"
           fi
 
-      # --min-release-age keeps npm from installing a release under 7 days
-      # old, new transitive dependencies included. An install script still
+      # min-release-age in .npmrc keeps npm from installing a release under 7
+      # days old, new transitive dependencies included. An install script still
       # needs allowScripts in package.json (strict-allow-scripts, .npmrc).
       - name: Update @fission-ai/openspec
         if: steps.detect.outputs.changed == 'true'
         env:
           VERSION: ${{ steps.detect.outputs.version }}
         run: |
-          # An older npm ignores --min-release-age without a word.
+          # An older npm ignores min-release-age (.npmrc) without a word.
           npm_version=$(npm --version)
           if [ "$(printf '%s\n11.10.0\n' "$npm_version" | sort -V | head -n 1)" != 11.10.0 ]; then
-            echo "::error::npm $npm_version ignores --min-release-age, which needs npm 11.10 or later"
+            echo "::error::npm $npm_version ignores min-release-age in .npmrc, which needs npm 11.10 or later"
             exit 1
           fi
           npm pkg set "devDependencies.@fission-ai/openspec=^${VERSION}"
-          npm install --min-release-age=7
+          npm install
 
       - name: Update OpenSpec skills
         if: steps.detect.outputs.changed == 'true'
