@@ -2,25 +2,13 @@
 import { z } from 'zod';
 
 const reportSchema = z.object({
-  summary: z
-    .object({
-      // Skills the scanner gave up on. One may still have a result.
-      skills_skipped: z.array(z.object({ skill: z.string() })).default([]),
-    })
-    .optional(),
+  summary: z.object({
+    // Skills the scanner gave up on. One may still have a result.
+    skills_skipped: z.array(z.object({ skill: z.string() })).default([]),
+  }),
   results: z.array(
     z.object({
       skill_path: z.string(),
-      // What kept the skill from a full scan: a check that crashed on it, or
-      // broken frontmatter.
-      analyzers_failed: z
-        .array(
-          z.object({
-            analyzer: z.string().optional(),
-            error: z.string().optional(),
-          }),
-        )
-        .default([]),
       findings: z.array(
         z.object({
           severity: z.string(),
@@ -51,10 +39,9 @@ export function failsScan({ severity }: SkillFinding): boolean {
 }
 
 /**
- * The report's findings. A skill scanned only in part is a finding too. Throws
- * when a skill has no result: a folder or link in `skills`, since the scanner
- * skips one whose skill file isn't named `SKILL.md` and a link that leads
- * nowhere, or a nested skill the scanner gave up on.
+ * The report's findings. Throws when a skill has no result: a folder or link in
+ * `skills`, since the scanner skips one whose skill file isn't named `SKILL.md`
+ * and a link that leads nowhere, or a nested skill the scanner gave up on.
  */
 export function readFindings(
   json: string,
@@ -66,22 +53,15 @@ export function readFindings(
   // pass for a skipped skill of the same name.
   const toPath = (path: string) => path.replace(/^\/skills\//, '');
   const scanned = results.map(({ skill_path }) => toPath(skill_path));
-  const skipped = summary?.skills_skipped.map(({ skill }) => toPath(skill));
-  const missing = [...new Set([...skills, ...(skipped ?? [])])].filter(
+  const skipped = summary.skills_skipped.map(({ skill }) => toPath(skill));
+  const missing = [...new Set([...skills, ...skipped])].filter(
     (skill) => !scanned.includes(skill),
   );
   if (skills.length === 0 || missing.length > 0) {
     throw new Error(`Skills not scanned: ${missing.join(', ') || 'all'}`);
   }
-  return results.flatMap(({ analyzers_failed, findings }, index) => [
-    ...analyzers_failed.map(({ analyzer, error }) => ({
-      severity: 'HIGH',
-      rule: 'SCAN_INCOMPLETE',
-      location: `${folder}/${scanned[index]}`,
-      title: `Not fully scanned: ${analyzer ?? 'unknown check'} failed`,
-      snippet: error ?? '',
-    })),
-    ...findings.map((finding) => ({
+  return results.flatMap(({ findings }, index) =>
+    findings.map((finding) => ({
       severity: finding.severity,
       rule: finding.rule_id,
       location:
@@ -90,7 +70,7 @@ export function readFindings(
       title: finding.title,
       snippet: finding.snippet ?? '',
     })),
-  ]);
+  );
 }
 
 /**

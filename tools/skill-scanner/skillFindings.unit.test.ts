@@ -18,6 +18,7 @@ const finding = {
 
 function report(findings: object[], skill = 'changelog') {
   return JSON.stringify({
+    summary: {},
     results: [{ skill_path: `/skills/${skill}`, findings }],
   });
 }
@@ -41,6 +42,7 @@ describe('readFindings', () => {
 
   it('keeps a nested skill apart from a skipped one of the same name', () => {
     const json = JSON.stringify({
+      summary: {},
       results: [
         { skill_path: '/skills/changelog', findings: [] },
         { skill_path: '/skills/changelog/notes', findings: [finding] },
@@ -57,25 +59,6 @@ describe('readFindings', () => {
     expect(() =>
       readFindings(report([]), '.agents/skills', ['changelog', 'lowercase']),
     ).toThrow('Skills not scanned: lowercase');
-  });
-
-  it('fails a skill scanned only in part, and keeps its other findings', () => {
-    const json = JSON.stringify({
-      results: [
-        {
-          skill_path: '/skills/changelog',
-          findings: [finding],
-          analyzers_failed: [{ analyzer: 'skill_loader', error: 'bad YAML' }],
-        },
-      ],
-    });
-    const findings = readFindings(json, '.agents/skills', ['changelog']);
-    expect(findings.map(toLine)).toEqual([
-      'HIGH SCAN_INCOMPLETE .agents/skills/changelog',
-      'HIGH ACTIVE_SENSITIVE_EXFILTRATION .agents/skills/changelog/SKILL.md:9',
-    ]);
-    expect(findings.every(failsScan)).toBe(true);
-    expect(toLogEntry(findings[0])).toContain('  | bad YAML');
   });
 
   it('throws when the scanner gave up on a nested skill', () => {

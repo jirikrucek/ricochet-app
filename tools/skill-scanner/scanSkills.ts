@@ -49,8 +49,8 @@ function scan(folder: string) {
     throw new Error(`The scanner exited ${status}`);
   }
   const findings = readFindings(stdout, folder, skills);
-  if (status === 1 && !findings.some(failsScan)) {
-    throw new Error("The scanner failed, which its report doesn't explain");
+  if (status !== (findings.some(failsScan) ? 1 : 0)) {
+    throw new Error(`Its report doesn't explain the scanner's exit ${status}`);
   }
   return { findings, skills };
 }

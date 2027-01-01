@@ -13,6 +13,9 @@ severity_overrides:
   - rule_id: ARCHIVE_EXTRACTION_FAILED
     severity: HIGH
     reason: The scanner can't see what an archive it can't open holds.
+  - rule_id: SKILL_LOAD_FALLBACK_USED
+    severity: HIGH
+    reason: Broken frontmatter keeps the scanner from reading the skill in full.
 
 suppressions:
   - rule_id: ACTIVE_DYNAMIC_EXECUTION
