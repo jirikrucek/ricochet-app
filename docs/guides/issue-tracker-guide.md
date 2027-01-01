@@ -20,7 +20,7 @@ Write an issue's title and body with the `/write-issue` skill, using this repo's
 
 Every issue body, PR body, and issue or PR comment you post follows these rules. Nothing enforces them.
 
-- **PR body**: write it with the `/pr` skill, as [Writing an issue](#writing-an-issue) does for an issue with `/write-issue`.
+- **PR body**: write it with the `/write-pr` skill, as [Writing an issue](#writing-an-issue) does for an issue with `/write-issue`. Only `/write-pr` runs `/pr`. The **rule text** it compares is `AGENTS.md`, `docs/guides/`, `docs/standards/` and the [repo-local](../standards/harness-standard.md) skills in `.agents/skills/`.
 - **Numbered lists**: number each list item you write, a skill template's bullet list included, so a human can name it by number. In a checklist, put the number inside the item: `- [ ] N. …`. Text you quote or record word for word keeps its own lists.
 - **Last line**: end it with a line starting `Generated with <harness>, <model>[ <effort>]`, the effort only when the harness tells you it, followed only by a marker a workflow asks for or a harness line. A workflow sets the line from its config. The line never proves who wrote the text.
 
