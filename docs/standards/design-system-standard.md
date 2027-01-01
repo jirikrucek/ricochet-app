@@ -36,7 +36,7 @@ The named-token rule covers every spacing utility, those of margins, padding, ga
 3. **A tooltip arrow's geometry**: the size and offsets of the rotated square (`size-2.5`, `-left-1`, `top-1`, `-bottom-2.5`, `translate-y-[calc(-50%-2px)]`).
 4. **A one-pixel nudge**: `translate-y-px`, the pressed button's shift.
 5. **A zero, a fraction or a keyword**: `inset-0`, `top-0`, `w-3/4`, `top-1/2`, `-translate-y-1/2`, `h-full`, which no token replaces.
-6. **A width or icon size of the app files that no token matches**: the language select's `w-40` (160px) in `src/app/layout/TopNav.tsx`, the players table's `w-24` (96px) nationality column in `src/modules/players/ui/PlayerTable.tsx`, and the `size-5` (20px) flag of a table row in `src/shared/ui/CountryFlag.tsx`. No spacing token is 96px or 160px, and 20px falls between `base` (16px) and `lg` (24px). Rounding to the next token would resize the layout or merge two icon sizes.
+6. **A width or icon size of the app files that no token matches**: the language select's `w-40` (160px) in `src/app/layout/TopNav.tsx`, the `w-24` (96px) country column of the players table in `src/modules/players/ui/PlayerTable.tsx` and of the tournaments table in `src/modules/tournaments/ui/TournamentTable.tsx`, and the `size-5` (20px) flag of a table row in `src/shared/ui/CountryFlag.tsx`. No spacing token is 96px or 160px, and 20px falls between `base` (16px) and `lg` (24px). Rounding to the next token would resize the layout or merge two icon sizes.
 
 ## Token naming convention
 
