@@ -12,9 +12,9 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 2. Open the venue in Google Maps
 
-- [ ] 2.1 Write the failing E2E tests of "Venue links to its place in Google Maps".
-- [ ] 2.2 Turn the **venue**'s name into a link to a new tab, with an icon and the translated note for screen readers.
-- [ ] 2.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 2.1 Write the failing E2E tests of "Venue links to its place in Google Maps".
+- [x] 2.2 Turn the **venue**'s name into a link to a new tab, with an icon and the translated note for screen readers.
+- [x] 2.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 3. Return to the view the visitor left
 

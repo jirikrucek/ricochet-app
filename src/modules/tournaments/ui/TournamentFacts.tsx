@@ -1,9 +1,11 @@
 import type { ReactNode } from 'react';
+import { ExternalLinkIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import type { TournamentDetail } from '@/modules/tournaments/domain/types/tournamentDetail';
 import { formatTournamentDates } from '@/modules/tournaments/domain/utils/formatTournamentDates';
 import { Flag } from '@/shared/ui/Flag';
+import { inlineLinkClassName } from './inlineLinkClassName';
 
 // When and where a tournament takes place.
 export function TournamentFacts({
@@ -20,7 +22,21 @@ export function TournamentFacts({
       <Fact label={t('tournamentDetail.date')}>
         {formatTournamentDates(tournament, locale)}
       </Fact>
-      <Fact label={t('tournamentDetail.venue')}>{tournament.venueName}</Fact>
+      <Fact label={t('tournamentDetail.venue')}>
+        <a
+          href={tournament.venueMapUrl}
+          target="_blank"
+          rel="noreferrer"
+          className={inlineLinkClassName}
+        >
+          {tournament.venueName}
+          <ExternalLinkIcon
+            aria-hidden="true"
+            className="ml-xs inline size-base align-text-bottom"
+          />
+          <span className="sr-only"> ({t('tournamentDetail.opensMap')})</span>
+        </a>
+      </Fact>
       <Fact label={t('tournamentDetail.country')}>
         <span className="inline-flex items-center gap-sm">
           <Flag

@@ -88,6 +88,7 @@ const de = {
     missing: 'Dieses Turnier existiert nicht',
     date: 'Datum',
     venue: 'Austragungsort',
+    opensMap: 'öffnet Google Maps in einem neuen Tab',
     country: 'Land',
   },
   countries: {

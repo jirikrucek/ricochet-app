@@ -87,6 +87,7 @@ const nl = {
     missing: 'Dit toernooi bestaat niet',
     date: 'Datum',
     venue: 'Locatie',
+    opensMap: 'opent Google Maps in een nieuw tabblad',
     country: 'Land',
   },
   countries: {

@@ -87,6 +87,7 @@ const hu = {
     missing: 'Ez a torna nem létezik',
     date: 'Dátum',
     venue: 'Helyszín',
+    opensMap: 'új lapon nyitja meg a Google Térképet',
     country: 'Ország',
   },
   countries: {

@@ -87,6 +87,7 @@ const cs = {
     missing: 'Tento turnaj neexistuje',
     date: 'Datum',
     venue: 'Místo konání',
+    opensMap: 'otevře Mapy Google na nové kartě',
     country: 'Země',
   },
   countries: {

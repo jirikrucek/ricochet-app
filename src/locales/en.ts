@@ -87,6 +87,7 @@ const en = {
     missing: "This tournament doesn't exist",
     date: 'Date',
     venue: 'Venue',
+    opensMap: 'opens Google Maps in a new tab',
     country: 'Country',
   },
   countries: {

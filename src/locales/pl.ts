@@ -87,6 +87,7 @@ const pl = {
     missing: 'Ten turniej nie istnieje',
     date: 'Data',
     venue: 'Miejsce',
+    opensMap: 'otwiera Mapy Google w nowej karcie',
     country: 'Kraj',
   },
   countries: {
