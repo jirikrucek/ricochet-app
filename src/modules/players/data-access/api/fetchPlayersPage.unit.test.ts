@@ -18,6 +18,7 @@ type Answer = {
   data: unknown[] | null;
   count: number | null;
   error: { code: string } | null;
+  status?: number;
 };
 
 // Stands in for the Supabase client, the external I/O. Records what the query
@@ -154,13 +155,26 @@ describe('fetchPlayersPage', () => {
     expect(result).toMatchObject({ page: 1, total: 60 });
   });
 
-  it('throws any other Supabase error', async () => {
-    const error = { code: '42P01' };
-    const { client } = clientAnswering({ data: null, count: null, error });
+  it('throws any other Supabase error as an Error with its details and status', async () => {
+    const error = {
+      message: 'relation "players" does not exist',
+      code: '42P01',
+      details: 'Some details',
+      hint: 'Some hint',
+    };
+    const { client } = clientAnswering({
+      data: null,
+      count: null,
+      error,
+      status: 404,
+    });
 
-    await expect(
-      fetchPlayersPage(view({ page: 2 }), 'en', { client }),
-    ).rejects.toBe(error);
+    const thrown: unknown = await fetchPlayersPage(view({ page: 2 }), 'en', {
+      client,
+    }).catch((reason: unknown) => reason);
+
+    expect(thrown).toBeInstanceOf(Error);
+    expect(thrown).toMatchObject({ ...error, status: 404 });
   });
 
   it('throws when the answer has no total', async () => {
