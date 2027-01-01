@@ -52,7 +52,15 @@ flowchart TD
 
 ### One Postgres enum for country codes
 
-`public.country_code` holds the seven codes. `players.nationality` and `tournaments.host_country` both use it. The app's list, `countryCodes` in `src/shared/domain/`, mirrors it, and a unit test compares the two through the generated types. [ADR 0041](../../../docs/adr/ADR0041-country-codes-are-one-postgres-enum.md) records the decision and the alternatives.
+`public.country_code` holds the seven codes. `players.nationality` and `tournaments.host_country` both use it. The app's list, `countryCodes` in `src/shared/domain/`, mirrors it, and a unit test compares the two through the generated types. A country is supported once the app has its flag. Its own language doesn't have to be one of the app's.
+
+Alternatives considered:
+
+- A `text` column with a check constraint per table, as today. Rejected: each new country changes every table's constraint.
+- A `text` domain with one check constraint. Rejected: the generated types would still show any string.
+- A `countries` table with foreign keys. Rejected: it suits countries people edit as data, while a new one here always needs a flag in the code.
+
+It gets no ADR: converting the columns back is one small migration, and an enum for a fixed list is what `player_sex` already does.
 
 The migration drops `player_nationalities`, drops the check constraint, converts the column and the composite type's attribute, and recreates the view with the same options and grants. PostgREST still returns the code as a JSON string and still filters it with `.eq()`, so the live frontend sees no difference. An unknown code in a filter now raises an error instead of matching nothing. The app never sends one, because the search schema replaces it with the default.
 
@@ -101,7 +109,7 @@ The translation keys `nationalities.*` become `countries.*`, since a **host coun
 
 - [A moved file changes the **player overview**] → The moves are the first slice, verified by the existing tests with no change to what they expect. Only import paths and renamed keys change in them.
 - [Converting the column locks `players` while it is rewritten] → The table has about a hundred rows, so the lock lasts milliseconds.
-- [An enum value can't be removed easily] → Countries are added, not removed. ADR 0041 records the cost.
+- [An enum value can't be removed easily] → Countries are added, not removed. Removing one means a new enum and converting both columns.
 - [`formatRange` output differs between browser versions in spacing or dash] → Unit tests pin the single-month format in each language, and the E2E test checks the range in English.
 - [Production shows "No tournaments yet" until the script runs] → The owner accepted this on the issue. The script is ready before the merge.
 

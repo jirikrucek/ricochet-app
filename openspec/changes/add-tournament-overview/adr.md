@@ -5,7 +5,7 @@
 
 ## Review Summary
 
-ADR review completed for this change. The [design](design.md) follows every in-force ADR and adds one durable decision.
+ADR review completed for this change. The [design](design.md) follows every in-force ADR.
 
 ## In-Force ADRs Reviewed
 
@@ -22,7 +22,7 @@ ADR review completed for this change. The [design](design.md) follows every in-f
 
 ## New Durable ADRs Created
 
-- [ADR 0041](../../../docs/adr/ADR0041-country-codes-are-one-postgres-enum.md) records that every country column uses one Postgres enum.
+None. The shared enum for country codes was considered, and the owner questioned its ADR. It fails two of the three tests of `/write-adr`: it is easy to reverse, and an enum for a fixed list surprises nobody. The [design](design.md) holds the alternatives.
 
 ## Standards and Guides Updated
 
