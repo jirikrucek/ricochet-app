@@ -31,7 +31,8 @@ if ! [[ "$BRANCH" =~ ^chore/update-[a-z]+-[0-9a-z.]+$ ]]; then
 fi
 
 # The unit test also runs this on macOS, whose bash is 3.2: it has no mapfile,
-# and with set -u it fails on "${array[@]}" when the array is empty.
+# with set -u it fails on "${array[@]}" when the array is empty, and it goes on
+# after a loop whose input file is missing.
 draft=()
 if [ -n "${FINDINGS:-}" ]; then
   if ! [ -f "$FINDINGS" ]; then

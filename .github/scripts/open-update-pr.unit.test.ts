@@ -12,6 +12,8 @@ import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { afterEach, beforeEach, describe, expect, it } from 'vitest';
 
+import { toLine } from '../../tools/skill-scanner/skillFindings.ts';
+
 const script = join(import.meta.dirname, 'open-update-pr.sh');
 const branch = 'chore/update-skills-20260101';
 
@@ -133,6 +135,19 @@ describe('open-update-pr.sh', () => {
     expect(body).toContain('Automated update.');
   });
 
+  it('accepts any line the scan writes', () => {
+    const line = toLine({
+      severity: 'HIGH',
+      rule: 'RULE_1',
+      location: `.agents/skills/a/t.zip!/\`@owner\` é\n${'x'.repeat(300)}`,
+      title: '',
+      snippet: '',
+    });
+    const { args, body } = openPr({ FINDINGS: findingsFile(`${line}\n`) });
+    expect(args).toContain('--draft');
+    expect(body).toContain(line);
+  });
+
   it('assigns a draft to the owner', () => {
     const { calls, stdout } = openPr({
       FINDINGS: findingsFile('HIGH RULE .agents/skills/a/SKILL.md\n'),
@@ -183,8 +198,18 @@ describe('open-update-pr.sh', () => {
   });
 
   it('opens nothing when the findings are missing', () => {
-    const { args, status } = openPr({ FINDINGS: join(directory, 'none') });
-    expect(status).not.toBe(0);
+    const { args, status, stdout } = openPr({
+      FINDINGS: join(directory, 'none'),
+    });
+    expect(status).toBe(1);
+    expect(stdout).toContain('handed over no findings file');
     expect(args).toBeUndefined();
+  });
+
+  it('reads a last finding without a newline', () => {
+    const { args } = openPr({
+      FINDINGS: findingsFile('HIGH RULE .agents/skills/a/SKILL.md'),
+    });
+    expect(args).toContain('--draft');
   });
 });
