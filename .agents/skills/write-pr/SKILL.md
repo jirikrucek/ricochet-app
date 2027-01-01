@@ -15,7 +15,7 @@ Done when every section of its template is filled.
 
 ### 2. Check for reworded rule text
 
-The **rule text** is the files that the project's agent instructions name as such; when they name none, skip to step 4. Fetch the PR's base branch, resolve `origin/<base branch>` to the **base** with `/pin-fixed-point`, and run `git diff --no-renames --numstat <base> HEAD -- <rule text>`, which prints the added and the removed lines per file, a renamed file under both its paths.
+The **rule text** is the files that the project's agent instructions name as such; when they name none, skip to step 4. Resolve the PR's base branch, as `origin/<branch>`, to the **base** with `/pin-fixed-point`, and run `git diff --no-renames --numstat <base> HEAD -- <rule text>`, which prints the added and the removed lines per file, a renamed file under both its paths.
 
 The **reworded files** are the ones with a removed line. With none, skip to step 4: a file that only gained lines hides nothing in its text diff.
 
@@ -39,4 +39,4 @@ Done when the section holds both SHAs and the sub-agent's list, or `None` in pla
 
 ### 4. Hand over the body
 
-Done when the body has the section exactly when step 2 found a reworded file, and no commit after the section's head changes rule text. Such a commit makes the section stale: run this skill again.
+Done when the body has the section exactly when step 2 found a reworded file, and `git diff <the section's head> HEAD -- <rule text>` prints nothing. When it prints a change or fails, the section is stale: run this skill again.
