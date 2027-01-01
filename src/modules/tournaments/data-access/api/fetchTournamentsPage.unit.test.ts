@@ -1,5 +1,6 @@
 import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 
+import { tournamentOverviewSearchDefaults as view } from '@/modules/tournaments/domain/types/tournamentOverviewSearch';
 import { buildTournamentRow } from './tournamentRowMocks';
 
 // The module under test imports the Supabase client, which reads these at load.
@@ -27,7 +28,7 @@ describe('fetchTournamentsPage requests', () => {
       new Response('{"message":"Service Unavailable"}', { status: 503 }),
     );
 
-    await expect(fetchTournamentsPage('en')).rejects.toMatchObject({
+    await expect(fetchTournamentsPage(view, 'en')).rejects.toMatchObject({
       status: 503,
     });
 
@@ -43,7 +44,7 @@ describe('fetchTournamentsPage requests', () => {
     );
     const controller = new AbortController();
 
-    await fetchTournamentsPage('en', { signal: controller.signal });
+    await fetchTournamentsPage(view, 'en', { signal: controller.signal });
 
     expect(fetchMock.mock.calls[0]?.[1]?.signal).toBe(controller.signal);
   });

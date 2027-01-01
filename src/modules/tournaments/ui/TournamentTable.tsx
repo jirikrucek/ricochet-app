@@ -1,8 +1,13 @@
 import { useTranslation } from 'react-i18next';
 
 import type { Tournament } from '@/modules/tournaments/domain/types/tournament';
+import type {
+  TournamentOverviewView,
+  TournamentSort,
+} from '@/modules/tournaments/domain/types/tournamentOverviewSearch';
 import { formatTournamentMonths } from '@/modules/tournaments/domain/utils/formatTournamentMonths';
 import { CountryFlag } from '@/shared/ui/CountryFlag';
+import { SortableColumnHeader } from '@/shared/ui/SortableColumnHeader';
 import {
   Table,
   TableBody,
@@ -19,11 +24,21 @@ const cellClassName = 'whitespace-normal wrap-break-word';
 export function TournamentTable({
   rows,
   locale,
+  sort,
+  direction,
+  onSort,
 }: {
   rows: Tournament[];
   locale: string;
-}) {
+  onSort: (column: TournamentSort) => void;
+} & Pick<TournamentOverviewView, 'sort' | 'direction'>) {
   const { t } = useTranslation();
+
+  const sortable = (column: TournamentSort) => ({
+    direction: sort === column ? direction : undefined,
+    onSort: () => onSort(column),
+    className: cellClassName,
+  });
 
   return (
     <Table className="table-fixed">
@@ -32,12 +47,12 @@ export function TournamentTable({
       </TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead className={cellClassName}>
+          <SortableColumnHeader {...sortable('name')}>
             {t('tournaments.columns.name')}
-          </TableHead>
-          <TableHead className={cellClassName}>
+          </SortableColumnHeader>
+          <SortableColumnHeader {...sortable('date')}>
             {t('tournaments.columns.date')}
-          </TableHead>
+          </SortableColumnHeader>
           <TableHead className={`w-24 ${cellClassName}`}>
             {t('tournaments.columns.country')}
           </TableHead>

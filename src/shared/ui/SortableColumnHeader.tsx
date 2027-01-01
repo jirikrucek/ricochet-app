@@ -1,27 +1,34 @@
-import { ArrowDownIcon, ArrowUpIcon } from 'lucide-react';
+import { ArrowDownIcon, ArrowUpDownIcon, ArrowUpIcon } from 'lucide-react';
 import type { ReactNode } from 'react';
 
 import type { SortDirection } from '@/shared/domain/types/listSearch';
+import { cn } from '@/ui/cn';
 import { TableHead } from '@/ui/table';
 
-// The header of a column the list is sorted by, which shows the direction and
-// changes the sort when activated.
+const sortIndicators = {
+  asc: { ariaSort: 'ascending', Icon: ArrowUpIcon },
+  desc: { ariaSort: 'descending', Icon: ArrowDownIcon },
+} as const;
+
+// The header of a column the list can be sorted by, which changes the sort when
+// activated. It shows the direction while the list is sorted by this column, and
+// without a direction only that it can be sorted.
 export function SortableColumnHeader({
   direction,
   onSort,
   className,
   children,
 }: {
-  direction: SortDirection;
+  direction?: SortDirection;
   onSort: () => void;
   className?: string;
   children: ReactNode;
 }) {
-  const SortIcon = direction === 'asc' ? ArrowUpIcon : ArrowDownIcon;
-  const ariaSort = direction === 'asc' ? 'ascending' : 'descending';
+  const indicator = direction && sortIndicators[direction];
+  const SortIcon = indicator?.Icon ?? ArrowUpDownIcon;
 
   return (
-    <TableHead aria-sort={ariaSort} className={className}>
+    <TableHead aria-sort={indicator?.ariaSort} className={className}>
       <button
         type="button"
         onClick={onSort}
@@ -30,8 +37,8 @@ export function SortableColumnHeader({
         {children}
         <SortIcon
           aria-hidden="true"
-          data-sort-indicator={ariaSort}
-          className="size-base shrink-0"
+          data-sort-indicator={indicator?.ariaSort}
+          className={cn('size-base shrink-0', !indicator && 'text-muted')}
         />
       </button>
     </TableHead>

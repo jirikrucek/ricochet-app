@@ -53,6 +53,13 @@ export function columnHeader(page: Page, name: string) {
   return listTable(page).getByRole('columnheader', { name, exact: true });
 }
 
+export function sortButton(page: Page, column: string) {
+  return columnHeader(page, column).getByRole('button', {
+    name: column,
+    exact: true,
+  });
+}
+
 // The two backend calls behind the overview, for the states the seed can't
 // produce (docs/standards/testing-standard.md).
 export const TOURNAMENTS_API = '**/rest/v1/rpc/tournaments_sorted*';

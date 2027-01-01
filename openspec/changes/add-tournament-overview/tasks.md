@@ -29,9 +29,9 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 4. Sort by name or date
 
-- [ ] 4.1 Write the failing tests: E2E for "Visitor can sort tournaments by name or date" and "Tournament names sort by the rules of the UI language", integration for both positions in both directions and in Czech, and unit for the search schema.
-- [ ] 4.2 Add `sort` and `direction` to the search schema and the request, and make both headers sortable.
-- [ ] 4.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 4.1 Write the failing tests: E2E for "Visitor can sort tournaments by name or date" and "Tournament names sort by the rules of the UI language", integration for both positions in both directions and in Czech, and unit for the search schema.
+- [x] 4.2 Add `sort` and `direction` to the search schema and the request, and make both headers sortable.
+- [x] 4.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 5. Filter by host country
 
