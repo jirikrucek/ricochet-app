@@ -2,12 +2,12 @@
 
 - Status: Accepted
 - Created: 2026-11-02
-- Updated: 2026-12-07
+- Updated: 2027-01-01
 - Supersedes: ADR 0012
 
 ## Context
 
-The UI shouldn't depend on how data is stored. Column names are snake_case persistence details, and the generated database types can't narrow every value: `nationality` is plain text in Postgres, while the app allows only a fixed set of codes.
+The UI shouldn't depend on how data is stored. Column names are snake_case persistence details, and the generated database types can't narrow every value: a name is any text in Postgres, while the app refuses an empty one. The types also describe the database of the build, so a value added to it later, such as a new country code, reaches an app that doesn't know it.
 
 ADR 0012 solved this with a shared `src/repositories/` that mapped and validated rows. That mechanism worked and stays. What changes is where it lives: backend access now belongs to each **module** by default (ADR 0016), and query hooks need a clear place between **features** and the code that calls the backend.
 

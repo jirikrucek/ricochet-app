@@ -14,9 +14,17 @@ begin
   create temporary table players_constraint_probe
     (like public.players including all) on commit drop;
 
+  begin
+    insert into pg_temp.players_constraint_probe
+      (first_name, surname, nationality, sex)
+      values ('Test', 'Player', 'ZZ', 'female');
+    raise exception 'Expected the country_code enum to reject an unknown nationality';
+  exception when invalid_text_representation then
+    null;
+  end;
+
   for invalid in
     select * from (values
-      ('Test', 'Player', null, null, 'ZZ', 'players_nationality_known'),
       (' ', 'Player', null, null, 'CZ', 'players_first_name_not_blank'),
       ('Test', ' ', null, null, 'CZ', 'players_surname_not_blank'),
       ('Test', 'Player', ' ', null, 'CZ', 'players_surname_prefix_not_blank'),
@@ -27,7 +35,7 @@ begin
       insert into pg_temp.players_constraint_probe
         (first_name, surname, surname_prefix, surname_suffix, nationality, sex)
       values (invalid.first_name, invalid.surname, invalid.surname_prefix,
-        invalid.surname_suffix, invalid.nationality, 'female');
+        invalid.surname_suffix, invalid.nationality::public.country_code, 'female');
       raise exception 'Expected % to reject the insert', invalid.constraint_name;
     exception when check_violation then
       get stacked diagnostics failed_constraint = constraint_name;

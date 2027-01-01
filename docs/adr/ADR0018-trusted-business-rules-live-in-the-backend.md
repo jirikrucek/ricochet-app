@@ -2,14 +2,14 @@
 
 - Status: Accepted
 - Created: 2026-11-02
-- Updated: 2026-11-03
+- Updated: 2027-01-01
 - Supersedes: ADR 0012
 
 ## Context
 
 The app is a client-only SPA with no application server (ADR 0001). A **visitor** can read and change any code running in their browser, so the client can't enforce anything.
 
-ADR 0012 placed business rules in a client-side `src/domain/`, including scoring, bracket and permission rules still to come. Those rules decide results and access, so they can't depend on the browser. The database already enforces some rules this way, such as the check constraint on a **player**'s **nationality**.
+ADR 0012 placed business rules in a client-side `src/domain/`, including scoring, bracket and permission rules still to come. Those rules decide results and access, so they can't depend on the browser. The database already enforces some rules this way, such as the enum of a **player**'s **nationality**.
 
 ## Decision
 

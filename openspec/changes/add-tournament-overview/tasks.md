@@ -12,10 +12,10 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 2. One enum for country codes
 
-- [ ] 2.1 Write the failing tests: `constraints.integration.test.ts` of **players** expects the enum to refuse an unknown code, and a unit test in `src/shared/data-access/api/` compares `countryCodes` with the generated types.
-- [ ] 2.2 Write the migration that creates `public.country_code` and converts `players.nationality`, `player_sorted` and `player_nationalities`, keeping the view's options and grants. Regenerate the database types.
-- [ ] 2.3 Verify that the **player overview** still lists, filters and sorts: run its integration and E2E tests.
-- [ ] 2.4 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 2.1 Write the failing tests: `constraints.integration.test.ts` of **players** expects the enum to refuse an unknown code, and a unit test in `src/shared/data-access/api/` compares `countryCodes` with the generated types.
+- [x] 2.2 Write the migration that creates `public.country_code` and converts `players.nationality`, `player_sorted` and `player_nationalities`, keeping the view's options and grants. Regenerate the database types.
+- [x] 2.3 Verify that the **player overview** still lists, filters and sorts: run its integration and E2E tests.
+- [x] 2.4 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 3. List tournaments, newest first
 

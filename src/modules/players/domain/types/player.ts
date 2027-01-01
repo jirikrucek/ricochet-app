@@ -15,8 +15,8 @@ export const sexSchema = z.enum(sexes);
 export type Sex = z.infer<typeof sexSchema>;
 
 // A player as the app uses it. data-access/api validates what it loads against
-// this schema, so a value the database types can't narrow (nationality is
-// plain text in Postgres) is rejected instead of rendered. No surname prefix
+// this schema, so a row that doesn't fit, such as one with a code
+// only the database knows, is rejected instead of rendered. No surname prefix
 // or suffix means the key is absent, never an empty string.
 export const playerSchema = z.object({
   id: z.int(),

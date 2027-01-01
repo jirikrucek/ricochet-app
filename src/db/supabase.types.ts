@@ -39,7 +39,7 @@ export type Database = {
           created_at: string;
           first_name: string;
           id: number;
-          nationality: string;
+          nationality: Database['public']['Enums']['country_code'];
           sex: Database['public']['Enums']['player_sex'];
           surname: string;
           surname_prefix: string | null;
@@ -50,7 +50,7 @@ export type Database = {
           created_at?: string;
           first_name: string;
           id?: never;
-          nationality: string;
+          nationality: Database['public']['Enums']['country_code'];
           sex: Database['public']['Enums']['player_sex'];
           surname: string;
           surname_prefix?: string | null;
@@ -60,7 +60,7 @@ export type Database = {
           created_at?: string;
           first_name?: string;
           id?: never;
-          nationality?: string;
+          nationality?: Database['public']['Enums']['country_code'];
           sex?: Database['public']['Enums']['player_sex'];
           surname?: string;
           surname_prefix?: string | null;
@@ -72,7 +72,7 @@ export type Database = {
     Views: {
       player_nationalities: {
         Row: {
-          nationality: string;
+          nationality: Database['public']['Enums']['country_code'];
         };
         ComputedFields: never;
         Relationships: [];
@@ -91,6 +91,7 @@ export type Database = {
       };
     };
     Enums: {
+      country_code: 'CZ' | 'DE' | 'HU' | 'PL' | 'NL' | 'GB' | 'FR';
       player_sex: 'male' | 'female';
     };
     CompositeTypes: {
@@ -100,7 +101,7 @@ export type Database = {
         surname_prefix: string | null;
         surname: string | null;
         surname_suffix: string | null;
-        nationality: string | null;
+        nationality: Database['public']['Enums']['country_code'] | null;
         sex: Database['public']['Enums']['player_sex'] | null;
         sort_position: number | null;
       };
@@ -231,6 +232,7 @@ export const Constants = {
   },
   public: {
     Enums: {
+      country_code: ['CZ', 'DE', 'HU', 'PL', 'NL', 'GB', 'FR'],
       player_sex: ['male', 'female'],
     },
   },

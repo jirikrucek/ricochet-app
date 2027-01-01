@@ -37,7 +37,12 @@ describe('toPlayer', () => {
   });
 
   it('rejects an unknown nationality', () => {
-    expect(() => toPlayer(buildPlayerRow({ nationality: 'ZZ' }))).toThrow();
+    // A database row can't hold another code; this guards against drift.
+    expect(() =>
+      toPlayer(
+        buildPlayerRow({ nationality: 'ZZ' as PlayerRow['nationality'] }),
+      ),
+    ).toThrow();
   });
 
   it('rejects an unknown sex', () => {
