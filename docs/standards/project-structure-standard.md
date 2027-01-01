@@ -74,7 +74,7 @@ Any layer can have subfolders to organize its code, such as `domain/types/` or `
 
 ## What belongs in `tools/`
 
-`tools/<tool>/` holds code that extends or replaces what a tool does, such as a plugin, a custom rule or a function the tool's config calls to compute a setting, with its unit test beside it. The tool's config file imports it, or, for a tool with no config file such as `git`, an npm script runs it.
+`tools/<tool>/` holds code that extends or replaces what a tool does, such as a plugin, a custom rule or a function the tool's config calls to compute a setting, with its unit test beside it. The tool's config file imports it, or, for a tool with no config file such as `git`, an npm script runs it. It also holds the pinned image and the policy of a tool that an npm script runs in Docker, such as `tools/skill-scanner/`.
 
 - **Plain configuration stays in the config file**: rule options, selectors, policies such as `boundaries/dependencies`, and inline callbacks such as Vite's `manualChunks`.
 - **A file whose location its tool or an accepted ADR dictates stays**: `.husky/`, `openspec/schemas/` and `tests/support/localSupabaseEnv.ts` ([ADR 0011](../adr/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md)).
