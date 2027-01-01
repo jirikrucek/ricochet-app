@@ -200,7 +200,7 @@ artifacts:
       - proposal
   - id: adr
     generates: adr.md
-    description: Per-change ADR review manifest and durable decision handoff
+    description: Per-change ADR review manifest
     template: adr.md
     instruction: >
       Complete ADR review for this change by writing a concise manifest at
