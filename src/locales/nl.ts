@@ -30,13 +30,15 @@ const nl = {
     summary: '{{from}}–{{to}} van {{total}}',
     pageOf: 'Pagina {{page}} van {{count}}',
   },
+  listLoadError: {
+    retry: 'Opnieuw proberen',
+  },
   players: {
     heading: 'Spelers',
     caption: 'Lijst van spelers',
     loading: 'Spelers worden geladen',
     error: {
       message: 'De spelers konden niet worden geladen.',
-      retry: 'Opnieuw proberen',
     },
     empty: 'Nog geen spelers',
     filters: {
@@ -54,6 +56,20 @@ const nl = {
       surname: 'Achternaam',
       firstName: 'Voornaam',
       nationality: 'Nationaliteit',
+    },
+  },
+  tournaments: {
+    heading: 'Toernooien',
+    caption: 'Lijst van toernooien',
+    loading: 'Toernooien worden geladen',
+    error: {
+      message: 'De toernooien konden niet worden geladen.',
+    },
+    empty: 'Nog geen toernooien',
+    columns: {
+      name: 'Naam',
+      date: 'Datum',
+      country: 'Land',
     },
   },
   countries: {

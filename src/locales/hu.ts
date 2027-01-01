@@ -30,13 +30,15 @@ const hu = {
     summary: '{{from}}–{{to}} / {{total}}',
     pageOf: '{{page}}. oldal / {{count}}',
   },
+  listLoadError: {
+    retry: 'Újra',
+  },
   players: {
     heading: 'Játékosok',
     caption: 'Játékosok listája',
     loading: 'Játékosok betöltése',
     error: {
       message: 'Nem sikerült betölteni a játékosokat.',
-      retry: 'Újra',
     },
     empty: 'Még nincsenek játékosok',
     filters: {
@@ -54,6 +56,20 @@ const hu = {
       surname: 'Vezetéknév',
       firstName: 'Keresztnév',
       nationality: 'Nemzetiség',
+    },
+  },
+  tournaments: {
+    heading: 'Tornák',
+    caption: 'Tornák listája',
+    loading: 'Tornák betöltése',
+    error: {
+      message: 'Nem sikerült betölteni a tornákat.',
+    },
+    empty: 'Még nincsenek tornák',
+    columns: {
+      name: 'Név',
+      date: 'Dátum',
+      country: 'Ország',
     },
   },
   countries: {

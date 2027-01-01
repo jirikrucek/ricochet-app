@@ -28,7 +28,7 @@ None. The **player overview** keeps every requirement, and the navigation spec a
 
 1. **Access**: `anon` and `authenticated` can read **tournaments** and can't write them. Proven by `src/modules/tournaments/data-access/api/access.integration.test.ts` and the allowlists in `src/db/rowLevelSecurity.integration.test.ts`.
 2. **Integrity**: a **tournament** that ends before it starts, has a blank name or **venue**, a map link that isn't `https`, or the name and start date of an existing one is refused, and so is an unknown **country code** in either table. Proven by `constraints.integration.test.ts` in each **module**'s `data-access/api/`.
-3. **Retry**: a **tournament** request that fails with HTTP 503 is retried. Proven by a unit test that runs the **tournament** query through the app's query client.
+3. **Retry**: a **tournament** request that fails with HTTP 503 is retried. Proven by a unit test that a failed **tournament** request throws an error with its HTTP status, and by the query client's own test that it retries a 503.
 4. **One list of country codes**: the app's list equals the database enum. Proven by a unit test in `src/shared/data-access/api/` that compares it with the generated database types.
 5. **Order of a whole view**: each sort gives every row a unique position, so no **tournament** moves between pages. Proven by `fetchTournamentsPage.integration.test.ts`.
 

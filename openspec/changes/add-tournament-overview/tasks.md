@@ -19,13 +19,13 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 3. List tournaments, newest first
 
-- [ ] 3.1 Add fictional **tournaments** to `supabase/seed.sql`, 30 in all with the cases the scenarios name, and a seed integration test for those facts.
-- [ ] 3.2 Write the failing integration tests: access, constraints, and `fetchTournamentsPage` in the default order. Extend the allowlists in `src/db/rowLevelSecurity.integration.test.ts`.
-- [ ] 3.3 Write the failing unit tests: the month format in each language and across months, the row mapper, and the retry of an HTTP 503 through the app's query client.
-- [ ] 3.4 Write the failing E2E tests of "Tournament overview lists every tournament in a table", "Host country is shown as a flag with a localized country name", "Tournaments are sorted by date, newest first, by default", "Tournament overview shows loading, error, and empty states" except the no-match scenario, and "Tournament overview is translated into every supported UI language".
-- [ ] 3.5 Write the migration that adds `tournaments`, `tournaments_sorted` and `tournament_host_countries` with RLS, policies and grants. Regenerate the database types.
-- [ ] 3.6 Build the **module**: domain types, `data-access`, the table, and the feature with its states. Render it from the `/tournaments` route and translate its text into the six languages.
-- [ ] 3.7 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 3.1 Add fictional **tournaments** to `supabase/seed.sql`, 30 in all with the cases the scenarios name, and a seed integration test for those facts.
+- [x] 3.2 Write the failing integration tests: access, constraints, and `fetchTournamentsPage` in the default order. Extend the allowlists in `src/db/rowLevelSecurity.integration.test.ts`.
+- [x] 3.3 Write the failing unit tests: the month format in each language and across months, the row mapper, and the HTTP status on a failed request's error, which the query client's retry policy reads.
+- [x] 3.4 Write the failing E2E tests of "Tournament overview lists every tournament in a table", "Host country is shown as a flag with a localized country name", "Tournaments are sorted by date, newest first, by default", "Tournament overview shows loading, error, and empty states" except the no-match scenario, and "Tournament overview is translated into every supported UI language".
+- [x] 3.5 Write the migration that adds `tournaments`, `tournaments_sorted` and `tournament_host_countries` with RLS, policies and grants. Regenerate the database types.
+- [x] 3.6 Build the **module**: domain types, `data-access`, the table, and the feature with its states. Render it from the `/tournaments` route and translate its text into the six languages.
+- [x] 3.7 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 4. Sort by name or date
 

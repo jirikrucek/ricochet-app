@@ -13,12 +13,12 @@ import type {
   PlayerFilters as PlayerFilterValues,
   PlayerOverviewView,
 } from '@/modules/players/domain/types/playerOverviewSearch';
-import { Button } from '@/ui/button';
 import { usePlayerNationalities } from '@/modules/players/data-access/usePlayerNationalities';
 import { usePlayersPage } from '@/modules/players/data-access/usePlayersPage';
 import { PlayerFilters } from '@/modules/players/ui/PlayerFilters';
 import { PlayerTable } from '@/modules/players/ui/PlayerTable';
 import type { FilterLinkProps } from '@/shared/ui/list-filters/ListFilters';
+import { ListLoadError } from '@/shared/ui/ListLoadError';
 import { ListPagination } from '@/shared/ui/ListPagination';
 import { ListTableSkeleton } from '@/shared/ui/ListTableSkeleton';
 import { pageBounds } from '@/shared/ui/pageRange';
@@ -70,9 +70,6 @@ export function PlayerOverview() {
   );
 }
 
-// Failures reach Sentry through the shared QueryCache.onError
-// (docs/standards/observability-standard.md), so the states here only inform the
-// visitor.
 function PlayerOverviewContent() {
   const { t, i18n } = useTranslation();
   const search = routeApi.useSearch();
@@ -86,21 +83,14 @@ function PlayerOverviewContent() {
 
   if (nationalities.isError || playersPage.isError) {
     return (
-      <div role="alert" className="flex flex-col items-start gap-base">
-        <p className="type-body-md m-0 text-ink">
-          {t('players.error.message')}
-        </p>
-        <Button
-          variant="outline"
-          disabled={nationalities.isFetching || playersPage.isFetching}
-          onClick={() => {
-            if (nationalities.isError) void nationalities.refetch();
-            if (playersPage.isError) void playersPage.refetch();
-          }}
-        >
-          {t('players.error.retry')}
-        </Button>
-      </div>
+      <ListLoadError
+        message={t('players.error.message')}
+        isRetrying={nationalities.isFetching || playersPage.isFetching}
+        onRetry={() => {
+          if (nationalities.isError) void nationalities.refetch();
+          if (playersPage.isError) void playersPage.refetch();
+        }}
+      />
     );
   }
 

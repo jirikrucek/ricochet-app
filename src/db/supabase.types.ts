@@ -68,11 +68,52 @@ export type Database = {
         };
         Relationships: [];
       };
+      tournaments: {
+        Row: {
+          created_at: string;
+          end_date: string;
+          host_country: Database['public']['Enums']['country_code'];
+          id: number;
+          name: string;
+          start_date: string;
+          venue_map_url: string;
+          venue_name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          end_date: string;
+          host_country: Database['public']['Enums']['country_code'];
+          id?: never;
+          name: string;
+          start_date: string;
+          venue_map_url: string;
+          venue_name: string;
+        };
+        Update: {
+          created_at?: string;
+          end_date?: string;
+          host_country?: Database['public']['Enums']['country_code'];
+          id?: never;
+          name?: string;
+          start_date?: string;
+          venue_map_url?: string;
+          venue_name?: string;
+        };
+        Relationships: [];
+      };
     };
     Views: {
       player_nationalities: {
         Row: {
           nationality: Database['public']['Enums']['country_code'];
+        };
+        ComputedFields: never;
+        Relationships: [];
+      };
+      tournament_host_countries: {
+        Row: {
+          host_country: Database['public']['Enums']['country_code'];
         };
         ComputedFields: never;
         Relationships: [];
@@ -85,6 +126,16 @@ export type Database = {
         SetofOptions: {
           from: '*';
           to: 'player_sorted';
+          isOneToOne: false;
+          isSetofReturn: true;
+        };
+      };
+      tournaments_sorted: {
+        Args: { ui_language: string };
+        Returns: Database['public']['CompositeTypes']['tournament_sorted'][];
+        SetofOptions: {
+          from: '*';
+          to: 'tournament_sorted';
           isOneToOne: false;
           isSetofReturn: true;
         };
@@ -104,6 +155,15 @@ export type Database = {
         nationality: Database['public']['Enums']['country_code'] | null;
         sex: Database['public']['Enums']['player_sex'] | null;
         sort_position: number | null;
+      };
+      tournament_sorted: {
+        id: number | null;
+        name: string | null;
+        host_country: Database['public']['Enums']['country_code'] | null;
+        start_date: string | null;
+        end_date: string | null;
+        name_position: number | null;
+        date_position: number | null;
       };
     };
   };

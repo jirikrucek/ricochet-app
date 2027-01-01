@@ -30,13 +30,15 @@ const en = {
     summary: 'Showing {{from}}–{{to}} of {{total}}',
     pageOf: 'Page {{page}} of {{count}}',
   },
+  listLoadError: {
+    retry: 'Retry',
+  },
   players: {
     heading: 'Players',
     caption: 'List of players',
     loading: 'Loading players',
     error: {
       message: "Players couldn't be loaded.",
-      retry: 'Retry',
     },
     empty: 'No players yet',
     filters: {
@@ -54,6 +56,20 @@ const en = {
       surname: 'Surname',
       firstName: 'First name',
       nationality: 'Nationality',
+    },
+  },
+  tournaments: {
+    heading: 'Tournaments',
+    caption: 'List of tournaments',
+    loading: 'Loading tournaments',
+    error: {
+      message: "Tournaments couldn't be loaded.",
+    },
+    empty: 'No tournaments yet',
+    columns: {
+      name: 'Name',
+      date: 'Date',
+      country: 'Country',
     },
   },
   countries: {

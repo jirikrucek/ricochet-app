@@ -30,13 +30,15 @@ const pl = {
     summary: 'Wyświetlono {{from}}–{{to}} z {{total}}',
     pageOf: 'Strona {{page}} z {{count}}',
   },
+  listLoadError: {
+    retry: 'Spróbuj ponownie',
+  },
   players: {
     heading: 'Gracze',
     caption: 'Lista graczy',
     loading: 'Wczytywanie graczy',
     error: {
       message: 'Nie udało się wczytać graczy.',
-      retry: 'Spróbuj ponownie',
     },
     empty: 'Nie ma jeszcze graczy',
     filters: {
@@ -54,6 +56,20 @@ const pl = {
       surname: 'Nazwisko',
       firstName: 'Imię',
       nationality: 'Narodowość',
+    },
+  },
+  tournaments: {
+    heading: 'Turnieje',
+    caption: 'Lista turniejów',
+    loading: 'Wczytywanie turniejów',
+    error: {
+      message: 'Nie udało się wczytać turniejów.',
+    },
+    empty: 'Nie ma jeszcze turniejów',
+    columns: {
+      name: 'Nazwa',
+      date: 'Data',
+      country: 'Kraj',
     },
   },
   countries: {

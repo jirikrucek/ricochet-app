@@ -30,13 +30,15 @@ const cs = {
     summary: 'Zobrazeno {{from}}–{{to}} z {{total}}',
     pageOf: 'Strana {{page}} z {{count}}',
   },
+  listLoadError: {
+    retry: 'Zkusit znovu',
+  },
   players: {
     heading: 'Hráči',
     caption: 'Seznam hráčů',
     loading: 'Načítání hráčů',
     error: {
       message: 'Hráče se nepodařilo načíst.',
-      retry: 'Zkusit znovu',
     },
     empty: 'Zatím žádní hráči',
     filters: {
@@ -54,6 +56,20 @@ const cs = {
       surname: 'Příjmení',
       firstName: 'Jméno',
       nationality: 'Národnost',
+    },
+  },
+  tournaments: {
+    heading: 'Turnaje',
+    caption: 'Seznam turnajů',
+    loading: 'Načítání turnajů',
+    error: {
+      message: 'Turnaje se nepodařilo načíst.',
+    },
+    empty: 'Zatím žádné turnaje',
+    columns: {
+      name: 'Název',
+      date: 'Datum',
+      country: 'Země',
     },
   },
   countries: {
