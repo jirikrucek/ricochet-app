@@ -21,6 +21,17 @@ const nl = {
     appliedFilters: 'Toegepaste filters',
     removeFilter: 'Filter verwijderen: {{name}}',
     clearAll: 'Alle filters wissen',
+    all: 'Alle',
+  },
+  listPagination: {
+    label: 'Paginering',
+    previous: 'Vorige',
+    next: 'Volgende',
+    summary: '{{from}}–{{to}} van {{total}}',
+    pageOf: 'Pagina {{page}} van {{count}}',
+  },
+  listLoadError: {
+    retry: 'Opnieuw proberen',
   },
   players: {
     heading: 'Spelers',
@@ -28,11 +39,9 @@ const nl = {
     loading: 'Spelers worden geladen',
     error: {
       message: 'De spelers konden niet worden geladen.',
-      retry: 'Opnieuw proberen',
     },
     empty: 'Nog geen spelers',
     filters: {
-      all: 'Alle',
       nationality: 'Nationaliteit',
       sex: 'Geslacht',
     },
@@ -43,20 +52,33 @@ const nl = {
     noMatch: {
       message: 'Geen spelers voldoen aan de gekozen filters',
     },
-    pagination: {
-      label: 'Paginering',
-      previous: 'Vorige',
-      next: 'Volgende',
-      summary: '{{from}}–{{to}} van {{total}}',
-      pageOf: 'Pagina {{page}} van {{count}}',
-    },
     columns: {
       surname: 'Achternaam',
       firstName: 'Voornaam',
       nationality: 'Nationaliteit',
     },
   },
-  nationalities: {
+  tournaments: {
+    heading: 'Toernooien',
+    caption: 'Lijst van toernooien',
+    loading: 'Toernooien worden geladen',
+    error: {
+      message: 'De toernooien konden niet worden geladen.',
+    },
+    empty: 'Nog geen toernooien',
+    filters: {
+      country: 'Land',
+    },
+    noMatch: {
+      message: 'Geen toernooien voldoen aan de gekozen filters',
+    },
+    columns: {
+      name: 'Naam',
+      date: 'Datum',
+      country: 'Land',
+    },
+  },
+  countries: {
     CZ: 'Tsjechië',
     DE: 'Duitsland',
     HU: 'Hongarije',

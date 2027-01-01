@@ -1,12 +1,13 @@
 import { describe, expect, it } from 'vitest';
 
 import { supabase } from '@/db/supabaseClient';
+import type { CountryCode } from '@/shared/domain/types/countryCode';
 
 // E2E expectations (counts, sort orders, page numbers) depend on these facts
 // about supabase/seed.sql, so an edit to the seed fails here first.
 
 async function countPlayers(
-  filter: { nationality?: string; sex?: 'male' | 'female' } = {},
+  filter: { nationality?: CountryCode; sex?: 'male' | 'female' } = {},
 ) {
   let query = supabase
     .from('players')
@@ -73,7 +74,7 @@ describe('seed data', () => {
   });
 
   it('holds male and female players of Poland and Czechia', async () => {
-    for (const nationality of ['PL', 'CZ']) {
+    for (const nationality of ['PL', 'CZ'] as const) {
       expect(await countPlayers({ nationality, sex: 'male' })).toBeGreaterThan(
         0,
       );

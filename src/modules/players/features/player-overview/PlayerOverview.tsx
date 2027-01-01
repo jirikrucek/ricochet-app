@@ -13,20 +13,18 @@ import type {
   PlayerFilters as PlayerFilterValues,
   PlayerOverviewView,
 } from '@/modules/players/domain/types/playerOverviewSearch';
-import { pageBounds } from '@/modules/players/ui/pageRange';
-import { Button } from '@/ui/button';
 import { usePlayerNationalities } from '@/modules/players/data-access/usePlayerNationalities';
 import { usePlayersPage } from '@/modules/players/data-access/usePlayersPage';
 import { PlayerFilters } from '@/modules/players/ui/PlayerFilters';
-import { PlayerPagination } from '@/modules/players/ui/PlayerPagination';
-import type { FilterLinkProps } from '@/modules/players/ui/list-filters/ListFilters';
-import {
-  PlayerTable,
-  PlayerTableSkeleton,
-} from '@/modules/players/ui/PlayerTable';
-import { useCanonicalPage } from './useCanonicalPage';
-import { useFilterAnnouncement } from './useFilterAnnouncement';
-import { usePageChangeOrientation } from './usePageChangeOrientation';
+import { PlayerTable } from '@/modules/players/ui/PlayerTable';
+import type { FilterLinkProps } from '@/shared/ui/list-filters/ListFilters';
+import { ListLoadError } from '@/shared/ui/ListLoadError';
+import { ListPagination } from '@/shared/ui/ListPagination';
+import { ListTableSkeleton } from '@/shared/ui/ListTableSkeleton';
+import { pageBounds } from '@/shared/ui/pageRange';
+import { useCanonicalPage } from '@/shared/ui/useCanonicalPage';
+import { useFilterAnnouncement } from '@/shared/ui/useFilterAnnouncement';
+import { usePageChangeOrientation } from '@/shared/ui/usePageChangeOrientation';
 
 const routeApi = getRouteApi('/players/');
 
@@ -72,9 +70,6 @@ export function PlayerOverview() {
   );
 }
 
-// Failures reach Sentry through the shared QueryCache.onError
-// (docs/standards/observability-standard.md), so the states here only inform the
-// visitor.
 function PlayerOverviewContent() {
   const { t, i18n } = useTranslation();
   const search = routeApi.useSearch();
@@ -83,26 +78,19 @@ function PlayerOverviewContent() {
   const playersPage = usePlayersPage(search, locale);
 
   if (nationalities.isPending || playersPage.isPending) {
-    return <PlayerTableSkeleton />;
+    return <ListTableSkeleton label={t('players.loading')} />;
   }
 
   if (nationalities.isError || playersPage.isError) {
     return (
-      <div role="alert" className="flex flex-col items-start gap-base">
-        <p className="type-body-md m-0 text-ink">
-          {t('players.error.message')}
-        </p>
-        <Button
-          variant="outline"
-          disabled={nationalities.isFetching || playersPage.isFetching}
-          onClick={() => {
-            if (nationalities.isError) void nationalities.refetch();
-            if (playersPage.isError) void playersPage.refetch();
-          }}
-        >
-          {t('players.error.retry')}
-        </Button>
-      </div>
+      <ListLoadError
+        message={t('players.error.message')}
+        isRetrying={nationalities.isFetching || playersPage.isFetching}
+        onRetry={() => {
+          if (nationalities.isError) void nationalities.refetch();
+          if (playersPage.isError) void playersPage.refetch();
+        }}
+      />
     );
   }
 
@@ -143,7 +131,7 @@ function PlayerResults({
 
   // The one place the "Showing X–Y of Z" text is built: the pagination shows
   // it and the page-change orientation announces it.
-  const summary = t('players.pagination.summary', {
+  const summary = t('listPagination.summary', {
     ...pageBounds(page, itemsPerPage, total),
     total,
   });
@@ -197,7 +185,7 @@ function PlayerResults({
               )
             }
           />
-          <PlayerPagination
+          <ListPagination
             page={page}
             pageCount={pageCount}
             summary={summary}

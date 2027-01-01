@@ -110,6 +110,15 @@ const readableColumnAllowlist: readonly string[] = [
   'anon SELECT on players.surname',
   'anon SELECT on players.surname_prefix',
   'anon SELECT on players.surname_suffix',
+  'anon SELECT on tournament_host_countries.host_country',
+  'anon SELECT on tournaments.created_at',
+  'anon SELECT on tournaments.end_date',
+  'anon SELECT on tournaments.host_country',
+  'anon SELECT on tournaments.id',
+  'anon SELECT on tournaments.name',
+  'anon SELECT on tournaments.start_date',
+  'anon SELECT on tournaments.venue_map_url',
+  'anon SELECT on tournaments.venue_name',
   'authenticated SELECT on player_nationalities.nationality',
   'authenticated SELECT on players.created_at',
   'authenticated SELECT on players.first_name',
@@ -119,12 +128,22 @@ const readableColumnAllowlist: readonly string[] = [
   'authenticated SELECT on players.surname',
   'authenticated SELECT on players.surname_prefix',
   'authenticated SELECT on players.surname_suffix',
+  'authenticated SELECT on tournament_host_countries.host_country',
+  'authenticated SELECT on tournaments.created_at',
+  'authenticated SELECT on tournaments.end_date',
+  'authenticated SELECT on tournaments.host_country',
+  'authenticated SELECT on tournaments.id',
+  'authenticated SELECT on tournaments.name',
+  'authenticated SELECT on tournaments.start_date',
+  'authenticated SELECT on tournaments.venue_map_url',
+  'authenticated SELECT on tournaments.venue_name',
 ];
 
 // The policies that may let a role read every row. Before adding one, see the
 // Security Standard.
 const readEveryRowPolicyAllowlist: readonly string[] = [
   '"Players are readable by every visitor" on players',
+  '"Tournaments are readable by every visitor" on tournaments',
 ];
 
 // Exceptions to invoker and search-path rules by exact regprocedure signature.

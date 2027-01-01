@@ -1,18 +1,13 @@
 import * as z from 'zod/mini';
 
-// Mirrors the `nationality` check constraint on public.players. Adding a
-// nationality is deliberate: a migration, a flag asset, and six translations.
-export const nationalities = [
-  'CZ',
-  'DE',
-  'HU',
-  'PL',
-  'NL',
-  'GB',
-  'FR',
-] as const;
-export const nationalitySchema = z.enum(nationalities);
-export type Nationality = z.infer<typeof nationalitySchema>;
+import {
+  countryCodeSchema,
+  type CountryCode,
+} from '@/shared/domain/types/countryCode';
+
+// A nationality is one of the countries the app supports.
+export const nationalitySchema = countryCodeSchema;
+export type Nationality = CountryCode;
 
 // Mirrors the `player_sex` enum.
 export const sexes = ['male', 'female'] as const;
@@ -20,8 +15,8 @@ export const sexSchema = z.enum(sexes);
 export type Sex = z.infer<typeof sexSchema>;
 
 // A player as the app uses it. data-access/api validates what it loads against
-// this schema, so a value the database types can't narrow (nationality is
-// plain text in Postgres) is rejected instead of rendered. No surname prefix
+// this schema, so a row that doesn't fit, such as one with a code
+// only the database knows, is rejected instead of rendered. No surname prefix
 // or suffix means the key is absent, never an empty string.
 export const playerSchema = z.object({
   id: z.int(),

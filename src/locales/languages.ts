@@ -1,7 +1,8 @@
 export const defaultLanguage = 'en';
 
-// Adding a language also needs a migration: a collation for it in
-// public.players_sorted (ADR 0020). Without one, players sort as in English.
+// Adding a language also needs a migration: a collation for it in every sorting
+// function, public.players_sorted and public.tournaments_sorted (ADR 0020). Without
+// one, the list sorts as in English.
 export const supportedLanguages = ['en', 'cs', 'de', 'pl', 'nl', 'hu'] as const;
 
 export type SupportedLanguage = (typeof supportedLanguages)[number];

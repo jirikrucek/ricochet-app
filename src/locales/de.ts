@@ -22,6 +22,17 @@ const de = {
     appliedFilters: 'Angewendete Filter',
     removeFilter: 'Filter entfernen: {{name}}',
     clearAll: 'Alle Filter zurücksetzen',
+    all: 'Alle',
+  },
+  listPagination: {
+    label: 'Seitennavigation',
+    previous: 'Zurück',
+    next: 'Weiter',
+    summary: '{{from}}–{{to}} von {{total}}',
+    pageOf: 'Seite {{page}} von {{count}}',
+  },
+  listLoadError: {
+    retry: 'Erneut versuchen',
   },
   players: {
     heading: 'Spieler',
@@ -29,11 +40,9 @@ const de = {
     loading: 'Spieler werden geladen',
     error: {
       message: 'Die Spieler konnten nicht geladen werden.',
-      retry: 'Erneut versuchen',
     },
     empty: 'Noch keine Spieler',
     filters: {
-      all: 'Alle',
       nationality: 'Nationalität',
       sex: 'Geschlecht',
     },
@@ -44,20 +53,33 @@ const de = {
     noMatch: {
       message: 'Keine Spieler entsprechen den gewählten Filtern',
     },
-    pagination: {
-      label: 'Seitennavigation',
-      previous: 'Zurück',
-      next: 'Weiter',
-      summary: '{{from}}–{{to}} von {{total}}',
-      pageOf: 'Seite {{page}} von {{count}}',
-    },
     columns: {
       surname: 'Nachname',
       firstName: 'Vorname',
       nationality: 'Nationalität',
     },
   },
-  nationalities: {
+  tournaments: {
+    heading: 'Turniere',
+    caption: 'Liste der Turniere',
+    loading: 'Turniere werden geladen',
+    error: {
+      message: 'Die Turniere konnten nicht geladen werden.',
+    },
+    empty: 'Noch keine Turniere',
+    filters: {
+      country: 'Land',
+    },
+    noMatch: {
+      message: 'Keine Turniere entsprechen den gewählten Filtern',
+    },
+    columns: {
+      name: 'Name',
+      date: 'Datum',
+      country: 'Land',
+    },
+  },
+  countries: {
     CZ: 'Tschechien',
     DE: 'Deutschland',
     HU: 'Ungarn',

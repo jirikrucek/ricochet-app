@@ -21,6 +21,17 @@ const pl = {
     appliedFilters: 'Zastosowane filtry',
     removeFilter: 'Usuń filtr: {{name}}',
     clearAll: 'Wyczyść wszystkie filtry',
+    all: 'Wszystkie',
+  },
+  listPagination: {
+    label: 'Paginacja',
+    previous: 'Poprzednia',
+    next: 'Następna',
+    summary: 'Wyświetlono {{from}}–{{to}} z {{total}}',
+    pageOf: 'Strona {{page}} z {{count}}',
+  },
+  listLoadError: {
+    retry: 'Spróbuj ponownie',
   },
   players: {
     heading: 'Gracze',
@@ -28,11 +39,9 @@ const pl = {
     loading: 'Wczytywanie graczy',
     error: {
       message: 'Nie udało się wczytać graczy.',
-      retry: 'Spróbuj ponownie',
     },
     empty: 'Nie ma jeszcze graczy',
     filters: {
-      all: 'Wszystkie',
       nationality: 'Narodowość',
       sex: 'Płeć',
     },
@@ -43,20 +52,33 @@ const pl = {
     noMatch: {
       message: 'Żaden gracz nie pasuje do wybranych filtrów',
     },
-    pagination: {
-      label: 'Paginacja',
-      previous: 'Poprzednia',
-      next: 'Następna',
-      summary: 'Wyświetlono {{from}}–{{to}} z {{total}}',
-      pageOf: 'Strona {{page}} z {{count}}',
-    },
     columns: {
       surname: 'Nazwisko',
       firstName: 'Imię',
       nationality: 'Narodowość',
     },
   },
-  nationalities: {
+  tournaments: {
+    heading: 'Turnieje',
+    caption: 'Lista turniejów',
+    loading: 'Wczytywanie turniejów',
+    error: {
+      message: 'Nie udało się wczytać turniejów.',
+    },
+    empty: 'Nie ma jeszcze turniejów',
+    filters: {
+      country: 'Kraj',
+    },
+    noMatch: {
+      message: 'Żaden turniej nie pasuje do wybranych filtrów',
+    },
+    columns: {
+      name: 'Nazwa',
+      date: 'Data',
+      country: 'Kraj',
+    },
+  },
+  countries: {
     CZ: 'Czechy',
     DE: 'Niemcy',
     HU: 'Węgry',

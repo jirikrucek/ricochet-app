@@ -1,14 +1,16 @@
-import { createFileRoute } from '@tanstack/react-router';
-import { useTranslation } from 'react-i18next';
+import { createFileRoute, stripSearchParams } from '@tanstack/react-router';
 
-function TournamentsPage() {
-  const { t } = useTranslation();
-
-  return (
-    <h1 className="type-display-xl m-0 text-ink">{t('nav.tournaments')}</h1>
-  );
-}
+import {
+  tournamentOverviewSearchDefaults,
+  tournamentOverviewSearchSchema,
+} from '@/modules/tournaments/domain/types/tournamentOverviewSearch';
+import { TournamentOverview } from '@/modules/tournaments/features/tournament-overview/TournamentOverview';
 
 export const Route = createFileRoute('/tournaments/')({
-  component: TournamentsPage,
+  validateSearch: tournamentOverviewSearchSchema,
+  // Default values never show in the URL, so the default view is `/tournaments`.
+  search: {
+    middlewares: [stripSearchParams(tournamentOverviewSearchDefaults)],
+  },
+  component: TournamentOverview,
 });

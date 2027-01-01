@@ -18,8 +18,9 @@ const NO_PLAYER_ID = -1;
 
 // Postgres' "object not in prerequisite state": the nationalities view selects
 // DISTINCT, so Postgres refuses to write through it before it checks any grant,
-// and the refusal can never be 42501. The delete aims at a nationality no
-// player has, so it would change nothing even if the view became writable.
+// and the refusal can never be 42501. The delete aims at a missing nationality,
+// which no player has, so it would change nothing even if the view became
+// writable.
 const VIEW_NOT_WRITABLE = '55000';
 
 async function snapshot() {
@@ -70,7 +71,7 @@ describe('players access with the publishable key', () => {
     const { error } = await supabase
       .from('player_nationalities')
       .delete()
-      .eq('nationality', 'ZZ');
+      .is('nationality', null);
 
     expect(error).toMatchObject({ code: VIEW_NOT_WRITABLE });
     expect(await snapshot()).toEqual(before);

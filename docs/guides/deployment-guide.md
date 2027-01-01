@@ -59,7 +59,7 @@ GitHub workflows apply the migrations, and a person loads the data by hand ([ADR
 
 When `Production migration` fails, the old frontend stays live. The run names the migration and the Postgres error code, and a failed migration is rolled back whole. When the cause is outside the code, such as a paused project or a row that breaks a new constraint, correct it and re-run the job. Otherwise edit the migration in a new pull request, since Production never applied it and would stop at it again before any newer one. Preview has its old version, so [take that back](#repairing-preview) first. While the job can't pass, **Force Promote** on the deployment in Vercel releases a frontend that doesn't need the migration.
 
-Adding a value the database restricts needs more than a migration. A new nationality needs a migration that widens the `players_nationality_known` check, an entry in the `nationalities` list in `src/modules/players/domain/types/player.ts`, a flag in `src/shared/ui/flags.ts`, and a name in each locale file.
+Adding a value the database restricts needs more than a migration. A new country, for nationalities and host countries alike, needs a migration that only adds its code to the `country_code` enum (`alter type public.country_code add value '<code>'`), because a new value can't be used in the transaction that adds it. It also needs the database types regenerated (`npm run supabase:types`), an entry in the `countryCodes` list in `src/shared/domain/types/countryCode.ts`, a flag in `src/shared/ui/flags.ts`, and a name in each locale file.
 
 ### Loading production data
 

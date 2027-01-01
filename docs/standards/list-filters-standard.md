@@ -30,9 +30,9 @@ Every list with at least one **filter** follows this standard. It applies the de
 ## Building a list's filters
 
 - Declare the **filters** (name, label, the option that means "no narrowing", and options that each have a label and a plain-text name) and pass them to `ListFilters`, which renders the button, draft, chips and live region.
-- The list's **feature** supplies the Apply handler and filter links and decides when the result is ready to announce. Pass the prepared status through `announcement`. On a chip or Clear all filters click that navigates in the current tab, `onUseFilterLink` gives the feature the destination href. The player overview's `useFilterAnnouncement` waits for that destination's rows and cancels when a navigation supersedes it.
+- The list's **feature** supplies the Apply handler and filter links and decides when the result is ready to announce. Pass the prepared status through `announcement`. On a chip or Clear all filters click that navigates in the current tab, `onUseFilterLink` gives the feature the destination href. `useFilterAnnouncement` waits for that destination's rows and cancels when a navigation supersedes it.
 - Keep an **applied filter**'s value among its select's options even when no row has it any more, so the select, the count and the chip never disagree about it and it can always be removed.
-- The component starts in the **module** that owns the first list, in its `ui/`. When a second **module** needs it, move it to `src/shared/ui/` with its translations, as the structure standard says. Don't copy it.
+- The component and the hooks that go with it live in `src/shared/ui/`, `ListFilters` in `list-filters/`. Use them from there, and don't copy them into a **module**. `countryFilterOptions` builds the options of a filter by country.
 - The **filter draft** is a React Hook Form form validated by a Zod schema derived from the list's search schema, so there is one definition of what a valid view is.
 - Generic strings live under `listFilters.*` and per-list labels under that list's own keys. Every string exists in all six languages.
 - The overlays come from `src/ui/` (`Popover`, `Sheet`) and are not rebuilt. Don't use an arbitrary value for the sheet's height or spacing: use the design tokens.

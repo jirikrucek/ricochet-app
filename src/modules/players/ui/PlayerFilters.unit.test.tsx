@@ -10,8 +10,8 @@ import { afterEach, beforeEach, describe, expect, it, vi } from 'vitest';
 import type { PlayerFilters as PlayerFilterValues } from '@/modules/players/domain/types/playerOverviewSearch';
 import frenchFlag from '@/assets/flags/fr.svg';
 import i18n from '@/lib/i18n';
+import type { FilterLinkProps } from '@/shared/ui/list-filters/ListFilters';
 import { mockMatchMedia } from '@/shared/ui/matchMediaMocks';
-import type { FilterLinkProps } from './list-filters/ListFilters';
 import { PlayerFilters } from './PlayerFilters';
 
 const onApply = vi.fn();

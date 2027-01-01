@@ -3,7 +3,7 @@ import { beforeAll, describe, expect, it } from 'vitest';
 
 const eslint = new ESLint();
 const component = 'src/modules/players/ui/PlayerTable.tsx';
-const testFile = 'src/modules/players/ui/pageRange.unit.test.ts';
+const testFile = 'src/shared/ui/pageRange.unit.test.ts';
 
 async function lint(code: string, filePath = component) {
   const [result] = await eslint.lintText(code, { filePath });

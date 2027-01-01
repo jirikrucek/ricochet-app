@@ -2,12 +2,12 @@
 
 - Status: Accepted
 - Created: 2026-11-02
-- Updated: 2026-12-07
+- Updated: 2027-01-01
 - Supersedes: ADR 0012
 
 ## Context
 
-The UI shouldn't depend on how data is stored. Column names are snake_case persistence details, and the generated database types can't narrow every value: `nationality` is plain text in Postgres, while the app allows only a fixed set of codes.
+The UI shouldn't depend on how data is stored. Column names are snake_case persistence details, and the generated database types can't narrow every value: a name is any text in Postgres, while the app refuses an empty one. The types also describe the database of the build, so a value added to it later, such as a new country code, reaches an app that doesn't know it.
 
 ADR 0012 solved this with a shared `src/repositories/` that mapped and validated rows. That mechanism worked and stays. What changes is where it lives: backend access now belongs to each **module** by default (ADR 0016), and query hooks need a clear place between **features** and the code that calls the backend.
 
@@ -16,7 +16,7 @@ ADR 0012 solved this with a shared `src/repositories/` that mapped and validated
 All code that talks to the backend lives in `data-access/api/` folders and returns **domain types**, never rows.
 
 - `data-access/` is in the **module** by default, and moves to `src/shared/data-access/` when it becomes **shared code**.
-- A query selects explicit columns, maps each row to a **domain type**, and validates it with that type's Zod schema, for example `toPlayer(row)` with `playerSchema`. It throws on an unrecovered Supabase error or a row that fails validation. An out-of-range player overview request recovers by fetching page 1 under [ADR 0020](ADR0020-lists-are-filtered-sorted-and-paged-in-the-backend.md).
+- A query selects explicit columns, maps each row to a **domain type**, and validates it with that type's Zod schema, for example `toPlayer(row)` with `playerSchema`. It throws on an unrecovered Supabase error or a row that fails validation. An out-of-range list request recovers by fetching page 1 under [ADR 0020](ADR0020-lists-are-filtered-sorted-and-paged-in-the-backend.md).
 - Row and DTO types stay in `data-access/api/`. `domain/` knows nothing about storage: no row shapes, no column names.
 - `src/db/` holds the Supabase client and the generated `supabase.types.ts`. Only `data-access/api/` folders import it.
 - Only `src/db/` and `data-access/api/` folders may import `@supabase/supabase-js`.

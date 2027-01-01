@@ -21,6 +21,17 @@ const hu = {
     appliedFilters: 'Alkalmazott szűrők',
     removeFilter: 'Szűrő eltávolítása: {{name}}',
     clearAll: 'Összes szűrő törlése',
+    all: 'Összes',
+  },
+  listPagination: {
+    label: 'Lapozás',
+    previous: 'Előző',
+    next: 'Következő',
+    summary: '{{from}}–{{to}} / {{total}}',
+    pageOf: '{{page}}. oldal / {{count}}',
+  },
+  listLoadError: {
+    retry: 'Újra',
   },
   players: {
     heading: 'Játékosok',
@@ -28,11 +39,9 @@ const hu = {
     loading: 'Játékosok betöltése',
     error: {
       message: 'Nem sikerült betölteni a játékosokat.',
-      retry: 'Újra',
     },
     empty: 'Még nincsenek játékosok',
     filters: {
-      all: 'Összes',
       nationality: 'Nemzetiség',
       sex: 'Nem',
     },
@@ -43,20 +52,33 @@ const hu = {
     noMatch: {
       message: 'Egy játékos sem felel meg a kiválasztott szűrőknek',
     },
-    pagination: {
-      label: 'Lapozás',
-      previous: 'Előző',
-      next: 'Következő',
-      summary: '{{from}}–{{to}} / {{total}}',
-      pageOf: '{{page}}. oldal / {{count}}',
-    },
     columns: {
       surname: 'Vezetéknév',
       firstName: 'Keresztnév',
       nationality: 'Nemzetiség',
     },
   },
-  nationalities: {
+  tournaments: {
+    heading: 'Tornák',
+    caption: 'Tornák listája',
+    loading: 'Tornák betöltése',
+    error: {
+      message: 'Nem sikerült betölteni a tornákat.',
+    },
+    empty: 'Még nincsenek tornák',
+    filters: {
+      country: 'Ország',
+    },
+    noMatch: {
+      message: 'Egy torna sem felel meg a kiválasztott szűrőknek',
+    },
+    columns: {
+      name: 'Név',
+      date: 'Dátum',
+      country: 'Ország',
+    },
+  },
+  countries: {
     CZ: 'Csehország',
     DE: 'Németország',
     HU: 'Magyarország',
