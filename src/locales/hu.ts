@@ -78,6 +78,18 @@ const hu = {
       country: 'Ország',
     },
   },
+  tournamentDetail: {
+    back: 'Vissza a tornákhoz',
+    loading: 'Torna betöltése',
+    error: {
+      message: 'Nem sikerült betölteni a tornát.',
+    },
+    missing: 'Ez a torna nem létezik',
+    date: 'Dátum',
+    venue: 'Helyszín',
+    opensMap: 'új lapon nyitja meg a Google Térképet',
+    country: 'Ország',
+  },
   countries: {
     CZ: 'Csehország',
     DE: 'Németország',

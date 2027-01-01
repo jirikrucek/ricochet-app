@@ -79,6 +79,18 @@ const de = {
       country: 'Land',
     },
   },
+  tournamentDetail: {
+    back: 'Zurück zu den Turnieren',
+    loading: 'Turnier wird geladen',
+    error: {
+      message: 'Das Turnier konnte nicht geladen werden.',
+    },
+    missing: 'Dieses Turnier existiert nicht',
+    date: 'Datum',
+    venue: 'Austragungsort',
+    opensMap: 'öffnet Google Maps in einem neuen Tab',
+    country: 'Land',
+  },
   countries: {
     CZ: 'Tschechien',
     DE: 'Deutschland',

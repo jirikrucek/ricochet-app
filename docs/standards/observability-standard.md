@@ -37,7 +37,7 @@ Use `Sentry.logger.*` (exported by `src/lib/sentry.ts`) instead of `console.*`. 
 
 ## Performance
 
-Route-change and page-load performance comes from `tanstackRouterBrowserTracingIntegration(router)`, with transactions named by route pattern (`/tournaments/$id`), not raw URL. A new route needs no extra wiring. No separate RUM vendor is used.
+Route-change and page-load performance comes from `tanstackRouterBrowserTracingIntegration(router)`, with transactions named by route pattern (`/tournaments/$tournamentId`), not raw URL. A new route needs no extra wiring. No separate RUM vendor is used.
 
 A custom metric or span attribute must use a bounded label set (route template, status class) — never a user id, raw URL, or error message text.
 

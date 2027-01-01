@@ -1,4 +1,4 @@
-import type { Ref } from 'react';
+import type { ReactNode, Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Tournament } from '@/modules/tournaments/domain/types/tournament';
@@ -26,6 +26,7 @@ export function TournamentTable({
   tableRef,
   captionRef,
   rows,
+  renderName,
   locale,
   sort,
   direction,
@@ -34,6 +35,8 @@ export function TournamentTable({
   tableRef: Ref<HTMLTableElement>;
   captionRef: Ref<HTMLTableCaptionElement>;
   rows: Tournament[];
+  // The name as a link to the tournament's page.
+  renderName: (tournament: Tournament) => ReactNode;
   locale: string;
   onSort: (column: TournamentSort) => void;
 } & Pick<TournamentOverviewView, 'sort' | 'direction'>) {
@@ -67,7 +70,9 @@ export function TournamentTable({
       <TableBody>
         {rows.map((tournament) => (
           <TableRow key={tournament.id}>
-            <TableCell className={cellClassName}>{tournament.name}</TableCell>
+            <TableCell className={cellClassName}>
+              {renderName(tournament)}
+            </TableCell>
             <TableCell className={cellClassName}>
               {formatTournamentMonths(tournament, locale)}
             </TableCell>

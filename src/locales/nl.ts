@@ -78,6 +78,18 @@ const nl = {
       country: 'Land',
     },
   },
+  tournamentDetail: {
+    back: 'Terug naar de toernooien',
+    loading: 'Toernooi wordt geladen',
+    error: {
+      message: 'Het toernooi kon niet worden geladen.',
+    },
+    missing: 'Dit toernooi bestaat niet',
+    date: 'Datum',
+    venue: 'Locatie',
+    opensMap: 'opent Google Maps in een nieuw tabblad',
+    country: 'Land',
+  },
   countries: {
     CZ: 'Tsjechië',
     DE: 'Duitsland',

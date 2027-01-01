@@ -78,6 +78,18 @@ const cs = {
       country: 'Země',
     },
   },
+  tournamentDetail: {
+    back: 'Zpět na turnaje',
+    loading: 'Načítání turnaje',
+    error: {
+      message: 'Turnaj se nepodařilo načíst.',
+    },
+    missing: 'Tento turnaj neexistuje',
+    date: 'Datum',
+    venue: 'Místo konání',
+    opensMap: 'otevře Mapy Google na nové kartě',
+    country: 'Země',
+  },
   countries: {
     CZ: 'Česko',
     DE: 'Německo',
