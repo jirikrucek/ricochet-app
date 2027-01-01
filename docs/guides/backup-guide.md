@@ -10,13 +10,13 @@ Once per machine:
 
 1. Install Git, Docker Desktop and the Node version that `engines.node` in `package.json` names.
 2. Turn on FileVault, since a backup isn't encrypted.
-3. Clone the repository on the Mac and run `npm ci`, again each time `package-lock.json` changes: the scripts run the Supabase CLI through `npx`, in the version the lockfile pins, and `npx` can't download a version under 7 days old ([Release age](dependencies-guide.md#install-scripts)).
+3. Clone the repository on the Mac and run `npm ci`, as again before each backup and restore: the scripts run the Supabase CLI through `npx`, in the version the lockfile pins, and `npx` can't download a version under 7 days old ([Release age](dependencies-guide.md#install-scripts)).
 4. Log in with `npx supabase login`. The scripts need neither a linked project nor the database password: the CLI creates a temporary login role for the environment's project, and a checkout stays linked to the project it was linked to.
 
 ## Take a backup
 
 1. Start Docker Desktop, and check that no `Preview migrations` or `Production migrations` run is in progress: the five dumps run one after the other, so a migration between two of them would leave them not matching.
-2. In the main checkout, from an up-to-date `main`, run `npm run supabase:backup -- preview` or `npm run supabase:backup -- production`.
+2. In the main checkout, from an up-to-date `main` and after `npm ci`, run `npm run supabase:backup -- preview` or `npm run supabase:backup -- production`.
 3. [Check the backup](#check-a-backup), and for Production [move it](#keep-and-delete-a-backup).
 
 The script knows each environment's project and starts at once. When an environment moves to another Supabase project, change its ref in `PROJECT_REFS` in `tools/supabase/databaseBackup.ts` and in the unit test beside it, and compare it with the ref in that project's dashboard URL: **Production's ref under `preview` would save private data where agents can read it**.
@@ -99,7 +99,7 @@ Before the first restore of Production, do one of Preview, so you have seen the 
 ### Restore into the same project
 
 1. Start Docker Desktop, and check that no `Preview migrations` or `Production migrations` run is in progress and that nobody merges or pushes to a pull request with a migration until you finish.
-2. In the main checkout, from an up-to-date `main`, run the script with the environment and the backup's folder, wherever you moved it:
+2. In the main checkout, from an up-to-date `main` and after `npm ci`, run the script with the environment and the backup's folder, wherever you moved it:
 
    ```sh
    npm run supabase:restore -- <preview|production> <backup folder>
