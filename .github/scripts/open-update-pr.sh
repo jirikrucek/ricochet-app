@@ -3,7 +3,8 @@
 # an earlier, read-only job, which runs third-party code (npm, the skills
 # CLI, OpenSpec) and hands over its changes as a patch. This script runs in
 # a fresh job with write access and runs none of that code, so nothing it
-# left behind (a hook, a PATH entry, a process) can reach the token.
+# left behind (a hook, a PATH entry, a process) can reach the token. The
+# update-skills job also hands over what its skill scan found.
 #
 # Environment:
 #   GH_TOKEN     token with contents and pull-requests write
@@ -22,8 +23,8 @@
 
 set -euo pipefail
 
-# The update job ran third-party code, so its branch name and patch are as
-# untrusted as that code: check both before they reach git.
+# The update job ran third-party code, so its branch name, findings and
+# patch are as untrusted as that code: check each before it is used.
 if ! [[ "$BRANCH" =~ ^chore/update-[a-z]+-[0-9a-z.]+$ ]]; then
   echo "::error::Unexpected branch name from the update job"
   exit 1
@@ -33,7 +34,7 @@ draft=()
 if [ -n "${FINDINGS:-}" ]; then
   mapfile -t findings < "$FINDINGS"
   for finding in "${findings[@]}"; do
-    if ! [[ "$finding" =~ ^(HIGH|CRITICAL)\ [A-Za-z0-9_]{1,100}\ [A-Za-z0-9_./!?:-]{1,200}$ ]]; then
+    if ! [[ "$finding" =~ ^(HIGH|CRITICAL)\ [A-Za-z0-9_]{1,100}\ \.agents/skills/[A-Za-z0-9_./!?:-]{1,200}$ ]]; then
       echo "::error::Unexpected finding from the update job"
       exit 1
     fi
@@ -53,7 +54,7 @@ $BODY"
   else
     BODY="$BODY
 
-The [security scan]($guide) found nothing \`HIGH\` or \`CRITICAL\`. [The run's log]($RUN_URL) has any lower finding."
+The [security scan]($guide) found nothing \`HIGH\` or \`CRITICAL\`. It finds known patterns only, so a pass doesn't prove that a skill is safe. [The run's log]($RUN_URL) has any lower finding."
   fi
 fi
 

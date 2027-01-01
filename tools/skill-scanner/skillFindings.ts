@@ -44,7 +44,11 @@ export function readFindings(
   skills: string[],
 ): SkillFinding[] {
   const { results } = reportSchema.parse(JSON.parse(json));
-  const scanned = results.map(({ skill_path }) => skill_path.split('/').at(-1));
+  // The whole path in the container, so a skill nested in another one can't
+  // pass for a skipped skill of the same name.
+  const scanned = results.map(({ skill_path }) =>
+    skill_path.replace(/^\/skills\//, ''),
+  );
   const missing = skills.filter((skill) => !scanned.includes(skill));
   if (skills.length === 0 || missing.length > 0) {
     throw new Error(`Skills not scanned: ${missing.join(', ') || 'all'}`);
@@ -63,9 +67,9 @@ export function readFindings(
 }
 
 /**
- * A finding on one line, for a pull request body. It holds no text of the
- * skill, which may be an instruction to an agent that reads the body, and a
- * file name keeps only characters that can't format it.
+ * A finding on one line, for a pull request body. Of the skill it holds only
+ * the file's name, without the characters that could format the body: the
+ * skill's text may be an instruction to an agent that reads it.
  */
 export function toLine({ severity, rule, location }: SkillFinding): string {
   const safe = location.replaceAll(/[^\w./!:-]/g, '?').slice(0, 200);
@@ -73,13 +77,15 @@ export function toLine({ severity, rule, location }: SkillFinding): string {
 }
 
 /**
- * A finding with the text it is about, for the log. The `| ` keeps a line of
- * that text from being read as a GitHub workflow command.
+ * A finding with the text it is about, for the log. GitHub runs a line that
+ * starts with `::` or holds `##[` as a workflow command, and a control character
+ * can hide other lines in a terminal, so the text keeps none of them.
  */
 export function toLogEntry(finding: SkillFinding): string {
   const quote = `${finding.title}\n${finding.snippet}`
     .split(/[\r\n]+/)
     .filter((line) => line.trim() !== '')
-    .map((line) => `  | ${line}`);
+    .map((line) => line.replaceAll(/[\p{Cc}\p{Cf}]/gu, ' '))
+    .map((line) => `  | ${line.replaceAll('##[', '## [')}`);
   return [toLine(finding), ...quote].join('\n');
 }

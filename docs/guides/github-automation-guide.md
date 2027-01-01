@@ -87,16 +87,16 @@ flowchart TB
     end
 
     U4 -- "no" --> S["Run summary says it is up to date<br/>and the run ends"]
-    U4 -- "yes" --> A[("artifact update-patch<br/>update.patch, short-lived")]
+    U4 -- "yes" --> A[("artifact update-patch, short-lived<br/>update.patch, and findings.txt<br/>from update-skills")]
 
     A --> P
 
     subgraph P["open-pr job: contents and pull-requests write, no third-party code"]
         direction TB
         P1["Download the patch"] --> P2["open-update-pr.sh"]
-        P2 --> P3["Check the branch name,<br/>then whether the branch exists"]
+        P2 --> P3["Check the branch name and the findings,<br/>then whether the branch exists"]
         P3 --> P4["git apply, then check every path<br/>against ALLOWED_PATHS"]
-        P4 --> P5["Commit, push without force,<br/>gh pr create"]
+        P4 --> P5["Commit, push without force,<br/>gh pr create, as a draft<br/>when there are findings"]
     end
 
     P5 --> PR["Pull request, with the<br/>verification checks"]

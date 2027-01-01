@@ -31,7 +31,7 @@ function docker(args: string[]): { status: number | null; stdout: string } {
 
 function scan(folder: string) {
   const skills = readdirSync(folder, { withFileTypes: true })
-    .filter((entry) => entry.isDirectory())
+    .filter((entry) => !entry.isFile())
     .map(({ name }) => name);
   if (docker(['build', '-q', '-t', IMAGE, import.meta.dirname]).status !== 0) {
     throw new Error('The scanner image did not build');

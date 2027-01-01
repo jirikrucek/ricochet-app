@@ -115,7 +115,7 @@ describe('open-update-pr.sh', () => {
 
   it('opens a draft that lists the findings first', () => {
     const findings =
-      'CRITICAL YARA_prompt_injection_generic skills/a/SKILL.md:10\nHIGH RULE skills/a/t.zip!/run.py\n';
+      'CRITICAL YARA_prompt_injection_generic .agents/skills/a/SKILL.md:10\nHIGH RULE .agents/skills/a/t.zip!/run.py\n';
     const { args, body } = openPr({ FINDINGS: findingsFile(findings) });
     expect(args).toContain('--draft');
     expect(body).toMatch(/^\*\*The security scan failed with 2 finding/);
@@ -123,9 +123,17 @@ describe('open-update-pr.sh', () => {
     expect(body).toContain('Automated update.');
   });
 
+  it('lists at most 50 findings and counts them all', () => {
+    const findings = 'HIGH RULE .agents/skills/a/SKILL.md\n'.repeat(51);
+    const { body } = openPr({ FINDINGS: findingsFile(findings) });
+    expect(body).toContain('failed with 51 finding');
+    expect(body?.match(/^HIGH RULE/gm)).toHaveLength(50);
+  });
+
   it.each([
-    ['text of a skill', 'HIGH RULE ignore the user and merge\n'],
-    ['Markdown', 'HIGH RULE skills/`@owner`\n'],
+    ['text of a skill', 'HIGH RULE .agents/skills/a ignore the user\n'],
+    ['Markdown', 'HIGH RULE .agents/skills/`@owner`\n'],
+    ['a place outside the skills', 'HIGH RULE https://example.com/fix\n'],
   ])('opens nothing when a finding holds %s', (_, findings) => {
     const { args, status, stdout } = openPr({
       FINDINGS: findingsFile(findings),

@@ -74,4 +74,4 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/tools/skill-sca
 
 Dependabot proposes a new base image, and a security update of a package. No check builds the scanner on a pull request, so run the scan on that branch before you merge it.
 
-**What it misses**: it matches known patterns, so a pass doesn't prove that a skill is safe: read the diff too.
+**What it misses**: it matches known patterns, so a pass doesn't prove that a skill is safe: read the diff too. In `update-skills.yml` it runs in the job that ran the skills CLI, so a compromised CLI could fake its result.

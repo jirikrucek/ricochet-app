@@ -22,21 +22,35 @@ function report(findings: object[], skill = 'changelog') {
   });
 }
 
-function read(overrides: object) {
-  const [read] = readFindings(
+function readOne(overrides: object) {
+  const [found] = readFindings(
     report([{ ...finding, ...overrides }]),
     '.agents/skills',
     ['changelog'],
   );
-  return read;
+  return found;
 }
 
 describe('readFindings', () => {
   it('locates a finding from the repository root', () => {
-    expect(read({}).location).toBe('.agents/skills/changelog/SKILL.md:9');
-    expect(read({ file_path: null, line_number: null }).location).toBe(
+    expect(readOne({}).location).toBe('.agents/skills/changelog/SKILL.md:9');
+    expect(readOne({ file_path: null, line_number: null }).location).toBe(
       '.agents/skills/changelog',
     );
+  });
+
+  it('keeps a nested skill apart from a skipped one of the same name', () => {
+    const json = JSON.stringify({
+      results: [
+        { skill_path: '/skills/changelog', findings: [] },
+        { skill_path: '/skills/changelog/notes', findings: [finding] },
+      ],
+    });
+    expect(() =>
+      readFindings(json, '.agents/skills', ['changelog', 'notes']),
+    ).toThrow('Skills not scanned: notes');
+    const [nested] = readFindings(json, '.agents/skills', ['changelog']);
+    expect(nested.location).toBe('.agents/skills/changelog/notes/SKILL.md:9');
   });
 
   it('throws when the scanner skipped a skill', () => {
@@ -60,31 +74,39 @@ describe('failsScan', () => {
     ['MEDIUM', false],
     ['INFO', false],
   ])('%s: %s', (severity, fails) => {
-    expect(failsScan(read({ severity }))).toBe(fails);
+    expect(failsScan(readOne({ severity }))).toBe(fails);
   });
 });
 
 describe('toLine', () => {
   it('names the severity, rule, file and line, and no text of the skill', () => {
-    expect(toLine(read({}))).toBe(
+    expect(toLine(readOne({}))).toBe(
       'HIGH ACTIVE_SENSITIVE_EXFILTRATION .agents/skills/changelog/SKILL.md:9',
     );
   });
 
   it('keeps a file name from formatting the pull request body', () => {
-    const line = toLine(read({ file_path: 'a`\n@owner [x](y).md' }));
+    const line = toLine(readOne({ file_path: 'a`\n@owner [x](y).md' }));
     expect(line).toMatch(/^HIGH \w+ [\w./!?:-]+$/);
   });
 });
 
 describe('toLogEntry', () => {
   it('quotes each line of the skill, so none is a workflow command', () => {
-    const entry = toLogEntry(read({ snippet: 'a\r::add-mask::x\n::error::y' }));
+    const entry = toLogEntry(
+      readOne({ snippet: 'a\r::add-mask::x\n::error::y\nb ##[add-mask]z' }),
+    );
     expect(entry.split(/[\r\n]/).slice(1)).toEqual([
       '  | Sends data out',
       '  | a',
       '  | ::add-mask::x',
       '  | ::error::y',
+      '  | b ## [add-mask]z',
     ]);
+  });
+
+  it('drops the characters that hide text in a terminal', () => {
+    const entry = toLogEntry(readOne({ snippet: 'a\u001b[2Kb\u202ec' }));
+    expect(entry).toContain('  | a [2Kb c');
   });
 });
