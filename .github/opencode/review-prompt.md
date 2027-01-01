@@ -17,7 +17,7 @@ Before reporting a finding, read the code around it, and the callers or definiti
 
 ## Output
 
-Reply with one JSON object and nothing else: no prose before or after it, no code fence.
+Reply with one JSON object and nothing else: no prose before or after it, no code fence. It must parse as JSON: inside a string, write a double quote as `\"`, a backslash as `\\` and a line break as `\n`.
 
 ```
 {

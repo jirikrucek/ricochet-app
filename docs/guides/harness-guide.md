@@ -277,8 +277,13 @@ sequenceDiagram
     R->>R: Check out the head commit, install OpenCode from its own lockfile
     R->>R: Delete symlinks, write pr.diff
     R->>R: opencode run with review-agent.json and review-prompt.md
-    R->>X: events.jsonl
-    X->>R: review.json
+    R->>X: events-1.jsonl
+    X->>R: review.json, or an error when the reply holds no valid review
+    opt No valid review in the first reply
+        R->>R: opencode run once more
+        R->>X: events-2.jsonl
+        X->>R: review.json, or an error that fails the job
+    end
     R->>R: Fail when review.json contains the API key
     R->>A: review.json and pr.diff
     A->>P: Download

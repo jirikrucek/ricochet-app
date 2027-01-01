@@ -126,7 +126,7 @@ const isReview = (value) =>
 
 // The review is the whole-reply slice when that parses as one. Otherwise it is
 // the one review the other candidates hold: two different reviews (a review
-// quoted inside another, or an example after the real one) fail the run,
+// quoted inside another, or an example after the real one) fail the script,
 // since picking one would post the wrong review without a word. When no
 // candidate is a review, the error says what was wrong with each.
 const reviews = new Map();

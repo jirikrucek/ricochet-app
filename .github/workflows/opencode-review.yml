@@ -32,7 +32,8 @@ jobs:
       && !github.event.pull_request.draft
       && github.event.pull_request.user.login != 'dependabot[bot]'
     runs-on: ubuntu-latest
-    timeout-minutes: 20
+    # Room for two runs of the model at their 15-minute limit each.
+    timeout-minutes: 35
     permissions:
       contents: read
     steps:
@@ -88,12 +89,27 @@ jobs:
           test -n "$OPENCODE_API_KEY" || { echo "::error::Add the OpenCode Go API key as the OPENCODE_API_KEY repository secret"; exit 1; }
           OPENCODE_CONFIG_CONTENT=$(cat .github/opencode/review-agent.json)
           export OPENCODE_CONFIG_CONTENT
-          timeout 900 opencode run --standalone --archived --agent reviewer \
-            --model "$MODEL" --format json --title "PR review" \
-            --file "$RUNNER_TEMP/pr.diff" \
-            "$(cat .github/opencode/review-prompt.md)" > "$RUNNER_TEMP/events.jsonl"
 
-          node .github/scripts/extract-review.mjs "$RUNNER_TEMP/events.jsonl" "$RUNNER_TEMP/review.json"
+          # A reply can hold no valid review, such as JSON with an unescaped
+          # quote in a string. A second reply usually holds one, so ask once more.
+          for attempt in 1 2; do
+            timeout 900 opencode run --standalone --archived --agent reviewer \
+              --model "$MODEL" --format json --title "PR review" \
+              --file "$RUNNER_TEMP/pr.diff" \
+              "$(cat .github/opencode/review-prompt.md)" > "$RUNNER_TEMP/events-$attempt.jsonl"
+
+            if node .github/scripts/extract-review.mjs "$RUNNER_TEMP/events-$attempt.jsonl" "$RUNNER_TEMP/review.json" > "$RUNNER_TEMP/extract.log"; then
+              cat "$RUNNER_TEMP/extract.log"
+              break
+            fi
+            if [ "$attempt" = 2 ]; then
+              cat "$RUNNER_TEMP/extract.log"
+              exit 1
+            fi
+            # The run can still succeed, so print the error as plain text.
+            echo "::warning::The first reply holds no valid review; running the model once more"
+            sed '1s/^::error:://' "$RUNNER_TEMP/extract.log"
+          done
 
           # A pull request could talk the model into echoing the key; never
           # hand it over to the job that posts.
@@ -102,10 +118,10 @@ jobs:
             exit 1
           fi
 
-          # Go reports no cost per request, so show the tokens the run used.
+          # Go reports no cost per request, so show the tokens the runs used.
           jq -rs '[.[] | select(.type == "step_finish") | .part.tokens] as $t
             | "`\(env.MODEL)`: \($t | map(.input) | add) input, \($t | map(.cache.read // 0) | add) cache read, \($t | map(.output + .reasoning) | add) output tokens"' \
-            "$RUNNER_TEMP/events.jsonl" >> "$GITHUB_STEP_SUMMARY"
+            "$RUNNER_TEMP"/events-*.jsonl >> "$GITHUB_STEP_SUMMARY"
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
