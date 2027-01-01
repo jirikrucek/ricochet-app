@@ -69,11 +69,15 @@ jobs:
 
       # A finding doesn't fail the run: the pull request opens as a draft that
       # lists it. Without the findings file the scan couldn't run, so the run
-      # fails and no pull request opens.
+      # fails and no pull request opens. The log quotes the skills, so GitHub
+      # runs no workflow command in it until the token's line.
       - name: Scan the skills
         if: steps.package.outputs.changed == 'true'
         run: |
+          token=$(openssl rand -hex 16)
+          echo "::stop-commands::$token"
           npm run --silent skills:scan -- --findings "$RUNNER_TEMP/update/findings.txt" || true
+          echo "::$token::"
           test -f "$RUNNER_TEMP/update/findings.txt"
 
       - if: steps.package.outputs.changed == 'true'

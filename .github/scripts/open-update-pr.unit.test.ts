@@ -35,17 +35,18 @@ function baseEnv() {
 }
 
 // Runs the script on a patch of one skill, with a `gh` that records its
-// arguments, one per NUL.
+// arguments, each ending in a NUL and each call in a newline.
 function openPr(env: Record<string, string> = {}) {
-  const calls = join(directory, 'gh-calls');
+  const callsFile = join(directory, 'gh-calls');
   const result = spawnSync('bash', [script], {
     cwd: join(directory, 'checkout'),
     encoding: 'utf8',
     env: {
       ...baseEnv(),
-      GH_CALLS: calls,
+      GH_CALLS: callsFile,
       GH_TOKEN: 'token',
       GITHUB_REPOSITORY: 'owner/repo',
+      GITHUB_REPOSITORY_OWNER: 'owner',
       BASE_BRANCH: 'main',
       BRANCH: branch,
       PATCH: join(directory, 'update.patch'),
@@ -56,10 +57,14 @@ function openPr(env: Record<string, string> = {}) {
       ...env,
     },
   });
-  const args = existsSync(calls)
-    ? readFileSync(calls, 'utf8').split('\0').slice(0, -1)
-    : undefined;
-  return { ...result, args, body: args?.[args.indexOf('--body') + 1] };
+  const calls = existsSync(callsFile)
+    ? readFileSync(callsFile, 'utf8')
+        .split('\0\n')
+        .slice(0, -1)
+        .map((call) => call.split('\0'))
+    : [];
+  const args: string[] | undefined = calls[0];
+  return { ...result, calls, args, body: args?.[args.indexOf('--body') + 1] };
 }
 
 function findingsFile(text: string) {
@@ -76,7 +81,12 @@ beforeEach(() => {
   const gh = join(directory, 'bin', 'gh');
   writeFileSync(
     gh,
-    '#!/usr/bin/env bash\nprintf \'%s\\0\' "$@" > "$GH_CALLS"\n',
+    `#!/usr/bin/env bash
+printf '%s\\0' "$@" >> "$GH_CALLS"
+printf '\\n' >> "$GH_CALLS"
+if [ "$1" = api ]; then exit "\${GH_API_EXIT:-0}"; fi
+echo https://github.com/owner/repo/pull/7
+`,
   );
   chmodSync(gh, 0o755);
   git(directory, 'init', '--quiet', '--bare', 'origin.git');
@@ -121,6 +131,32 @@ describe('open-update-pr.sh', () => {
     expect(body).toMatch(/^\*\*The security scan failed with 2 finding/);
     expect(body).toContain(`\`\`\`text\n${findings}\`\`\``);
     expect(body).toContain('Automated update.');
+  });
+
+  it('assigns a draft to the owner', () => {
+    const { calls } = openPr({
+      FINDINGS: findingsFile('HIGH RULE .agents/skills/a/SKILL.md\n'),
+    });
+    expect(calls[1]).toEqual([
+      'api',
+      'repos/owner/repo/issues/7/assignees',
+      '--silent',
+      '-f',
+      'assignees[]=owner',
+    ]);
+  });
+
+  it('keeps the draft and warns when it cannot assign it', () => {
+    const { status, stdout } = openPr({
+      FINDINGS: findingsFile('HIGH RULE .agents/skills/a/SKILL.md\n'),
+      GH_API_EXIT: '1',
+    });
+    expect(status).toBe(0);
+    expect(stdout).toContain('::warning::Could not assign');
+  });
+
+  it('assigns no pull request that is ready for review', () => {
+    expect(openPr({ FINDINGS: findingsFile('') }).calls).toHaveLength(1);
   });
 
   it('lists at most 50 findings and counts them all', () => {

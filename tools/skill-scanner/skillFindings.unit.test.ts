@@ -59,6 +59,21 @@ describe('readFindings', () => {
     ).toThrow('Skills not scanned: lowercase');
   });
 
+  it('throws when a check crashed on a skill', () => {
+    const json = JSON.stringify({
+      results: [
+        {
+          skill_path: '/skills/changelog',
+          findings: [],
+          analyzers_failed: [{ analyzer: 'static', error: 'crashed' }],
+        },
+      ],
+    });
+    expect(() => readFindings(json, '.agents/skills', ['changelog'])).toThrow(
+      'Skills scanned in part: changelog',
+    );
+  });
+
   it('throws when there is nothing to scan or no report', () => {
     expect(() => readFindings(report([]), 'empty', [])).toThrow('all');
     expect(() =>
@@ -79,7 +94,7 @@ describe('failsScan', () => {
 });
 
 describe('toLine', () => {
-  it('names the severity, rule, file and line, and no text of the skill', () => {
+  it('names the severity, rule, file and line, and no content of the skill', () => {
     expect(toLine(readOne({}))).toBe(
       'HIGH ACTIVE_SENSITIVE_EXFILTRATION .agents/skills/changelog/SKILL.md:9',
     );

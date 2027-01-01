@@ -105,4 +105,12 @@ fi
 git commit -m "$TITLE"
 # Without --force: if the branch appeared since the check, fail.
 git "${git_auth[@]}" push origin "$BRANCH"
-gh pr create --base "$BASE_BRANCH" --head "$BRANCH" --title "$TITLE" --body "$BODY" "${draft[@]}"
+url=$(gh pr create --base "$BASE_BRANCH" --head "$BRANCH" --title "$TITLE" --body "$BODY" "${draft[@]}")
+echo "$url"
+# GitHub asks no code owner to review a draft, so assign it: that notifies.
+if [ "${#draft[@]}" -gt 0 ]; then
+  echo "::warning title=Security scan failed::$url is a draft that lists the findings."
+  gh api "repos/$GITHUB_REPOSITORY/issues/${url##*/}/assignees" --silent \
+    -f "assignees[]=$GITHUB_REPOSITORY_OWNER" ||
+    echo "::warning::Could not assign $url to $GITHUB_REPOSITORY_OWNER"
+fi

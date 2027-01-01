@@ -5,6 +5,8 @@ const reportSchema = z.object({
   results: z.array(
     z.object({
       skill_path: z.string(),
+      // The scanner's checks that crashed on this skill.
+      analyzers_failed: z.array(z.unknown()).default([]),
       findings: z.array(
         z.object({
           severity: z.string(),
@@ -35,8 +37,9 @@ export function failsScan({ severity }: SkillFinding): boolean {
 }
 
 /**
- * The report's findings. Throws when a folder in `skills` has no result, since
- * the scanner skips a folder whose skill file isn't named `SKILL.md`.
+ * The report's findings. Throws when the scan was partial: a check crashed on a
+ * skill, or a folder or link in `skills` has no result, since the scanner skips
+ * one whose skill file isn't named `SKILL.md` and a link that leads nowhere.
  */
 export function readFindings(
   json: string,
@@ -53,6 +56,12 @@ export function readFindings(
   if (skills.length === 0 || missing.length > 0) {
     throw new Error(`Skills not scanned: ${missing.join(', ') || 'all'}`);
   }
+  const partial = scanned.filter(
+    (_, index) => results[index].analyzers_failed.length > 0,
+  );
+  if (partial.length > 0) {
+    throw new Error(`Skills scanned in part: ${partial.join(', ')}`);
+  }
   return results.flatMap(({ findings }, index) =>
     findings.map((finding) => ({
       severity: finding.severity,
@@ -68,7 +77,7 @@ export function readFindings(
 
 /**
  * A finding on one line, for a pull request body. Of the skill it holds only
- * the file's name, without the characters that could format the body: the
+ * the file's path, without the characters that could format the body: the
  * skill's text may be an instruction to an agent that reads it.
  */
 export function toLine({ severity, rule, location }: SkillFinding): string {
@@ -79,7 +88,8 @@ export function toLine({ severity, rule, location }: SkillFinding): string {
 /**
  * A finding with the text it is about, for the log. GitHub runs a line that
  * starts with `::` or holds `##[` as a workflow command, and a control character
- * can hide other lines in a terminal, so the text keeps none of them.
+ * can hide other lines in a terminal. So each line starts with `| `, `##[` is
+ * broken up and control characters are removed.
  */
 export function toLogEntry(finding: SkillFinding): string {
   const quote = `${finding.title}\n${finding.snippet}`

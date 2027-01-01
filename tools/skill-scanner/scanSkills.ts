@@ -31,6 +31,7 @@ function docker(args: string[]): { status: number | null; stdout: string } {
 
 function scan(folder: string) {
   const skills = readdirSync(folder, { withFileTypes: true })
+    // Not isDirectory(), which would leave out a linked skill.
     .filter((entry) => !entry.isFile())
     .map(({ name }) => name);
   if (docker(['build', '-q', '-t', IMAGE, import.meta.dirname]).status !== 0) {
@@ -44,6 +45,9 @@ function scan(folder: string) {
     ...['scan-all', '/skills', '--recursive', '--format', 'json'],
     ...['--policy', '/scanner/policy.yaml', '--fail-on-severity', 'high'],
   ]);
+  if (status !== 0 && status !== 1) {
+    throw new Error(`The scanner exited ${status}`);
+  }
   const findings = readFindings(stdout, folder, skills);
   if (status !== (findings.some(failsScan) ? 1 : 0)) {
     throw new Error(

@@ -93,10 +93,10 @@ flowchart TB
 
     subgraph P["open-pr job: contents and pull-requests write, no third-party code"]
         direction TB
-        P1["Download the patch"] --> P2["open-update-pr.sh"]
+        P1["Download the artifact"] --> P2["open-update-pr.sh"]
         P2 --> P3["Check the branch name and the findings,<br/>then whether the branch exists"]
         P3 --> P4["git apply, then check every path<br/>against ALLOWED_PATHS"]
-        P4 --> P5["Commit, push without force,<br/>gh pr create, as a draft<br/>when there are findings"]
+        P4 --> P5["Commit, push without force,<br/>gh pr create, as an assigned<br/>draft when there are findings"]
     end
 
     P5 --> PR["Pull request, with the<br/>verification checks"]
