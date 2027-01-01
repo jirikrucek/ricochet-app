@@ -21,6 +21,14 @@ const nl = {
     appliedFilters: 'Toegepaste filters',
     removeFilter: 'Filter verwijderen: {{name}}',
     clearAll: 'Alle filters wissen',
+    all: 'Alle',
+  },
+  listPagination: {
+    label: 'Paginering',
+    previous: 'Vorige',
+    next: 'Volgende',
+    summary: '{{from}}–{{to}} van {{total}}',
+    pageOf: 'Pagina {{page}} van {{count}}',
   },
   players: {
     heading: 'Spelers',
@@ -32,7 +40,6 @@ const nl = {
     },
     empty: 'Nog geen spelers',
     filters: {
-      all: 'Alle',
       nationality: 'Nationaliteit',
       sex: 'Geslacht',
     },
@@ -43,20 +50,13 @@ const nl = {
     noMatch: {
       message: 'Geen spelers voldoen aan de gekozen filters',
     },
-    pagination: {
-      label: 'Paginering',
-      previous: 'Vorige',
-      next: 'Volgende',
-      summary: '{{from}}–{{to}} van {{total}}',
-      pageOf: 'Pagina {{page}} van {{count}}',
-    },
     columns: {
       surname: 'Achternaam',
       firstName: 'Voornaam',
       nationality: 'Nationaliteit',
     },
   },
-  nationalities: {
+  countries: {
     CZ: 'Tsjechië',
     DE: 'Duitsland',
     HU: 'Hongarije',

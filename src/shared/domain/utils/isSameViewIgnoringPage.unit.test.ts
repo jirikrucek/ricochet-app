@@ -1,10 +1,10 @@
 import { describe, expect, it } from 'vitest';
 
-import { playerOverviewSearchDefaults } from '@/modules/players/domain/types/playerOverviewSearch';
 import { isSameViewIgnoringPage } from './isSameViewIgnoringPage';
 
 describe('isSameViewIgnoringPage', () => {
-  const base = { ...playerOverviewSearchDefaults };
+  const base: { sort: string; nationality: string; sex: string; page: number } =
+    { sort: 'asc', nationality: 'all', sex: 'all', page: 1 };
 
   it('ignores a different page', () => {
     expect(isSameViewIgnoringPage(base, { ...base, page: 3 })).toBe(true);

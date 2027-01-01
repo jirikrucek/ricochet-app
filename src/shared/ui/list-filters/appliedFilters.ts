@@ -11,7 +11,7 @@ export type AppliedFilter = {
 
 // The filters that narrow the list: those whose value is not their "All". The
 // button's count and the chips both come from this, so they can't disagree. A
-// value that no option matches, such as a nationality nobody has, still counts
+// value that no option matches, such as a country no row has, still counts
 // and shows as it is, so it can always be removed.
 export function appliedFilters(
   filters: FilterDefinition[],

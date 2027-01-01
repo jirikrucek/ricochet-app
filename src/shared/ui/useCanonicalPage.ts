@@ -1,14 +1,12 @@
 import { useEffect } from 'react';
-import { getRouteApi, useRouter } from '@tanstack/react-router';
+import { useNavigate, useRouter } from '@tanstack/react-router';
 
-const routeApi = getRouteApi('/players/');
-
-// A page beyond the last, or an invalid one, shows page 1 (fetchPlayersPage). Once
+// A page beyond the last, or an invalid one, shows page 1 (fetchListPage). Once
 // the backend has answered, replace the URL so the address bar matches what is
 // shown, without a new history entry.
 export function useCanonicalPage(requestedPage: number, effectivePage: number) {
   const router = useRouter();
-  const navigate = routeApi.useNavigate();
+  const navigate = useNavigate();
 
   // Runs when the validated or effective page changes, which is after the
   // route has resolved, so the URL read here is the one being shown.
@@ -19,6 +17,7 @@ export function useCanonicalPage(requestedPage: number, effectivePage: number) {
     const canonicalPage = effectivePage === 1 ? null : String(effectivePage);
     if (rawPage !== canonicalPage) {
       void navigate({
+        to: '.',
         search: (prev) => ({
           ...prev,
           page: effectivePage === 1 ? undefined : effectivePage,

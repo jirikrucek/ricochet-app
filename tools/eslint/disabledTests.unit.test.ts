@@ -9,7 +9,7 @@ import playwrightConfig from '../../playwright.config.ts';
 
 const eslint = new ESLint();
 // Real files: type-aware parsing rejects a path that no tsconfig covers.
-const unitTest = 'src/modules/players/ui/pageRange.unit.test.ts';
+const unitTest = 'src/shared/ui/pageRange.unit.test.ts';
 const toolTest = 'tools/eslint/designTokens.unit.test.ts';
 const e2eSpec = 'tests/e2e/players/listing.spec.ts';
 

@@ -21,6 +21,14 @@ const cs = {
     appliedFilters: 'Použité filtry',
     removeFilter: 'Odebrat filtr: {{name}}',
     clearAll: 'Zrušit všechny filtry',
+    all: 'Vše',
+  },
+  listPagination: {
+    label: 'Stránkování',
+    previous: 'Předchozí',
+    next: 'Další',
+    summary: 'Zobrazeno {{from}}–{{to}} z {{total}}',
+    pageOf: 'Strana {{page}} z {{count}}',
   },
   players: {
     heading: 'Hráči',
@@ -32,7 +40,6 @@ const cs = {
     },
     empty: 'Zatím žádní hráči',
     filters: {
-      all: 'Vše',
       nationality: 'Národnost',
       sex: 'Pohlaví',
     },
@@ -43,20 +50,13 @@ const cs = {
     noMatch: {
       message: 'Vybraným filtrům neodpovídá žádný hráč',
     },
-    pagination: {
-      label: 'Stránkování',
-      previous: 'Předchozí',
-      next: 'Další',
-      summary: 'Zobrazeno {{from}}–{{to}} z {{total}}',
-      pageOf: 'Strana {{page}} z {{count}}',
-    },
     columns: {
       surname: 'Příjmení',
       firstName: 'Jméno',
       nationality: 'Národnost',
     },
   },
-  nationalities: {
+  countries: {
     CZ: 'Česko',
     DE: 'Německo',
     HU: 'Maďarsko',

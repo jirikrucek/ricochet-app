@@ -28,4 +28,5 @@ ADR review completed for this change. The [design](design.md) follows every in-f
 
 - The List Filters Standard names where the shared filters component lives now.
 - The Design System Standard names the files the flag and the column width moved to.
-- The Testing Guide names the moved unit test.
+- The Project Structure Standard says where a flow hook that two modules share goes.
+- The Testing Guide and the Deployment Guide name the moved files.

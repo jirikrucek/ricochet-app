@@ -21,6 +21,14 @@ const pl = {
     appliedFilters: 'Zastosowane filtry',
     removeFilter: 'Usuń filtr: {{name}}',
     clearAll: 'Wyczyść wszystkie filtry',
+    all: 'Wszystkie',
+  },
+  listPagination: {
+    label: 'Paginacja',
+    previous: 'Poprzednia',
+    next: 'Następna',
+    summary: 'Wyświetlono {{from}}–{{to}} z {{total}}',
+    pageOf: 'Strona {{page}} z {{count}}',
   },
   players: {
     heading: 'Gracze',
@@ -32,7 +40,6 @@ const pl = {
     },
     empty: 'Nie ma jeszcze graczy',
     filters: {
-      all: 'Wszystkie',
       nationality: 'Narodowość',
       sex: 'Płeć',
     },
@@ -43,20 +50,13 @@ const pl = {
     noMatch: {
       message: 'Żaden gracz nie pasuje do wybranych filtrów',
     },
-    pagination: {
-      label: 'Paginacja',
-      previous: 'Poprzednia',
-      next: 'Następna',
-      summary: 'Wyświetlono {{from}}–{{to}} z {{total}}',
-      pageOf: 'Strona {{page}} z {{count}}',
-    },
     columns: {
       surname: 'Nazwisko',
       firstName: 'Imię',
       nationality: 'Narodowość',
     },
   },
-  nationalities: {
+  countries: {
     CZ: 'Czechy',
     DE: 'Niemcy',
     HU: 'Węgry',

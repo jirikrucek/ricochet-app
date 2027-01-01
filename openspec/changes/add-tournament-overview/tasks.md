@@ -2,13 +2,13 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 1. Prefactor: move the list parts to shared code
 
-- [ ] 1.1 Move the domain parts to `src/shared/domain/`: `countryCodes` with its schema and type, and the sort directions, `all`, `orAll`, the page param, the page result type and `isSameViewIgnoringPage`, generic over the view. Move their unit tests along.
-- [ ] 1.2 Move `withStatus` and `FetchOptions` to `src/shared/data-access/api/`, and extract the paging of `fetchPlayersPage` into `fetchListPage` there.
-- [ ] 1.3 Move the UI parts to `src/shared/ui/`: `list-filters/`, `ListPagination`, `pageRange`, `CountryFlag`, `SortableColumnHeader`, `ListTableSkeleton`, `countryFilterOptions` and the three hooks of the **player overview**, free of any route or **player** type.
-- [ ] 1.4 Move the strings to `listPagination.*`, `listFilters.all` and `countries.*` in the six locale files.
-- [ ] 1.5 Update the docs that name a moved file: the List Filters Standard, the Design System Standard and the Testing Guide.
-- [ ] 1.6 Run the unit, integration and player E2E tests. Only import paths and renamed keys may have changed in them.
-- [ ] 1.7 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 1.1 Move the domain parts to `src/shared/domain/`: `countryCodes` with its schema and type, and the sort directions, `all`, `orAll`, the page param, the page result type and `isSameViewIgnoringPage`, generic over the view. Move their unit tests along.
+- [x] 1.2 Move `withStatus` and `FetchOptions` to `src/shared/data-access/api/`, and extract the paging of `fetchPlayersPage` into `fetchListPage` there.
+- [x] 1.3 Move the UI parts to `src/shared/ui/`: `list-filters/`, `ListPagination`, `pageRange`, `CountryFlag`, `SortableColumnHeader`, `ListTableSkeleton`, `countryFilterOptions` and the three hooks of the **player overview**, free of any route or **player** type.
+- [x] 1.4 Move the strings to `listPagination.*`, `listFilters.all` and `countries.*` in the six locale files.
+- [x] 1.5 Update the docs that name a moved file: the List Filters Standard, the Design System Standard, the Project Structure Standard, the Testing Guide and the Deployment Guide.
+- [x] 1.6 Run the unit, integration and player E2E tests. Only import paths and renamed keys may have changed in them.
+- [x] 1.7 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 2. One enum for country codes
 

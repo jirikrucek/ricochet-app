@@ -3,8 +3,8 @@ import {
   type Nationality,
 } from '@/modules/players/domain/types/player';
 import { supabase } from '@/db/supabaseClient';
-import type { FetchOptions } from './fetchOptions';
-import { withStatus } from './withStatus';
+import type { FetchOptions } from '@/shared/data-access/api/fetchOptions';
+import { withStatus } from '@/shared/data-access/api/withStatus';
 
 // The nationalities some player has. Empty means no players exist, because every
 // player has a nationality.

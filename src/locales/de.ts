@@ -22,6 +22,14 @@ const de = {
     appliedFilters: 'Angewendete Filter',
     removeFilter: 'Filter entfernen: {{name}}',
     clearAll: 'Alle Filter zurücksetzen',
+    all: 'Alle',
+  },
+  listPagination: {
+    label: 'Seitennavigation',
+    previous: 'Zurück',
+    next: 'Weiter',
+    summary: '{{from}}–{{to}} von {{total}}',
+    pageOf: 'Seite {{page}} von {{count}}',
   },
   players: {
     heading: 'Spieler',
@@ -33,7 +41,6 @@ const de = {
     },
     empty: 'Noch keine Spieler',
     filters: {
-      all: 'Alle',
       nationality: 'Nationalität',
       sex: 'Geschlecht',
     },
@@ -44,20 +51,13 @@ const de = {
     noMatch: {
       message: 'Keine Spieler entsprechen den gewählten Filtern',
     },
-    pagination: {
-      label: 'Seitennavigation',
-      previous: 'Zurück',
-      next: 'Weiter',
-      summary: '{{from}}–{{to}} von {{total}}',
-      pageOf: 'Seite {{page}} von {{count}}',
-    },
     columns: {
       surname: 'Nachname',
       firstName: 'Vorname',
       nationality: 'Nationalität',
     },
   },
-  nationalities: {
+  countries: {
     CZ: 'Tschechien',
     DE: 'Deutschland',
     HU: 'Ungarn',

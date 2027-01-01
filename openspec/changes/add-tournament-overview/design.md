@@ -81,10 +81,10 @@ The names use the existing `player_name_*` collations. They are the one ICU coll
 | `ui/PlayerPagination.tsx`, `ui/pageRange.ts` | `ui/ListPagination.tsx`, `ui/pageRange.ts` | strings move to `listPagination.*` |
 | `NationalityFlag` in `ui/PlayerTable.tsx` | `ui/CountryFlag.tsx` | takes a **country code** |
 | The sort button in `ui/PlayerTable.tsx`, the loading skeleton | `ui/SortableColumnHeader.tsx`, `ui/ListTableSkeleton.tsx` | the header can be unsorted |
-| The nationality options in `ui/PlayerFilters.tsx` | `ui/countryFilterOptions.tsx` | takes **country codes** |
+| The nationality options in `ui/PlayerFilters.tsx` | `ui/filterOptions.tsx` | takes **country codes** |
 | `useCanonicalPage`, `useFilterAnnouncement`, `usePageChangeOrientation` in `features/` | `ui/` | no route or **player** type of their own |
-| `sortDirections`, `all`, `orAll`, `isSameViewIgnoringPage`, the page param in `domain/` | `domain/` | generic over the view |
-| `nationalities` in `domain/types/player.ts` | `domain/countryCode.ts` | renamed `countryCodes` |
+| `sortDirections`, `all`, `orAll`, `isSameViewIgnoringPage`, the page param in `domain/` | `domain/types/listSearch.ts`, `domain/utils/` | generic over the view |
+| `nationalities` in `domain/types/player.ts` | `domain/types/countryCode.ts` | renamed `countryCodes` |
 | `withStatus`, `FetchOptions`, the paging in `fetchPlayersPage` | `data-access/api/` | the paging becomes `fetchListPage` |
 
 The translation keys `nationalities.*` become `countries.*`, since a **host country** isn't a nationality. Copying the parts was rejected, because the List Filters Standard forbids it. Moving only some of them was rejected, because the modules would then drift apart.

@@ -90,7 +90,7 @@ A module's layers and their counterparts in `src/shared/` hold the same kind of 
 | `ui/` | Components, their prop types, and form schemas. Components get data through props and call no backend code. Hooks that serve only these components go here too. |
 | `data-access/` | TanStack Query hooks with their query keys and cache settings. This is what features use to reach the backend. |
 | `data-access/api/` | Code that talks to the backend (Supabase, a REST API): queries, row and DTO types, and mappers. A mapper turns a row into a domain type and validates it with that type's schema, so the rest of the app never sees rows ([ADR 0017](../adr/ADR0017-data-access-maps-backend-rows-to-domain-types.md)). Only `data-access/` hooks call it. No React, TanStack or i18next. |
-| `domain/` | The module's representation of glossary terms: domain types, the Zod schemas they are inferred from, those schemas' constants (e.g. `playerSchema` → `Player`, `nationalities`), and pure helpers (e.g. `formatSurname`). Knows nothing about storage: no column names. Pure: no React, TanStack, i18next or `fetch`. Trusted rules don't belong here; see Backend first. |
+| `domain/` | The module's representation of glossary terms: domain types, the Zod schemas they are inferred from, those schemas' constants (e.g. `playerSchema` → `Player`, `sexes`), and pure helpers (e.g. `formatSurname`). Knows nothing about storage: no column names. Pure: no React, TanStack, i18next or `fetch`. Trusted rules don't belong here; see Backend first. |
 | `src/routes/` | Route definitions and search param validation. Routes import the screen from a feature and its search schema from a module's `domain/`. |
 | `src/app/` | The app shell: provider wiring, global layout chrome, and the error boundary. It composes features but owns none of their logic. |
 | `src/shared/` | `ui/`, `data-access/` and `domain/`, for code two or more modules use, or a module and `app`. Nothing else goes here. |
@@ -107,7 +107,7 @@ Server data belongs to TanStack Query ([ADR 0031](../adr/ADR0031-server-state-li
 ### Choosing between folders
 
 - **`features/` or `ui/`?** If it loads data, reads the URL or coordinates a flow, it belongs to a feature. If it renders what its props say, it belongs in `ui/`.
-- **Where does a hook go?** A hook that talks to the backend goes in `data-access/`. A hook that orchestrates one use case goes in its feature. Any other hook goes in `ui/`.
+- **Where does a hook go?** A hook that talks to the backend goes in `data-access/`. A hook that orchestrates one use case goes in its feature. Any other hook goes in `ui/`. A flow hook that features of two modules share, such as `useCanonicalPage`, goes in `src/shared/ui/`.
 - **`domain/` or `data-access/api/`?** A domain type and its schema go in `domain/`. A shape that exists only because of the backend, such as a row, goes in `data-access/api/`.
 - **`domain/` or `ui/`?** A schema that defines what something is goes in `domain/`. A schema for one form goes next to that form.
 - **`domain/` or the backend?** If the result must be trusted, it belongs in Supabase. If it only decides how something looks or which view is shown, it can stay in `domain/`.

@@ -13,21 +13,21 @@ import {
   PaginationPrevious,
 } from '@/ui/pagination';
 
-type PlayerPaginationProps = {
+type ListPaginationProps = {
   page: number;
   pageCount: number;
   summary: string;
   renderPageLink: (page: number) => ReactElement<Record<string, unknown>>;
 };
 
-type PageLinksProps = Omit<PlayerPaginationProps, 'summary'>;
+type PageLinksProps = Omit<ListPaginationProps, 'summary'>;
 
-export function PlayerPagination({
+export function ListPagination({
   page,
   pageCount,
   summary,
   renderPageLink,
-}: PlayerPaginationProps) {
+}: ListPaginationProps) {
   return (
     <div className="flex flex-col gap-base">
       <p className="type-body-md m-0 text-muted">{summary}</p>
@@ -55,7 +55,7 @@ function PreviousItem({
   renderPageLink,
 }: Pick<PageLinksProps, 'page' | 'renderPageLink'>) {
   const { t } = useTranslation();
-  const text = t('players.pagination.previous');
+  const text = t('listPagination.previous');
 
   return (
     <PaginationItem>
@@ -70,7 +70,7 @@ function PreviousItem({
 
 function NextItem({ page, pageCount, renderPageLink }: PageLinksProps) {
   const { t } = useTranslation();
-  const text = t('players.pagination.next');
+  const text = t('listPagination.next');
 
   return (
     <PaginationItem>
@@ -87,7 +87,7 @@ function PageLinks({ page, pageCount, renderPageLink }: PageLinksProps) {
   const { t } = useTranslation();
   return (
     <Pagination
-      aria-label={t('players.pagination.label')}
+      aria-label={t('listPagination.label')}
       className="hidden tablet:flex"
     >
       <PaginationContent>
@@ -124,7 +124,7 @@ function CompactPageLinks({ page, pageCount, renderPageLink }: PageLinksProps) {
   const { t } = useTranslation();
   return (
     <Pagination
-      aria-label={t('players.pagination.label')}
+      aria-label={t('listPagination.label')}
       className="flex tablet:hidden"
     >
       <PaginationContent className="w-full justify-between gap-xs">
@@ -133,7 +133,7 @@ function CompactPageLinks({ page, pageCount, renderPageLink }: PageLinksProps) {
           ·
         </PaginationItem>
         <PaginationItem className="type-body-md text-ink">
-          {t('players.pagination.pageOf', { page, count: pageCount })}
+          {t('listPagination.pageOf', { page, count: pageCount })}
         </PaginationItem>
         <PaginationItem aria-hidden="true" className="text-muted">
           ·

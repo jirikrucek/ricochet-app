@@ -21,6 +21,14 @@ const hu = {
     appliedFilters: 'Alkalmazott szűrők',
     removeFilter: 'Szűrő eltávolítása: {{name}}',
     clearAll: 'Összes szűrő törlése',
+    all: 'Összes',
+  },
+  listPagination: {
+    label: 'Lapozás',
+    previous: 'Előző',
+    next: 'Következő',
+    summary: '{{from}}–{{to}} / {{total}}',
+    pageOf: '{{page}}. oldal / {{count}}',
   },
   players: {
     heading: 'Játékosok',
@@ -32,7 +40,6 @@ const hu = {
     },
     empty: 'Még nincsenek játékosok',
     filters: {
-      all: 'Összes',
       nationality: 'Nemzetiség',
       sex: 'Nem',
     },
@@ -43,20 +50,13 @@ const hu = {
     noMatch: {
       message: 'Egy játékos sem felel meg a kiválasztott szűrőknek',
     },
-    pagination: {
-      label: 'Lapozás',
-      previous: 'Előző',
-      next: 'Következő',
-      summary: '{{from}}–{{to}} / {{total}}',
-      pageOf: '{{page}}. oldal / {{count}}',
-    },
     columns: {
       surname: 'Vezetéknév',
       firstName: 'Keresztnév',
       nationality: 'Nemzetiség',
     },
   },
-  nationalities: {
+  countries: {
     CZ: 'Csehország',
     DE: 'Németország',
     HU: 'Magyarország',
