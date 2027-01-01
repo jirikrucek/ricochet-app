@@ -1,9 +1,10 @@
-import { getRouteApi, Link } from '@tanstack/react-router';
+import { getRouteApi, Link, useLocation } from '@tanstack/react-router';
 import { ArrowLeftIcon } from 'lucide-react';
 import { useTranslation } from 'react-i18next';
 
 import { useTournament } from '@/modules/tournaments/data-access/useTournament';
 import { parseTournamentId } from '@/modules/tournaments/domain/utils/parseTournamentId';
+import { readOverviewReturn } from '@/modules/tournaments/domain/utils/overviewReturn';
 import { inlineLinkClassName } from '@/modules/tournaments/ui/inlineLinkClassName';
 import { TournamentFacts } from '@/modules/tournaments/ui/TournamentFacts';
 import { ListLoadError } from '@/shared/ui/ListLoadError';
@@ -14,11 +15,13 @@ export function TournamentDetail() {
   const { t } = useTranslation();
   const { tournamentId } = routeApi.useParams();
   const id = parseTournamentId(tournamentId);
+  const historyState = useLocation({ select: ({ state }) => state });
 
   return (
     <div className="flex flex-col items-start gap-lg">
       <Link
         to="/tournaments"
+        search={readOverviewReturn(historyState)}
         className={`type-body-sm inline-flex items-center gap-xs ${inlineLinkClassName}`}
       >
         <ArrowLeftIcon aria-hidden="true" className="size-base shrink-0" />

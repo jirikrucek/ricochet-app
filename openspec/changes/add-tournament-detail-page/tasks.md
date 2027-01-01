@@ -18,11 +18,11 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 3. Return to the view the visitor left
 
-- [ ] 3.1 Write the failing tests: E2E for "Visitor can return to the tournament overview they left", and unit for a remembered view that is absent or doesn't fit.
-- [ ] 3.2 Put the view into the history entry on the **tournament overview**'s links, and read it for the link back.
-- [ ] 3.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 3.1 Write the failing tests: E2E for "Visitor can return to the tournament overview they left", and unit for a remembered view that is absent or doesn't fit.
+- [x] 3.2 Put the view into the history entry on the **tournament overview**'s links, and read it for the link back.
+- [x] 3.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 4. Final checks
 
-- [ ] 4.1 Look at the page in a browser at 320px and 1000px, in English and Czech.
-- [ ] 4.2 Run `openspec validate add-tournament-detail-page --type change --strict` and `npm run spec:coverage`.
+- [x] 4.1 Look at the page in a browser at 320px and 1000px, in English and Czech.
+- [x] 4.2 Run `openspec validate add-tournament-detail-page --type change --strict` and `npm run spec:coverage`.

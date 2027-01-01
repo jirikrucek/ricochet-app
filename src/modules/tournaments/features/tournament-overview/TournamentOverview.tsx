@@ -17,6 +17,7 @@ import type {
 import { useTournamentHostCountries } from '@/modules/tournaments/data-access/useTournamentHostCountries';
 import { useTournamentsPage } from '@/modules/tournaments/data-access/useTournamentsPage';
 import { TournamentFilters } from '@/modules/tournaments/ui/TournamentFilters';
+import { overviewReturnState } from '@/modules/tournaments/domain/utils/overviewReturn';
 import { inlineLinkClassName } from '@/modules/tournaments/ui/inlineLinkClassName';
 import { TournamentTable } from '@/modules/tournaments/ui/TournamentTable';
 import type { CountryCode } from '@/shared/domain/types/countryCode';
@@ -77,11 +78,19 @@ function renderPageLink(page: number) {
   );
 }
 
-function renderNameLink({ id, name }: Tournament) {
+// The link carries the view on screen, so the tournament's page can lead back to it.
+function TournamentLink({
+  tournament: { id, name },
+  view,
+}: {
+  tournament: Tournament;
+  view: TournamentOverviewView;
+}) {
   return (
     <Link
       to="/tournaments/$tournamentId"
       params={{ tournamentId: String(id) }}
+      state={overviewReturnState(view)}
       className={inlineLinkClassName}
     >
       {name}
@@ -211,7 +220,9 @@ function TournamentResults({
             tableRef={tableRef}
             captionRef={captionRef}
             rows={rows}
-            renderName={renderNameLink}
+            renderName={(tournament) => (
+              <TournamentLink tournament={tournament} view={search} />
+            )}
             locale={locale}
             sort={search.sort}
             direction={search.direction}
