@@ -1,7 +1,13 @@
 import * as z from 'zod/mini';
 
 import { countryCodeSchema } from '@/shared/domain/types/countryCode';
-import { all, orAll, sortDirections } from '@/shared/domain/types/listSearch';
+import {
+  all,
+  firstPage,
+  orAll,
+  pageSchema,
+  sortDirections,
+} from '@/shared/domain/types/listSearch';
 
 // The columns the overview can be sorted by.
 export const tournamentSorts = ['date', 'name'] as const;
@@ -14,6 +20,7 @@ export const tournamentOverviewSearchDefaults = {
   sort: 'date',
   direction: 'desc',
   country: all,
+  page: firstPage,
 } as const satisfies Record<string, unknown>;
 
 export const tournamentOverviewSearchSchema = z.object({
@@ -35,6 +42,7 @@ export const tournamentOverviewSearchSchema = z.object({
     ),
     tournamentOverviewSearchDefaults.country,
   ),
+  page: pageSchema,
 });
 
 export type TournamentOverviewView = z.output<

@@ -111,8 +111,10 @@ beforeEach(async () => {
   fetchTournamentsPage.mockReset();
   fetchTournamentHostCountries.mockReset();
   fetchTournamentHostCountries.mockResolvedValue(['CZ', 'PL']);
-  // jsdom doesn't implement it, and the router calls it on every navigation.
+  // jsdom doesn't implement these; the router calls the first to reset scroll
+  // on every navigation, and the page change orientation the second.
   vi.spyOn(window, 'scrollTo').mockImplementation(() => undefined);
+  Element.prototype.scrollIntoView = vi.fn();
   await i18n.changeLanguage('en');
 });
 
@@ -195,5 +197,67 @@ describe('TournamentOverview announcing a filter change', () => {
     await act(async () => new Promise((resolve) => setTimeout(resolve, 100)));
     expect(screen.getByText('Everywhere')).toBeTruthy();
     expect(screen.getByRole('status').textContent).toBe('');
+  });
+});
+
+describe('TournamentOverview changing the page', () => {
+  const firstPage = pageOf([buildTournament({ name: 'FirstPage' })], {
+    total: 30,
+    pageCount: 2,
+  });
+  const secondPage = pageOf([buildTournament({ name: 'SecondPage' })], {
+    total: 30,
+    page: 2,
+    pageCount: 2,
+  });
+
+  it('orients the visitor only once the new page has arrived', async () => {
+    const held = deferred<TournamentOverviewPage>();
+    fetchTournamentsPage.mockResolvedValueOnce(firstPage);
+    fetchTournamentsPage.mockReturnValueOnce(held.promise);
+    const { router } = renderTournamentOverview();
+    await screen.findByText('FirstPage');
+    const liveRegion = document.querySelector('[aria-live="polite"]');
+
+    await act(() =>
+      router.navigate({ to: '/tournaments', search: { page: 2 } }),
+    );
+    expect(screen.getByText('FirstPage')).toBeTruthy();
+    expect(liveRegion?.textContent).toBe('');
+
+    await act(async () => held.resolve(secondPage));
+
+    await screen.findByText('SecondPage');
+    expect(liveRegion?.textContent).toBe('Showing 26–30 of 30');
+    expect(document.activeElement?.tagName).toBe('CAPTION');
+  });
+
+  it('leaves focus on the filters button when unchanged filters lead back to page 1', async () => {
+    fetchTournamentsPage.mockResolvedValueOnce(secondPage);
+    fetchTournamentsPage.mockResolvedValueOnce(firstPage);
+    renderTournamentOverview('/tournaments?page=2');
+    await screen.findByText('SecondPage');
+    const pageStatus = document.querySelector('[aria-live="polite"]');
+    const filters = screen.getByRole('button', { name: 'Filters' });
+
+    fireEvent.click(filters);
+    fireEvent.click(screen.getByRole('button', { name: 'Apply' }));
+
+    await screen.findByText('FirstPage');
+    await waitFor(() =>
+      expect(screen.getByRole('status').textContent).toBe('Showing 1–25 of 30'),
+    );
+    expect(document.activeElement).toBe(filters);
+    expect(pageStatus?.textContent).toBe('');
+  });
+
+  it('removes a page beyond the last from the URL', async () => {
+    // The API call answers an out-of-range page with page 1.
+    fetchTournamentsPage.mockResolvedValue(firstPage);
+
+    const { router } = renderTournamentOverview('/tournaments?page=9');
+
+    await screen.findByText('FirstPage');
+    await waitFor(() => expect(router.state.location.search).toEqual({}));
   });
 });

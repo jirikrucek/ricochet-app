@@ -3,18 +3,18 @@ import type { TournamentOverviewView } from '@/modules/tournaments/domain/types/
 import { supabase } from '@/db/supabaseClient';
 import { fetchListPage } from '@/shared/data-access/api/fetchListPage';
 import type { FetchOptions } from '@/shared/data-access/api/fetchOptions';
-import { all, firstPage } from '@/shared/domain/types/listSearch';
+import { all } from '@/shared/domain/types/listSearch';
 import { toTournament } from './toTournament';
 import { tournamentColumns } from './tournamentRow';
 
-// The first page of the view, in the order of the UI language (ADR 0020).
+// One page of the view, in the order of the UI language (ADR 0020).
 export function fetchTournamentsPage(
   view: TournamentOverviewView,
   language: string,
   { client = supabase, signal }: FetchOptions = {},
 ): Promise<TournamentOverviewPage> {
   return fetchListPage({
-    page: firstPage,
+    page: view.page,
     toItem: toTournament,
     missingCountMessage:
       'tournaments_page_missing_count: the response had no total',

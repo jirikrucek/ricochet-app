@@ -20,19 +20,26 @@ import { TournamentTable } from '@/modules/tournaments/ui/TournamentTable';
 import type { CountryCode } from '@/shared/domain/types/countryCode';
 import type { FilterLinkProps } from '@/shared/ui/list-filters/ListFilters';
 import { ListLoadError } from '@/shared/ui/ListLoadError';
+import { ListPagination } from '@/shared/ui/ListPagination';
 import { ListTableSkeleton } from '@/shared/ui/ListTableSkeleton';
 import { pageBounds } from '@/shared/ui/pageRange';
+import { useCanonicalPage } from '@/shared/ui/useCanonicalPage';
 import { useFilterAnnouncement } from '@/shared/ui/useFilterAnnouncement';
+import { usePageChangeOrientation } from '@/shared/ui/usePageChangeOrientation';
 
 const routeApi = getRouteApi('/tournaments/');
 
-// Each view change keeps the other search params. The route strips default values
-// from the URL.
+// Each view change keeps the other search params and returns to page 1 in the
+// same history entry. The route strips default values from the URL.
 function viewChange(change: Partial<TournamentOverviewView>) {
   return {
     from: '/tournaments/',
     to: '.',
-    search: (previous: TournamentOverviewView) => ({ ...previous, ...change }),
+    search: (previous: TournamentOverviewView) => ({
+      ...previous,
+      ...change,
+      page: undefined,
+    }),
   } as const;
 }
 
@@ -56,6 +63,16 @@ function TournamentFilterLink({
   ...props
 }: FilterLinkProps<TournamentFilterValues>) {
   return <Link {...viewChange(change)} {...props} />;
+}
+
+function renderPageLink(page: number) {
+  return (
+    <Link
+      from="/tournaments/"
+      to="."
+      search={(previous) => ({ ...previous, page })}
+    />
+  );
 }
 
 export function TournamentOverview() {
@@ -124,13 +141,15 @@ function TournamentResults({
   const router = useRouter();
   const href = useLocation({ select: (location) => location.href });
 
-  const { rows, total, page } = tournamentsPage;
+  const { rows, total, page, pageCount } = tournamentsPage;
   // Every tournament has a host country, regardless of the applied filter.
   const isEmpty = hostCountries.length === 0;
   const emptyMessage = t(
     isEmpty ? 'tournaments.empty' : 'tournaments.noMatch.message',
   );
   const hasRows = !isEmpty && total > 0;
+  // The one place the "Showing X–Y of Z" text is built: the pagination shows
+  // it and the page-change orientation announces it.
   const summary = t('listPagination.summary', {
     ...pageBounds(page, itemsPerPage, total),
     total,
@@ -149,6 +168,18 @@ function TournamentResults({
     if (destination !== href) void router.navigate(navigation);
   }
 
+  // The page on screen says nothing yet about the page in the URL while it is
+  // only the previous view's.
+  useCanonicalPage(search.page, isShowingPreviousPage ? search.page : page);
+
+  const { tableRef, captionRef, announcement } = usePageChangeOrientation(
+    search,
+    page,
+    summary,
+    isShowingPreviousPage,
+    filterResult.isFilterDestination,
+  );
+
   return (
     <div className="flex flex-col gap-lg" aria-busy={isShowingPreviousPage}>
       <TournamentFilters
@@ -161,18 +192,31 @@ function TournamentResults({
         announcement={filterResult.announcement}
       />
       {hasRows ? (
-        <TournamentTable
-          rows={rows}
-          locale={locale}
-          sort={search.sort}
-          direction={search.direction}
-          onSort={(column) =>
-            void router.navigate(viewChange(sortChange(search, column)))
-          }
-        />
+        <>
+          <TournamentTable
+            tableRef={tableRef}
+            captionRef={captionRef}
+            rows={rows}
+            locale={locale}
+            sort={search.sort}
+            direction={search.direction}
+            onSort={(column) =>
+              void router.navigate(viewChange(sortChange(search, column)))
+            }
+          />
+          <ListPagination
+            page={page}
+            pageCount={pageCount}
+            summary={summary}
+            renderPageLink={renderPageLink}
+          />
+        </>
       ) : (
         <p className="type-body-md m-0 text-muted">{emptyMessage}</p>
       )}
+      <div aria-live="polite" className="sr-only">
+        {announcement}
+      </div>
     </div>
   );
 }

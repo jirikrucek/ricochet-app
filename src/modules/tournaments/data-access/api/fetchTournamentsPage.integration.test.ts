@@ -141,3 +141,20 @@ describe('fetchTournamentsPage filtered by host country', () => {
     });
   });
 });
+
+describe('fetchTournamentsPage paging', () => {
+  it('lists every tournament exactly once across the pages', async () => {
+    const first = await fetchView();
+    const second = await fetchView({ page: 2 });
+
+    expect(second).toMatchObject({ total: 30, page: 2, pageCount: 2 });
+    expect(second.rows).toHaveLength(5);
+    expect(
+      new Set([...first.rows, ...second.rows].map(({ id }) => id)).size,
+    ).toBe(30);
+  });
+
+  it('falls back to page 1 for a page beyond the last', async () => {
+    expect(await fetchView({ page: 9 })).toEqual(await fetchView());
+  });
+});

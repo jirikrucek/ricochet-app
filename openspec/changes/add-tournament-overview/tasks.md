@@ -41,12 +41,12 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 6. Page through the list and keep the view in the URL
 
-- [ ] 6.1 Write the failing E2E tests of "Tournament overview is paginated with a fixed page size", "Changing the tournament view returns to the first page", "Tournament view changes keep the visitor oriented" and "The tournament view is kept in the URL".
-- [ ] 6.2 Add `page` to the search schema, show the pagination, and connect the orientation hooks and the canonical page.
-- [ ] 6.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 6.1 Write the failing E2E tests of "Tournament overview is paginated with a fixed page size", "Changing the tournament view returns to the first page", "Tournament view changes keep the visitor oriented" and "The tournament view is kept in the URL".
+- [x] 6.2 Add `page` to the search schema, show the pagination, and connect the orientation hooks and the canonical page.
+- [x] 6.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 7. Production data and final checks
 
-- [ ] 7.1 Write the idempotent script in `supabase/data/preview/scripts/` of the main checkout. Never load it into a local database. Check its statement there with made-up rows in a transaction that is rolled back, run twice, and count its rows by reading it.
-- [ ] 7.2 Look at the page in a browser at 320px and 1000px, in English and Czech.
-- [ ] 7.3 Run `openspec validate add-tournament-overview --type change --strict` and `npm run spec:coverage`.
+- [x] 7.1 Write the idempotent script in `supabase/data/preview/scripts/` of the main checkout. Never load it into a local database. Check its statement there with made-up rows in a transaction that is rolled back, run twice, and count its rows by reading it.
+- [x] 7.2 Look at the page in a browser at 320px and 1000px, in English and Czech.
+- [x] 7.3 Run `openspec validate add-tournament-overview --type change --strict` and `npm run spec:coverage`.

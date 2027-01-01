@@ -1,3 +1,4 @@
+import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Tournament } from '@/modules/tournaments/domain/types/tournament';
@@ -22,12 +23,16 @@ import {
 const cellClassName = 'whitespace-normal wrap-break-word';
 
 export function TournamentTable({
+  tableRef,
+  captionRef,
   rows,
   locale,
   sort,
   direction,
   onSort,
 }: {
+  tableRef: Ref<HTMLTableElement>;
+  captionRef: Ref<HTMLTableCaptionElement>;
   rows: Tournament[];
   locale: string;
   onSort: (column: TournamentSort) => void;
@@ -41,8 +46,9 @@ export function TournamentTable({
   });
 
   return (
-    <Table className="table-fixed">
-      <TableCaption className="sr-only">
+    // scroll-mt keeps the table's top clear of the sticky top nav.
+    <Table ref={tableRef} className="table-fixed scroll-mt-nav-height">
+      <TableCaption ref={captionRef} tabIndex={-1} className="sr-only">
         {t('tournaments.caption')}
       </TableCaption>
       <TableHeader>
