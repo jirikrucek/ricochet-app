@@ -1,0 +1,31 @@
+# ADR Review Manifest
+
+- Status: completed
+- Review date: 2027-01-01
+
+## Review Summary
+
+ADR review completed for this change. The [design](design.md) follows every in-force ADR and adds one durable decision.
+
+## In-Force ADRs Reviewed
+
+- ADR 0001 covers the stack, and ADR 0030, 0031 and 0032 cover the route, the queries and the view in the URL.
+- ADR 0005 and 0008 cover translations and the flag artwork.
+- ADR 0009 and 0011 cover what the tests assert and the data they use.
+- ADR 0014 covers how a failed request is reported.
+- ADR 0015 and 0034 cover the UI components and design tokens.
+- ADR 0016, 0017 and 0024 cover the new module, the moves to shared code and the mapping of rows.
+- ADR 0018 covers the constraints that live in the database.
+- ADR 0019, 0020, 0021 and 0022 cover the table, sorting and paging in the backend, and the filters.
+- ADR 0038 covers releasing without a feature toggle.
+- ADR 0040 covers how the migrations and the data reach Preview and Production.
+
+## New Durable ADRs Created
+
+- [ADR 0041](../../../docs/adr/ADR0041-country-codes-are-one-postgres-enum.md) records that every country column uses one Postgres enum.
+
+## Standards and Guides Updated
+
+- The List Filters Standard names where the shared filters component lives now.
+- The Design System Standard names the files the flag and the column width moved to.
+- The Testing Guide names the moved unit test.
