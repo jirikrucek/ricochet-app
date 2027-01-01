@@ -10,7 +10,7 @@ Once per machine:
 
 1. Install Git, Docker Desktop and the Node version that `engines.node` in `package.json` names.
 2. Turn on FileVault, since a backup isn't encrypted.
-3. Clone the repository on the Mac. It needs no `npm ci`: the scripts get the Supabase CLI through `npx`, in the version `package-lock.json` pins.
+3. Clone the repository on the Mac and run `npm ci`, again each time `package-lock.json` changes: the scripts run the Supabase CLI through `npx`, in the version the lockfile pins, and `npx` can't download a version under 7 days old ([Release age](dependencies-guide.md#install-scripts)).
 4. Log in with `npx supabase login`. The scripts need neither a linked project nor the database password: the CLI creates a temporary login role for the environment's project, and a checkout stays linked to the project it was linked to.
 
 ## Take a backup
@@ -74,11 +74,11 @@ cli=supabase@$(node -p "require('./package-lock.json').packages['node_modules/su
 ref=<project ref>
 folder=supabase/data/<preview|production>/backups/$(date -u +%Y-%m-%dT%H-%M-%SZ)
 mkdir -p "$folder"
-npx --min-release-age=0 $cli db dump --remote=$ref -f "$folder/roles.sql" --role-only
-npx --min-release-age=0 $cli db dump --remote=$ref -f "$folder/schema.sql"
-npx --min-release-age=0 $cli db dump --remote=$ref -f "$folder/data.sql" --data-only --use-copy -x storage.buckets_vectors -x storage.vector_indexes
-npx --min-release-age=0 $cli db dump --remote=$ref -f "$folder/history_schema.sql" --schema supabase_migrations
-npx --min-release-age=0 $cli db dump --remote=$ref -f "$folder/history_data.sql" --data-only --use-copy --schema supabase_migrations
+npx $cli db dump --remote=$ref -f "$folder/roles.sql" --role-only
+npx $cli db dump --remote=$ref -f "$folder/schema.sql"
+npx $cli db dump --remote=$ref -f "$folder/data.sql" --data-only --use-copy -x storage.buckets_vectors -x storage.vector_indexes
+npx $cli db dump --remote=$ref -f "$folder/history_schema.sql" --schema supabase_migrations
+npx $cli db dump --remote=$ref -f "$folder/history_data.sql" --data-only --use-copy --schema supabase_migrations
 ```
 
 Check that each command succeeded and that `data.sql` has the players under `COPY "public"."players"`. There is no `backup.json`, so write down the environment and the project's ref beside the files.
@@ -131,7 +131,7 @@ To test the script with seed data, run it with `local` and a [backup of the loca
 A restore to before the migration also takes it out of the history, while its file stays where it was. **The next run of the migration jobs would then apply it again, with the same damage.** When only an open pull request has the migration, make the corrected file the next push to it, re-run none of its jobs before that, then go on with [After a restore](#after-a-restore). When `main` has it, take these steps right after the restore, before anyone merges, pushes to a pull request with a migration, or re-runs a job:
 
 1. When the backup also lacks older migrations, run each one's file in the SQL editor and mark it as in step 2, oldest first.
-2. Mark the damaging migration as applied, which runs none of its SQL: with the restored project linked, the `--status applied` command of [An edited migration in Production](deployment-guide.md#an-edited-migration-in-production), for Preview too, with the CLI version that `package-lock.json` pins. Start it with `npx --min-release-age=0 supabase@<CLI version>` instead of `npx supabase`. Here, unlike there, the schema doesn't match the file yet; step 5 corrects that.
+2. Mark the damaging migration as applied, which runs none of its SQL: with the restored project linked, the `--status applied` command of [An edited migration in Production](deployment-guide.md#an-edited-migration-in-production), for Preview too, with the CLI version that `package-lock.json` pins. Here, unlike there, the schema doesn't match the file yet; step 5 corrects that.
 3. When a newer migration needs something the damaging one added, run that part of its file in the SQL editor, without the statements that did the damage.
 4. Take the steps of [After a restore](#after-a-restore).
 5. Correct the schema with a new migration, and check the app again once it is applied. It has to work on both kinds of database: a restored one, which has at most the parts you ran in step 3, and every other one, which has all the changes of the damaging migration. It has to set every access rule of that migration again: the tests can't show that the restored database lacks one, so check them there.
@@ -142,7 +142,7 @@ When a migration did the damage, start with [its own steps](#when-a-migration-di
 
 In the same project:
 
-1. When the backup is older than the newest migration, apply the missing ones: re-run all jobs of the newest `Production migrations` run, or, for Preview, of the `Preview migrations` run of each open pull request with a migration. When no open pull request has one, apply those of an up-to-date `main` to Preview by hand, with the CLI version that `package-lock.json` pins: `npx --min-release-age=0 supabase@<version> db push --remote=<Preview's ref>`.
+1. When the backup is older than the newest migration, apply the missing ones: re-run all jobs of the newest `Production migrations` run, or, for Preview, of the `Preview migrations` run of each open pull request with a migration. When no open pull request has one, apply those of an up-to-date `main` to Preview by hand, with the CLI version that `package-lock.json` pins: `npx supabase@<version> db push --remote=<Preview's ref>`.
 2. Run the [data scripts](deployment-guide.md#loading-production-data) again that were loaded after the backup.
 3. Once the app has accounts, undo what a restore brings back: end all sessions by deleting the rows of `auth.sessions`, have everyone who changed their password or sign-in settings after the backup set them again, and delete the accounts again that were deleted after it. The backup taken before the first run of the restore shows which ones they are; for a new project, only the old project or a newer backup can show them.
 4. If automatic RLS was on, check that it still is.
