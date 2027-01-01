@@ -37,7 +37,7 @@
     "spec:coverage": "node checks/checkScenarioCoverage.ts",
     "docs:check": "node checks/checkDocReferences.ts",
     "harness:check": "node checks/checkHarness.ts",
-    "skills:scan": "docker build -q -t ricochet-skill-scanner tools/skill-scanner && docker run --rm --network none --read-only --tmpfs /tmp:rw,noexec,nosuid,size=256m --cap-drop ALL -v \"$PWD/.agents/skills:/skills:ro\" ricochet-skill-scanner scan-all /skills --recursive --policy /scanner/policy.yaml --fail-on-severity high --format markdown --detailed",
+    "skills:scan": "node tools/skill-scanner/scanSkills.ts",
     "conventions:check": "node checks/checkConventions.ts",
     "migrations:check": "node checks/checkMigrations.ts",
     "licenses:check": "node checks/checkLicenses.ts",

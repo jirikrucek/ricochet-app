@@ -15,6 +15,10 @@
 #                may change; any other path fails the run
 #   TITLE        commit message and pull request title
 #   BODY         pull request body
+#   FINDINGS     optional: what failed the update job's skill scan, one finding
+#                per line (npm run skills:scan -- --findings). A file with a
+#                finding makes the pull request a draft that lists them
+#   RUN_URL      with FINDINGS: the workflow run, whose log has the report
 
 set -euo pipefail
 
@@ -23,6 +27,34 @@ set -euo pipefail
 if ! [[ "$BRANCH" =~ ^chore/update-[a-z]+-[0-9a-z.]+$ ]]; then
   echo "::error::Unexpected branch name from the update job"
   exit 1
+fi
+
+draft=()
+if [ -n "${FINDINGS:-}" ]; then
+  mapfile -t findings < "$FINDINGS"
+  for finding in "${findings[@]}"; do
+    if ! [[ "$finding" =~ ^(HIGH|CRITICAL)\ [A-Za-z0-9_]{1,100}\ [A-Za-z0-9_./!?:-]{1,200}$ ]]; then
+      echo "::error::Unexpected finding from the update job"
+      exit 1
+    fi
+  done
+  guide="https://github.com/$GITHUB_REPOSITORY/blob/$BASE_BRANCH/docs/guides/dependencies-guide.md#skill-scanner"
+  if [ "${#findings[@]}" -gt 0 ]; then
+    draft=(--draft)
+    BODY="**The security scan failed with ${#findings[@]} finding(s), so this is a draft.** Read the diff before you run an agent on this branch: the flagged text may be an instruction to it. Then follow [what to do when the scan fails]($guide).
+
+\`\`\`text
+$(printf '%s\n' "${findings[@]:0:50}")
+\`\`\`
+
+At most 50 findings are listed. [The run's log]($RUN_URL) has all of them, with the text each is about.
+
+$BODY"
+  else
+    BODY="$BODY
+
+The [security scan]($guide) found nothing \`HIGH\` or \`CRITICAL\`. [The run's log]($RUN_URL) has any lower finding."
+  fi
 fi
 
 auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
@@ -72,4 +104,4 @@ fi
 git commit -m "$TITLE"
 # Without --force: if the branch appeared since the check, fail.
 git "${git_auth[@]}" push origin "$BRANCH"
-gh pr create --base "$BASE_BRANCH" --head "$BRANCH" --title "$TITLE" --body "$BODY"
+gh pr create --base "$BASE_BRANCH" --head "$BRANCH" --title "$TITLE" --body "$BODY" "${draft[@]}"

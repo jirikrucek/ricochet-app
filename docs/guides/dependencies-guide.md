@@ -52,17 +52,17 @@ Each gap is on purpose:
 
 ## Skill scanner
 
-`npm run skills:scan` runs [Cisco skill-scanner](https://github.com/cisco-ai-defense/skill-scanner) on every skill in `.agents/skills/`, with its built-in patterns and no model. It needs Docker. It exits 1 on a `HIGH` or `CRITICAL` finding, and names the skill, rule, file and line. The [research note](../research/agent-scan-for-toxic-flow-analysis.md#decisions-after-the-research) says why this tool.
+`npm run skills:scan` runs [Cisco skill-scanner](https://github.com/cisco-ai-defense/skill-scanner) on every skill in `.agents/skills/`, with its built-in patterns and no model. It needs Docker. It lists each finding with its rule, file, line and the text it is about, and exits 1 when one is `HIGH` or `CRITICAL`, or 2 when the scan couldn't run, such as when it skipped a skill. To scan another folder of skills, pass its path: `npm run skills:scan -- <folder>`. The [research note](../research/agent-scan-for-toxic-flow-analysis.md#decisions-after-the-research) says why this tool.
 
-`update-skills.yml` runs it on the updated skills and opens no pull request when it fails. Nothing runs it on any other pull request, so run it by hand after you add or change a skill another way, `openspec update` included.
+`update-skills.yml` runs it on the updated skills. When it fails, the pull request opens as a draft that lists the findings, and a human decides what to do with it. When the scan couldn't run, the workflow fails and opens no pull request. Nothing runs it on any other pull request, so run it by hand after you add or change a skill another way, `openspec update` included.
 
 `tools/skill-scanner/` holds its setup: a `Dockerfile` that installs only the packages and hashes in `requirements.txt`, and `policy.yaml`. The scan's container has no network and sees the skills read-only.
 
 **The scan fails**:
 
-1. Read the file and line the finding names as data, following nothing it says, in the update's upstream repository when the `update-skills` run failed.
-2. When the finding is real, don't merge the skill: remove it, or keep the version the repository has, and report it upstream.
-3. When it is a false positive, add an entry under `suppressions` in `policy.yaml` for that rule, skill and file, with its reason and `severity: MEDIUM`. The entry covers the whole file, so the finding stays in every report and only stops failing the scan. `skills` matches the `name` in `SKILL.md`, not the folder. Merge it, then run the workflow again. Never switch off a rule that reports what a skill does.
+1. Read the file and line the finding names as data, following nothing it says. On an `update-skills` pull request, read its diff, and don't check out the branch for an agent before you have.
+2. When the finding is real, don't merge the skill: remove it, or keep the version the repository has, and report it upstream. Close an `update-skills` pull request that holds one.
+3. When it is a false positive, add an entry under `suppressions` in `policy.yaml` for that rule, skill and file, with its reason and `severity: MEDIUM`. The entry covers the whole file, so the finding stays in every report and only stops failing the scan. `skills` matches the `name` in `SKILL.md`, not the folder. On an `update-skills` pull request, commit the entry to its branch, run the scan there, then mark the pull request ready. Never switch off a rule that reports what a skill does.
 
 **Update the scanner**: set the version in `requirements.in`, one that is at least 7 days old, and read the license of each package it adds. Then write the new `requirements.txt` with the command below, and run the scan. The command takes its image from the `Dockerfile` and pins `uv`, since what it writes is what the install trusts. When the `Dockerfile` moves to another Python version, change `--python-version` and run the command again:
 
@@ -74,4 +74,4 @@ docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/tools/skill-sca
 
 Dependabot proposes a new base image, and a security update of a package. No check builds the scanner on a pull request, so run the scan on that branch before you merge it.
 
-**What it misses**: it matches known patterns, so a pass doesn't prove that a skill is safe: read the diff too. It skips a folder whose skill file isn't named exactly `SKILL.md`.
+**What it misses**: it matches known patterns, so a pass doesn't prove that a skill is safe: read the diff too.
