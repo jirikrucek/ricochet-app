@@ -39,4 +39,4 @@ Done when the section holds both SHAs and the sub-agent's list, or `None` in pla
 
 ### 4. Hand over the body
 
-Done when the body has the section exactly when step 2 found a reworded file, and `git diff <the section's head> HEAD -- <rule text>` prints nothing. When it prints a change or fails, the section is stale: run this skill again.
+Done when the body has the section exactly when step 2 found a reworded file, and, for a body with the section, `git diff <the section's head> HEAD -- <rule text>` prints nothing. When it prints a change or fails, the section is stale: run this skill again.
