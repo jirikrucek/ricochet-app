@@ -111,7 +111,7 @@ The translation keys `nationalities.*` become `countries.*`, since a **host coun
 - [Converting the column locks `players` while it is rewritten] → The table has about a hundred rows, so the lock lasts milliseconds.
 - [An enum value can't be removed easily] → Countries are added, not removed. Removing one means a new enum and converting both columns.
 - [`formatRange` output differs between browser versions in spacing or dash] → Unit tests pin the single-month format in each language, and the E2E test checks the range in English.
-- [Production shows "No tournaments yet" until the script runs] → The owner accepted this on the issue. The script is ready before the merge.
+- [Production shows "No tournaments yet" until the script runs] → The issue's Proposal says so, and the page shows only its heading today, so nobody loses anything. The script is ready before the merge. The Security Standard asks for two pull requests when a frontend needs new production data, so the pull request names this for the owner to decide.
 
 ## Migration Plan
 
