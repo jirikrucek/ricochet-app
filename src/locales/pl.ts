@@ -78,6 +78,17 @@ const pl = {
       country: 'Kraj',
     },
   },
+  tournamentDetail: {
+    back: 'Wróć do turniejów',
+    loading: 'Wczytywanie turnieju',
+    error: {
+      message: 'Nie udało się wczytać turnieju.',
+    },
+    missing: 'Ten turniej nie istnieje',
+    date: 'Data',
+    venue: 'Miejsce',
+    country: 'Kraj',
+  },
   countries: {
     CZ: 'Czechy',
     DE: 'Niemcy',

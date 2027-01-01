@@ -2,9 +2,9 @@ import { useTranslation } from 'react-i18next';
 
 import { Button } from '@/ui/button';
 
-// The error state of a list, in place of its table. Failures reach Sentry through
-// the shared QueryCache.onError (docs/standards/observability-standard.md), so this
-// only informs the visitor.
+// The error state of a list, in place of its table, or of one of its items, in place
+// of its details. Failures reach Sentry through the shared QueryCache.onError
+// (docs/standards/observability-standard.md), so this only informs the visitor.
 export function ListLoadError({
   message,
   isRetrying,

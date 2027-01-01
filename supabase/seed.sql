@@ -115,15 +115,16 @@ values
 -- so no expected order comes from the order they are inserted in.
 -- src/modules/tournaments/data-access/api/seed.integration.test.ts checks the agreed
 -- facts: 3 in HU, none in FR, names that took place twice (Amber Open), tournaments
--- that end on the same day (Birch Cup, Maple Cup, Granite Open), one that runs into
--- the next month (Harbour Cup), and Chrpa Open/Hvozd Cup (Czech sorts "Ch" after "H").
+-- that end on the same day (Birch Cup, Maple Cup, Granite Open), one of a single day
+-- (Aspen Open), one that runs into the next month (Harbour Cup), and Chrpa Open/Hvozd
+-- Cup (Czech sorts "Ch" after "H").
 insert into public.tournaments (name, host_country, start_date, end_date, venue_name, venue_map_url)
 values
   ('Alder Open', 'NL', '2025-04-12', '2025-04-13', 'Alder Sports Hall', 'https://maps.example.com/alder-sports-hall'),
   ('Alder Open', 'NL', '2026-04-11', '2026-04-12', 'Alder Sports Hall', 'https://maps.example.com/alder-sports-hall'),
   ('Amber Open', 'PL', '2025-09-13', '2025-09-14', 'Amber Sports Hall', 'https://maps.example.com/amber-sports-hall'),
   ('Amber Open', 'PL', '2026-09-12', '2026-09-13', 'Amber Sports Hall', 'https://maps.example.com/amber-sports-hall'),
-  ('Aspen Open', 'PL', '2025-12-06', '2025-12-07', 'Aspen Sports Hall', 'https://maps.example.com/aspen-sports-hall'),
+  ('Aspen Open', 'PL', '2025-12-07', '2025-12-07', 'Aspen Sports Hall', 'https://maps.example.com/aspen-sports-hall'),
   ('Basalt Cup', 'CZ', '2025-01-18', '2025-01-19', 'Basalt Sports Hall', 'https://maps.example.com/basalt-sports-hall'),
   ('Basalt Cup', 'CZ', '2026-01-17', '2026-01-18', 'Basalt Sports Hall', 'https://maps.example.com/basalt-sports-hall'),
   ('Birch Cup', 'DE', '2025-05-10', '2025-05-11', 'Birch Sports Hall', 'https://maps.example.com/birch-sports-hall'),

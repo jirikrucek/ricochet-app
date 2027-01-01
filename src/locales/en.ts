@@ -78,6 +78,17 @@ const en = {
       country: 'Country',
     },
   },
+  tournamentDetail: {
+    back: 'Back to tournaments',
+    loading: 'Loading the tournament',
+    error: {
+      message: "The tournament couldn't be loaded.",
+    },
+    missing: "This tournament doesn't exist",
+    date: 'Date',
+    venue: 'Venue',
+    country: 'Country',
+  },
   countries: {
     CZ: 'Czechia',
     DE: 'Germany',

@@ -2,13 +2,13 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 1. Open a tournament and see its details
 
-- [ ] 1.1 Make "Aspen Open" a one-day **tournament** in `supabase/seed.sql`, and add that fact and the **venue** of "Amber Open" to the seed integration test.
-- [ ] 1.2 Write the failing unit tests: the date range in each language and for one day, the strict reading of the number, the row mapper with a map link that isn't `https`, and the HTTP status on a failed request's error.
-- [ ] 1.3 Write the failing integration test of `fetchTournament`: a seeded **tournament** with its **venue**, and `null` for an unknown number.
-- [ ] 1.4 Write the failing component test: an address that can't be a stored number sends no request.
-- [ ] 1.5 Write the failing E2E tests of "Tournament detail page shows one tournament", "Tournament detail page shows loading, error, and missing states" and "Tournament detail page is translated into every supported UI language".
-- [ ] 1.6 Build the **feature**: the domain type, `fetchTournament`, `useTournament`, the route, the page with its states and a plain link back, and the link on the **tournament overview**. Translate its text into the six languages.
-- [ ] 1.7 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 1.1 Make "Aspen Open" a one-day **tournament** in `supabase/seed.sql`, and add that fact to the seed integration test. The **venue** of "Amber Open" is checked by 1.3.
+- [x] 1.2 Write the failing unit tests: the date range in each language and for one day, the strict reading of the number, the row mapper with a map link that isn't `https`, and the HTTP status on a failed request's error.
+- [x] 1.3 Write the failing integration test of `fetchTournament`: a seeded **tournament** with its **venue**, and `null` for an unknown number.
+- [x] 1.4 Write the failing component test: an address that can't be a stored number sends no request.
+- [x] 1.5 Write the failing E2E tests of "Tournament detail page shows one tournament", "Tournament detail page shows loading, error, and missing states" and "Tournament detail page is translated into every supported UI language".
+- [x] 1.6 Build the **feature**: the domain type, `fetchTournament`, `useTournament`, the route, the page with its states and a plain link back, and the link on the **tournament overview**. Translate its text into the six languages.
+- [x] 1.7 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 2. Open the venue in Google Maps
 
