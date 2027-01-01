@@ -61,16 +61,30 @@ jobs:
             echo "All agent skills are up to date." >> "$GITHUB_STEP_SUMMARY"
           else
             git diff --cached --stat
-            git diff --cached --binary > "$RUNNER_TEMP/update.patch"
+            mkdir "$RUNNER_TEMP/update"
+            git diff --cached --binary > "$RUNNER_TEMP/update/update.patch"
             echo "changed=true" >> "$GITHUB_OUTPUT"
             echo "branch=chore/update-skills-$(date -u +%Y%m%d)" >> "$GITHUB_OUTPUT"
           fi
+
+      # A finding doesn't fail the run: the pull request opens as a draft that
+      # lists it. Without the findings file the scan couldn't run, so the run
+      # fails and no pull request opens. The log quotes the skills, so GitHub
+      # runs no workflow command in it until the token's line.
+      - name: Scan the skills
+        if: steps.package.outputs.changed == 'true'
+        run: |
+          token=$(openssl rand -hex 16)
+          echo "::stop-commands::$token"
+          npm run --silent skills:scan -- --findings "$RUNNER_TEMP/update/findings.txt" || true
+          echo "::$token::"
+          test -f "$RUNNER_TEMP/update/findings.txt"
 
       - if: steps.package.outputs.changed == 'true'
         uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:
           name: update-patch
-          path: ${{ runner.temp }}/update.patch
+          path: ${{ runner.temp }}/update/
           if-no-files-found: error
           retention-days: 1
 
@@ -98,6 +112,8 @@ jobs:
           BASE_BRANCH: ${{ github.event.repository.default_branch }}
           BRANCH: ${{ needs.update.outputs.branch }}
           PATCH: ${{ runner.temp }}/update/update.patch
+          FINDINGS: ${{ runner.temp }}/update/findings.txt
+          RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
           TITLE: 'chore(skills): update agent skills'
           BODY: |-
             Automated update of the skills in `skills-lock.json` from their upstream repositories.

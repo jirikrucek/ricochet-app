@@ -31,6 +31,7 @@ What helps engineer the app, never shipped with it.
 - **Static analysis**: ESLint
 - **Code formatting**: Prettier
 - **Workflow security linting**: zizmor
+- **Agent skill security scanning**: Cisco skill-scanner
 - **Spec-driven development**: OpenSpec
 
 ## Lockfile
@@ -41,7 +42,7 @@ What helps engineer the app, never shipped with it.
 
 The repository is licensed under AGPL-3.0 ([LICENSE](../../LICENSE), [ADR 0036](../adr/ADR0036-license-the-repository-under-agpl-3-0.md)).
 
-- **Every dependency has a license that may be combined with AGPL-3.0.** Enforced by `npm run licenses:check`; the [Dependencies Guide](../guides/dependencies-guide.md#licenses) says what to do when it fails.
+- **Every dependency has a license that may be combined with AGPL-3.0.** Enforced by `npm run licenses:check` for npm packages; the [Dependencies Guide](../guides/dependencies-guide.md#licenses) says what to do when it fails. Enforced by nothing for the [skill scanner](../guides/dependencies-guide.md#skill-scanner)'s Python packages.
 - **Every vendored file, such as the skills and the flags, has a license that may be combined with AGPL-3.0.** Enforced by nothing, since a vendored file is in no lockfile: read its license when you add it.
 
 ## Bundle size

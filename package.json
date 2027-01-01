@@ -37,6 +37,7 @@
     "spec:coverage": "node checks/checkScenarioCoverage.ts",
     "docs:check": "node checks/checkDocReferences.ts",
     "harness:check": "node checks/checkHarness.ts",
+    "skills:scan": "node tools/skill-scanner/scanSkills.ts",
     "conventions:check": "node checks/checkConventions.ts",
     "migrations:check": "node checks/checkMigrations.ts",
     "licenses:check": "node checks/checkLicenses.ts",

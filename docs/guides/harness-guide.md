@@ -154,7 +154,7 @@ In the dev container, which has the `bubblewrap` and `socat` that the sandboxes 
 
 | Command | Blocked by |
 | --- | --- |
-| `npm run verify`, `npm run test:integration`, `npm run test:e2e`, `npx supabase start`, `stop`, `status` and `db reset` | No access to the Docker socket |
+| `npm run verify`, `npm run skills:scan`, `npm run test:integration`, `npm run test:e2e`, `npx supabase start`, `stop`, `status` and `db reset` | No access to the Docker socket |
 | `git push` | No access to the socket of VS Code's GitHub login |
 | `npm run worktree:add`, `npm run worktree:remove` | A read-only git folder |
 | `npm run eval`, unless with `--dry-run` ([Evals Guide](evals-guide.md#run-it)) | No access to the logins of Claude Code and Codex |

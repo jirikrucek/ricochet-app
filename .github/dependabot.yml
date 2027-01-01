@@ -1,7 +1,8 @@
-# Dependabot keeps the GitHub Actions and the dev container's base image and
-# features current: each is pinned, and nothing else updates it. For npm it
+# Dependabot keeps the GitHub Actions, the dev container's base image and
+# features, and the skill scanner's base image current: each is pinned, and
+# nothing else updates it. For npm and the skill scanner's Python packages it
 # opens only security updates; .github/workflows/update-dependencies.yml makes
-# the version updates, except OpenSpec's, which update-openspec.yml makes.
+# npm's version updates, except OpenSpec's, which update-openspec.yml makes.
 version: 2
 updates:
   - package-ecosystem: github-actions
@@ -25,15 +26,16 @@ updates:
     # does not list. The list is not empty because an empty one does not turn
     # them off: https://github.com/dependabot/dependabot-core/issues/11783
     labels: [ready-for-human]
-  # The base image's digest in the Dockerfile.
+  # The base image's digest in each Dockerfile.
   - package-ecosystem: docker
-    directory: /.devcontainer
+    directories: [/.devcontainer, /tools/skill-scanner]
     schedule:
       interval: weekly
       day: saturday
       time: '05:13'
       timezone: Etc/UTC
-    # Has no effect yet: docs/guides/dependencies-guide.md (Known gaps).
+    # Has no effect yet on the dev container's image:
+    # docs/guides/dependencies-guide.md (Known gaps).
     cooldown:
       default-days: 7
     commit-message:
@@ -62,6 +64,17 @@ updates:
       interval: weekly
     # Security updates, turned on in the repository's settings, still use this
     # entry's commit message and labels.
+    open-pull-requests-limit: 0
+    commit-message:
+      prefix: chore
+      include: scope
+    labels: [ready-for-human]
+  # The skill scanner's packages: security updates only, as for npm. A human
+  # updates the scanner: docs/guides/dependencies-guide.md (Skill scanner).
+  - package-ecosystem: pip
+    directory: /tools/skill-scanner
+    schedule:
+      interval: weekly
     open-pull-requests-limit: 0
     commit-message:
       prefix: chore

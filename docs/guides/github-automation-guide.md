@@ -12,8 +12,8 @@ What runs on GitHub, when it runs and how its parts fit together: the workflows 
 | **Scheduled updates** | | | |
 | [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Weekly, on Sunday; by hand | Minor and patch npm updates, except OpenSpec's, after a release-age cooldown, and removal of overrides nothing needs; fails on a Dependabot alert left open | `check-overrides.mjs`, `open-update-pr.sh`, `check-stale-alerts.mjs` |
 | [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand | Moves `@fission-ai/openspec` to the newest release that is at least 7 days old and refreshes its skills | `open-update-pr.sh` |
-| [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand | Updates the agent skills in `skills-lock.json` from their upstream repositories | `open-update-pr.sh` |
-| [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday, for the GitHub Actions and the dev container; a security alert on an npm package | Updates the GitHub Actions the workflows pin to a commit and the dev container's base image and features, and opens npm security updates only | npm version updates are `update-dependencies.yml`'s and, for OpenSpec, `update-openspec.yml`'s; a failed security update is caught as [Stale Dependabot alerts](#stale-dependabot-alerts) says |
+| [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand | Updates the agent skills in `skills-lock.json` from their upstream repositories and scans them for malicious instructions and code | [`npm run skills:scan`](dependencies-guide.md#skill-scanner), `open-update-pr.sh` |
+| [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday, for the GitHub Actions, the dev container and the skill scanner's base image; a security alert on an npm package or a package of the skill scanner | Updates the GitHub Actions the workflows pin to a commit, the dev container's base image and features, and the [skill scanner](dependencies-guide.md#skill-scanner)'s base image, and opens only security updates for npm and the scanner's packages | npm version updates are `update-dependencies.yml`'s and, for OpenSpec, `update-openspec.yml`'s; a failed security update is caught as [Stale Dependabot alerts](#stale-dependabot-alerts) says |
 | **Migrations** | | | |
 | [preview-migrations.yml](../../.github/workflows/preview-migrations.yml) | The verification checks passed on a PR | Applies the PR's new migrations to the Preview database, and reports the commit status `Preview migration` | `take-migrations.sh`, `apply-migrations.mjs` |
 | [production-migrations.yml](../../.github/workflows/production-migrations.yml) | A push to `main` | Applies the new migrations to the Production database, before Vercel releases the frontend | `apply-migrations.mjs` |
@@ -87,16 +87,16 @@ flowchart TB
     end
 
     U4 -- "no" --> S["Run summary says it is up to date<br/>and the run ends"]
-    U4 -- "yes" --> A[("artifact update-patch<br/>update.patch, short-lived")]
+    U4 -- "yes" --> A[("artifact update-patch, short-lived<br/>update.patch, and findings.txt<br/>from update-skills")]
 
     A --> P
 
     subgraph P["open-pr job: contents and pull-requests write, no third-party code"]
         direction TB
-        P1["Download the patch"] --> P2["open-update-pr.sh"]
-        P2 --> P3["Check the branch name,<br/>then whether the branch exists"]
+        P1["Download the artifact"] --> P2["open-update-pr.sh"]
+        P2 --> P3["Check the branch name and the findings,<br/>then whether the branch exists"]
         P3 --> P4["git apply, then check every path<br/>against ALLOWED_PATHS"]
-        P4 --> P5["Commit, push without force,<br/>gh pr create"]
+        P4 --> P5["Commit, push without force,<br/>gh pr create, as an assigned<br/>draft when there are findings"]
     end
 
     P5 --> PR["Pull request, with the<br/>verification checks"]
@@ -108,9 +108,9 @@ What differs per workflow:
 | --- | --- |
 | `update-dependencies` | `ncu` for minor and patch versions after a release-age cooldown and within the peer ranges of the installed packages, `npm install --ignore-scripts`, then `check-overrides.mjs --fix`. `ncu` leaves `@fission-ai/openspec` to `update-openspec`, which updates it together with its skills |
 | `update-openspec` | Finds the newest OpenSpec release that is at least 7 days old, bumps the dependency when that is newer (`npm install`), runs `openspec update` |
-| `update-skills` | `skills update --project --yes` |
+| `update-skills` | `skills update --project --yes`. After the update is packaged, `npm run skills:scan` scans the skills, and a finding that fails it makes the PR a [draft](dependencies-guide.md#skill-scanner) |
 
-Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the paths its patch may change (`BRANCH`, `ALLOWED_PATHS`).
+Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the paths its patch may change (`BRANCH`, `ALLOWED_PATHS`). `update-skills` also passes the scan's findings (`FINDINGS`), which the script checks line by line, since the update job is untrusted.
 
 `open-update-pr.sh` refuses to touch a branch that already exists. When it has a PR, both are left as they are and the run succeeds. When it has none, an earlier run failed after its push, so this run fails until a human opens a PR for the branch or deletes it.
 
@@ -142,7 +142,7 @@ How a migration is released, the setup and what to do on a failure are in the [D
 | [apply-migrations.mjs](../../.github/scripts/apply-migrations.mjs) | `preview-migrations.yml`, `production-migrations.yml` | `migrate` | Compares the migration files with the database's history, stops when they don't fit (in Production, an edited migration only warns), and applies the new ones | [apply-migrations.unit.test.ts](../../.github/scripts/apply-migrations.unit.test.ts) |
 | [migration-files.ts](../../.github/scripts/migration-files.ts) | `apply-migrations.mjs` and `npm run migrations:check`, which import it | | Says what a migration's file name is, and when two texts of one are the same SQL | [apply-migrations.unit.test.ts](../../.github/scripts/apply-migrations.unit.test.ts), [migrations.unit.test.ts](../../checks/migrations.unit.test.ts) |
 | [take-migrations.sh](../../.github/scripts/take-migrations.sh) | `preview-migrations.yml` | `migrate` | Replaces the checkout's migrations with those of the PR's commit | [take-migrations.unit.test.ts](../../.github/scripts/take-migrations.unit.test.ts) |
-| [open-update-pr.sh](../../.github/scripts/open-update-pr.sh) | The three `update-*` workflows | `open-pr` | Applies the update's patch on a new branch, pushes it and opens the PR | |
+| [open-update-pr.sh](../../.github/scripts/open-update-pr.sh) | The three `update-*` workflows | `open-pr` | Applies the update's patch on a new branch, pushes it and opens the PR, as a draft when the skill scan failed | [open-update-pr.unit.test.ts](../../.github/scripts/open-update-pr.unit.test.ts) |
 | [check-overrides.mjs](../../.github/scripts/check-overrides.mjs) | `update-dependencies.yml` | `update` | Reports which `overrides` in `package.json` are still needed, and with `--fix` removes the rest | [check-overrides.unit.test.ts](../../.github/scripts/check-overrides.unit.test.ts) |
 | [check-stale-alerts.mjs](../../.github/scripts/check-stale-alerts.mjs) | `update-dependencies.yml` | `stale-alerts` | Fails when an open Dependabot alert is older than `--days`, naming each one | [check-stale-alerts.unit.test.ts](../../.github/scripts/check-stale-alerts.unit.test.ts) |
 | [extract-review.mjs](../../.github/scripts/extract-review.mjs) | `opencode-review.yml` | `review` | Turns the agent's events into the review object | [extract-review.unit.test.ts](../../.github/scripts/extract-review.unit.test.ts) |

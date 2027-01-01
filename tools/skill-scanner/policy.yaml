@@ -1,0 +1,25 @@
+# skill-scanner's policy: its built-in balanced preset, and the findings a
+# human reviewed and accepted. When and how to accept one:
+# docs/guides/dependencies-guide.md, Skill scanner.
+policy_name: ricochet-app
+policy_version: '1.0'
+preset_base: balanced
+
+# A skill without a license field is no security finding. The Dependencies
+# Standard (Licenses) has a human read the license of a vendored skill.
+disabled_rules: [MANIFEST_MISSING_LICENSE]
+
+severity_overrides:
+  - rule_id: ARCHIVE_EXTRACTION_FAILED
+    severity: HIGH
+    reason: The scanner can't see what an archive it can't open holds.
+  - rule_id: SKILL_LOAD_FALLBACK_USED
+    severity: HIGH
+    reason: Broken frontmatter keeps the scanner from reading the skill in full.
+
+suppressions:
+  - rule_id: ACTIVE_DYNAMIC_EXECUTION
+    skills: [security-and-hardening]
+    paths: [SKILL.md]
+    severity: MEDIUM
+    reason: The line tells the agent never to use eval() or innerHTML.

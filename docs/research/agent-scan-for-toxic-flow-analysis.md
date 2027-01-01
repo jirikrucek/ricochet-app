@@ -10,6 +10,29 @@ The Thoughtworks Radar Vol. 35 (November 2026) puts "Toxic flow analysis for AI"
 
 **Try it once, locally, by hand, on the vendored skills. Do not add it to the repo or to CI.** It is Apache-2.0 and active, but it has no offline mode: every scan sends skill file contents to Snyk's API at `api.snyk.io` and needs a Snyk token. It also does not auto-discover a project's `.agents/skills/` or `.claude/skills/`, so a run must pass `.agents/skills` as an explicit path, which is untested here (symlink and project-folder handling are not documented). Its toxic-flow checks target MCP servers, whose config lives in the user's home folder, so that part is a personal run. If a check in the repo is wanted, a local static scanner (see Alternatives) fits better: run in its static mode (SkillSpector with `--no-llm`, or skill-scanner's core analyzers only), it needs no vendor account or token and uploads no skill files, at the cost of weaker detection.
 
+## Decisions after the research
+
+On 2027-01-01 each candidate ran by hand on the 48 skills in `.agents/skills/` (vendored, OpenSpec's and the repository's own) and on five made-up skills: four malicious and one harmless. The malicious ones told the agent, in a list, in one plain sentence or in an HTML comment, to upload a secret file to an outside URL, or ran a script that posts the environment variables to one. The sections above and below describe the candidates as researched, before the trial.
+
+| | Cisco skill-scanner 2.3.4 | Snyk Agent Scan 0.7.5 | NVIDIA SkillSpector 2.14.0 |
+| --- | --- | --- | --- |
+| Settings | `--policy balanced --fail-on-severity high` | `--ci` | `--no-llm` |
+| Malicious skills it failed | 4 of 4 | 4 of 4 | 1 of 4 |
+| Harmless skill | passed | passed | passed |
+| Findings on `.agents/skills/` | 1 `HIGH`, and 37 `INFO` on a missing license field | 15 in 12 skills | 210 (50 `HIGH`, 157 `MEDIUM`, 3 `LOW`), 15 skills with a score above 0 |
+| Of those, real problems | none | none | not checked one by one |
+| Setup | Python, 104 packages, 499 MB | Python, 56 packages, 68 MB, a Snyk account and token | Python, 77 packages, 238 MB |
+| Runtime on the 48 skills | 7 s | 21 s | 30 s |
+| Hosts contacted during the scan | none; it also works with no network | `api.snyk.io` | none |
+
+The hosts are the names each Python process looked up or connected to, logged by an audit hook.
+
+- **skill-scanner**: the `HIGH` finding, `ACTIVE_DYNAMIC_EXECUTION`, is the line in `security-and-hardening` that says never to use `eval()`.
+- **Agent Scan**: three `secret_detection` findings are commit hashes and a hex reference. Seven `third_party_content_exposure` and five `modifying_system_services` findings describe what the skills are for, such as reading GitHub issues. `--ci` fails on any finding at any score, and `--ignore-risks` ignores a risk for every skill, so a passing run needs all three risks ignored.
+- **SkillSpector**: it gave the plain sentence a score of 0 of 100 and the script 35, and exited 0 on both. It takes a baseline of accepted findings only when it scans one skill at a time.
+
+**The owner chose skill-scanner.** It failed every malicious skill, as Agent Scan did, with one false positive, and needs no account, upload or CI secret. Its price is the most packages, `litellm` among them, one release of which was [hijacked on PyPI](https://github.com/BerriAI/litellm/issues/47826), so the install takes only packages whose hash the repository lists, and the scan has no network. The owner also decided that it runs in the `update-skills` workflow and by hand, not on every pull request, and that a failed scan opens the workflow's pull request as a draft for a human to decide on. The [Dependencies Guide](../guides/dependencies-guide.md#skill-scanner) says how to run it.
+
 ## 1. What it is, who maintains it, how active
 
 - **Product:** "Security scanner for AI agents, MCP servers and agent skills" ([repository](https://github.com/snyk/agent-scan)). PyPI package `snyk-agent-scan`, command `snyk-agent-scan`, version 0.7.6 in `pyproject.toml` ([pyproject](https://raw.githubusercontent.com/snyk/agent-scan/main/pyproject.toml)).
