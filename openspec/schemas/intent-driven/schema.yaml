@@ -204,68 +204,29 @@ artifacts:
     template: adr.md
     instruction: >
       Complete ADR review for this change by writing a concise manifest at
-      openspec/changes/<change>/adr.md. This change-local file is the artifact
-      completion marker for the adr step. Existing files under <repo>/docs/adr/ are
-      required context for the review, but they MUST NOT satisfy completion for
-      a new change.
+      openspec/changes/<change>/adr.md, using the template. This change-local
+      file is the artifact completion marker for the adr step. Existing ADRs
+      are required context for the review, but they MUST NOT satisfy
+      completion for a new change.
 
 
-      If the change introduces a major durable architectural decision, also
-      create an Architecture Decision Record under <repo>/docs/adr/. The path
-      <repo>/docs/adr/ means the target repository's top-level adr/ folder beside
-      openspec/, not any folder inside openspec/. Repository-level ADR files
-      persist across changes and MUST be written outside openspec/.
+      Decide whether the change's design decisions need an ADR, and write,
+      edit or supersede one, with the /write-adr skill and the conventions in
+      docs/guides/adrs-guide.md. They are the only source of the tests, the
+      statuses, the numbering, the file locations and the rules for changing an
+      ADR: this step adds none of its own.
 
 
-      IRON RULE - ADRs are immutable once accepted. You MUST NOT edit a prior
-      ADR file under any circumstance, not its Status, not its body, not its
-      date. To change a previously accepted decision, record a NEW ADR whose
-      Status is "accepted, supersedes ADR-NNNN" and whose `Supersedes:` field
-      names the prior one. Design consumers derive what is currently in force
-      by walking Supersedes links across the folder. The prior ADR's contents
-      stay frozen as a historical record.
+      The manifest MUST:
 
+      - state that ADR review completed for this change;
 
-      Process:
+      - list the accepted ADRs reviewed;
 
-      1. Read every existing ADR in <repo>/docs/adr/. Build the supersession graph
-      from each ADR's Supersedes field. Note the highest sequence number in
-      use.
+      - reference every ADR created for this change, without duplicating its
+      Context, Decision or Consequences;
 
-      2. Re-read design.md. Identify decisions that meet ALL of these:
-
-      - Establish a long-term architectural commitment (pattern, technology,
-      boundary, contract) - not a tactical implementation detail.
-
-      - Will affect future changes beyond this one.
-
-      - Either aren't already captured by a currently-in-force ADR, OR
-      intentionally diverge from one. If diverging, the new ADR supersedes the
-      prior.
-
-      3. For each qualifying decision, create a NEW repository-level file at
-      <repo>/docs/adr/ADRNNNN-kebab-title.md, where NNNN is a 4-digit sequence one
-      greater than the highest existing. Include title, Status, Date, optional
-      Supersedes, and MADR-short sections: Context, Decision, and
-      Consequences. If this decision replaces a prior in-force ADR, set Status to
-      "accepted, supersedes ADR-NNNN", populate the `Supersedes:` field, and
-      explain in Context why the prior decision is being revisited. Do NOT
-      touch the prior ADR's file.
-
-      4. Write openspec/changes/<change>/adr.md using the template. The
-      manifest MUST state that ADR review completed for this change, list the
-      in-force ADR context reviewed, and reference every repository-level ADR
-      file created for this change. It MUST NOT duplicate full Context,
-      Decision, or Consequences content from repository-level ADR files.
-
-      5. If nothing meets the bar, do not invent ADRs. The manifest MUST
-      explicitly state that no major durable architectural decisions were
-      introduced and no new repository-level ADR files were created.
-
-
-      Filename convention: ADRNNNN-kebab-title.md (e.g.,
-      ADR0042-use-postgres-for-catalog.md). Sequence is monotonic across the
-      whole repo and never reused.
+      - say so explicitly when no ADR was created, rather than inventing one.
     requires:
       - design
   - id: tasks
