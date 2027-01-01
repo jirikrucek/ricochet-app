@@ -115,13 +115,15 @@ export function checkBeforeBackup(
 
 // `npx` with the version package-lock.json pins: it uses node_modules when it
 // has that version, and otherwise downloads it, so no `npm ci` is needed.
+// `--min-release-age=0`, since the wait in .npmrc would fail that download, and
+// with it the backup, while the pinned version is under 7 days old.
 export function supabaseCli(root: string): string[] {
   const lock = JSON.parse(
     readFileSync(path.join(root, 'package-lock.json'), 'utf8'),
   ) as { packages: Record<string, { version?: string } | undefined> };
   const version = lock.packages['node_modules/supabase']?.version;
   if (!version) throw new Error('package-lock.json has no supabase entry.');
-  return ['--yes', `supabase@${version}`];
+  return ['--yes', '--min-release-age=0', `supabase@${version}`];
 }
 
 /** The rows of each table in a data dump, counted in its COPY blocks. */

@@ -74,11 +74,11 @@ cli=supabase@$(node -p "require('./package-lock.json').packages['node_modules/su
 ref=<project ref>
 folder=supabase/data/<preview|production>/backups/$(date -u +%Y-%m-%dT%H-%M-%SZ)
 mkdir -p "$folder"
-npx $cli db dump --remote=$ref -f "$folder/roles.sql" --role-only
-npx $cli db dump --remote=$ref -f "$folder/schema.sql"
-npx $cli db dump --remote=$ref -f "$folder/data.sql" --data-only --use-copy -x storage.buckets_vectors -x storage.vector_indexes
-npx $cli db dump --remote=$ref -f "$folder/history_schema.sql" --schema supabase_migrations
-npx $cli db dump --remote=$ref -f "$folder/history_data.sql" --data-only --use-copy --schema supabase_migrations
+npx --min-release-age=0 $cli db dump --remote=$ref -f "$folder/roles.sql" --role-only
+npx --min-release-age=0 $cli db dump --remote=$ref -f "$folder/schema.sql"
+npx --min-release-age=0 $cli db dump --remote=$ref -f "$folder/data.sql" --data-only --use-copy -x storage.buckets_vectors -x storage.vector_indexes
+npx --min-release-age=0 $cli db dump --remote=$ref -f "$folder/history_schema.sql" --schema supabase_migrations
+npx --min-release-age=0 $cli db dump --remote=$ref -f "$folder/history_data.sql" --data-only --use-copy --schema supabase_migrations
 ```
 
 Check that each command succeeded and that `data.sql` has the players under `COPY "public"."players"`. There is no `backup.json`, so write down the environment and the project's ref beside the files.
@@ -142,7 +142,7 @@ When a migration did the damage, start with [its own steps](#when-a-migration-di
 
 In the same project:
 
-1. When the backup is older than the newest migration, apply the missing ones: re-run all jobs of the newest `Production migrations` run, or, for Preview, of the `Preview migrations` run of each open pull request with a migration. When no open pull request has one, apply those of an up-to-date `main` to Preview by hand, with the CLI version that `package-lock.json` pins: `npx supabase@<version> db push --remote=<Preview's ref>`.
+1. When the backup is older than the newest migration, apply the missing ones: re-run all jobs of the newest `Production migrations` run, or, for Preview, of the `Preview migrations` run of each open pull request with a migration. When no open pull request has one, apply those of an up-to-date `main` to Preview by hand, with the CLI version that `package-lock.json` pins: `npx --min-release-age=0 supabase@<version> db push --remote=<Preview's ref>`.
 2. Run the [data scripts](deployment-guide.md#loading-production-data) again that were loaded after the backup.
 3. Once the app has accounts, undo what a restore brings back: end all sessions by deleting the rows of `auth.sessions`, have everyone who changed their password or sign-in settings after the backup set them again, and delete the accounts again that were deleted after it. The backup taken before the first run of the restore shows which ones they are; for a new project, only the old project or a newer backup can show them.
 4. If automatic RLS was on, check that it still is.
