@@ -10,7 +10,7 @@ Once per machine:
 
 1. Install Git, Docker Desktop and the Node version that `engines.node` in `package.json` names.
 2. Turn on FileVault, since a backup isn't encrypted.
-3. Clone the repository on the Mac and run `npm ci`, as again before each backup and restore: the scripts run the Supabase CLI through `npx`, in the version the lockfile pins, and `npx` can't download a version under 7 days old ([Release age](dependencies-guide.md#install-scripts)).
+3. Clone the repository on the Mac and run `npm ci`: the scripts run the Supabase CLI through `npx`, in the version the lockfile pins, and `npx` can't download a version under 7 days old ([Release age](dependencies-guide.md#install-scripts)).
 4. Log in with `npx supabase login`. The scripts need neither a linked project nor the database password: the CLI creates a temporary login role for the environment's project, and a checkout stays linked to the project it was linked to.
 
 ## Take a backup
@@ -66,7 +66,7 @@ It leaves out the following. Note these down, or be ready to set them again:
 
 ## Take a backup by hand
 
-When the script doesn't work, the same dumps by hand, in the main checkout on the Mac. Take the environment's project ref from `PROJECT_REFS` in `tools/supabase/databaseBackup.ts`, and check that the folder names the same environment.
+When the script doesn't work, the same dumps by hand, in the main checkout on the Mac, after `npm ci`. Take the environment's project ref from `PROJECT_REFS` in `tools/supabase/databaseBackup.ts`, and check that the folder names the same environment.
 
 ```sh
 umask 077
@@ -118,7 +118,7 @@ To test the script with seed data, run it with `local` and a [backup of the loca
 
 1. [Free a project slot](#free-a-project-slot) when both are taken.
 2. Create the project in the Supabase dashboard, in the old one's region and with the Postgres major version that `supabase/config.toml` names. Leave automatic RLS off: it adds a function, and the script then refuses the project as not empty. When the old project used Database Webhooks, enable them.
-3. Run the script with the new project's ref, from its dashboard URL, as the third argument:
+3. After `npm ci`, run the script with the new project's ref, from its dashboard URL, as the third argument:
 
    ```sh
    npm run supabase:restore -- <preview|production> <backup folder> <project ref>
