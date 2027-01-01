@@ -30,15 +30,22 @@ if ! [[ "$BRANCH" =~ ^chore/update-[a-z]+-[0-9a-z.]+$ ]]; then
   exit 1
 fi
 
+# The unit test also runs this on macOS, whose bash is 3.2: it has no mapfile,
+# and with set -u it fails on "${array[@]}" when the array is empty.
 draft=()
 if [ -n "${FINDINGS:-}" ]; then
-  mapfile -t findings < "$FINDINGS"
-  for finding in "${findings[@]}"; do
+  if ! [ -f "$FINDINGS" ]; then
+    echo "::error::The update job handed over no findings file"
+    exit 1
+  fi
+  findings=()
+  while IFS= read -r finding || [ -n "$finding" ]; do
     if ! [[ "$finding" =~ ^(HIGH|CRITICAL)\ [A-Za-z0-9_]{1,100}\ \.agents/skills/[A-Za-z0-9_./!?:-]{1,200}$ ]]; then
       echo "::error::Unexpected finding from the update job"
       exit 1
     fi
-  done
+    findings+=("$finding")
+  done < "$FINDINGS"
   guide="https://github.com/$GITHUB_REPOSITORY/blob/$BASE_BRANCH/docs/guides/dependencies-guide.md#skill-scanner"
   if [ "${#findings[@]}" -gt 0 ]; then
     draft=(--draft)
@@ -58,7 +65,7 @@ The [security scan]($guide) found nothing \`HIGH\` or \`CRITICAL\`. It finds kno
   fi
 fi
 
-auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 -w0)
+auth=$(printf 'x-access-token:%s' "$GH_TOKEN" | base64 | tr -d '\n')
 # GitHub masks the token in logs, but not its base64 form.
 echo "::add-mask::$auth"
 git_auth=(-c "http.https://github.com/.extraheader=AUTHORIZATION: basic $auth")
@@ -105,7 +112,7 @@ fi
 git commit -m "$TITLE"
 # Without --force: if the branch appeared since the check, fail.
 git "${git_auth[@]}" push origin "$BRANCH"
-url=$(gh pr create --base "$BASE_BRANCH" --head "$BRANCH" --title "$TITLE" --body "$BODY" "${draft[@]}")
+url=$(gh pr create --base "$BASE_BRANCH" --head "$BRANCH" --title "$TITLE" --body "$BODY" ${draft[@]+"${draft[@]}"})
 echo "$url"
 # GitHub asks no code owner to review a draft, so assign it: that notifies.
 if [ "${#draft[@]}" -gt 0 ]; then
