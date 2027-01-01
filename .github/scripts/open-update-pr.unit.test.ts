@@ -134,9 +134,12 @@ describe('open-update-pr.sh', () => {
   });
 
   it('assigns a draft to the owner', () => {
-    const { calls } = openPr({
+    const { calls, stdout } = openPr({
       FINDINGS: findingsFile('HIGH RULE .agents/skills/a/SKILL.md\n'),
     });
+    expect(stdout).toContain(
+      '::warning title=Security scan failed::https://github.com/owner/repo/pull/7',
+    );
     expect(calls[1]).toEqual([
       'api',
       'repos/owner/repo/issues/7/assignees',

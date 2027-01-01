@@ -2,11 +2,25 @@
 import { z } from 'zod';
 
 const reportSchema = z.object({
+  summary: z
+    .object({
+      // Skills the scanner gave up on. One may still have a result.
+      skills_skipped: z.array(z.object({ skill: z.string() })).default([]),
+    })
+    .optional(),
   results: z.array(
     z.object({
       skill_path: z.string(),
-      // The scanner's checks that crashed on this skill.
-      analyzers_failed: z.array(z.unknown()).default([]),
+      // What kept the skill from a full scan: a check that crashed on it, or
+      // broken frontmatter.
+      analyzers_failed: z
+        .array(
+          z.object({
+            analyzer: z.string().optional(),
+            error: z.string().optional(),
+          }),
+        )
+        .default([]),
       findings: z.array(
         z.object({
           severity: z.string(),
@@ -37,33 +51,37 @@ export function failsScan({ severity }: SkillFinding): boolean {
 }
 
 /**
- * The report's findings. Throws when the scan was partial: a check crashed on a
- * skill, or a folder or link in `skills` has no result, since the scanner skips
- * one whose skill file isn't named `SKILL.md` and a link that leads nowhere.
+ * The report's findings. A skill scanned only in part is a finding too. Throws
+ * when a skill has no result: a folder or link in `skills`, since the scanner
+ * skips one whose skill file isn't named `SKILL.md` and a link that leads
+ * nowhere, or a nested skill the scanner gave up on.
  */
 export function readFindings(
   json: string,
   folder: string,
   skills: string[],
 ): SkillFinding[] {
-  const { results } = reportSchema.parse(JSON.parse(json));
+  const { summary, results } = reportSchema.parse(JSON.parse(json));
   // The whole path in the container, so a skill nested in another one can't
   // pass for a skipped skill of the same name.
-  const scanned = results.map(({ skill_path }) =>
-    skill_path.replace(/^\/skills\//, ''),
+  const toPath = (path: string) => path.replace(/^\/skills\//, '');
+  const scanned = results.map(({ skill_path }) => toPath(skill_path));
+  const skipped = summary?.skills_skipped.map(({ skill }) => toPath(skill));
+  const missing = [...new Set([...skills, ...(skipped ?? [])])].filter(
+    (skill) => !scanned.includes(skill),
   );
-  const missing = skills.filter((skill) => !scanned.includes(skill));
   if (skills.length === 0 || missing.length > 0) {
     throw new Error(`Skills not scanned: ${missing.join(', ') || 'all'}`);
   }
-  const partial = scanned.filter(
-    (_, index) => results[index].analyzers_failed.length > 0,
-  );
-  if (partial.length > 0) {
-    throw new Error(`Skills scanned in part: ${partial.join(', ')}`);
-  }
-  return results.flatMap(({ findings }, index) =>
-    findings.map((finding) => ({
+  return results.flatMap(({ analyzers_failed, findings }, index) => [
+    ...analyzers_failed.map(({ analyzer, error }) => ({
+      severity: 'HIGH',
+      rule: 'SCAN_INCOMPLETE',
+      location: `${folder}/${scanned[index]}`,
+      title: `Not fully scanned: ${analyzer ?? 'unknown check'} failed`,
+      snippet: error ?? '',
+    })),
+    ...findings.map((finding) => ({
       severity: finding.severity,
       rule: finding.rule_id,
       location:
@@ -72,7 +90,7 @@ export function readFindings(
       title: finding.title,
       snippet: finding.snippet ?? '',
     })),
-  );
+  ]);
 }
 
 /**
@@ -88,8 +106,8 @@ export function toLine({ severity, rule, location }: SkillFinding): string {
 /**
  * A finding with the text it is about, for the log. GitHub runs a line that
  * starts with `::` or holds `##[` as a workflow command, and a control character
- * can hide other lines in a terminal. So each line starts with `| `, `##[` is
- * broken up and control characters are removed.
+ * can hide other lines in a terminal. So each quoted line starts with
+ * `  | `, `##[` is broken up and control characters are removed.
  */
 export function toLogEntry(finding: SkillFinding): string {
   const quote = `${finding.title}\n${finding.snippet}`

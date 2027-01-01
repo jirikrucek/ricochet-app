@@ -52,7 +52,7 @@ Each gap is on purpose:
 
 ## Skill scanner
 
-`npm run skills:scan` runs [Cisco skill-scanner](https://github.com/cisco-ai-defense/skill-scanner) on every skill in `.agents/skills/`, with its built-in patterns and no model. It needs Docker. It lists each finding with its rule, file, line and the text it is about, and exits 1 when one is `HIGH` or `CRITICAL`, or 2 when the scan couldn't run, such as when it skipped a skill or one of its checks crashed. To scan another folder of skills, pass its path: `npm run skills:scan -- <folder>`. The [research note](../research/agent-scan-for-toxic-flow-analysis.md#decisions-after-the-research) says why this tool.
+`npm run skills:scan` runs [Cisco skill-scanner](https://github.com/cisco-ai-defense/skill-scanner) on every skill in `.agents/skills/`, with its built-in patterns and no model. It needs Docker. It lists each finding with its rule, file, line and the text it is about, and exits 1 when one is `HIGH` or `CRITICAL`, or 2 when the scan couldn't run, such as when it skipped a skill. A skill it scanned only in part, such as one with broken frontmatter, is a `HIGH` finding, `SCAN_INCOMPLETE`. To scan another folder of skills, pass its path: `npm run skills:scan -- <folder>`. The [research note](../research/agent-scan-for-toxic-flow-analysis.md#decisions-after-the-research) says why this tool.
 
 `update-skills.yml` runs it on the updated skills. When it fails, the pull request opens as a draft that lists the findings, assigned to the repository's owner, who decides what to do with it. When the scan couldn't run, the workflow fails and opens no pull request. Nothing runs it on any other pull request, so run it by hand after you add or change a skill another way, `openspec update` included.
 

@@ -59,18 +59,37 @@ describe('readFindings', () => {
     ).toThrow('Skills not scanned: lowercase');
   });
 
-  it('throws when a check crashed on a skill', () => {
+  it('fails a skill scanned only in part, and keeps its other findings', () => {
     const json = JSON.stringify({
       results: [
         {
           skill_path: '/skills/changelog',
-          findings: [],
-          analyzers_failed: [{ analyzer: 'static', error: 'crashed' }],
+          findings: [finding],
+          analyzers_failed: [{ analyzer: 'skill_loader', error: 'bad YAML' }],
         },
       ],
     });
+    const findings = readFindings(json, '.agents/skills', ['changelog']);
+    expect(findings.map(toLine)).toEqual([
+      'HIGH SCAN_INCOMPLETE .agents/skills/changelog',
+      'HIGH ACTIVE_SENSITIVE_EXFILTRATION .agents/skills/changelog/SKILL.md:9',
+    ]);
+    expect(findings.every(failsScan)).toBe(true);
+    expect(toLogEntry(findings[0])).toContain('  | bad YAML');
+  });
+
+  it('throws when the scanner gave up on a nested skill', () => {
+    const json = JSON.stringify({
+      summary: {
+        skills_skipped: [
+          { skill: '/skills/changelog/notes', reason: 'crashed' },
+          { skill: '/skills/changelog', reason: 'has a result' },
+        ],
+      },
+      results: [{ skill_path: '/skills/changelog', findings: [finding] }],
+    });
     expect(() => readFindings(json, '.agents/skills', ['changelog'])).toThrow(
-      'Skills scanned in part: changelog',
+      /^Skills not scanned: changelog\/notes$/,
     );
   });
 
