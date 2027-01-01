@@ -72,7 +72,7 @@ The history entry isn't a cookie or browser storage that the Cookie Consent Stan
 
 ### What is reused
 
-The error state is the lists' `ListLoadError`, and the flag is the shared `Flag`, since the country's name stands beside it and needs no tooltip. The page has its own small loading state, because the lists' one is shaped like a table.
+The error state is the lists' `ListLoadError`, and the flag is the shared `Flag`, since the country's name stands beside it and needs no tooltip. The page has its own small loading state, because the lists' one stands for a full page of rows, and this page has a heading and three facts.
 
 ## Risks / Trade-offs
 

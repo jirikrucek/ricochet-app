@@ -7,8 +7,8 @@ export const sentryEnabled = Boolean(dsn);
 // No-ops (capture calls become silent) when VITE_SENTRY_DSN is unset, so local
 // dev and unit and integration tests, which have no DSN configured, don't need
 // special-casing.
-// The router is passed in so traces are named by route pattern (/tournaments/$tournamentId)
-// rather than raw URL.
+// The router is passed in so traces are named by route pattern
+// (/tournaments/$tournamentId) rather than raw URL.
 export function initSentry(
   router: Parameters<typeof Sentry.tanstackRouterBrowserTracingIntegration>[0],
 ) {
