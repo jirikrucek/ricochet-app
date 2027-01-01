@@ -72,8 +72,7 @@ function eventReport({ breadcrumbs: _, ...event }: Event): SentryReport {
   const message = exception
     ? [exception.type, exception.value].filter(Boolean).join(': ')
     : (event.message ?? event.event_id);
-  // A failed query is reported as a plain object; its key, in extra, names
-  // the query.
+  // A failed query's key, in extra, names the query.
   const extra = event.extra ? ` ${JSON.stringify(event.extra)}` : '';
   return {
     summary: `Sentry event: ${message}${extra}`,

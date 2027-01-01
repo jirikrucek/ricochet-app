@@ -8,13 +8,14 @@ Error reporting is wired once, in `src/lib/sentry.ts`, `src/lib/queryClient.ts` 
 
 - `initSentry(router)` (from `src/lib/sentry.ts`) runs once in `main.tsx` before render. It does nothing when `VITE_SENTRY_DSN` is unset, so local dev needs no special-casing. The DSN stays blank in `.env.example` and is set per environment (see [deployment guide](../guides/deployment-guide.md)).
 - `AppErrorBoundary` wraps the app, reports render errors, and shows a translated fallback screen.
-- The shared `QueryClient` reports every failed query and mutation through its `QueryCache`/`MutationCache` `onError`, with the query or mutation key attached.
+- The shared `QueryClient` reports every failed query and mutation through its `QueryCache`/`MutationCache` `onError`, with the query or mutation key attached. A failed query also carries two tags to filter by: `query_source`, the table or RPC name, and `http_status`, the response's HTTP status, 0 when the request got no answer and absent when the error has none, such as a row that fails validation. Sentry groups the failures of each `query_source` apart.
 
 Rules:
 
 - **Don't add error reporting to a component just so a failure is seen.** A query or mutation failure is already reported; component-level error UI is only for user-facing messaging.
 - **Report unrecovered failures.** Rethrow an unrecovered error so the shared handler can report it, or call `Sentry.captureException` when no shared handler sees the error. A successful recovery, such as serving page 1 for an out-of-range list request, does not report a query failure.
-- **The first element of every query key is the table or RPC name it reads, followed by any ids or filters** (`['players']`, `['players', id]`). The shared `onError` attaches the key to the Sentry event, so the key is what tells you which Supabase table a failure came from and lets you find the request in Supabase's own logs; there is no custom request-id header.
+- **Every `data-access/api/` function throws its Supabase error through `withStatus`** (`src/shared/data-access/api/withStatus.ts`), directly or through `fetchListPage`. The query client retries a failed query only when its error carries a transient HTTP status, so a Supabase error thrown as it is gets no retry, not even on a network drop, and reaches Sentry without a message or the query's stack.
+- **The first element of every query key is the table or RPC name it reads, followed by any ids or filters** (`['players']`, `['players', id]`). The shared `onError` attaches the key to the Sentry event and takes `query_source` from it, so the key is what tells you which Supabase table a failure came from and lets you find the request in Supabase's own logs; there is no custom request-id header.
 - **A route chunk that fails to load is reported as a warning.** `initSentry` listens for Vite's `vite:preloadError` event and reports its error with the tag `failure: chunk-load`. The listener never calls `preventDefault()`, because TanStack Router's one-time reload of a stale page depends on Vite rethrowing the error. The event also fires for a failed hover preload and a failed CSS preload, so a warning doesn't always mean a visitor was reloaded.
 - **Session Replay is not enabled.** If it is added, keep the SDK's default text and input masking on.
 
