@@ -12,8 +12,8 @@ What runs on GitHub, when it runs and how its parts fit together: the workflows 
 | **Scheduled updates** | | | |
 | [update-dependencies.yml](../../.github/workflows/update-dependencies.yml) | Weekly, on Sunday; by hand | Minor and patch npm updates, except OpenSpec's, after a release-age cooldown, and removal of overrides nothing needs; fails on a Dependabot alert left open | `check-overrides.mjs`, `open-update-pr.sh`, `check-stale-alerts.mjs` |
 | [update-openspec.yml](../../.github/workflows/update-openspec.yml) | Weekly, on Saturday; by hand | Moves `@fission-ai/openspec` to the newest release that is at least 7 days old and refreshes its skills | `open-update-pr.sh` |
-| [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand | Updates the agent skills in `skills-lock.json` from their upstream repositories | `open-update-pr.sh` |
-| [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday, for the GitHub Actions and the dev container; a security alert on an npm package | Updates the GitHub Actions the workflows pin to a commit and the dev container's base image and features, and opens npm security updates only | npm version updates are `update-dependencies.yml`'s and, for OpenSpec, `update-openspec.yml`'s; a failed security update is caught as [Stale Dependabot alerts](#stale-dependabot-alerts) says |
+| [update-skills.yml](../../.github/workflows/update-skills.yml) | Weekly, on Saturday; by hand | Updates the agent skills in `skills-lock.json` from their upstream repositories and scans them for malicious instructions and code | `npm run skills:scan`, `open-update-pr.sh` |
+| [dependabot.yml](../../.github/dependabot.yml) | Weekly, on Saturday, for the GitHub Actions, the dev container and the skill scanner's base image; a security alert on an npm package or a package of the skill scanner | Updates the GitHub Actions the workflows pin to a commit the dev container's base image and features and the [skill scanner](dependencies-guide.md#skill-scanner)'s base image, and opens only security updates for npm and the scanner's packages | npm version updates are `update-dependencies.yml`'s and, for OpenSpec, `update-openspec.yml`'s; a failed security update is caught as [Stale Dependabot alerts](#stale-dependabot-alerts) says |
 | **Migrations** | | | |
 | [preview-migrations.yml](../../.github/workflows/preview-migrations.yml) | The verification checks passed on a PR | Applies the PR's new migrations to the Preview database, and reports the commit status `Preview migration` | `take-migrations.sh`, `apply-migrations.mjs` |
 | [production-migrations.yml](../../.github/workflows/production-migrations.yml) | A push to `main` | Applies the new migrations to the Production database, before Vercel releases the frontend | `apply-migrations.mjs` |
@@ -108,7 +108,7 @@ What differs per workflow:
 | --- | --- |
 | `update-dependencies` | `ncu` for minor and patch versions after a release-age cooldown and within the peer ranges of the installed packages, `npm install --ignore-scripts`, then `check-overrides.mjs --fix`. `ncu` leaves `@fission-ai/openspec` to `update-openspec`, which updates it together with its skills |
 | `update-openspec` | Finds the newest OpenSpec release that is at least 7 days old, bumps the dependency when that is newer (`npm install`), runs `openspec update` |
-| `update-skills` | `skills update --project --yes` |
+| `update-skills` | `skills update --project --yes`, then `npm run skills:scan`, whose [failure](dependencies-guide.md#skill-scanner) ends the run with no PR |
 
 Each workflow's `open-pr` job passes `open-update-pr.sh` its branch name and the paths its patch may change (`BRANCH`, `ALLOWED_PATHS`).
 

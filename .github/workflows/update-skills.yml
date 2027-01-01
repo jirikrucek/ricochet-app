@@ -52,6 +52,13 @@ jobs:
           DO_NOT_TRACK: '1'
         run: npx --no-install skills update --project --yes
 
+      # Fails the run, so no pull request opens, when a skill holds a hidden
+      # instruction, sends data out or runs malicious code. The container has
+      # no network and can't change the skills. What to do then:
+      # docs/guides/dependencies-guide.md, Skill scanner.
+      - name: Scan the skills
+        run: npm run --silent skills:scan
+
       - name: Package the update
         id: package
         run: |
@@ -100,7 +107,7 @@ jobs:
           PATCH: ${{ runner.temp }}/update/update.patch
           TITLE: 'chore(skills): update agent skills'
           BODY: |-
-            Automated update of the skills in `skills-lock.json` from their upstream repositories.
+            Automated update of the skills in `skills-lock.json` from their upstream repositories. They passed the security scan (`npm run skills:scan`), which finds known patterns only.
 
             Review the whole diff, including `skills-lock.json`, before merging or running anything on this branch. The updated skills change what agents do. After review, run `/sync-skills-guide` on this branch and push any guide changes, even when the Verification checks workflow passes.
           ALLOWED_PATHS: .agents/skills/ .claude/skills/ skills-lock.json

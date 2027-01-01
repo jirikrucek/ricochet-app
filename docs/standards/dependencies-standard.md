@@ -31,6 +31,7 @@ What helps engineer the app, never shipped with it.
 - **Static analysis**: ESLint
 - **Code formatting**: Prettier
 - **Workflow security linting**: zizmor
+- **Agent skill security scanning**: Cisco skill-scanner
 - **Spec-driven development**: OpenSpec
 
 ## Lockfile

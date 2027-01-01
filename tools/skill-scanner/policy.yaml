@@ -1,0 +1,16 @@
+# skill-scanner's policy: its built-in balanced preset, and the findings a
+# human reviewed and accepted. Each suppression names one rule and one skill.
+# When to add one: docs/guides/dependencies-guide.md, Skill scanner.
+policy_name: ricochet-app
+policy_version: '1.0'
+preset_base: balanced
+
+# A skill without a license field is no security finding. The Dependencies
+# Standard (Licenses) has a human read the license of a vendored skill.
+disabled_rules: [MANIFEST_MISSING_LICENSE]
+
+suppressions:
+  - rule_id: ACTIVE_DYNAMIC_EXECUTION
+    skills: [security-and-hardening]
+    paths: [SKILL.md]
+    reason: The line tells the agent never to use eval() or innerHTML.

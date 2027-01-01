@@ -38,6 +38,31 @@ To take a younger release on purpose, such as a security fix, pass `--min-releas
 
 **npm pin**: `packageManager` in `package.json` names the npm version the repo is built with, and `corepack enable npm` makes `npm` run it, in the dev container image and in the CI jobs the [Dependencies Standard](../standards/dependencies-standard.md#ci-jobs) names. The value has no `+sha512` hash, so Corepack trusts the registry's signature for that version; a hash would need a new value on every npm bump.
 
+## Skill scanner
+
+`npm run skills:scan` runs [Cisco skill-scanner](https://github.com/cisco-ai-defense/skill-scanner) on every skill in `.agents/skills/`, with its built-in patterns and no model. It needs Docker. It exits 1 on a `HIGH` or `CRITICAL` finding, and names the skill, rule, file and line. The [research note](../research/agent-scan-for-toxic-flow-analysis.md#decisions-after-the-research) says why this tool.
+
+`update-skills.yml` runs it on the updated skills and opens no pull request when it fails. Nothing runs it on any other pull request, so run it by hand after you add or change a skill another way, `openspec update` included.
+
+`tools/skill-scanner/` holds its setup: a `Dockerfile` that installs only the packages and hashes in `requirements.txt`, and `policy.yaml`. The scan's container has no network and sees the skills read-only.
+
+**The scan fails**:
+
+1. Read the file and line the finding names, in the update's upstream repository when the `update-skills` run failed.
+2. When the finding is real, don't merge the skill: remove it, or keep the version the repository has, and report it upstream.
+3. When it is a false positive, add a suppression for that rule and that skill, with its reason, to `policy.yaml`. Merge it, then run the workflow again. Never switch off a rule that reports what a skill does.
+
+**Update the scanner**: set the version in `requirements.in`, one that is at least 7 days old, then write the new `requirements.txt` with the command below, and run the scan:
+
+```sh
+docker run --rm --user "$(id -u):$(id -g)" -e HOME=/tmp -v "$PWD/tools/skill-scanner:/w" -w /w python:3.13-slim-bookworm sh -c \
+  "pip install -q uv && python -m uv pip compile --universal --python-version 3.13 --generate-hashes --exclude-newer '7 days' requirements.in -o requirements.txt"
+```
+
+Dependabot proposes a new base image, and a security update of a package. No check builds the scanner on a pull request, so run the scan on that branch before you merge it.
+
+**What it misses**: it matches known patterns, so a pass doesn't prove that a skill is safe: read the diff too. It skips a folder whose skill file isn't named exactly `SKILL.md`.
+
 ### Known gaps
 
 Each gap is on purpose:
@@ -48,4 +73,4 @@ Each gap is on purpose:
 - The `opencode-review` job doesn't enable Corepack: it holds a secret and checks out the pull request's head, so it keeps the npm its Node ships.
 - The dev container's `updateNpmClis` (`.devcontainer/devcontainer.json`) installs the latest `@openai/codex`, `@opencode/cli`, `@github/copilot` and `t3` at once on every start, with no release-age wait, so the maintainer's CLIs stay current. The week's wait of **Release age** doesn't apply here, though the CLIs run with the developer's logins and a compromised release would reach them at once. `t3` also downloads the program it launches from its GitHub release, and checks it only against the checksums of that same release.
 - The dev container's two global installs of those CLIs, in `updateNpmClis` and `.devcontainer/Dockerfile`, pass `--allow-scripts=@opencode/cli`, which approves that package's install script in every version. Nobody reads the script first: the installs take the latest release, so there is no exact version to approve.
-- The `cooldown` of the `docker` and `devcontainers` entries in `.github/dependabot.yml` has no effect: Dependabot skips a cooldown when it finds no release date, it reads an image's date from Docker Hub only, while the base image is on `mcr.microsoft.com`, and the docker-in-docker feature's manifest carries none. So their pull requests can propose a release on the day it ships: check its age before you merge one.
+- The `cooldown` of the `docker` and `devcontainers` entries in `.github/dependabot.yml` has no effect on the dev container: Dependabot skips a cooldown when it finds no release date, it reads an image's date from Docker Hub only, while the base image is on `mcr.microsoft.com`, and the docker-in-docker feature's manifest carries none. So their pull requests can propose a release on the day it ships: check its age before you merge one.
