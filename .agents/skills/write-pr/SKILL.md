@@ -15,7 +15,7 @@ Done when every section of its template is filled.
 
 ### 2. Check for reworded rule text
 
-The **rule text** is the files that the project's agent instructions name as such; when they name none, skip to step 4. Resolve the PR's base branch to the **base** with `/pin-fixed-point`, and run `git diff --numstat <base> HEAD -- <rule text>`, which prints the added and the removed lines per file.
+The **rule text** is the files that the project's agent instructions name as such; when they name none, skip to step 4. Fetch the PR's base branch, resolve `origin/<base branch>` to the **base** with `/pin-fixed-point`, and run `git diff --no-renames --numstat <base> HEAD -- <rule text>`, which prints the added and the removed lines per file, a renamed file under both its paths.
 
 The **reworded files** are the ones with a removed line. With none, skip to step 4: a file that only gained lines hides nothing in its text diff.
 
@@ -28,15 +28,15 @@ Read `<path of this skill's folder>/compare-meaning.md` and follow it.
 
 - Base commit: `<base>`
 - Head commit: `<HEAD's SHA>`
-- Paths: <every rule text file the PR changes>
+- Paths: <every path that step 2's command printed>
 
 Work from these two commits alone: read files with `git show <commit>:<path>`, and look at no issue, pull request or commit message. Your whole reply is the report that file describes.
 ```
 
-Put the report in the body as a section `## Changes in meaning`, right after **Summary**, word for word. When you check an item against the diff and find it wrong, keep it and add `Author: <why>` to it, so the reviewer decides.
+Put the report in the body as a section `## Changes in meaning`, right after **Summary**: the line `Compared <base>..<head>` with the two SHAs, then the report word for word. When you check an item against the diff and find it wrong, keep it and add `Author: <why>` to it, so the reviewer decides.
 
-Done when the section holds the sub-agent's list, or `None`.
+Done when the section holds both SHAs and the sub-agent's list, or `None` in place of the list.
 
 ### 4. Hand over the body
 
-Done when the body has the section exactly when step 2 found a reworded file, and the section's head commit is the PR's. A later commit that changes rule text makes it stale: run this skill again.
+Done when the body has the section exactly when step 2 found a reworded file, and no commit after the section's head changes rule text. Such a commit makes the section stale: run this skill again.
