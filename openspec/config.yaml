@@ -9,6 +9,12 @@ rules:
   design:
     - Must use /glossary skill
     - Must use /c4-diagrams skill
+    - Must list each departure the plan makes from a rule of a standard in
+      docs/standards/ under a **Departures from standards** heading, naming
+      the standard's rule by its file and heading, the reason, and where the
+      owner accepted it, as a link to the comment or the date of the answer in
+      the session; a departure with no such answer is a question to ask the
+      owner before the design is done; a design with no departure says so
   proposal:
     - Must use /glossary skill
     - Must use /grilling skill
