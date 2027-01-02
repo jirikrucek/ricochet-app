@@ -25,13 +25,13 @@ No page shows a series, so this slice is verified by the database tests and by t
 
 ## 3. Sort by rank, points or surname, by rank by default
 
-- [ ] 3.1 Write the failing tests: unit for the search schema with an older `sort=desc`, and for the order clause of each sort; integration for the whole order of each sort across pages.
-- [ ] 3.2 Write the failing E2E tests of "Players are listed by rank by default", "Visitor can sort players by surname", "Column headers sort the players and announce the direction", "Changing the view returns to the first page" and "The view is kept in the URL". Adapt the other player tests that rely on the surname order.
-- [ ] 3.3 Add `sort` and `direction` to the search schema and the request, and make the three headers sortable.
-- [ ] 3.4 Update the Purpose of the **player overview** spec in `openspec/specs/players/player-overview/spec.md`, which a delta can't change, and the "sortable by" part of its glossary entry.
-- [ ] 3.5 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 3.1 Write the failing tests: unit for the search schema with an older `sort=desc`, and for the order clause of each sort; integration for the whole order of each sort across pages.
+- [x] 3.2 Write the failing E2E tests of "Players are listed by rank by default", "Visitor can sort players by surname", "Column headers sort the players and announce the direction", "Changing the view returns to the first page" and "The view is kept in the URL". Adapt the other player tests that rely on the surname order.
+- [x] 3.3 Add `sort` and `direction` to the search schema and the request, and make the three headers sortable.
+- [x] 3.4 Update the Purpose of the **player overview** spec in `openspec/specs/players/player-overview/spec.md`, which a delta can't change, and the "sortable by" part of its glossary entry.
+- [x] 3.5 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 4. Final checks
 
-- [ ] 4.1 Look at the page in a browser at 320px and 1000px, in English and Hungarian, in each sort.
-- [ ] 4.2 Run `openspec validate add-player-ranking --type change --strict`, `npm run spec:coverage` and `npm run bundle:check`.
+- [x] 4.1 Look at the page in a browser at 320px and 1000px, in English and Hungarian, in each sort.
+- [x] 4.2 Run `openspec validate add-player-ranking --type change --strict`, `npm run spec:coverage` and `npm run bundle:check`.

@@ -12,8 +12,8 @@ import {
   playersTable,
   pretendPlayerCount,
   summary,
-  surnameHeader,
-  surnameSortButton,
+  columnHeader,
+  sortButton,
   useUiLanguage,
   expectFilterValue,
   filtersPanel,
@@ -182,9 +182,15 @@ test.describe('Changing the view returns to the first page', () => {
       expected: 'Showing 1–25 of 100',
     },
     {
+      change: 'sorts by another column',
+      start: 'page=2',
+      act: (page: Page) => sortButton(page, 'Surname').click(),
+      expected: 'Showing 1–25 of 100',
+    },
+    {
       change: 'switches the sort direction',
       start: 'page=2',
-      act: (page: Page) => surnameSortButton(page).click(),
+      act: (page: Page) => sortButton(page, 'Rank').click(),
       expected: 'Showing 1–25 of 100',
     },
   ];
@@ -233,8 +239,13 @@ test.describe('The view is kept in the URL', () => {
     await openOverview(page);
     await chooseFilter(page, 'Sex', 'Female');
     await expect(summary(page)).toHaveText('Showing 1–25 of 40');
-    await surnameSortButton(page).click();
-    await expect(surnameHeader(page)).toHaveAttribute(
+    await sortButton(page, 'Surname').click();
+    await expect(columnHeader(page, 'Surname')).toHaveAttribute(
+      'aria-sort',
+      'ascending',
+    );
+    await sortButton(page, 'Surname').click();
+    await expect(columnHeader(page, 'Surname')).toHaveAttribute(
       'aria-sort',
       'descending',
     );
@@ -251,7 +262,7 @@ test.describe('The view is kept in the URL', () => {
 
     await expect(summary(other)).toHaveText('Showing 26–40 of 40');
     await expect(bodyRows(other)).toHaveCount(15);
-    await expect(surnameHeader(other)).toHaveAttribute(
+    await expect(columnHeader(other, 'Surname')).toHaveAttribute(
       'aria-sort',
       'descending',
     );

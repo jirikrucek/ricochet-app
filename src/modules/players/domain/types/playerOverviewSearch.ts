@@ -9,11 +9,16 @@ import {
 } from '@/shared/domain/types/listSearch';
 import { nationalitySchema, sexSchema } from './player';
 
+// The columns the overview can be sorted by.
+export const playerSorts = ['rank', 'surname', 'points'] as const;
+export type PlayerSort = (typeof playerSorts)[number];
+
 // The player overview's view lives in the URL (ADR 0032). Each field falls
 // back to its default on its own, so one bad param never breaks the others,
 // and the route strips defaults so the default view has a clean URL.
 export const playerOverviewSearchDefaults = {
-  sort: 'asc',
+  sort: 'rank',
+  direction: 'asc',
   nationality: all,
   sex: all,
   page: firstPage,
@@ -21,8 +26,12 @@ export const playerOverviewSearchDefaults = {
 
 export const playerOverviewSearchSchema = z.object({
   sort: z.catch(
-    z._default(z.enum(sortDirections), playerOverviewSearchDefaults.sort),
+    z._default(z.enum(playerSorts), playerOverviewSearchDefaults.sort),
     playerOverviewSearchDefaults.sort,
+  ),
+  direction: z.catch(
+    z._default(z.enum(sortDirections), playerOverviewSearchDefaults.direction),
+    playerOverviewSearchDefaults.direction,
   ),
   nationality: z.catch(
     z._default(

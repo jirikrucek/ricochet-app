@@ -12,7 +12,8 @@ const sortIndicators = {
 
 // The header of a column the list can be sorted by, which changes the sort when
 // activated. It shows the direction while the list is sorted by this column, and
-// without a direction only that it can be sorted.
+// without a direction only that it can be sorted. In a column too narrow for both, the
+// icon goes below the label.
 export function SortableColumnHeader({
   direction,
   onSort,
@@ -32,7 +33,7 @@ export function SortableColumnHeader({
       <button
         type="button"
         onClick={onSort}
-        className="-mx-xs inline-flex items-center gap-xs rounded-xs px-xs text-left outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
+        className="-mx-xs inline-flex flex-wrap items-center gap-x-xs rounded-xs px-xs text-left outline-none hover:text-ink focus-visible:ring-3 focus-visible:ring-ring/50"
       >
         {children}
         <SortIcon

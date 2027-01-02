@@ -18,6 +18,17 @@ export function bodyRows(page: Page) {
   return listTable(page).getByRole('rowgroup').nth(1).getByRole('row');
 }
 
+export function columnHeader(page: Page, name: string) {
+  return listTable(page).getByRole('columnheader', { name, exact: true });
+}
+
+export function sortButton(page: Page, column: string) {
+  return columnHeader(page, column).getByRole('button', {
+    name: column,
+    exact: true,
+  });
+}
+
 // The country codes of the listed rows, read from the flags.
 export async function shownCountries(page: Page) {
   await expect(bodyRows(page).first()).toBeVisible();

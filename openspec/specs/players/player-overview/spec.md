@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets a **visitor** see who plays Ricochet on the **player overview**. The **visitor** can sort **players** by surname, filter them by **nationality** and **sex**, and page through them, and can share or reload any view through its URL.
+Lets a **visitor** see who plays Ricochet on the **player overview**. The **visitor** can compare **players** by **rank** and **points**, sort them by **rank**, surname or **points**, filter them by **nationality** and **sex**, and page through them, and can share or reload any view through its URL.
 
 ## Requirements
 

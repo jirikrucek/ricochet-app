@@ -27,8 +27,9 @@ describe('PlayerTable nationality', () => {
           tableRef={null}
           captionRef={null}
           rows={[buildPlayer({ nationality: 'FR' })]}
-          sort="asc"
-          onToggleSort={() => {}}
+          sort="rank"
+          direction="asc"
+          onSort={() => {}}
         />,
       );
 
@@ -53,8 +54,9 @@ describe('PlayerTable rank and points', () => {
           buildPlayer({ id: 1, rank: 3, points: 80 }),
           buildPlayer({ id: 2, points: 0 }),
         ]}
-        sort="asc"
-        onToggleSort={() => {}}
+        sort="rank"
+        direction="asc"
+        onSort={() => {}}
       />,
     );
 

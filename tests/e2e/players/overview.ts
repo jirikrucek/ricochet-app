@@ -6,7 +6,7 @@ import {
 } from '@playwright/test';
 
 import { waitForFonts } from '../app/shell';
-import { bodyRows, fulfillRows, listTable } from '../listOverview';
+import { bodyRows, fulfillRows } from '../listOverview';
 
 export * from '../listOverview';
 
@@ -67,7 +67,7 @@ export function localSupabase() {
 
 export type ShownPlayer = { surname: string; firstName: string };
 
-async function shownPlayers(page: Page): Promise<ShownPlayer[]> {
+export async function shownPlayers(page: Page): Promise<ShownPlayer[]> {
   await expectPlayersListed(page);
   // One round trip for all rows; per-row role queries are slow at 50 rows.
   return bodyRows(page).evaluateAll((rows) =>
@@ -117,14 +117,6 @@ export function indexOfPlayer(
     `${firstName ?? ''} ${surname} should be listed`,
   ).toBeGreaterThanOrEqual(0);
   return index;
-}
-
-export function surnameHeader(page: Page) {
-  return listTable(page).getByRole('columnheader', { name: 'Surname' });
-}
-
-export function surnameSortButton(page: Page) {
-  return surnameHeader(page).getByRole('button', { name: 'Surname' });
 }
 
 // The players a PostgREST filter returns from the local seed, as the overview

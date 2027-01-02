@@ -1,15 +1,19 @@
+import { boxOf } from '../app/shell';
 import { expect, test } from '../fixtures';
 
 import {
   DESKTOP,
   PLAYERS_API,
   SMALL_PHONE,
+  columnHeader,
   expectNoHorizontalOverflow,
   expectPlayersListed,
   fulfillPlayers,
   openOverview,
   playersTable,
   rowFor,
+  sortButton,
+  useUiLanguage,
 } from './overview';
 
 test.use({ viewport: DESKTOP });
@@ -53,6 +57,19 @@ test.describe('Player overview lists every player in a table', () => {
       'Points',
     ]);
     await expectNoHorizontalOverflow(page);
+
+    // Polish has the longest heading of a narrow column, and it stays in its column.
+    await useUiLanguage(page, 'pl');
+    await openOverview(page);
+    await expectPlayersListed(page);
+    for (const column of ['Ranking', 'Nazwisko', 'Punkty']) {
+      const header = await boxOf(columnHeader(page, column));
+      const button = await boxOf(sortButton(page, column));
+      expect(button.x).toBeGreaterThanOrEqual(header.x);
+      expect(button.x + button.width).toBeLessThanOrEqual(
+        header.x + header.width,
+      );
+    }
   });
 
   test('Table kept on a phone with a long unbroken name', async ({ page }) => {

@@ -2,7 +2,10 @@ import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Player } from '@/modules/players/domain/types/player';
-import type { SortDirection } from '@/shared/domain/types/listSearch';
+import type {
+  PlayerOverviewView,
+  PlayerSort,
+} from '@/modules/players/domain/types/playerOverviewSearch';
 import { formatSurname } from '@/shared/domain/utils/formatSurname';
 import { CountryFlag } from '@/shared/ui/CountryFlag';
 import { SortableColumnHeader } from '@/shared/ui/SortableColumnHeader';
@@ -26,15 +29,20 @@ export function PlayerTable({
   captionRef,
   rows,
   sort,
-  onToggleSort,
+  direction,
+  onSort,
 }: {
   tableRef: Ref<HTMLTableElement>;
   captionRef: Ref<HTMLTableCaptionElement>;
   rows: Player[];
-  sort: SortDirection;
-  onToggleSort: () => void;
-}) {
+  onSort: (column: PlayerSort) => void;
+} & Pick<PlayerOverviewView, 'sort' | 'direction'>) {
   const { t } = useTranslation();
+
+  const sortable = (column: PlayerSort) => ({
+    direction: sort === column ? direction : undefined,
+    onSort: () => onSort(column),
+  });
 
   return (
     // scroll-mt keeps the table's top clear of the sticky top nav.
@@ -44,12 +52,14 @@ export function PlayerTable({
       </TableCaption>
       <TableHeader>
         <TableRow>
-          <TableHead className={numberColumnClassName}>
-            {t('players.columns.rank')}
-          </TableHead>
           <SortableColumnHeader
-            direction={sort}
-            onSort={onToggleSort}
+            {...sortable('rank')}
+            className={numberColumnClassName}
+          >
+            {t('players.columns.rank')}
+          </SortableColumnHeader>
+          <SortableColumnHeader
+            {...sortable('surname')}
             className={cellClassName}
           >
             {t('players.columns.surname')}
@@ -66,9 +76,12 @@ export function PlayerTable({
               {t('players.columns.nationality')}
             </span>
           </TableHead>
-          <TableHead className={`text-right ${numberColumnClassName}`}>
+          <SortableColumnHeader
+            {...sortable('points')}
+            className={`text-right [&>button]:justify-end ${numberColumnClassName}`}
+          >
             {t('players.columns.points')}
-          </TableHead>
+          </SortableColumnHeader>
         </TableRow>
       </TableHeader>
       <TableBody>

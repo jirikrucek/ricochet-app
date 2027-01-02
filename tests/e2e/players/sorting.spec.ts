@@ -3,11 +3,12 @@ import { expect, test } from '../fixtures';
 import {
   DESKTOP,
   bodyRows,
+  columnHeader,
   indexOfPlayer,
   openOverview,
   playersAcrossPages,
-  surnameHeader,
-  surnameSortButton,
+  shownPlayers,
+  sortButton,
   useUiLanguage,
 } from './overview';
 
@@ -17,24 +18,118 @@ function expectInOrder(indexes: number[]) {
   expect(indexes).toEqual([...indexes].sort((a, b) => a - b));
 }
 
-// Retries until the first row shows the surname: the rows of the previous
-// order stay on screen while the new order loads, so a single read can see them.
-async function expectFirstSurname(
+test.beforeEach(async ({ page }) => {
+  await useUiLanguage(page, 'en');
+});
+
+// The surnames of every player with a rank on the day the helpers ask for, best first.
+// Hughes and Moreau share rank 3.
+const ranked = [
+  'Nováková',
+  'de Vries',
+  'Hughes',
+  'Moreau',
+  'Kovář jr.',
+  'Szabó',
+  'Novák',
+  'Wagner',
+  'Bakker',
+];
+// The same from the worst, where Hughes and Moreau still go by surname, A to Z.
+const rankedFromWorst = [
+  'Bakker',
+  'Wagner',
+  'Novák',
+  'Szabó',
+  'Kovář jr.',
+  'Hughes',
+  'Moreau',
+  'de Vries',
+  'Nováková',
+];
+
+// Retries until the list starts with the surnames: the rows of the previous order stay
+// on screen while the new order loads, so a single read can see them.
+async function expectFirstSurnames(
   page: import('@playwright/test').Page,
-  surname: string,
+  surnames: readonly string[],
 ) {
-  await expect(
-    bodyRows(page).first().getByRole('cell', { name: surname, exact: true }),
-  ).toBeVisible();
+  await expect
+    .poll(async () =>
+      (await shownPlayers(page))
+        .slice(0, surnames.length)
+        .map(({ surname }) => surname),
+    )
+    .toEqual(surnames);
 }
 
-test.describe('Players are sorted by surname', () => {
-  test.beforeEach(async ({ page }) => {
-    await useUiLanguage(page, 'en');
+// The header shows and announces the direction, and no other header has one.
+async function expectSortedBy(
+  page: import('@playwright/test').Page,
+  column: string,
+  direction: 'ascending' | 'descending',
+) {
+  await expect(columnHeader(page, column)).toHaveAttribute(
+    'aria-sort',
+    direction,
+  );
+  await expect(
+    sortButton(page, column).locator(`[data-sort-indicator="${direction}"]`),
+  ).toBeVisible();
+  await expect(page.locator('th[aria-sort]')).toHaveCount(1);
+}
+
+test.describe('Players are listed by rank by default', () => {
+  test('Default order is by rank', async ({ page }) => {
+    await openOverview(page);
+
+    await expectFirstSurnames(page, ranked.slice(0, 3));
+    await expectSortedBy(page, 'Rank', 'ascending');
   });
 
-  test('Default order is ascending by surname', async ({ page }) => {
-    const players = await playersAcrossPages(page);
+  test('Equal points are ordered by surname', async ({ page }) => {
+    await openOverview(page);
+
+    await expectFirstSurnames(page, ranked.slice(0, 4));
+  });
+
+  for (const { order, search, first } of [
+    { order: 'rank ascending', search: '', first: ranked },
+    {
+      order: 'rank descending',
+      search: 'direction=desc',
+      first: rankedFromWorst,
+    },
+    {
+      order: 'points descending',
+      search: 'sort=points&direction=desc',
+      first: ranked,
+    },
+    {
+      order: 'points ascending',
+      search: 'sort=points',
+      first: rankedFromWorst,
+    },
+  ]) {
+    test(`Players without a rank come last: ${order}`, async ({ page }) => {
+      await openOverview(page, search);
+
+      // Becker is the first of the players without a rank by surname.
+      await expectFirstSurnames(page, [...first, 'Becker']);
+      await expect(
+        bodyRows(page).getByRole('cell', { name: 'No rank', exact: true }),
+      ).toHaveCount(25 - first.length);
+    });
+  }
+});
+
+test.describe('Visitor can sort players by surname', () => {
+  test('Ascending order by surname', async ({ page }) => {
+    await openOverview(page);
+    await sortButton(page, 'Surname').click();
+    await expect(page).toHaveURL(/[?&]sort=surname/);
+
+    const players = await playersAcrossPages(page, 'sort=surname');
 
     expectInOrder([
       indexOfPlayer(players, 'Bakker'),
@@ -44,7 +139,7 @@ test.describe('Players are sorted by surname', () => {
   });
 
   test('Surname prefix is ignored when sorting', async ({ page }) => {
-    const players = await playersAcrossPages(page);
+    const players = await playersAcrossPages(page, 'sort=surname');
 
     expectInOrder([
       indexOfPlayer(players, 'Bakker', 'Anna'),
@@ -54,7 +149,7 @@ test.describe('Players are sorted by surname', () => {
   });
 
   test('Sorting ignores letter case', async ({ page }) => {
-    const players = await playersAcrossPages(page);
+    const players = await playersAcrossPages(page, 'sort=surname');
 
     expectInOrder([
       indexOfPlayer(players, 'Macbeth'),
@@ -64,7 +159,7 @@ test.describe('Players are sorted by surname', () => {
 
   test('Sorting follows the current UI language', async ({ page, context }) => {
     await useUiLanguage(page, 'cs');
-    const czech = await playersAcrossPages(page);
+    const czech = await playersAcrossPages(page, 'sort=surname');
     expectInOrder([
       indexOfPlayer(czech, 'Horák'),
       indexOfPlayer(czech, 'Chládek'),
@@ -72,7 +167,7 @@ test.describe('Players are sorted by surname', () => {
 
     const englishPage = await context.newPage();
     await useUiLanguage(englishPage, 'en');
-    const english = await playersAcrossPages(englishPage);
+    const english = await playersAcrossPages(englishPage, 'sort=surname');
     expectInOrder([
       indexOfPlayer(english, 'Chládek'),
       indexOfPlayer(english, 'Horák'),
@@ -80,7 +175,7 @@ test.describe('Players are sorted by surname', () => {
   });
 
   test('Shared surname is ordered by first name', async ({ page }) => {
-    const players = await playersAcrossPages(page);
+    const players = await playersAcrossPages(page, 'sort=surname');
 
     expectInOrder([
       indexOfPlayer(players, 'Szabó', 'Anna'),
@@ -89,7 +184,7 @@ test.describe('Players are sorted by surname', () => {
   });
 
   test('Same name is ordered by surname suffix', async ({ page }) => {
-    const players = await playersAcrossPages(page);
+    const players = await playersAcrossPages(page, 'sort=surname');
 
     expectInOrder([
       indexOfPlayer(players, 'Kovář', 'Tomáš'),
@@ -99,11 +194,14 @@ test.describe('Players are sorted by surname', () => {
   });
 
   test('Descending order reverses every key', async ({ page }) => {
-    await openOverview(page);
-    await surnameSortButton(page).click();
-    await expect(page).toHaveURL(/[?&]sort=desc/);
+    await openOverview(page, 'sort=surname');
+    await sortButton(page, 'Surname').click();
+    await expect(page).toHaveURL(/[?&]direction=desc/);
 
-    const players = await playersAcrossPages(page, 'sort=desc');
+    const players = await playersAcrossPages(
+      page,
+      'sort=surname&direction=desc',
+    );
 
     expectInOrder([
       indexOfPlayer(players, 'de Vries', 'Pieter'),
@@ -114,47 +212,101 @@ test.describe('Players are sorted by surname', () => {
   });
 });
 
-test.describe('Surname column header toggles and announces the sort direction', () => {
-  test('Switching to descending', async ({ page }) => {
-    await openOverview(page);
-    await expect(surnameHeader(page)).toHaveAttribute('aria-sort', 'ascending');
+test.describe('Column headers sort the players and announce the direction', () => {
+  for (const { sorted, search, activated, direction, first } of [
+    {
+      sorted: 'Rank',
+      search: '',
+      activated: 'Surname',
+      direction: 'ascending',
+      first: ['Bakker'],
+    },
+    {
+      sorted: 'Rank',
+      search: '',
+      activated: 'Points',
+      direction: 'descending',
+      first: ranked,
+    },
+    {
+      sorted: 'Surname',
+      search: 'sort=surname',
+      activated: 'Rank',
+      direction: 'ascending',
+      first: ranked,
+    },
+  ] as const) {
+    test(`Sorting by another column: ${sorted} to ${activated}`, async ({
+      page,
+    }) => {
+      await openOverview(page, search);
+      await expectSortedBy(page, sorted, 'ascending');
 
-    await surnameSortButton(page).click();
+      await sortButton(page, activated).click();
 
-    await expect(surnameHeader(page)).toHaveAttribute(
-      'aria-sort',
-      'descending',
-    );
-    await expect(
-      surnameSortButton(page).locator('[data-sort-indicator="descending"]'),
-    ).toBeVisible();
-    await expectFirstSurname(page, 'Zimmermann');
-  });
+      await expectSortedBy(page, activated, direction);
+      await expectFirstSurnames(page, first);
+      // The table stays while the new order loads, so a keyboard visitor can go on.
+      await expect(sortButton(page, activated)).toBeFocused();
+    });
+  }
 
-  test('Switching back to ascending', async ({ page }) => {
-    await openOverview(page, 'sort=desc');
-    await expect(surnameHeader(page)).toHaveAttribute(
-      'aria-sort',
-      'descending',
-    );
+  for (const { column, search, direction, reversed, first } of [
+    {
+      column: 'Rank',
+      search: '',
+      direction: 'ascending',
+      reversed: 'descending',
+      first: rankedFromWorst,
+    },
+    {
+      column: 'Surname',
+      search: 'sort=surname',
+      direction: 'ascending',
+      reversed: 'descending',
+      first: ['Zimmermann'],
+    },
+    {
+      column: 'Surname',
+      search: 'sort=surname&direction=desc',
+      direction: 'descending',
+      reversed: 'ascending',
+      first: ['Bakker'],
+    },
+    {
+      column: 'Points',
+      search: 'sort=points&direction=desc',
+      direction: 'descending',
+      reversed: 'ascending',
+      first: rankedFromWorst,
+    },
+  ] as const) {
+    test(`Reversing the sorted column: ${column} ${direction}`, async ({
+      page,
+    }) => {
+      await openOverview(page, search);
+      await expectSortedBy(page, column, direction);
 
-    await surnameSortButton(page).click();
+      await sortButton(page, column).click();
 
-    await expect(surnameHeader(page)).toHaveAttribute('aria-sort', 'ascending');
-    await expect(
-      surnameSortButton(page).locator('[data-sort-indicator="ascending"]'),
-    ).toBeVisible();
-    await expectFirstSurname(page, 'Bakker');
-  });
+      await expectSortedBy(page, column, reversed);
+      await expectFirstSurnames(page, first);
+    });
+  }
 });
 
 test.describe('The view is kept in the URL', () => {
-  test('Invalid URL values fall back to the defaults: an unknown sort direction', async ({
-    page,
-  }) => {
-    await openOverview(page, 'sort=sideways');
+  for (const { params, search } of [
+    { params: 'an unknown sorted column', search: 'sort=sideways' },
+    { params: 'an unknown sort direction', search: 'direction=sideways' },
+  ]) {
+    test(`Invalid URL values fall back to the defaults: ${params}`, async ({
+      page,
+    }) => {
+      await openOverview(page, search);
 
-    await expect(surnameHeader(page)).toHaveAttribute('aria-sort', 'ascending');
-    await expectFirstSurname(page, 'Bakker');
-  });
+      await expectSortedBy(page, 'Rank', 'ascending');
+      await expectFirstSurnames(page, ranked);
+    });
+  }
 });

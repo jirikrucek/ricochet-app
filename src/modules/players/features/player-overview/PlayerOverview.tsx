@@ -12,6 +12,7 @@ import type { PlayerOverviewPage } from '@/modules/players/domain/types/playerOv
 import type {
   PlayerFilters as PlayerFilterValues,
   PlayerOverviewView,
+  PlayerSort,
 } from '@/modules/players/domain/types/playerOverviewSearch';
 import { usePlayerNationalities } from '@/modules/players/data-access/usePlayerNationalities';
 import { usePlayersPage } from '@/modules/players/data-access/usePlayersPage';
@@ -40,6 +41,21 @@ function viewChange(change: Partial<PlayerOverviewView>) {
       page: undefined,
     }),
   } as const;
+}
+
+// What activating a column's header changes: the sorted column reverses, and another one
+// starts in its own first direction, which for points is the most first.
+function sortChange(
+  view: PlayerOverviewView,
+  column: PlayerSort,
+): Pick<PlayerOverviewView, 'sort' | 'direction'> {
+  if (column === view.sort) {
+    return {
+      sort: column,
+      direction: view.direction === 'asc' ? 'desc' : 'asc',
+    };
+  }
+  return { sort: column, direction: column === 'points' ? 'desc' : 'asc' };
 }
 
 function PlayerFilterLink({
@@ -179,10 +195,9 @@ function PlayerResults({
             captionRef={captionRef}
             rows={rows}
             sort={search.sort}
-            onToggleSort={() =>
-              void router.navigate(
-                viewChange({ sort: search.sort === 'desc' ? 'asc' : 'desc' }),
-              )
+            direction={search.direction}
+            onSort={(column) =>
+              void router.navigate(viewChange(sortChange(search, column)))
             }
           />
           <ListPagination
