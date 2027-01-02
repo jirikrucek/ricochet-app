@@ -44,7 +44,7 @@ In the Production Sentry project, create one metric alert on the count of events
 
 **What it means**: more than 2 `failure:chunk-load` warnings arrived in 24 hours, so a deploy may have left visitors unable to load pages, or the texts of their language.
 
-**First thing to check**: compare the alert's start with the latest deploy, then open a few of the events and see whether the failing chunk URLs belong to the old build (stale tabs: one that fails on a route chunk reloads itself, one that fails on a language file lasts until the visitor reloads) or the new one (a broken deploy).
+**First thing to check**: compare the alert's start with the latest deploy, then open a few of the events and see whether the failing chunk URLs belong to the old build (stale tabs: a failed navigation reloads the tab once, and a language file, such as `cs-<hash>.js`, keeps failing until the visitor reloads) or the new one (a broken deploy).
 
 ### Uptime monitor
 

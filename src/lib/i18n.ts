@@ -63,8 +63,8 @@ export const i18nReady = i18n
     },
   });
 
-// Approval saves the language on screen, or the visitor's own when that failed to
-// load and English stands in for it. Withdrawal removes the saved one.
+// Approval saves the visitor's language, even when its texts failed to load and
+// English is on screen. Withdrawal removes the saved one.
 onDecisionSaved((decision) => {
   if (decision === 'declined') {
     forgetLanguage();

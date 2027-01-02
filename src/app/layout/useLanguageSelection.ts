@@ -21,7 +21,8 @@ let latestPick: SupportedLanguage | undefined;
 
 // Loads the language before changing to it: i18next on its own would change
 // even when the file fails to load, and show English. `reloadResources` rather
-// than `loadLanguages`, which never asks again for a file that failed once.
+// than `loadLanguages`, which never asks again for a file that failed once. Some
+// browsers remember the failure too, and then only a page reload helps.
 async function changeLanguageOnceLoaded(
   i18n: I18n,
   language: SupportedLanguage,
