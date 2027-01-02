@@ -4,6 +4,11 @@ const nl = {
     bootstrapReady: 'De werkruimte-initialisatie is klaar.',
     languageLabel: 'Taal',
   },
+  languageLoadError: {
+    message:
+      '{{language}} kon niet worden geladen. Laad de pagina opnieuw en kies de taal daarna nog een keer.',
+    close: 'Sluiten',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Spelers',

@@ -4,6 +4,11 @@ const de = {
     bootstrapReady: 'Die Initialisierung des Workspaces ist bereit.',
     languageLabel: 'Sprache',
   },
+  languageLoadError: {
+    message:
+      '{{language}} konnte nicht geladen werden. Laden Sie die Seite neu und wählen Sie die Sprache dann erneut.',
+    close: 'Schließen',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Spieler',

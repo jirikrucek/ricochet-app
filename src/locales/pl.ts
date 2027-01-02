@@ -4,6 +4,11 @@ const pl = {
     bootstrapReady: 'Inicjalizacja przestrzeni roboczej jest gotowa.',
     languageLabel: 'Język',
   },
+  languageLoadError: {
+    message:
+      'Nie udało się wczytać języka {{language}}. Odśwież stronę i wybierz go ponownie.',
+    close: 'Zamknij',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Gracze',

@@ -4,6 +4,11 @@ const hu = {
     bootstrapReady: 'A munkaterület inicializálása készen áll.',
     languageLabel: 'Nyelv',
   },
+  languageLoadError: {
+    message:
+      'A(z) {{language}} nyelvet nem sikerült betölteni. Töltse újra az oldalt, majd válassza ki újra a nyelvet.',
+    close: 'Bezárás',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Játékosok',

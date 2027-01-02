@@ -4,6 +4,11 @@ const cs = {
     bootstrapReady: 'Základní příprava pracovního prostoru je hotová.',
     languageLabel: 'Jazyk',
   },
+  languageLoadError: {
+    message:
+      'Jazyk {{language}} se nepodařilo načíst. Obnovte stránku a vyberte ho znovu.',
+    close: 'Zavřít',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Hráči',

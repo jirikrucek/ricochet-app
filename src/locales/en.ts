@@ -4,6 +4,11 @@ const en = {
     bootstrapReady: 'Workspace bootstrap is ready.',
     languageLabel: 'Language',
   },
+  languageLoadError: {
+    message:
+      "{{language}} couldn't be loaded. Reload the page, then choose it again.",
+    close: 'Close',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Players',
