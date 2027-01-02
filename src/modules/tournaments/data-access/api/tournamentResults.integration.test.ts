@@ -5,42 +5,32 @@ import { localSupabaseDbUrl } from '../../../../../tests/support/localSupabaseEn
 
 import { supabase } from '@/db/supabaseClient';
 
-// A copy made with LIKE has no foreign keys, so this writes to the real table. The
-// inner block always ends in an exception, which undoes every write in it, and any
-// other error aborts the whole statement: the shared seed never changes.
-const exerciseTable = `
+// LIKE copies the live constraints and indexes, and names the indexes after the copy.
+// Inserts go only into a connection-local table, so even a regression cannot change
+// the shared seed. LIKE leaves out foreign keys, so their rules come from the catalog.
+const exerciseConstraints = `
 do $$
 declare
-  tournament bigint := (select min(id) from public.tournaments);
-  winner bigint := (select min(id) from public.players);
-  runner_up bigint := (select max(id) from public.players);
-  other_player bigint := (select min(id) + 1 from public.players);
-  api_role text;
   invalid record;
   failed_constraint text;
 begin
-  insert into public.tournament_results (tournament_id, player_id, place, points)
-    values (tournament, winner, 1, 800), (tournament, runner_up, 2, 400);
+  create temporary table results_probe
+    (like public.tournament_results including all) on commit drop;
 
-  foreach api_role in array array['anon', 'authenticated'] loop
-    perform set_config('role', api_role, true);
-    if (select count(*) from public.tournament_results) <> 2 then
-      raise exception 'Expected % to read both results', api_role;
-    end if;
-    perform set_config('role', 'none', true);
-  end loop;
+  insert into pg_temp.results_probe (tournament_id, player_id, place, points)
+    values (1, 1, 1, 800), (1, 2, 2, 400), (2, 1, 1, 800);
 
   for invalid in
     select * from (values
-      (winner, 3, 300, 'tournament_results_pkey'),
-      (other_player, 1, 800, 'tournament_results_place_unique'),
-      (other_player, 0, 800, 'tournament_results_place_positive'),
-      (other_player, 3, -1, 'tournament_results_points_not_negative')
+      (1, 3, 300, 'results_probe_pkey'),
+      (3, 1, 800, 'results_probe_tournament_id_place_key'),
+      (3, 0, 800, 'tournament_results_place_positive'),
+      (3, 3, -1, 'tournament_results_points_not_negative')
     ) as cases(player_id, place, points, constraint_name)
   loop
     begin
-      insert into public.tournament_results (tournament_id, player_id, place, points)
-        values (tournament, invalid.player_id, invalid.place, invalid.points);
+      insert into pg_temp.results_probe (tournament_id, player_id, place, points)
+        values (1, invalid.player_id, invalid.place, invalid.points);
       raise exception 'Expected % to reject the insert', invalid.constraint_name;
     exception when unique_violation or check_violation then
       get stacked diagnostics failed_constraint = constraint_name;
@@ -48,30 +38,17 @@ begin
     end;
   end loop;
 
-  update public.tournament_results
-    set place = 3 - place, points = 1200 - points
-    where tournament_id = tournament;
-  if (select place from public.tournament_results where player_id = winner) <> 2 then
-    raise exception 'Expected one statement to swap two places';
+  -- One statement swaps two places.
+  update pg_temp.results_probe set place = 3 - place where tournament_id = 1;
+
+  if (
+    select array_agg(confrelid::regclass::text order by confrelid::regclass::text)
+    from pg_catalog.pg_constraint
+    where conrelid = 'public.tournament_results'::regclass
+      and contype = 'f' and confdeltype in ('a', 'r')
+  ) is distinct from array['players', 'tournaments'] then
+    raise exception 'Expected a result to keep its player and tournament from being deleted';
   end if;
-
-  begin
-    delete from public.players where id = winner;
-    raise exception 'Expected the result to keep its player from being deleted';
-  exception when foreign_key_violation then
-    null;
-  end;
-
-  begin
-    delete from public.tournaments where id = tournament;
-    raise exception 'Expected the result to keep its tournament from being deleted';
-  exception when foreign_key_violation then
-    null;
-  end;
-
-  raise exception using errcode = 'RB000', message = 'Undo the writes of this test';
-exception when sqlstate 'RB000' then
-  null;
 end $$;
 `;
 
@@ -83,16 +60,20 @@ const INSUFFICIENT_PRIVILEGE = '42501';
 // if the grants regress.
 const NO_ID = -1;
 
+// Also proves that the key can read the table: a refused read throws.
 async function snapshot() {
-  const { data, error } = await supabase.from('tournament_results').select('*');
+  const { data, error } = await supabase
+    .from('tournament_results')
+    .select('*')
+    .order('tournament_id')
+    .order('player_id');
   if (error) throw error;
   return data;
 }
 
 describe('tournament results', () => {
-  it('are readable, allow one result per player and one player per place, and keep their player and tournament', async () => {
+  it('allow one result per player and one player per place, and keep their player and tournament', () => {
     const dbUrl = localSupabaseDbUrl();
-    const before = await snapshot();
 
     expect(() =>
       execFileSync('npx', [
@@ -102,10 +83,9 @@ describe('tournament results', () => {
         'query',
         `--remote=${dbUrl}`,
         '--yes',
-        exerciseTable,
+        exerciseConstraints,
       ]),
     ).not.toThrow();
-    expect(await snapshot()).toEqual(before);
   }, 30_000);
 
   it.each([
