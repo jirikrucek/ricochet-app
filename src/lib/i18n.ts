@@ -1,4 +1,4 @@
-import i18n from 'i18next';
+import i18n, { type BackendModule } from 'i18next';
 import LanguageDetector from 'i18next-browser-languagedetector';
 import { initReactI18next } from 'react-i18next';
 
@@ -8,12 +8,26 @@ import {
   resolveSupportedLanguage,
   supportedLanguages,
 } from '@/locales/languages';
-import { resources } from '@/locales/resources';
+import { bundledResources, translationLoaders } from '@/locales/resources';
 
 import { forgetLanguage, languagePreference } from './languagePreference';
 
 const detector = new LanguageDetector();
 detector.addDetector(languagePreference);
+
+// i18next asks it only for a supported language whose texts aren't bundled. When
+// the file fails to load, i18next shows the fallback language instead.
+const translationBackend: BackendModule = {
+  type: 'backend',
+  callbackApi: true,
+  init() {},
+  read(language, _namespace, callback) {
+    translationLoaders[language as keyof typeof translationLoaders]().then(
+      (module) => callback(null, module.default),
+      (error: Error) => callback(error, null),
+    );
+  },
+};
 
 // The page language names the language the interface is shown in, so screen
 // readers, browser translation and `:lang()` rules treat the text as it is.
@@ -26,11 +40,14 @@ i18n.on('languageChanged', () => {
   document.title = i18n.t('app.title');
 });
 
-void i18n
+/** Resolves once the visitor's language is loaded, or has failed to load. */
+export const i18nReady = i18n
   .use(detector)
+  .use(translationBackend)
   .use(initReactI18next)
   .init({
-    resources,
+    resources: bundledResources,
+    partialBundledLanguages: true,
     fallbackLng: defaultLanguage,
     supportedLngs: supportedLanguages,
     load: 'languageOnly',

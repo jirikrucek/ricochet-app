@@ -16,7 +16,7 @@ Rules:
 - **Report unrecovered failures.** Rethrow an unrecovered error so the shared handler can report it, or call `Sentry.captureException` when no shared handler sees the error. A successful recovery, such as serving page 1 for an out-of-range list request, does not report a query failure.
 - **Every `data-access/api/` function throws its Supabase error through `withStatus`** (`src/shared/data-access/api/withStatus.ts`), directly or through `fetchListPage`. The query client retries a failed query only when its error carries a transient HTTP status, so a Supabase error thrown as it is gets no retry, not even on a network drop, and reaches Sentry without a message or the query's stack.
 - **The first element of every query key is the table or RPC name it reads, followed by any ids or filters** (`['players']`, `['players', id]`). The shared `onError` attaches the key to the Sentry event and takes `query_source` from it, so the key is what tells you which Supabase table a failure came from and lets you find the request in Supabase's own logs; there is no custom request-id header.
-- **A route chunk that fails to load is reported as a warning.** `initSentry` listens for Vite's `vite:preloadError` event and reports its error with the tag `failure: chunk-load`. The listener never calls `preventDefault()`, because TanStack Router's one-time reload of a stale page depends on Vite rethrowing the error. The event also fires for a failed hover preload and a failed CSS preload, so a warning doesn't always mean a visitor was reloaded.
+- **A route chunk or a language file that fails to load is reported as a warning.** `initSentry` listens for Vite's `vite:preloadError` event and reports its error with the tag `failure: chunk-load`. The listener never calls `preventDefault()`, because TanStack Router's one-time reload of a stale page depends on Vite rethrowing the error. The event also fires for a failed hover preload, a failed CSS preload and a failed language file (`src/lib/i18n.ts`), so a warning doesn't always mean a visitor was reloaded.
 - **Session Replay is not enabled.** If it is added, keep the SDK's default text and input masking on.
 
 ## Structured logging
@@ -58,6 +58,6 @@ Alert on symptoms, not causes (an app-wide error-rate spike, a new unseen error 
 
 A missed [performance target](#performance-targets) is a symptom too: Production has one ticket alert per target, each on its P95 over 24 hours, the longest window a Sentry metric alert accepts.
 
-A deploy that keeps browsers from loading a route's code is a symptom too: Production has one ticket alert on `failure:chunk-load` warnings, with its threshold and window and the runbook in the [observability guide](../guides/observability-guide.md#chunk-load-alert).
+A deploy that keeps browsers from loading a route's code or a language's texts is a symptom too: Production has one ticket alert on `failure:chunk-load` warnings, with its threshold and window and the runbook in the [observability guide](../guides/observability-guide.md#chunk-load-alert).
 
 An outage of the main page is a symptom too: Production has one page alert on the downtime issue of its uptime monitor, with the monitor's settings and the runbook in the [observability guide](../guides/observability-guide.md#uptime-monitor).

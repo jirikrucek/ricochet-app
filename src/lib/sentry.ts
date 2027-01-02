@@ -32,7 +32,8 @@ export function initSentry(
   // the new deployment no longer has. TanStack Router reloads the page once and
   // reports nothing, so this is the only report of it. Vite rethrows the error
   // unless the event is cancelled, so don't call preventDefault(): the router's
-  // reload depends on that rethrow.
+  // reload depends on that rethrow. A language file that fails to load (i18n.ts)
+  // fires the event too, and the rethrow is what makes i18next show English.
   window.addEventListener('vite:preloadError', (event) => {
     Sentry.captureException(event.payload, {
       level: 'warning',
