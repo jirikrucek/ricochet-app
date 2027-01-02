@@ -34,6 +34,8 @@ test.describe('Player overview lists every player in a table', () => {
     ]);
     const row = rowFor(page, 'Nováková', 'Jana');
     await expect(row).toHaveCount(1);
+    await expect(row.getByRole('cell').first()).toHaveText('1');
+    await expect(row.getByRole('cell').last()).toHaveText('180');
     await expect(row.locator('img')).toHaveAttribute('data-country', 'CZ');
   });
 
