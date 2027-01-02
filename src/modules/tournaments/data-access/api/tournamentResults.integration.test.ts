@@ -7,7 +7,8 @@ import { supabase } from '@/db/supabaseClient';
 
 // LIKE copies the live constraints and indexes, and names the indexes after the copy.
 // Inserts go only into a connection-local table, so even a regression cannot change
-// the shared seed. LIKE leaves out foreign keys, so their rules come from the catalog.
+// the shared seed. LIKE leaves out foreign keys and policies, so those come from the
+// catalog.
 const exerciseConstraints = `
 do $$
 declare
@@ -42,12 +43,24 @@ begin
   update pg_temp.results_probe set place = 3 - place where tournament_id = 1;
 
   if (
-    select array_agg(confrelid::regclass::text order by confrelid::regclass::text)
+    select array_agg(pg_get_constraintdef(oid) order by conname)
     from pg_catalog.pg_constraint
-    where conrelid = 'public.tournament_results'::regclass
-      and contype = 'f' and confdeltype in ('a', 'r')
-  ) is distinct from array['players', 'tournaments'] then
+    where conrelid = 'public.tournament_results'::regclass and contype = 'f'
+  ) is distinct from array[
+    'FOREIGN KEY (player_id) REFERENCES players(id)',
+    'FOREIGN KEY (tournament_id) REFERENCES tournaments(id)'
+  ] then
     raise exception 'Expected a result to keep its player and tournament from being deleted';
+  end if;
+
+  -- The seed has no results, and an empty answer looks the same as rows a policy hides.
+  if not exists (
+    select from pg_catalog.pg_policies
+    where schemaname = 'public' and tablename = 'tournament_results'
+      and cmd = 'SELECT' and qual = 'true'
+      and roles @> array['anon', 'authenticated']::name[]
+  ) then
+    raise exception 'Expected a policy that lets anon and authenticated read every result';
   end if;
 end $$;
 `;
@@ -60,7 +73,7 @@ const INSUFFICIENT_PRIVILEGE = '42501';
 // if the grants regress.
 const NO_ID = -1;
 
-// Also proves that the key can read the table: a refused read throws.
+// Also proves the read grant: without it, this throws.
 async function snapshot() {
   const { data, error } = await supabase
     .from('tournament_results')
@@ -72,7 +85,7 @@ async function snapshot() {
 }
 
 describe('tournament results', () => {
-  it('allow one result per player and one player per place, and keep their player and tournament', () => {
+  it('are readable by every visitor, allow one result per player and one player per place, and keep their player and tournament', () => {
     const dbUrl = localSupabaseDbUrl();
 
     expect(() =>
