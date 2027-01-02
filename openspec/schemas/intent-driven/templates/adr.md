@@ -7,14 +7,14 @@
 
 ADR review completed for this change.
 
-## In-Force ADRs Reviewed
+## Accepted ADRs Reviewed
 
-<!-- Replace with every currently in-force repository-level ADR reviewed for this change. -->
+<!-- Replace with every accepted ADR reviewed for this change. -->
 
-- None - `<repo>/docs/adr/` has no in-force ADRs.
+- None - `docs/adr/` has no accepted ADRs.
 
-## New Durable ADRs Created
+## ADRs Created
 
-<!-- Replace with every repository-level ADR created for this change. Do not duplicate full Context, Decision, or Consequences content here. -->
+<!-- Replace with every ADR created for this change. Do not duplicate full Context, Decision, or Consequences content here. -->
 
-- None - no major durable architectural decisions were introduced.
+- None - no ADR was created for this change.
