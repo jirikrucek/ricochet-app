@@ -4,36 +4,16 @@ The repository's hooks: commands a tool runs on its own at a set moment, so a ru
 
 | Hook | Runs | Config | Does |
 | --- | --- | --- | --- |
-| Ask before a test edit | Claude Code and Codex, before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Stops an edit to a test file that exists on `origin/main` |
 | Block merging and discarding | Claude Code and Codex, before a Bash command, and in Codex before a file edit (`PreToolUse`) | `.claude/settings.json`, `.codex/hooks.json` | Denies a command that merges a PR, discards uncommitted work, [changes who can access the repository](#keep-repository-access-with-the-human), [reaches a hosted Supabase project](#keep-out-of-the-hosted-supabase-projects), or [uses a Supabase data folder agents may not](#keep-to-the-supabase-data-folders-agents-may-use); in Codex, also a file edit in such a folder |
 | Run the fast checks | Claude Code and Codex, when a turn ends (`Stop`) | `.claude/settings.json`, `.codex/hooks.json` | Runs `typecheck`, `lint` and `test:unit` when the checkout has [work to check](#run-the-fast-checks), and continues the turn on a failure |
 | Pre-commit | `git commit` | `.husky/pre-commit`, `.lintstagedrc.json` | Formats and lints the staged files with `lint-staged`, then runs `docs:check` and `harness:check` |
 
-## Ask before a test edit
+## What the agent hooks share
 
-`.agents/hooks/askBeforeTestEdit.ts` stops an agent's edit to an existing test, so the agent says first whether the test or the app is wrong: editing a failing test until it passes weakens a check, a material decision ([Plan Deviations](../../AGENTS.md#plan-deviations)). Both agents run the same script; `--agent` picks the answer each one understands.
+Claude Code and Codex run the scripts in `.agents/hooks/`.
 
-- **What counts as a test**: a file of the **Test levels and their data** table in the [Testing Standard](../standards/testing-standard.md#test-levels-and-their-data) that exists on `origin/main`. A test the branch creates, and any file that is not a test, pass without a prompt. When git can't tell whether `origin/main` has the file, as without an `origin/main`, the hook treats it as existing.
-- **Claude Code** asks the human, showing the hook's reason. A headless run (`claude -p`) has no one to answer, so the edit is refused.
-- **Codex** can't ask yet (it fails a hook that answers `ask`), so the hook denies, and its reason tells the agent to get the human's OK in chat. The hook keeps blocking that edit, so the human makes it. Set it up as [Codex setup](harness-guide.md#codex-setup) says.
-- **A Claude Code cloud session**, such as one `ready-for-agent` starts, sets `CLAUDE_CODE_REMOTE=true` and has no human to answer, so the hook lets the edit through there. Code-owner review of the PR catches a weakened test.
-- **When the hook fails**, such as on input it can't read or a git error other than a file outside any repository, it stops the edit too, and its reason says the hook couldn't check it. A usage error exits with code 2, which Claude Code treats as blocking.
-- **Node**: the agent runs the script with the `node` on its `PATH`, which needs Node 22.18 or newer to run TypeScript directly. An older Node fails to start it, and Claude Code then lets the edit through, so run agents in the dev container or on a host with a current Node.
-- **What it can't catch**, which CI and code-owner review cover:
-  1. An edit made through a shell command (`sed`, a heredoc, a script), which no edit hook sees.
-  2. An edit through another Claude Code tool than `Edit` and `Write`, such as `NotebookEdit`.
-  3. An edit to the hook itself: `.agents/hooks/`, `.claude/settings.json` and `.codex/hooks.json` pass without a prompt, and each agent runs the copy on its branch. Read a change to them in review as a change to the check.
-
-### Change or debug it
-
-The pure logic, with its unit test, is in `.agents/hooks/testEdit.ts`. To see what the hook answers, pipe it a hook input, as the agent would:
-
-```sh
-echo '{"cwd":"'"$PWD"'","tool_name":"Edit","tool_input":{"file_path":"'"$PWD"'/src/lib/i18n.unit.test.ts"}}' \
-  | node .agents/hooks/askBeforeTestEdit.ts --agent claude
-```
-
-It prints the JSON answer when it stops the edit, and nothing when it lets it through. For Codex, pass `--agent codex` and an `apply_patch` input: `{"cwd": …, "tool_name": "apply_patch", "tool_input": {"command": "*** Begin Patch\n*** Update File: <path>\n…"}}`.
+- **Node**: the agent runs each script with the `node` on its `PATH`, which needs Node 22.18 or newer to run TypeScript directly. An older Node fails to start it, so run agents in the dev container or on a host with a current Node.
+- **An edit to a hook**: no hook stops an edit to `.agents/hooks/`, `.claude/settings.json` or `.codex/hooks.json`, and each agent runs the scripts of its checkout. Read a change to them in review as a change to the check.
 
 ## Block merging and discarding
 
@@ -48,13 +28,13 @@ It prints the JSON answer when it stops the edit, and nothing when it lets it th
 - **When it can't read the command**, such as an open quote, or the query file of a `gh api graphql` call that it can't read (it reads a field or input file only for an endpoint that item 2 of What it denies counts as GraphQL, a REST path whose last segment is `graphql` included, never for another REST call), it denies the command when it names one of those verbs, or `collaborators`, `rulesets` or `<path>/protection` from the [repository access](#keep-repository-access-with-the-human) paths, and its reason says it couldn't read it. A command without them passes.
 - **Everywhere**: it denies in a cloud session too, since one that `ready-for-agent` starts has no human to ask. Its reason tells the agent to leave the action to the human.
 - **T3 Code**: it gives Claude Code its own MCP tools for merging a pull request and for submitting a review, which can approve one, both [approved in advance](harness-guide.md#set-it-up). This hook never sees them, since it reads only Bash commands. The `mcp__t3-code__pull_request_merge` and `mcp__t3-code__pull_request_review` rules in `permissions.deny` block them.
-- **Node**: as for [the test-edit hook](#ask-before-a-test-edit), the script needs a `node` on the `PATH` that runs TypeScript directly, and Claude Code lets the command through when the hook can't start. Node's type stripping rejects TypeScript-only syntax such as parameter properties; `blockMergeAndDiscard.unit.test.ts` runs the script with `node` to catch it.
+- **Node**: as for every [agent hook](#what-the-agent-hooks-share). Claude Code lets the command through when the hook can't start. Node's type stripping rejects TypeScript-only syntax such as parameter properties; `blockMergeAndDiscard.unit.test.ts` runs the script with `node` to catch it.
 - **Codex**: set it up as [Codex setup](harness-guide.md#codex-setup) says.
 - **What it can't catch**, which the `main` ruleset's required review and code-owner review cover for merging:
   1. A script or interpreter that merges or discards on its own, such as `python -c`, `node -e`, `npm run`, `eval`, or a file the agent wrote and runs, and text piped into a shell (`echo … | sh`).
   2. A command name or a GraphQL query from a variable or a substitution (`$GIT clean -f`, `gh api graphql -f query="$Q"`), an alias of git or gh, `env -S`, and wrappers other than those above, such as `xargs`, `timeout` or `find -exec`.
   3. A path operand of `git checkout` that doesn't exist on disk, unless it has a glob, and a command after a `cd` into a folder named by a variable or `~`.
-  4. An edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
+  4. An edit to the hook itself, as for every [agent hook](#what-the-agent-hooks-share).
 
 To see what it answers, pipe it a hook input, as the agent would. It prints the JSON denial, or nothing when it lets the command through:
 
@@ -89,7 +69,7 @@ The Preview and Production Supabase projects are left to the human: a command th
   1. A hosted project reached another way: `db diff --from` or `--to` naming one, `--db-url` or `psql` with a hosted URL, a local `--remote=<url>` that is a tunnel to one, the CLI's Management API commands (`projects`, `branches`, `secrets`, `functions`, `storage`), and a runner other than those above. The `supabase link` login in the container's home volume makes those work. The per-user [agent sandboxes](harness-guide.md#agent-sandboxes) hide that login, within [their limits](harness-guide.md#what-the-sandboxes-dont-cover). On macOS, also either script started in a way the hook doesn't read, such as `npx node tools/supabase/takeBackup.ts`, `node -e`, or behind a wrapper such as `timeout`.
   2. On Codex, a session in a project you haven't trusted yet ([Codex setup](harness-guide.md#codex-setup)).
   3. A migration in an agent's pull request, whose SQL runs on the Preview project before anyone reviews it, so it can delete or expose what Preview holds. [ADR 0040](../adr/ADR0040-migrations-reach-separate-supabase-projects-and-private-data-stays-in-production.md) accepts this risk while that is only public production data and made-up rows.
-  4. An agent that reads neither `.claude/` nor `.codex/`, and an edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
+  4. An agent that reads neither `.claude/` nor `.codex/`, and an edit to the hook itself, as for every [agent hook](#what-the-agent-hooks-share).
 
 ### Keep to the Supabase data folders agents may use
 
@@ -109,7 +89,7 @@ Git ignores `supabase/data/`, so no pull request shows what an agent does there,
   2. A write to `preview/backups/` by a command or option not named above, such as `curl -o`, `sort -o`, `tar -x`, `gzip` or `find -exec rm`, or behind a wrapper the hook [doesn't skip](#block-merging-and-discarding), such as `xargs` or `timeout`.
   3. An option spelled in a way it doesn't read: a `curl` form file with its name in quotes, second in a list, or read with `<` after `--form=`, and an option with a value after the destination of `cp`, `install`, `ln` or `rsync`, such as `-m 644`.
 - **On the host**, no volume hides `production/`, and the sandbox examples don't name its paths, so in a checkout there only the hook and the deny rules keep an agent out of the real files.
-- **What nothing here catches**: `sudo umount` in the dev container, which uncovers the host's files in `production/`; an agent that reads neither `.claude/` nor `.codex/`, outside the dev container for `production/`; on Codex, a project or a hook you haven't trusted yet ([Codex setup](harness-guide.md#codex-setup)); and an edit to the hook itself, as for [the test-edit hook](#ask-before-a-test-edit).
+- **What nothing here catches**: `sudo umount` in the dev container, which uncovers the host's files in `production/`; an agent that reads neither `.claude/` nor `.codex/`, outside the dev container for `production/`; on Codex, a project or a hook you haven't trusted yet ([Codex setup](harness-guide.md#codex-setup)); and an edit to the hook itself, as for every [agent hook](#what-the-agent-hooks-share).
 
 ## Run the fast checks
 
@@ -121,7 +101,7 @@ Git ignores `supabase/data/`, so no pull request shows what an agent does there,
 - **When it runs nothing**: when the checkout has neither, and when the hook input has `stop_hook_active`, which each agent sets once a `Stop` hook has made it continue, so a check that keeps failing can't loop forever.
 - **On a failure** the hook exits with code 2 and prints each failed check's output on stderr, each cut to 8000 characters with both ends kept. Claude Code and Codex treat that as a request to continue the turn, with stderr as the prompt.
 - **When the hook can't run**, such as on input it can't read or a folder outside any git repository, it exits with code 1, which neither agent treats as blocking, so the turn ends with the error shown.
-- **Node**: as for [the test-edit hook](#ask-before-a-test-edit), the script needs a `node` on the `PATH` that runs TypeScript directly.
+- **Node**: as for every [agent hook](#what-the-agent-hooks-share).
 - **What it trusts**: it runs the working tree's own scripts and configs (`package.json`, `vite.config.ts`, the ESLint config, the tests) with no permission prompt, so an edit to one runs at the end of the turn. In Claude Code it runs outside the [sandbox](harness-guide.md#what-the-sandboxes-dont-cover), so such an edit gets past the sandbox's limits. The same holds for a commit that is not on `origin/main`, whoever wrote it, so review someone else's branch before a session works in its checkout.
 - **What it doesn't run**: integration and E2E tests, which need Docker and take minutes. `npm run verify` and CI cover them.
 - **Codex**: trust the hook, and expect it to read `.codex/hooks.json` from the main checkout in a worktree, as [Codex setup](harness-guide.md#codex-setup) says.
