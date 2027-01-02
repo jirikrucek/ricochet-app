@@ -89,6 +89,18 @@ const nl = {
     venue: 'Locatie',
     opensMap: 'opent Google Maps in een nieuw tabblad',
     country: 'Land',
+    results: {
+      heading: 'Resultaten',
+      loading: 'Resultaten worden geladen',
+      error: {
+        message: 'De resultaten konden niet worden geladen.',
+      },
+      empty: 'Nog geen resultaten',
+      place: 'Plaats',
+      player: 'Speler',
+      nationality: 'Nationaliteit',
+      points: 'Punten',
+    },
   },
   countries: {
     CZ: 'Tsjechië',

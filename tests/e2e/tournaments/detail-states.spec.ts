@@ -10,8 +10,8 @@ import {
   tournamentHeading,
 } from './detail';
 
-// Two of these tests intercept the request behind the page for states the seed
-// can't produce (docs/standards/testing-standard.md).
+// Two of these tests intercept the request behind the tournament for states the
+// seed can't produce (docs/standards/testing-standard.md).
 
 test.use({ viewport: DESKTOP });
 

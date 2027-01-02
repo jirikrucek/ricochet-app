@@ -89,6 +89,18 @@ const hu = {
     venue: 'Helyszín',
     opensMap: 'új lapon nyitja meg a Google Térképet',
     country: 'Ország',
+    results: {
+      heading: 'Eredmények',
+      loading: 'Eredmények betöltése',
+      error: {
+        message: 'Nem sikerült betölteni az eredményeket.',
+      },
+      empty: 'Még nincsenek eredmények',
+      place: 'Hely',
+      player: 'Játékos',
+      nationality: 'Nemzetiség',
+      points: 'Pont',
+    },
   },
   countries: {
     CZ: 'Csehország',

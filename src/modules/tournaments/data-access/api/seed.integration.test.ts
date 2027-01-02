@@ -73,4 +73,30 @@ describe('seed data', () => {
     expect(await datesOf('Chrpa Open')).toHaveLength(1);
     expect(await datesOf('Hvozd Cup')).toHaveLength(1);
   });
+
+  it('holds 5 results of Amber Open 2026, 2 of Amber Open 2025 and no others', async () => {
+    const { data, error } = await supabase
+      .from('tournament_results')
+      .select('place, tournaments(name, start_date), players(surname)')
+      .order('place');
+    if (error) throw error;
+
+    const surnamesIn = (startDate: string) =>
+      data
+        .filter(
+          ({ tournaments }) =>
+            tournaments.name === 'Amber Open' &&
+            tournaments.start_date === startDate,
+        )
+        .map(({ players }) => players.surname);
+    expect(surnamesIn('2026-09-12')).toEqual([
+      'Vries',
+      'Nováková',
+      'Kovář',
+      'Szabó',
+      'Wagner',
+    ]);
+    expect(surnamesIn('2025-09-13')).toEqual(['Nováková', 'Moreau']);
+    expect(data).toHaveLength(7);
+  });
 });

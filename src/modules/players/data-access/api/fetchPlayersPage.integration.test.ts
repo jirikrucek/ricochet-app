@@ -3,12 +3,12 @@ import { describe, expect, it } from 'vitest';
 
 import { itemsPerPage } from '@/config/pagination';
 import type { Database } from '@/db/supabase.types';
-import { formatSurname } from '@/modules/players/domain/utils/formatSurname';
 import type { Player } from '@/modules/players/domain/types/player';
 import {
   playerOverviewSearchDefaults,
   type PlayerOverviewView,
 } from '@/modules/players/domain/types/playerOverviewSearch';
+import { formatSurname } from '@/shared/domain/utils/formatSurname';
 import { fetchPlayersPage } from './fetchPlayersPage';
 
 function view(overrides: Partial<PlayerOverviewView> = {}): PlayerOverviewView {

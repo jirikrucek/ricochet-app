@@ -90,6 +90,18 @@ const de = {
     venue: 'Austragungsort',
     opensMap: 'öffnet Google Maps in einem neuen Tab',
     country: 'Land',
+    results: {
+      heading: 'Ergebnisse',
+      loading: 'Ergebnisse werden geladen',
+      error: {
+        message: 'Die Ergebnisse konnten nicht geladen werden.',
+      },
+      empty: 'Noch keine Ergebnisse',
+      place: 'Platz',
+      player: 'Spieler',
+      nationality: 'Nationalität',
+      points: 'Punkte',
+    },
   },
   countries: {
     CZ: 'Tschechien',

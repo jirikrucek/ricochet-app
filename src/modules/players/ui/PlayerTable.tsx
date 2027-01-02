@@ -2,8 +2,8 @@ import type { Ref } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { Player } from '@/modules/players/domain/types/player';
-import { formatSurname } from '@/modules/players/domain/utils/formatSurname';
 import type { SortDirection } from '@/shared/domain/types/listSearch';
+import { formatSurname } from '@/shared/domain/utils/formatSurname';
 import { CountryFlag } from '@/shared/ui/CountryFlag';
 import { SortableColumnHeader } from '@/shared/ui/SortableColumnHeader';
 import {

@@ -89,6 +89,18 @@ const pl = {
     venue: 'Miejsce',
     opensMap: 'otwiera Mapy Google w nowej karcie',
     country: 'Kraj',
+    results: {
+      heading: 'Wyniki',
+      loading: 'Wczytywanie wyników',
+      error: {
+        message: 'Nie udało się wczytać wyników.',
+      },
+      empty: 'Nie ma jeszcze wyników',
+      place: 'Miejsce',
+      player: 'Gracz',
+      nationality: 'Narodowość',
+      points: 'Punkty',
+    },
   },
   countries: {
     CZ: 'Czechy',
