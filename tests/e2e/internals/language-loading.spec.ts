@@ -59,14 +59,14 @@ test.describe('Language loading in a Czech browser', () => {
     ).toBeVisible();
   });
 
-  test('The page shows English when the Czech texts fail to load', async ({
+  test('The page shows English when the Czech texts fail to load, and Czech once picked', async ({
     page,
     allowConsoleErrors,
     allowSentryReports,
   }) => {
     allowConsoleErrors(/net::ERR_FAILED.*\/assets\/cs-[\w-]+\.js/);
     allowSentryReports(/"failure":"chunk-load"/);
-    await page.route(CZECH_FILE, (route) => route.abort());
+    await page.route(CZECH_FILE, (route) => route.abort(), { times: 1 });
 
     await page.goto('/');
 
@@ -74,5 +74,12 @@ test.describe('Language loading in a Czech browser', () => {
       page.getByRole('heading', { name: 'Ricochet App' }),
     ).toBeVisible();
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+
+    await page.locator('#language-trigger').click();
+    await page.getByRole('option', { name: 'Čeština' }).click();
+
+    await expect(
+      page.getByRole('heading', { name: 'Aplikace Ricochet' }),
+    ).toBeVisible();
   });
 });

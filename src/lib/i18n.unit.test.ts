@@ -85,6 +85,18 @@ describe('i18n language loading', () => {
     expect(document.documentElement.lang).toBe('en');
     expect(document.title).toBe('Ricochet App');
   });
+
+  it("saves the visitor's language on acceptance, not the English shown because it failed to load", async () => {
+    vi.doMock('@/locales/cs', () => {
+      throw new TypeError('Failed to fetch dynamically imported module');
+    });
+    await loadI18n('cs-CZ');
+    const { saveDecision } = await import('@/config/personalization');
+
+    saveDecision('accepted');
+
+    expect(localStorage.getItem('i18nextLng')).toBe('cs');
+  });
 });
 
 describe('i18n language preference', () => {
