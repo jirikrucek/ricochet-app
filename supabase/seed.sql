@@ -1,5 +1,5 @@
 -- Seed data for local runs and CI (docs/standards/testing-standard.md): 100 fictional
--- players, then 30 fictional tournaments.
+-- players, then 30 fictional tournaments and the results of two of them.
 -- Never put production data here. E2E expectations depend on these rows, and
 -- src/modules/players/data-access/api/seed.integration.test.ts checks the agreed facts:
 -- 100 players, 40 female, 24 CZ, 4 HU, no female GB, all seven nationalities,
@@ -150,3 +150,26 @@ values
   ('Rowan Open', 'DE', '2026-10-10', '2026-10-11', 'Rowan Sports Hall', 'https://maps.example.com/rowan-sports-hall'),
   ('Willow Open', 'GB', '2025-08-30', '2025-08-31', 'Willow Sports Hall', 'https://maps.example.com/willow-sports-hall'),
   ('Willow Open', 'GB', '2026-08-29', '2026-08-30', 'Willow Sports Hall', 'https://maps.example.com/willow-sports-hall');
+
+-- Made-up results of both editions of Amber Open, listed out of order, so no expected
+-- order comes from the order they are inserted in. Every other tournament has none.
+-- src/modules/tournaments/data-access/api/seed.integration.test.ts checks them, which
+-- also catches a row dropped here because its tournament or player doesn't exist.
+insert into public.tournament_results (tournament_id, player_id, place, points)
+select tournaments.id, players.id, results.place, results.points
+from (values
+  ('Amber Open', date '2026-09-12', 'Tomáš', 'Kovář', 'jr.', 3, 65),
+  ('Amber Open', date '2026-09-12', 'Lukas', 'Wagner', null, 5, 40),
+  ('Amber Open', date '2026-09-12', 'Pieter', 'Vries', null, 1, 100),
+  ('Amber Open', date '2026-09-12', 'Anna', 'Szabó', null, 4, 50),
+  ('Amber Open', date '2026-09-12', 'Jana', 'Nováková', null, 2, 80),
+  ('Amber Open', date '2025-09-13', 'Hugo', 'Moreau', null, 2, 80),
+  ('Amber Open', date '2025-09-13', 'Jana', 'Nováková', null, 1, 100)
+) as results (tournament_name, start_date, first_name, surname, surname_suffix, place, points)
+join public.tournaments
+  on tournaments.name = results.tournament_name
+  and tournaments.start_date = results.start_date
+join public.players
+  on players.first_name = results.first_name
+  and players.surname = results.surname
+  and players.surname_suffix is not distinct from results.surname_suffix;

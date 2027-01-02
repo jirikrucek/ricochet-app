@@ -89,6 +89,14 @@ const cs = {
     venue: 'Místo konání',
     opensMap: 'otevře Mapy Google na nové kartě',
     country: 'Země',
+    results: {
+      heading: 'Výsledky',
+      empty: 'Zatím žádné výsledky',
+      place: 'Místo',
+      player: 'Hráč',
+      nationality: 'Národnost',
+      points: 'Body',
+    },
   },
   countries: {
     CZ: 'Česko',

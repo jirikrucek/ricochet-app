@@ -89,6 +89,14 @@ const en = {
     venue: 'Venue',
     opensMap: 'opens Google Maps in a new tab',
     country: 'Country',
+    results: {
+      heading: 'Results',
+      empty: 'No results yet',
+      place: 'Place',
+      player: 'Player',
+      nationality: 'Nationality',
+      points: 'Points',
+    },
   },
   countries: {
     CZ: 'Czechia',

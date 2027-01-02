@@ -53,7 +53,7 @@ begin
     raise exception 'Expected a result to keep its player and tournament from being deleted';
   end if;
 
-  -- The seed has no results, and an empty answer looks the same as rows a policy hides.
+  -- A read can't tell a policy that hides some rows from rows that don't exist.
   if not exists (
     select from pg_catalog.pg_policies
     where schemaname = 'public' and tablename = 'tournament_results'

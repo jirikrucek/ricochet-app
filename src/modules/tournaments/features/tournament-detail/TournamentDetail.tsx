@@ -1,12 +1,16 @@
 import { getRouteApi, Link, useLocation } from '@tanstack/react-router';
 import { ArrowLeftIcon } from 'lucide-react';
+import { useId } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import { useTournament } from '@/modules/tournaments/data-access/useTournament';
+import { useTournamentResults } from '@/modules/tournaments/data-access/useTournamentResults';
+import type { TournamentResult } from '@/modules/tournaments/domain/types/tournamentResult';
 import { parseTournamentId } from '@/modules/tournaments/domain/utils/parseTournamentId';
 import { readOverviewReturn } from '@/modules/tournaments/domain/utils/overviewReturn';
 import { inlineLinkClassName } from '@/modules/tournaments/ui/inlineLinkClassName';
 import { TournamentFacts } from '@/modules/tournaments/ui/TournamentFacts';
+import { TournamentResultTable } from '@/modules/tournaments/ui/TournamentResultTable';
 import { ListLoadError } from '@/shared/ui/ListLoadError';
 
 const routeApi = getRouteApi('/tournaments/$tournamentId');
@@ -39,6 +43,8 @@ export function TournamentDetail() {
 function StoredTournament({ id }: { id: number }) {
   const { t, i18n } = useTranslation();
   const tournament = useTournament(id);
+  // Asked for together with the tournament, so the results don't wait for it.
+  const results = useTournamentResults(id);
 
   if (tournament.isPending) {
     return <LoadingTournament />;
@@ -65,7 +71,31 @@ function StoredTournament({ id }: { id: number }) {
         tournament={tournament.data}
         locale={i18n.resolvedLanguage ?? i18n.language}
       />
+      {results.data && <Results results={results.data} />}
     </>
+  );
+}
+
+function Results({ results }: { results: TournamentResult[] }) {
+  const { t } = useTranslation();
+  const headingId = useId();
+
+  return (
+    <section
+      aria-labelledby={headingId}
+      className="flex w-full flex-col gap-base"
+    >
+      <h2 id={headingId} className="type-display-sm m-0 text-ink">
+        {t('tournamentDetail.results.heading')}
+      </h2>
+      {results.length === 0 ? (
+        <p className="type-body-md m-0 text-ink">
+          {t('tournamentDetail.results.empty')}
+        </p>
+      ) : (
+        <TournamentResultTable labelledBy={headingId} results={results} />
+      )}
+    </section>
   );
 }
 

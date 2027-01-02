@@ -7,13 +7,13 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 2. See the results of a tournament
 
-- [ ] 2.1 Add made-up results for "Amber Open" of 2025 and 2026 to `supabase/seed.sql`, inserted out of order, and check the facts the scenarios rely on in the seed integration test. Correct the comment in `tournamentResults.integration.test.ts` that says the seed has none.
-- [ ] 2.2 Write the failing unit tests: the row mapper with a **place** of 0, negative **points**, an unknown **country code** and missing surname parts, and the HTTP status on a failed request's error.
-- [ ] 2.3 Write the failing integration test of `fetchTournamentResults`: one **tournament**'s results in order, and none for a **tournament** without them.
-- [ ] 2.4 Write the failing E2E tests of "Tournament detail page shows the tournament results", "Tournament results fit a phone", "Tournament results show nationality as a flag", "Tournament without results says so" and "Tournament results are translated into every supported UI language".
-- [ ] 2.5 Build it: the domain type, `fetchTournamentResults`, `useTournamentResults`, the table, and the results with their empty state on the page. Translate its text into the six languages.
-- [ ] 2.6 Update **tournament detail page** in `glossary/business.md`.
-- [ ] 2.7 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 2.1 Add made-up results for "Amber Open" of 2025 and 2026 to `supabase/seed.sql`, inserted out of order, and check the facts the scenarios rely on in the seed integration test. Correct the comment in `tournamentResults.integration.test.ts` that says the seed has none.
+- [x] 2.2 Write the failing unit tests: the row mapper with a **place** of 0, negative **points**, an unknown **country code** and missing surname parts, and the HTTP status on a failed request's error.
+- [x] 2.3 Write the failing integration test of `fetchTournamentResults`: one **tournament**'s results in order, and none for a **tournament** without them.
+- [x] 2.4 Write the failing E2E tests of "Tournament detail page shows the tournament results", "Tournament results fit a phone", "Tournament results show nationality as a flag", "Tournament without results says so" and "Tournament results are translated into every supported UI language".
+- [x] 2.5 Build it: the domain type, `fetchTournamentResults`, `useTournamentResults`, the table, and the results with their empty state on the page. Translate its text into the six languages.
+- [x] 2.6 Update **tournament detail page** in `glossary/business.md`.
+- [x] 2.7 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 3. Keep the page when the results load or fail
 
