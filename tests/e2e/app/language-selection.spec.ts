@@ -3,12 +3,16 @@ import { DESKTOP, PHONE, banner, boxOf, menu, openAt, openMenu } from './shell';
 
 // The bundler names a language's file after its file in src/locales/.
 const GERMAN_FILE = /\/assets\/de-[\w-]+\.js$/;
-const GERMAN_FILE_MISSING = /status of 404.*\/assets\/de-[\w-]+\.js/;
+const GERMAN_FILE_MISSING =
+  /Failed to load module script.*MIME type of "text\/html".*\/assets\/de-/;
 const CHUNK_LOAD_REPORT = /"failure":"chunk-load"/;
 
 // A deploy that changed the German texts replaced the file this page knows.
+// Vercel then answers with index.html, as vercel.json's rewrite tells it to.
 async function removeGermanFile(page: Page) {
-  await page.route(GERMAN_FILE, (route) => route.fulfill({ status: 404 }));
+  await page.route(GERMAN_FILE, (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }),
+  );
 }
 
 async function chooseLanguage(page: Page, trigger: Locator, name: string) {
