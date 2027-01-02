@@ -17,3 +17,6 @@
 | Tournament detail page | The page of one tournament with its name, exact dates, venue and host country, reached from the tournament overview or its own URL. | Naming the `/tournaments/<number>` page or its capability. | tournament page, event page |
 | Host country | The country a tournament takes place in, stored as an ISO 3166-1 alpha-2 code (e.g. CZ, DE), and labelled "Country" in the app. | Referring to a tournament's country attribute or its filter. | nationality (which belongs to a player), location |
 | Venue | The named place where a tournament is played, with a link to it on a map. | Referring to where in the host country a tournament takes place. | location, address, hall |
+| Tournament result | The place and points one player achieved in one tournament, which a player who didn't attend doesn't have. | Referring to how a player finished in a tournament. | score, standing |
+| Place | A player's position in the final order of a tournament, from 1 for the winner, never shared by two players. | Referring to where a player finished in a tournament. | rank, ranking (which order players across tournaments), position |
+| Points | The number the international ranking list credits a player with for their place in a tournament. | Referring to what a tournament result adds to a player's ranking. | score |
