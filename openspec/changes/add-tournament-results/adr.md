@@ -27,4 +27,4 @@ None - no major durable architectural decisions were introduced. Each decision i
 
 ## Standards and Guides Updated
 
-None needed.
+- `docs/standards/project-structure-standard.md` names `formatTournamentDates` as its example of a **module**'s pure helper, because `formatSurname` is now **shared code**.

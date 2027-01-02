@@ -18,6 +18,7 @@ const languages = [
     language: 'English',
     code: 'en',
     amberOpen: 'September 2026',
+    heading: 'Results',
     columns: ['Place', 'Player', 'Nationality', 'Points'],
     nationality: 'Netherlands',
     aspenOpen: 'December 2025',
@@ -27,6 +28,7 @@ const languages = [
     language: 'Czech',
     code: 'cs',
     amberOpen: 'září 2026',
+    heading: 'Výsledky',
     columns: ['Místo', 'Hráč', 'Národnost', 'Body'],
     nationality: 'Nizozemsko',
     aspenOpen: 'prosinec 2025',
@@ -36,6 +38,7 @@ const languages = [
     language: 'German',
     code: 'de',
     amberOpen: 'September 2026',
+    heading: 'Ergebnisse',
     columns: ['Platz', 'Spieler', 'Nationalität', 'Punkte'],
     nationality: 'Niederlande',
     aspenOpen: 'Dezember 2025',
@@ -45,6 +48,7 @@ const languages = [
     language: 'Polish',
     code: 'pl',
     amberOpen: 'wrzesień 2026',
+    heading: 'Wyniki',
     columns: ['Miejsce', 'Gracz', 'Narodowość', 'Punkty'],
     nationality: 'Niderlandy',
     aspenOpen: 'grudzień 2025',
@@ -54,6 +58,7 @@ const languages = [
     language: 'Dutch',
     code: 'nl',
     amberOpen: 'september 2026',
+    heading: 'Resultaten',
     columns: ['Plaats', 'Speler', 'Nationaliteit', 'Punten'],
     nationality: 'Nederland',
     aspenOpen: 'december 2025',
@@ -63,6 +68,7 @@ const languages = [
     language: 'Hungarian',
     code: 'hu',
     amberOpen: '2026. szeptember',
+    heading: 'Eredmények',
     columns: ['Hely', 'Játékos', 'Nemzetiség', 'Pont'],
     nationality: 'Hollandia',
     aspenOpen: '2025. december',
@@ -75,6 +81,7 @@ test.describe('Tournament results are translated into every supported UI languag
     language,
     code,
     amberOpen,
+    heading,
     columns,
     nationality,
     aspenOpen,
@@ -86,6 +93,9 @@ test.describe('Tournament results are translated into every supported UI languag
 
       await openFromOverview(page, 'Amber Open', amberOpen);
 
+      await expect(
+        page.getByRole('heading', { level: 2, name: heading, exact: true }),
+      ).toBeVisible();
       await expect(listTable(page).getByRole('columnheader')).toHaveText([
         ...columns,
       ]);

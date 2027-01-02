@@ -2,7 +2,7 @@
 
 ## Purpose
 
-Lets a **visitor** see when and where one **tournament** takes place, on its **tournament detail page**. The page shows the exact dates, the **venue** with a link to its place in Google Maps, and the **host country**, can be shared through its URL, and leads back to the **tournament overview** as the **visitor** left it.
+Lets a **visitor** see when and where one **tournament** takes place, and how its **players** finished, on its **tournament detail page**. The page shows the exact dates, the **venue** with a link to its place in Google Maps, the **host country**, and the **tournament results**, can be shared through its URL, and leads back to the **tournament overview** as the **visitor** left it.
 
 ## Requirements
 

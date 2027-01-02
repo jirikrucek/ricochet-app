@@ -4,7 +4,7 @@ import { bodyRows, listTable, rowFor } from './overview';
 
 export * from './overview';
 
-// The backend call behind the detail page, for the states the seed can't produce
+// The backend call behind the tournament on the detail page, for the states the seed can't produce
 // (docs/standards/testing-standard.md).
 export const TOURNAMENT_API = '**/rest/v1/tournaments?*';
 
