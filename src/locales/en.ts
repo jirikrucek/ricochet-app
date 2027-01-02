@@ -4,6 +4,11 @@ const en = {
     bootstrapReady: 'Workspace bootstrap is ready.',
     languageLabel: 'Language',
   },
+  languageLoadError: {
+    message:
+      "{{language}} couldn't be loaded. Reload the page, then choose it again.",
+    close: 'Close',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Players',
@@ -53,10 +58,13 @@ const en = {
       message: 'No players match the selected filters',
     },
     columns: {
+      rank: 'Rank',
       surname: 'Surname',
       firstName: 'First name',
       nationality: 'Nationality',
+      points: 'Points',
     },
+    noRank: 'No rank',
   },
   tournaments: {
     heading: 'Tournaments',
@@ -76,6 +84,30 @@ const en = {
       name: 'Name',
       date: 'Date',
       country: 'Country',
+    },
+  },
+  tournamentDetail: {
+    back: 'Back to tournaments',
+    loading: 'Loading the tournament',
+    error: {
+      message: "The tournament couldn't be loaded.",
+    },
+    missing: "This tournament doesn't exist",
+    date: 'Date',
+    venue: 'Venue',
+    opensMap: 'opens Google Maps in a new tab',
+    country: 'Country',
+    results: {
+      heading: 'Results',
+      loading: 'Loading results',
+      error: {
+        message: "The results couldn't be loaded.",
+      },
+      empty: 'No results yet',
+      place: 'Place',
+      player: 'Player',
+      nationality: 'Nationality',
+      points: 'Points',
     },
   },
   countries: {
@@ -103,7 +135,7 @@ const en = {
       'From the moment you open the app, even if you decline, an outside monitoring service (Sentry) receives error reports, performance data, logs and a record of each visit. These include your IP address, browser details, the pages you open (with any filters) and the page that brought you here. They may also include your time zone, clicks, key presses (never what you type) and network requests. The service keeps them for up to 90 days, but gives no time limit for visit records.',
     reloadLabel: 'Page reloads.',
     reload:
-      "If part of the app fails to load, we reload the page once. A temporary note in your browser's storage stops it from reloading again and again, and is removed when you close the tab.",
+      "If a page of the app fails to load, we reload it once. A temporary note in your browser's storage stops it from reloading again and again, and is removed when you close the tab.",
     unavailable:
       "If your browser can't save your settings, changes apply only until you reload the page. Older settings may then return. To remove them, clear this site's data in your browser.",
     preferenceTitle: 'Optional (personalization)',

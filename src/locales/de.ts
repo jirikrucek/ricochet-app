@@ -4,6 +4,11 @@ const de = {
     bootstrapReady: 'Die Initialisierung des Workspaces ist bereit.',
     languageLabel: 'Sprache',
   },
+  languageLoadError: {
+    message:
+      '{{language}} konnte nicht geladen werden. Laden Sie die Seite neu und wählen Sie die Sprache dann erneut.',
+    close: 'Schließen',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Spieler',
@@ -54,10 +59,13 @@ const de = {
       message: 'Keine Spieler entsprechen den gewählten Filtern',
     },
     columns: {
+      rank: 'Rang',
       surname: 'Nachname',
       firstName: 'Vorname',
       nationality: 'Nationalität',
+      points: 'Punkte',
     },
+    noRank: 'Kein Rang',
   },
   tournaments: {
     heading: 'Turniere',
@@ -77,6 +85,30 @@ const de = {
       name: 'Name',
       date: 'Datum',
       country: 'Land',
+    },
+  },
+  tournamentDetail: {
+    back: 'Zurück zu den Turnieren',
+    loading: 'Turnier wird geladen',
+    error: {
+      message: 'Das Turnier konnte nicht geladen werden.',
+    },
+    missing: 'Dieses Turnier existiert nicht',
+    date: 'Datum',
+    venue: 'Austragungsort',
+    opensMap: 'öffnet Google Maps in einem neuen Tab',
+    country: 'Land',
+    results: {
+      heading: 'Ergebnisse',
+      loading: 'Ergebnisse werden geladen',
+      error: {
+        message: 'Die Ergebnisse konnten nicht geladen werden.',
+      },
+      empty: 'Noch keine Ergebnisse',
+      place: 'Platz',
+      player: 'Spieler',
+      nationality: 'Nationalität',
+      points: 'Punkte',
     },
   },
   countries: {
@@ -104,7 +136,7 @@ const de = {
       'Ab dem Moment, in dem Sie die App öffnen, erhält ein externer Überwachungsdienst (Sentry) Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch, auch wenn Sie ablehnen. Sie enthalten Ihre IP-Adresse, Browserangaben, die Seiten, die Sie öffnen (samt Filtern), und die Seite, von der Sie kamen. Sie können auch Ihre Zeitzone, Klicks, Tastendrücke (nie das, was Sie eingeben) und Netzwerkanfragen enthalten. Der Dienst speichert sie bis zu 90 Tage, nennt für Besuchseinträge aber keine Frist.',
     reloadLabel: 'Neuladen der Seite.',
     reload:
-      'Wenn ein Teil der App nicht lädt, laden wir die Seite einmal neu. Ein vorübergehender Vermerk im Speicher Ihres Browsers verhindert, dass sie immer wieder neu lädt, und wird entfernt, wenn Sie den Tab schließen.',
+      'Wenn eine Seite der App nicht lädt, laden wir sie einmal neu. Ein vorübergehender Vermerk im Speicher Ihres Browsers verhindert, dass sie immer wieder neu lädt, und wird entfernt, wenn Sie den Tab schließen.',
     unavailable:
       'Wenn Ihr Browser Ihre Einstellungen nicht speichern kann, gelten Änderungen nur, bis Sie die Seite neu laden. Danach können ältere Einstellungen zurückkehren. Um sie zu entfernen, löschen Sie die Daten dieser Website in Ihrem Browser.',
     preferenceTitle: 'Optional (Personalisierung)',

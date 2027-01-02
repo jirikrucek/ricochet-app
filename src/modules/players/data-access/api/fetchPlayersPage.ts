@@ -7,7 +7,8 @@ import { all } from '@/shared/domain/types/listSearch';
 import { playerColumns } from './playerRow';
 import { toPlayer } from './toPlayer';
 
-// One page of the view, in the order of the UI language (ADR 0020).
+// One page of the view, in its sort order, with surnames in the order of the UI language
+// (ADR 0020).
 export function fetchPlayersPage(
   view: PlayerOverviewView,
   language: string,
@@ -35,8 +36,20 @@ export function fetchPlayersPage(
       if (signal) {
         query = query.abortSignal(signal);
       }
+      const isAscending = view.direction === 'asc';
+      if (view.sort === 'surname') {
+        return query
+          .order('sort_position', { ascending: isAscending })
+          .range(from, to);
+      }
+      // The most points give rank 1, so points order the players as rank does, the other
+      // way round. Ordering by rank keeps the players without one last in both.
       return query
-        .order('sort_position', { ascending: view.sort === 'asc' })
+        .order('rank', {
+          ascending: view.sort === 'rank' ? isAscending : !isAscending,
+          nullsFirst: false,
+        })
+        .order('sort_position', { ascending: true })
         .range(from, to);
     },
   });

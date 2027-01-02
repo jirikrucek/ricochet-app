@@ -68,6 +68,65 @@ export type Database = {
         };
         Relationships: [];
       };
+      tournament_results: {
+        Row: {
+          created_at: string;
+          place: number;
+          player_id: number;
+          points: number;
+          tournament_id: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          place: number;
+          player_id: number;
+          points: number;
+          tournament_id: number;
+        };
+        Update: {
+          created_at?: string;
+          place?: number;
+          player_id?: number;
+          points?: number;
+          tournament_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'tournament_results_player_id_fkey';
+            columns: ['player_id'];
+            isOneToOne: false;
+            referencedRelation: 'players';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'tournament_results_tournament_id_fkey';
+            columns: ['tournament_id'];
+            isOneToOne: false;
+            referencedRelation: 'tournaments';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
+      tournament_series: {
+        Row: {
+          created_at: string;
+          id: number;
+          name: string;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          id?: never;
+          name: string;
+        };
+        Update: {
+          created_at?: string;
+          id?: never;
+          name?: string;
+        };
+        Relationships: [];
+      };
       tournaments: {
         Row: {
           created_at: string;
@@ -75,6 +134,7 @@ export type Database = {
           host_country: Database['public']['Enums']['country_code'];
           id: number;
           name: string;
+          series_id: number;
           start_date: string;
           venue_map_url: string;
           venue_name: string;
@@ -86,6 +146,7 @@ export type Database = {
           host_country: Database['public']['Enums']['country_code'];
           id?: never;
           name: string;
+          series_id: number;
           start_date: string;
           venue_map_url: string;
           venue_name: string;
@@ -96,11 +157,20 @@ export type Database = {
           host_country?: Database['public']['Enums']['country_code'];
           id?: never;
           name?: string;
+          series_id?: number;
           start_date?: string;
           venue_map_url?: string;
           venue_name?: string;
         };
-        Relationships: [];
+        Relationships: [
+          {
+            foreignKeyName: 'tournaments_series_id_fkey';
+            columns: ['series_id'];
+            isOneToOne: false;
+            referencedRelation: 'tournament_series';
+            referencedColumns: ['id'];
+          },
+        ];
       };
     };
     Views: {
@@ -121,7 +191,7 @@ export type Database = {
     };
     Functions: {
       players_sorted: {
-        Args: { ui_language: string };
+        Args: { ranking_date?: string; ui_language: string };
         Returns: Database['public']['CompositeTypes']['player_sorted'][];
         SetofOptions: {
           from: '*';
@@ -155,6 +225,8 @@ export type Database = {
         nationality: Database['public']['Enums']['country_code'] | null;
         sex: Database['public']['Enums']['player_sex'] | null;
         sort_position: number | null;
+        rank: number | null;
+        points: number | null;
       };
       tournament_sorted: {
         id: number | null;

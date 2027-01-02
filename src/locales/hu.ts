@@ -4,6 +4,11 @@ const hu = {
     bootstrapReady: 'A munkaterület inicializálása készen áll.',
     languageLabel: 'Nyelv',
   },
+  languageLoadError: {
+    message:
+      'A(z) {{language}} nyelvet nem sikerült betölteni. Töltse újra az oldalt, majd válassza ki újra a nyelvet.',
+    close: 'Bezárás',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Játékosok',
@@ -53,10 +58,13 @@ const hu = {
       message: 'Egy játékos sem felel meg a kiválasztott szűrőknek',
     },
     columns: {
+      rank: 'Rang',
       surname: 'Vezetéknév',
       firstName: 'Keresztnév',
       nationality: 'Nemzetiség',
+      points: 'Pont',
     },
+    noRank: 'Nincs rang',
   },
   tournaments: {
     heading: 'Tornák',
@@ -76,6 +84,30 @@ const hu = {
       name: 'Név',
       date: 'Dátum',
       country: 'Ország',
+    },
+  },
+  tournamentDetail: {
+    back: 'Vissza a tornákhoz',
+    loading: 'Torna betöltése',
+    error: {
+      message: 'Nem sikerült betölteni a tornát.',
+    },
+    missing: 'Ez a torna nem létezik',
+    date: 'Dátum',
+    venue: 'Helyszín',
+    opensMap: 'új lapon nyitja meg a Google Térképet',
+    country: 'Ország',
+    results: {
+      heading: 'Eredmények',
+      loading: 'Eredmények betöltése',
+      error: {
+        message: 'Nem sikerült betölteni az eredményeket.',
+      },
+      empty: 'Még nincsenek eredmények',
+      place: 'Hely',
+      player: 'Játékos',
+      nationality: 'Nemzetiség',
+      points: 'Pont',
     },
   },
   countries: {
@@ -103,7 +135,7 @@ const hu = {
       'Az alkalmazás megnyitásától kezdve egy külső megfigyelő szolgáltatás (Sentry) elutasítás esetén is megkapja a hibajelentéseket, a teljesítményadatokat, a naplókat és minden látogatás bejegyzését. Ezek tartalmazzák az IP-címét, a böngészője adatait, a megnyitott oldalakat (a szűrőkkel együtt) és azt az oldalt, ahonnan érkezett. Tartalmazhatják az időzónáját, a kattintásait, a billentyűleütéseit (azt soha, amit beír) és a hálózati kéréseit is. A szolgáltatás legfeljebb 90 napig őrzi meg őket, de a látogatások bejegyzéseire nem ad meg időkorlátot.',
     reloadLabel: 'Az oldal újratöltése.',
     reload:
-      'Ha az alkalmazás egy része nem töltődik be, egyszer újratöltjük az oldalt. Egy ideiglenes feljegyzés a böngészője tárhelyén megakadályozza, hogy az oldal újra és újra betöltődjön, és a lap bezárásakor törlődik.',
+      'Ha az alkalmazás egyik oldala nem töltődik be, egyszer újratöltjük. Egy ideiglenes feljegyzés a böngészője tárhelyén megakadályozza, hogy az oldal újra és újra betöltődjön, és a lap bezárásakor törlődik.',
     unavailable:
       'Ha a böngészője nem tudja menteni a beállításait, a módosítások csak az oldal újratöltéséig érvényesek. Utána a régebbi beállítások visszatérhetnek. Eltávolításukhoz törölje a webhely adatait a böngészőben.',
     preferenceTitle: 'Választható (személyre szabás)',

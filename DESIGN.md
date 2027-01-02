@@ -227,7 +227,7 @@ The shape language is **soft**. The default and large buttons are 20px radius (`
 - Two-section top nav: Players, Tournaments — each link uses an underline rule on the active state (`{component.nav-link-active}`). Below 744px the links and the language picker move into a menu sheet.
 - The language picker is a select in the top nav (`{component.language-select}`).
 - The footer is a single row over the white canvas, below a hairline: the muted legal line and an underlined ink link to the cookie policy — no card surface, no shadow.
-- Overlays (the menu sheet, select and popover menus) are the only elevated surfaces; everything else is flat.
+- Overlays (the menu sheet, select and popover menus, the message below the nav bar's language selector) are the only elevated surfaces; everything else is flat.
 - 8px base spacing system, with major sections at `{spacing.section}` (64px).
 
 ## Colors
@@ -335,9 +335,9 @@ The system gives page bands 64px of vertical breathing room and keeps lists comp
 
 ## Elevation
 
-The system is essentially **flat**. Body, header and footer carry no shadow; the top nav and footer are separated from the page by 1px hairlines. Overlays carry a shadow through Shadcn's shadow utilities: the select and popover menus a medium one (`shadow-md`, with a 1px ink ring at 10% opacity), the menu sheet a larger one (`shadow-lg`) over the **modal scrim** (`{colors.scrim}` at 50% opacity).
+The system is essentially **flat**. Body, header and footer carry no shadow; the top nav and footer are separated from the page by 1px hairlines. Overlays carry a shadow through Shadcn's shadow utilities: the select and popover menus and the message below the nav bar's language selector a medium one (`shadow-md`, with a 1px ink ring at 10% opacity), the menu sheet a larger one (`shadow-lg`) over the **modal scrim** (`{colors.scrim}` at 50% opacity).
 
-There are no progressive elevation tiers beyond that — a floating menu has its medium shadow, a sheet its larger one, and everything else none. Depth comes from the white-on-white surface separation and rounded-corner clipping rather than from layered shadows.
+There are no progressive elevation tiers beyond these two. Depth comes from the white-on-white surface separation and rounded-corner clipping rather than from layered shadows.
 
 ## Components
 

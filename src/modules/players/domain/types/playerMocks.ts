@@ -12,6 +12,7 @@ export function buildPlayer(overrides: Partial<Player> = {}): Player {
     surname: 'Example',
     nationality: 'CZ',
     sex: 'male',
+    points: 0,
     ...overrides,
   };
 }

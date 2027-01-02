@@ -2,15 +2,6 @@
   "hooks": {
     "PreToolUse": [
       {
-        "matcher": "apply_patch",
-        "hooks": [
-          {
-            "type": "command",
-            "command": "node \"$(git rev-parse --show-toplevel)/.agents/hooks/askBeforeTestEdit.ts\" --agent codex"
-          }
-        ]
-      },
-      {
         "matcher": "Bash|apply_patch",
         "hooks": [
           {

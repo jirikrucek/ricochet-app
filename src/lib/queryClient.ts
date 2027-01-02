@@ -6,13 +6,27 @@ import { Sentry } from './sentry';
 // status on the error it throws.
 const transientStatuses = new Set([0, 502, 503, 504, 520]);
 
-function isTransient(error: unknown): boolean {
-  return (
-    typeof error === 'object' &&
-    error !== null &&
-    'status' in error &&
-    typeof error.status === 'number' &&
-    transientStatuses.has(error.status)
+function statusOf(error: Error): number | undefined {
+  return 'status' in error && typeof error.status === 'number'
+    ? error.status
+    : undefined;
+}
+
+function isTransient(error: Error): boolean {
+  const status = statusOf(error);
+  return status !== undefined && transientStatuses.has(status);
+}
+
+// Sentry doesn't read an error's own fields, so the ones of a Supabase error are
+// passed on by name.
+const supabaseErrorFields = ['code', 'details', 'hint'];
+
+function supabaseDetailsOf(error: Error) {
+  return Object.fromEntries(
+    Object.entries(error).filter(
+      ([field, value]) =>
+        supabaseErrorFields.includes(field) && value !== undefined,
+    ),
   );
 }
 
@@ -28,8 +42,18 @@ export const queryClient = new QueryClient({
   },
   queryCache: new QueryCache({
     onError: (error, query) => {
+      // The table or RPC name (docs/standards/observability-standard.md).
+      const source = String(query.queryKey[0]);
+      const status = statusOf(error);
       Sentry.captureException(error, {
-        extra: { queryKey: query.queryKey },
+        tags: {
+          query_source: source,
+          ...(status !== undefined && { http_status: status }),
+        },
+        // Lists fail in the same shared code, so their stacks alone may not keep
+        // the failures of two tables in separate Sentry issues.
+        fingerprint: ['{{ default }}', source],
+        extra: { queryKey: query.queryKey, ...supabaseDetailsOf(error) },
       });
     },
   }),

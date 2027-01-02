@@ -6,18 +6,32 @@ import {
 } from '@playwright/test';
 
 import { waitForFonts } from '../app/shell';
-import { bodyRows, fulfillRows, listTable } from '../listOverview';
+import { bodyRows, fulfillRows } from '../listOverview';
 
 export * from '../listOverview';
 
 type Viewport = { width: number; height: number };
 
+// The day the ranking is for, unless a test names another. The app asks for today's
+// ranking, which changes as the seeded results grow older.
+const RANKING_DATE = '2027-01-02';
+
 export async function openOverview(
   page: Page,
   search = '',
   viewport?: Viewport,
+  rankingDate = RANKING_DATE,
 ) {
   if (viewport) await page.setViewportSize(viewport);
+  // Adds the day to the app's own request, then leaves it to the backend or to the
+  // handler a test added before. A second call's handler runs first, so it wins.
+  await page.route(PLAYERS_API, (route) => {
+    const url = new URL(route.request().url());
+    if (!url.searchParams.has('ranking_date')) {
+      url.searchParams.set('ranking_date', rankingDate);
+    }
+    return route.fallback({ url: url.href });
+  });
   await page.goto(`/players${search ? `?${search}` : ''}`);
   await waitForFonts(page);
 }
@@ -53,14 +67,15 @@ export function localSupabase() {
 
 export type ShownPlayer = { surname: string; firstName: string };
 
-async function shownPlayers(page: Page): Promise<ShownPlayer[]> {
+export async function shownPlayers(page: Page): Promise<ShownPlayer[]> {
   await expectPlayersListed(page);
   // One round trip for all rows; per-row role queries are slow at 50 rows.
   return bodyRows(page).evaluateAll((rows) =>
     rows.map((row) => {
-      const [surname, firstName] = Array.from(
+      const [, surname, firstName] = Array.from(
         row.querySelectorAll('td'),
-        (cell) => (cell.textContent ?? '').trim(),
+        // innerText leaves out the first name hidden in the surname's cell.
+        (cell) => cell.innerText.trim(),
       );
       return { surname, firstName };
     }),
@@ -102,14 +117,6 @@ export function indexOfPlayer(
     `${firstName ?? ''} ${surname} should be listed`,
   ).toBeGreaterThanOrEqual(0);
   return index;
-}
-
-export function surnameHeader(page: Page) {
-  return listTable(page).getByRole('columnheader', { name: 'Surname' });
-}
-
-export function surnameSortButton(page: Page) {
-  return surnameHeader(page).getByRole('button', { name: 'Surname' });
 }
 
 // The players a PostgREST filter returns from the local seed, as the overview
@@ -168,6 +175,8 @@ export type PlayerRowInApi = {
   surname_suffix: string | null;
   nationality: string;
   sex: 'male' | 'female';
+  rank: number | null;
+  points: number;
 };
 
 // Answers a players request with these rows.
@@ -195,6 +204,8 @@ export function pretendPlayerCount(page: Page, total: number) {
       surname_suffix: null,
       nationality: 'CZ',
       sex: 'male' as const,
+      rank: null,
+      points: 0,
     }));
     return fulfillPlayers(route, rows, total);
   });

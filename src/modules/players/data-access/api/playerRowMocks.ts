@@ -14,6 +14,8 @@ export function buildPlayerRow(overrides: Partial<PlayerRow> = {}): PlayerRow {
     surname_suffix: null,
     nationality: 'CZ',
     sex: 'male',
+    rank: null,
+    points: 0,
     ...overrides,
   };
 }

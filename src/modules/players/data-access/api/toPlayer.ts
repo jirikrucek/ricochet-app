@@ -16,5 +16,7 @@ export function toPlayer(row: PlayerRow): Player {
     ...(row.surname_suffix !== null && { surnameSuffix: row.surname_suffix }),
     nationality: row.nationality,
     sex: row.sex,
+    ...(row.rank !== null && { rank: row.rank }),
+    points: row.points,
   });
 }

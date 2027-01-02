@@ -4,6 +4,11 @@ const pl = {
     bootstrapReady: 'Inicjalizacja przestrzeni roboczej jest gotowa.',
     languageLabel: 'Język',
   },
+  languageLoadError: {
+    message:
+      'Nie udało się wczytać języka {{language}}. Odśwież stronę i wybierz go ponownie.',
+    close: 'Zamknij',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Gracze',
@@ -53,10 +58,13 @@ const pl = {
       message: 'Żaden gracz nie pasuje do wybranych filtrów',
     },
     columns: {
+      rank: 'Ranking',
       surname: 'Nazwisko',
       firstName: 'Imię',
       nationality: 'Narodowość',
+      points: 'Punkty',
     },
+    noRank: 'Brak rankingu',
   },
   tournaments: {
     heading: 'Turnieje',
@@ -76,6 +84,30 @@ const pl = {
       name: 'Nazwa',
       date: 'Data',
       country: 'Kraj',
+    },
+  },
+  tournamentDetail: {
+    back: 'Wróć do turniejów',
+    loading: 'Wczytywanie turnieju',
+    error: {
+      message: 'Nie udało się wczytać turnieju.',
+    },
+    missing: 'Ten turniej nie istnieje',
+    date: 'Data',
+    venue: 'Miejsce',
+    opensMap: 'otwiera Mapy Google w nowej karcie',
+    country: 'Kraj',
+    results: {
+      heading: 'Wyniki',
+      loading: 'Wczytywanie wyników',
+      error: {
+        message: 'Nie udało się wczytać wyników.',
+      },
+      empty: 'Nie ma jeszcze wyników',
+      place: 'Miejsce',
+      player: 'Gracz',
+      nationality: 'Narodowość',
+      points: 'Punkty',
     },
   },
   countries: {
@@ -103,7 +135,7 @@ const pl = {
       'Od chwili otwarcia aplikacji, nawet po odmowie, zewnętrzna usługa monitorująca (Sentry) otrzymuje raporty o błędach, dane o wydajności, logi i zapis każdej wizyty. Zawierają one Twój adres IP, dane przeglądarki, otwierane strony (wraz z filtrami) i stronę, z której trafiasz do aplikacji. Mogą też zawierać strefę czasową, kliknięcia, naciśnięcia klawiszy (nigdy to, co wpisujesz) i żądania sieciowe. Usługa przechowuje je do 90 dni, ale nie podaje okresu dla zapisów wizyt.',
     reloadLabel: 'Ponowne wczytanie strony.',
     reload:
-      'Jeśli część aplikacji się nie wczyta, raz wczytujemy stronę ponownie. Tymczasowa notatka w pamięci Twojej przeglądarki zapobiega ciągłemu wczytywaniu strony i znika po zamknięciu karty.',
+      'Jeśli któraś strona aplikacji się nie wczyta, raz wczytujemy ją ponownie. Tymczasowa notatka w pamięci Twojej przeglądarki zapobiega ciągłemu wczytywaniu strony i znika po zamknięciu karty.',
     unavailable:
       'Jeśli przeglądarka nie może zapisać Twoich ustawień, zmiany obowiązują tylko do ponownego wczytania strony. Potem mogą wrócić starsze ustawienia. Aby je usunąć, wyczyść dane tej witryny w przeglądarce.',
     preferenceTitle: 'Opcjonalne (personalizacja)',

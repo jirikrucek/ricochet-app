@@ -7,6 +7,7 @@ import {
 import { useTranslation } from 'react-i18next';
 
 import { itemsPerPage } from '@/config/pagination';
+import type { Tournament } from '@/modules/tournaments/domain/types/tournament';
 import type { TournamentOverviewPage } from '@/modules/tournaments/domain/types/tournamentOverviewPage';
 import type {
   TournamentFilters as TournamentFilterValues,
@@ -16,6 +17,8 @@ import type {
 import { useTournamentHostCountries } from '@/modules/tournaments/data-access/useTournamentHostCountries';
 import { useTournamentsPage } from '@/modules/tournaments/data-access/useTournamentsPage';
 import { TournamentFilters } from '@/modules/tournaments/ui/TournamentFilters';
+import { overviewReturnState } from '@/modules/tournaments/domain/utils/overviewReturn';
+import { inlineLinkClassName } from '@/modules/tournaments/ui/inlineLinkClassName';
 import { TournamentTable } from '@/modules/tournaments/ui/TournamentTable';
 import type { CountryCode } from '@/shared/domain/types/countryCode';
 import type { FilterLinkProps } from '@/shared/ui/list-filters/ListFilters';
@@ -72,6 +75,26 @@ function renderPageLink(page: number) {
       to="."
       search={(previous) => ({ ...previous, page })}
     />
+  );
+}
+
+// The link carries the view on screen, so the tournament's page can lead back to it.
+function TournamentLink({
+  tournament: { id, name },
+  view,
+}: {
+  tournament: Tournament;
+  view: TournamentOverviewView;
+}) {
+  return (
+    <Link
+      to="/tournaments/$tournamentId"
+      params={{ tournamentId: String(id) }}
+      state={overviewReturnState(view)}
+      className={inlineLinkClassName}
+    >
+      {name}
+    </Link>
   );
 }
 
@@ -197,6 +220,9 @@ function TournamentResults({
             tableRef={tableRef}
             captionRef={captionRef}
             rows={rows}
+            renderName={(tournament) => (
+              <TournamentLink tournament={tournament} view={search} />
+            )}
             locale={locale}
             sort={search.sort}
             direction={search.direction}

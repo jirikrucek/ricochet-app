@@ -141,7 +141,7 @@ describe('PlayerOverview states', () => {
       fireEvent.click(within(alert).getByRole('button', { name: 'Retry' }));
     });
 
-    expect(await screen.findByRole('cell', { name: 'Nováková' })).toBeTruthy();
+    expect(await screen.findByRole('cell', { name: /^Nováková/ })).toBeTruthy();
     expect(fetchPlayersPage).toHaveBeenCalledTimes(2);
     expect(fetchPlayerNationalities).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('alert')).toBeNull();
@@ -162,7 +162,7 @@ describe('PlayerOverview states', () => {
       fireEvent.click(within(alert).getByRole('button', { name: 'Retry' }));
     });
 
-    expect(await screen.findByRole('cell', { name: 'Nováková' })).toBeTruthy();
+    expect(await screen.findByRole('cell', { name: /^Nováková/ })).toBeTruthy();
     expect(fetchPlayerNationalities).toHaveBeenCalledTimes(2);
     expect(fetchPlayersPage).toHaveBeenCalledTimes(1);
   });
@@ -224,11 +224,19 @@ describe('PlayerOverview requests', () => {
     fetchPlayersPage.mockResolvedValue(pageOf([buildPlayer()]));
     await i18n.changeLanguage('cs');
 
-    renderPlayerOverview('/players?nationality=CZ&sex=female&sort=desc');
+    renderPlayerOverview(
+      '/players?nationality=CZ&sex=female&sort=points&direction=desc',
+    );
     await screen.findByRole('table');
 
     expect(fetchPlayersPage).toHaveBeenCalledWith(
-      { nationality: 'CZ', sex: 'female', sort: 'desc', page: 1 },
+      {
+        nationality: 'CZ',
+        sex: 'female',
+        sort: 'points',
+        direction: 'desc',
+        page: 1,
+      },
       'cs',
     );
   });
@@ -300,7 +308,7 @@ describe('PlayerOverview with filters that match no players', () => {
 
   it('Clear all filters resets nationality and sex and keeps the sort', async () => {
     const { router } = renderPlayerOverview(
-      '/players?nationality=GB&sex=female&sort=desc',
+      '/players?nationality=GB&sex=female&sort=points&direction=desc',
     );
 
     const clear = await screen.findByRole('link', {
@@ -310,9 +318,12 @@ describe('PlayerOverview with filters that match no players', () => {
       fireEvent.click(clear);
     });
 
-    expect(await screen.findByRole('cell', { name: 'Smith' })).toBeTruthy();
-    expect(screen.getByRole('cell', { name: 'Nováková' })).toBeTruthy();
-    expect(router.state.location.search).toEqual({ sort: 'desc' });
+    expect(await screen.findByRole('cell', { name: /^Smith/ })).toBeTruthy();
+    expect(screen.getByRole('cell', { name: /^Nováková/ })).toBeTruthy();
+    expect(router.state.location.search).toEqual({
+      sort: 'points',
+      direction: 'desc',
+    });
     expect(
       screen.queryByText('No players match the selected filters'),
     ).toBeNull();
@@ -334,7 +345,9 @@ describe('PlayerOverview with filters that match no players', () => {
   });
 
   it('a chip links to the same view without its filter, keeping the sort and dropping the page', async () => {
-    renderPlayerOverview('/players?nationality=GB&sex=female&sort=desc&page=2');
+    renderPlayerOverview(
+      '/players?nationality=GB&sex=female&sort=points&direction=desc&page=2',
+    );
 
     const chip = await screen.findByRole('link', {
       name: 'Remove filter: Female',
@@ -344,7 +357,8 @@ describe('PlayerOverview with filters that match no players', () => {
     expect(href.pathname).toBe('/players');
     expect(Object.fromEntries(href.searchParams)).toEqual({
       nationality: 'GB',
-      sort: 'desc',
+      sort: 'points',
+      direction: 'desc',
     });
   });
 });

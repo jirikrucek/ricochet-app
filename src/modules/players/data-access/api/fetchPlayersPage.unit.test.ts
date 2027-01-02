@@ -18,6 +18,7 @@ type Answer = {
   data: unknown[] | null;
   count: number | null;
   error: { code: string } | null;
+  status?: number;
 };
 
 // Stands in for the Supabase client, the external I/O. Records what the query
@@ -74,26 +75,49 @@ describe('fetchPlayersPage', () => {
 
     expect(calls.rpc.mock.calls[0]?.[1]).toEqual({ ui_language: 'cs' });
     expect(calls.eq).not.toHaveBeenCalled();
-    expect(calls.order).toHaveBeenCalledWith('sort_position', {
-      ascending: true,
-    });
     expect(calls.range).toHaveBeenCalledWith(25, 49);
   });
 
-  it('turns the view into filters and a descending order', async () => {
+  // The most points give rank 1, so both columns share two orders. A player without a
+  // rank comes last in both, and equal ranks go by surname, A to Z.
+  it.each([
+    [{}, true],
+    [{ sort: 'rank', direction: 'desc' }, false],
+    [{ sort: 'points', direction: 'desc' }, true],
+    [{ sort: 'points', direction: 'asc' }, false],
+  ] as const)('orders %o by rank, then surname', async (sorting, ascending) => {
     const { client, calls } = clientAnswering(answer);
 
-    await fetchPlayersPage(
-      view({ nationality: 'CZ', sex: 'female', sort: 'desc' }),
-      'en',
-      { client },
-    );
+    await fetchPlayersPage(view(sorting), 'en', { client });
+
+    expect(calls.order.mock.calls).toEqual([
+      ['rank', { ascending, nullsFirst: false }],
+      ['sort_position', { ascending: true }],
+    ]);
+  });
+
+  it.each([
+    ['asc', true],
+    ['desc', false],
+  ] as const)('orders by surname %s', async (direction, ascending) => {
+    const { client, calls } = clientAnswering(answer);
+
+    await fetchPlayersPage(view({ sort: 'surname', direction }), 'en', {
+      client,
+    });
+
+    expect(calls.order.mock.calls).toEqual([['sort_position', { ascending }]]);
+  });
+
+  it('turns the view into filters', async () => {
+    const { client, calls } = clientAnswering(answer);
+
+    await fetchPlayersPage(view({ nationality: 'CZ', sex: 'female' }), 'en', {
+      client,
+    });
 
     expect(calls.eq).toHaveBeenCalledWith('nationality', 'CZ');
     expect(calls.eq).toHaveBeenCalledWith('sex', 'female');
-    expect(calls.order).toHaveBeenCalledWith('sort_position', {
-      ascending: false,
-    });
   });
 
   it('derives the page count from the total', async () => {
@@ -154,13 +178,26 @@ describe('fetchPlayersPage', () => {
     expect(result).toMatchObject({ page: 1, total: 60 });
   });
 
-  it('throws any other Supabase error', async () => {
-    const error = { code: '42P01' };
-    const { client } = clientAnswering({ data: null, count: null, error });
+  it('throws any other Supabase error as an Error with its details and status', async () => {
+    const error = {
+      message: 'relation "players" does not exist',
+      code: '42P01',
+      details: 'Some details',
+      hint: 'Some hint',
+    };
+    const { client } = clientAnswering({
+      data: null,
+      count: null,
+      error,
+      status: 404,
+    });
 
-    await expect(
-      fetchPlayersPage(view({ page: 2 }), 'en', { client }),
-    ).rejects.toBe(error);
+    const thrown: unknown = await fetchPlayersPage(view({ page: 2 }), 'en', {
+      client,
+    }).catch((reason: unknown) => reason);
+
+    expect(thrown).toBeInstanceOf(Error);
+    expect(thrown).toMatchObject({ ...error, status: 404 });
   });
 
   it('throws when the answer has no total', async () => {

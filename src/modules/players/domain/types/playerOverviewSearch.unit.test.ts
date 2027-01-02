@@ -9,16 +9,29 @@ const parse = (search: Record<string, unknown>) =>
   playerOverviewSearchSchema.parse(search);
 
 describe('playerOverviewSearchSchema sort', () => {
-  it('defaults to ascending', () => {
-    expect(parse({}).sort).toBe('asc');
+  it('defaults to rank, ascending', () => {
+    expect(parse({})).toMatchObject({ sort: 'rank', direction: 'asc' });
   });
 
-  it('keeps a valid direction', () => {
-    expect(parse({ sort: 'desc' }).sort).toBe('desc');
+  it('keeps a valid column and direction', () => {
+    expect(parse({ sort: 'points', direction: 'desc' })).toMatchObject({
+      sort: 'points',
+      direction: 'desc',
+    });
   });
 
-  it('falls back to ascending for an unknown direction', () => {
-    expect(parse({ sort: 'sideways' }).sort).toBe('asc');
+  it('falls back to the default for an unknown column or direction', () => {
+    expect(parse({ sort: 'sex', direction: 'sideways' })).toMatchObject({
+      sort: 'rank',
+      direction: 'asc',
+    });
+  });
+
+  it('opens an old shared link, whose sort was a direction, in the default order', () => {
+    expect(parse({ sort: 'desc' })).toMatchObject({
+      sort: 'rank',
+      direction: 'asc',
+    });
   });
 });
 
@@ -36,7 +49,7 @@ describe('playerOverviewSearchSchema nationality', () => {
   });
 
   it('keeps the other params when the nationality is unknown', () => {
-    expect(parse({ nationality: 'ZZ', sort: 'desc' }).sort).toBe('desc');
+    expect(parse({ nationality: 'ZZ', sort: 'points' }).sort).toBe('points');
   });
 });
 
@@ -94,10 +107,15 @@ describe('playerFiltersSchema', () => {
     ).toEqual({ nationality: 'all', sex: 'all' });
   });
 
-  it('leaves out the sort direction and the page, which are not filters', () => {
-    const parsed = playerFiltersSchema.parse({ sort: 'desc', page: 3 });
+  it('leaves out the sort and the page, which are not filters', () => {
+    const parsed = playerFiltersSchema.parse({
+      sort: 'points',
+      direction: 'desc',
+      page: 3,
+    });
 
     expect(parsed).not.toHaveProperty('sort');
+    expect(parsed).not.toHaveProperty('direction');
     expect(parsed).not.toHaveProperty('page');
   });
 });

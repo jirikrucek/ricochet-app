@@ -3,8 +3,9 @@ import { keepPreviousData, useQuery } from '@tanstack/react-query';
 import type { PlayerOverviewView } from '@/modules/players/domain/types/playerOverviewSearch';
 import { fetchPlayersPage } from './api/fetchPlayersPage';
 
-// The players change only when someone loads them by hand, so a view revisited
-// within this window comes from the cache instead of the network.
+// The list changes only when someone loads players or results by hand, or when a new day
+// changes which results count. A view revisited within this window comes from the cache
+// instead of the network, so it can be that much behind.
 const staleTime = 5 * 60 * 1000;
 
 // The key starts with the RPC name, so the shared QueryCache.onError reports a
