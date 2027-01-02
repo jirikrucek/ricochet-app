@@ -7,11 +7,11 @@ Lets a **visitor** see who plays Ricochet on the **player overview**. The **visi
 ## Requirements
 
 ### Requirement: Player overview lists every player in a table
-The system SHALL show the **player overview** at `/players` as a table with the columns Rank, Surname, First name, **Nationality** and Points, in this order. The Surname column SHALL show the full surname as `[surname prefix] surname [surname suffix]`, leaving out any part a **player** does not have. The table SHALL be used at every viewport width from 320px upward, and the page SHALL NOT scroll horizontally.
+The system SHALL show the **player overview** at `/players` as a table with the columns Rank, Surname, First name, **Nationality** and Points, in this order, where "Names share one column on a narrow screen" leaves out First name below 744px. The Surname column SHALL show the full surname as `[surname prefix] surname [surname suffix]`, leaving out any part a **player** does not have. The table SHALL be used at every viewport width from 320px upward, and the page SHALL NOT scroll horizontally.
 
 #### Scenario: Players shown with surname, first name, and nationality
 - **GIVEN** a player "Jana Nováková" with nationality CZ exists
-- **WHEN** a visitor opens the player overview
+- **WHEN** a visitor opens the player overview with a viewport at least 744px wide
 - **THEN** the table has the columns Rank, Surname, First name, Nationality, and Points, in this order
 - **AND** a row shows her rank, "Nováková", "Jana", the Czech flag, and her points
 
