@@ -59,10 +59,13 @@ const de = {
       message: 'Keine Spieler entsprechen den gewählten Filtern',
     },
     columns: {
+      rank: 'Rang',
       surname: 'Nachname',
       firstName: 'Vorname',
       nationality: 'Nationalität',
+      points: 'Punkte',
     },
+    noRank: 'Kein Rang',
   },
   tournaments: {
     heading: 'Turniere',

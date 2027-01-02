@@ -127,15 +127,20 @@ describe('fetchPlayersPage filters', () => {
   });
 
   it('keeps the sort order within a filter', async () => {
-    const czech = await allPages({ nationality: 'CZ' });
+    const czech = await allPages({ nationality: 'CZ', sort: 'surname' });
 
     expectInOrder(czech, ['Tomáš Kovář', 'Tomáš Kovář jr.', 'Tomáš Kovář sr.']);
   });
 });
 
 describe('fetchPlayersPage sorting', () => {
-  it('sorts ascending by surname by default', async () => {
-    const players = await allPages();
+  const bySurname = (
+    overrides: Partial<PlayerOverviewView> = {},
+    language = 'en',
+  ) => allPages({ sort: 'surname', ...overrides }, language);
+
+  it('sorts ascending by surname', async () => {
+    const players = await bySurname();
     const surnames = players.map((p) => p.surname);
 
     expect(surnames.indexOf('Bakker')).toBeLessThan(surnames.indexOf('Nagy'));
@@ -143,7 +148,7 @@ describe('fetchPlayersPage sorting', () => {
   });
 
   it('ignores the surname prefix', async () => {
-    expectInOrder(await allPages(), [
+    expectInOrder(await bySurname(), [
       'Anna Bakker',
       'Jan Novák',
       'Pieter de Vries',
@@ -151,7 +156,7 @@ describe('fetchPlayersPage sorting', () => {
   });
 
   it('ignores letter case', async () => {
-    const surnames = (await allPages()).map((p) => p.surname);
+    const surnames = (await bySurname()).map((p) => p.surname);
 
     expect(surnames.indexOf('Macbeth')).toBeLessThan(
       surnames.indexOf('MacDonald'),
@@ -159,8 +164,8 @@ describe('fetchPlayersPage sorting', () => {
   });
 
   it('follows the collation of the UI language', async () => {
-    const inCzech = (await allPages({}, 'cs')).map((p) => p.surname);
-    const inEnglish = (await allPages({}, 'en')).map((p) => p.surname);
+    const inCzech = (await bySurname({}, 'cs')).map((p) => p.surname);
+    const inEnglish = (await bySurname({}, 'en')).map((p) => p.surname);
 
     expect(inCzech.indexOf('Horák')).toBeLessThan(inCzech.indexOf('Chládek'));
     expect(inEnglish.indexOf('Chládek')).toBeLessThan(
@@ -171,22 +176,22 @@ describe('fetchPlayersPage sorting', () => {
   it.each(['cs', 'de', 'en', 'hu', 'nl', 'pl'])(
     'answers in %s with every player',
     async (language) => {
-      expect(await allPages({}, language)).toHaveLength(100);
+      expect(await bySurname({}, language)).toHaveLength(100);
     },
   );
 
   it('falls back to English for an unsupported language', async () => {
-    expect(await allPages({}, "x'; drop table players; --")).toEqual(
-      await allPages({}, 'en'),
+    expect(await bySurname({}, "x'; drop table players; --")).toEqual(
+      await bySurname({}, 'en'),
     );
   });
 
   it('orders a shared surname by first name', async () => {
-    expectInOrder(await allPages(), ['Anna Szabó', 'Petra Szabó']);
+    expectInOrder(await bySurname(), ['Anna Szabó', 'Petra Szabó']);
   });
 
   it('orders the same name by suffix, with no suffix first', async () => {
-    expectInOrder(await allPages(), [
+    expectInOrder(await bySurname(), [
       'Tomáš Kovář',
       'Tomáš Kovář jr.',
       'Tomáš Kovář sr.',
@@ -194,7 +199,7 @@ describe('fetchPlayersPage sorting', () => {
   });
 
   it('reverses every key when descending', async () => {
-    expectInOrder(await allPages({ sort: 'desc' }), [
+    expectInOrder(await bySurname({ direction: 'desc' }), [
       'Pieter de Vries',
       'Tomáš Kovář sr.',
       'Tomáš Kovář jr.',
@@ -202,20 +207,45 @@ describe('fetchPlayersPage sorting', () => {
       'Anna Bakker',
     ]);
   });
+
+  // Which players have a rank depends on today, so this compares the order with the
+  // ranks the backend gave. tests/e2e/players/sorting.spec.ts checks a fixed day.
+  it.each([
+    ['rank', 'asc', 1],
+    ['rank', 'desc', -1],
+    ['points', 'desc', 1],
+    ['points', 'asc', -1],
+  ] as const)(
+    'sorts by %s %s, then by surname, with players without a rank last',
+    async (sort, direction, sign) => {
+      const expected = (await bySurname()).sort((a, b) =>
+        a.rank === undefined || b.rank === undefined
+          ? Number(a.rank === undefined) - Number(b.rank === undefined)
+          : sign * (a.rank - b.rank),
+      );
+
+      expect(await allPages({ sort, direction })).toEqual(expected);
+    },
+  );
 });
 
 describe('fetchPlayersPage mapping and failures', () => {
   it('maps the rows to domain players', async () => {
     const { rows } = await fetchPlayersPage(view({ nationality: 'NL' }), 'en');
 
-    expect(rows).toContainEqual({
-      id: expect.any(Number),
-      firstName: 'Pieter',
-      surnamePrefix: 'de',
-      surname: 'Vries',
-      nationality: 'NL',
-      sex: 'male',
-    });
+    // The rank and the points depend on today, so playerRanking.integration.test.ts
+    // checks them.
+    expect(rows).toContainEqual(
+      expect.objectContaining({
+        id: expect.any(Number),
+        firstName: 'Pieter',
+        surnamePrefix: 'de',
+        surname: 'Vries',
+        nationality: 'NL',
+        sex: 'male',
+        points: expect.any(Number),
+      }),
+    );
     const anyWithoutPrefix = rows.find((p) => p.surnamePrefix === undefined);
     expect(anyWithoutPrefix).not.toHaveProperty('surnamePrefix');
     expect(anyWithoutPrefix).not.toHaveProperty('surnameSuffix');

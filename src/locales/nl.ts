@@ -58,10 +58,13 @@ const nl = {
       message: 'Geen spelers voldoen aan de gekozen filters',
     },
     columns: {
+      rank: 'Rang',
       surname: 'Achternaam',
       firstName: 'Voornaam',
       nationality: 'Nationaliteit',
+      points: 'Punten',
     },
+    noRank: 'Geen rang',
   },
   tournaments: {
     heading: 'Toernooien',

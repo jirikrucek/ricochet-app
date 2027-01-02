@@ -17,7 +17,8 @@ export type Sex = z.infer<typeof sexSchema>;
 // A player as the app uses it. data-access/api validates what it loads against
 // this schema, so a row that doesn't fit, such as one with a code
 // only the database knows, is rejected instead of rendered. No surname prefix
-// or suffix means the key is absent, never an empty string.
+// or suffix means the key is absent, never an empty string. No rank, for a player
+// without a result that counts, means the same.
 export const playerSchema = z.object({
   id: z.int(),
   firstName: z.string().check(z.minLength(1)),
@@ -26,5 +27,7 @@ export const playerSchema = z.object({
   surnameSuffix: z.optional(z.string().check(z.minLength(1))),
   nationality: nationalitySchema,
   sex: sexSchema,
+  rank: z.optional(z.int().check(z.gte(1))),
+  points: z.int().check(z.gte(0)),
 });
 export type Player = z.infer<typeof playerSchema>;

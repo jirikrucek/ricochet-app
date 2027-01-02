@@ -58,10 +58,13 @@ const hu = {
       message: 'Egy játékos sem felel meg a kiválasztott szűrőknek',
     },
     columns: {
+      rank: 'Rang',
       surname: 'Vezetéknév',
       firstName: 'Keresztnév',
       nationality: 'Nemzetiség',
+      points: 'Pont',
     },
+    noRank: 'Nincs rang',
   },
   tournaments: {
     heading: 'Tornák',

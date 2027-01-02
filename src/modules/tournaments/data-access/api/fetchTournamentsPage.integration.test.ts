@@ -51,10 +51,10 @@ describe('fetchTournamentsPage sorted by date', () => {
     expect(await firstOf(13, {})).toEqual([
       'Larch Open 2026-11-22',
       'Juniper Cup 2026-10-25',
-      'Rowan Open 2026-10-11',
+      'Willow Open 2026-10-11',
       'Linden Cup 2026-09-27',
       'Amber Open 2026-09-13',
-      'Willow Open 2026-08-30',
+      'Willow Ricochet Open 2026-08-30',
       'Hazel Cup 2026-07-05',
       'Poplar Open 2026-06-21',
       'Chrpa Open 2026-06-07',
@@ -69,8 +69,8 @@ describe('fetchTournamentsPage sorted by date', () => {
     const oldestFirst = await firstOf(25, { direction: 'asc' });
 
     expect(oldestFirst.slice(0, 2)).toEqual([
+      'Willow Open 2024-09-01',
       'Basalt Cup 2025-01-19',
-      'Copper Open 2025-02-16',
     ]);
     expect(
       oldestFirst.filter((tournament) => tournament.endsWith('2026-05-10')),
@@ -95,9 +95,9 @@ describe('fetchTournamentsPage sorted by name', () => {
 
   it('reverses every key when descending', async () => {
     expect(await firstOf(3, { sort: 'name', direction: 'desc' })).toEqual([
+      'Willow Ricochet Open 2026-08-30',
+      'Willow Open 2024-09-01',
       'Willow Open 2025-08-31',
-      'Willow Open 2026-08-30',
-      'Rowan Open 2025-10-12',
     ]);
   });
 

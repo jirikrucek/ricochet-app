@@ -14,6 +14,8 @@ describe('toPlayer', () => {
       surname_suffix: 'jr.',
       nationality: 'NL',
       sex: 'male',
+      rank: 2,
+      points: 100,
     });
 
     expect(toPlayer(row)).toEqual({
@@ -24,6 +26,8 @@ describe('toPlayer', () => {
       surnameSuffix: 'jr.',
       nationality: 'NL',
       sex: 'male',
+      rank: 2,
+      points: 100,
     });
   });
 
@@ -34,6 +38,21 @@ describe('toPlayer', () => {
 
     expect(player).not.toHaveProperty('surnamePrefix');
     expect(player).not.toHaveProperty('surnameSuffix');
+  });
+
+  it('leaves out a null rank and keeps 0 points', () => {
+    const player = toPlayer(buildPlayerRow({ rank: null, points: 0 }));
+
+    expect(player).not.toHaveProperty('rank');
+    expect(player.points).toBe(0);
+  });
+
+  it('rejects a rank of 0', () => {
+    expect(() => toPlayer(buildPlayerRow({ rank: 0 }))).toThrow();
+  });
+
+  it('rejects negative points', () => {
+    expect(() => toPlayer(buildPlayerRow({ points: -1 }))).toThrow();
   });
 
   it('rejects an unknown nationality', () => {

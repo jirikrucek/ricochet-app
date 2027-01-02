@@ -75,26 +75,49 @@ describe('fetchPlayersPage', () => {
 
     expect(calls.rpc.mock.calls[0]?.[1]).toEqual({ ui_language: 'cs' });
     expect(calls.eq).not.toHaveBeenCalled();
-    expect(calls.order).toHaveBeenCalledWith('sort_position', {
-      ascending: true,
-    });
     expect(calls.range).toHaveBeenCalledWith(25, 49);
   });
 
-  it('turns the view into filters and a descending order', async () => {
+  // The most points give rank 1, so both columns share two orders. A player without a
+  // rank comes last in both, and equal ranks go by surname, A to Z.
+  it.each([
+    [{}, true],
+    [{ sort: 'rank', direction: 'desc' }, false],
+    [{ sort: 'points', direction: 'desc' }, true],
+    [{ sort: 'points', direction: 'asc' }, false],
+  ] as const)('orders %o by rank, then surname', async (sorting, ascending) => {
     const { client, calls } = clientAnswering(answer);
 
-    await fetchPlayersPage(
-      view({ nationality: 'CZ', sex: 'female', sort: 'desc' }),
-      'en',
-      { client },
-    );
+    await fetchPlayersPage(view(sorting), 'en', { client });
+
+    expect(calls.order.mock.calls).toEqual([
+      ['rank', { ascending, nullsFirst: false }],
+      ['sort_position', { ascending: true }],
+    ]);
+  });
+
+  it.each([
+    ['asc', true],
+    ['desc', false],
+  ] as const)('orders by surname %s', async (direction, ascending) => {
+    const { client, calls } = clientAnswering(answer);
+
+    await fetchPlayersPage(view({ sort: 'surname', direction }), 'en', {
+      client,
+    });
+
+    expect(calls.order.mock.calls).toEqual([['sort_position', { ascending }]]);
+  });
+
+  it('turns the view into filters', async () => {
+    const { client, calls } = clientAnswering(answer);
+
+    await fetchPlayersPage(view({ nationality: 'CZ', sex: 'female' }), 'en', {
+      client,
+    });
 
     expect(calls.eq).toHaveBeenCalledWith('nationality', 'CZ');
     expect(calls.eq).toHaveBeenCalledWith('sex', 'female');
-    expect(calls.order).toHaveBeenCalledWith('sort_position', {
-      ascending: false,
-    });
   });
 
   it('derives the page count from the total', async () => {

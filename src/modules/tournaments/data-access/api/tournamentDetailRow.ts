@@ -6,5 +6,5 @@ export const tournamentDetailColumns =
 
 export type TournamentDetailRow = Omit<
   Database['public']['Tables']['tournaments']['Row'],
-  'created_at'
+  'created_at' | 'series_id'
 >;

@@ -58,10 +58,13 @@ const cs = {
       message: 'Vybraným filtrům neodpovídá žádný hráč',
     },
     columns: {
+      rank: 'Pořadí',
       surname: 'Příjmení',
       firstName: 'Jméno',
       nationality: 'Národnost',
+      points: 'Body',
     },
+    noRank: 'Bez pořadí',
   },
   tournaments: {
     heading: 'Turnaje',

@@ -1,4 +1,4 @@
-import { act, cleanup, render, screen } from '@testing-library/react';
+import { act, cleanup, render, screen, within } from '@testing-library/react';
 import { afterEach, describe, expect, it } from 'vitest';
 
 import { buildPlayer } from '@/modules/players/domain/types/playerMocks';
@@ -27,8 +27,9 @@ describe('PlayerTable nationality', () => {
           tableRef={null}
           captionRef={null}
           rows={[buildPlayer({ nationality: 'FR' })]}
-          sort="asc"
-          onToggleSort={() => {}}
+          sort="rank"
+          direction="asc"
+          onSort={() => {}}
         />,
       );
 
@@ -40,4 +41,35 @@ describe('PlayerTable nationality', () => {
       expect((await screen.findByRole('tooltip')).textContent).toBe(france);
     },
   );
+});
+
+describe('PlayerTable rank and points', () => {
+  it('shows rank first and points last, and says when a player has no rank', async () => {
+    await i18n.changeLanguage('en');
+    render(
+      <PlayerTable
+        tableRef={null}
+        captionRef={null}
+        rows={[
+          buildPlayer({ id: 1, rank: 3, points: 80 }),
+          buildPlayer({ id: 2, points: 0 }),
+        ]}
+        sort="rank"
+        direction="asc"
+        onSort={() => {}}
+      />,
+    );
+
+    expect(
+      screen.getAllByRole('columnheader').map((header) => header.textContent),
+    ).toEqual(['Rank', 'Surname', 'First name', 'Nationality', 'Points']);
+    const [ranked, unranked] = screen
+      .getAllByRole('row')
+      .slice(1)
+      .map((row) => within(row).getAllByRole('cell'));
+    expect(ranked.at(0)?.textContent).toBe('3');
+    expect(ranked.at(-1)?.textContent).toBe('80');
+    expect(within(unranked[0]).getByText('No rank')).toBeTruthy();
+    expect(unranked.at(-1)?.textContent).toBe('0');
+  });
 });

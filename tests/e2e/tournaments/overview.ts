@@ -1,7 +1,7 @@
 import { expect, type Page } from '@playwright/test';
 
 import { waitForFonts } from '../app/shell';
-import { bodyRows, listTable } from '../listOverview';
+import { bodyRows } from '../listOverview';
 
 export * from '../listOverview';
 
@@ -47,17 +47,6 @@ export async function expectInOrder(page: Page, expected: string[]) {
       return shown.filter((row) => expected.includes(row));
     })
     .toEqual(expected);
-}
-
-export function columnHeader(page: Page, name: string) {
-  return listTable(page).getByRole('columnheader', { name, exact: true });
-}
-
-export function sortButton(page: Page, column: string) {
-  return columnHeader(page, column).getByRole('button', {
-    name: column,
-    exact: true,
-  });
 }
 
 // The two backend calls behind the overview, for the states the seed can't
