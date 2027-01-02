@@ -1,6 +1,8 @@
+import { useRef } from 'react';
 import { useTranslation } from 'react-i18next';
 
 import type { SupportedLanguage } from '@/locales/languages';
+import { LanguageLoadError } from './LanguageLoadError';
 import { LanguageOption } from './LanguageOption';
 import { useLanguageSelection } from './useLanguageSelection';
 import {
@@ -25,13 +27,20 @@ export function LanguageSelect({
   size = 'default',
 }: LanguageSelectProps) {
   const { t } = useTranslation();
-  const { selectedLanguage, options, onSelect } = useLanguageSelection();
+  const {
+    selectedLanguage,
+    failedLanguage,
+    options,
+    onSelect,
+    dismissFailure,
+  } = useLanguageSelection();
+  const triggerRef = useRef<HTMLButtonElement>(null);
   const selectedOption = options.find(
     (option) => option.value === selectedLanguage,
   );
 
   return (
-    <div className="flex w-full flex-col gap-xs">
+    <div className="relative flex w-full flex-col gap-xs">
       <label htmlFor={id} className={labelClassName}>
         {t('app.languageLabel')}
       </label>
@@ -41,7 +50,12 @@ export function LanguageSelect({
           if (value) onSelect(value as SupportedLanguage);
         }}
       >
-        <SelectTrigger id={id} size={size} className={className}>
+        <SelectTrigger
+          ref={triggerRef}
+          id={id}
+          size={size}
+          className={className}
+        >
           <SelectValue>
             {() =>
               selectedOption && (
@@ -64,6 +78,16 @@ export function LanguageSelect({
           ))}
         </SelectContent>
       </Select>
+      {failedLanguage && (
+        <LanguageLoadError
+          language={failedLanguage}
+          onClose={() => {
+            dismissFailure();
+            // Closing removes the button that had focus.
+            triggerRef.current?.focus();
+          }}
+        />
+      )}
     </div>
   );
 }

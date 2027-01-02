@@ -4,6 +4,11 @@ const nl = {
     bootstrapReady: 'De werkruimte-initialisatie is klaar.',
     languageLabel: 'Taal',
   },
+  languageLoadError: {
+    message:
+      '{{language}} kon niet worden geladen. Laad de pagina opnieuw en kies de taal daarna nog een keer.',
+    close: 'Sluiten',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Spelers',
@@ -127,7 +132,7 @@ const nl = {
       "Vanaf het moment dat je de app opent, ook als je weigert, ontvangt een externe monitoringdienst (Sentry) foutmeldingen, prestatiegegevens, logs en een registratie van elk bezoek. Die bevatten je IP-adres, browsergegevens, de pagina's die je opent (met eventuele filters) en de pagina waar je vandaan kwam. Ze kunnen ook je tijdzone, klikken, toetsaanslagen (nooit wat je typt) en netwerkverzoeken bevatten. De dienst bewaart ze maximaal 90 dagen, maar noemt geen termijn voor bezoekregistraties.",
     reloadLabel: 'Pagina herladen.',
     reload:
-      'Als een deel van de app niet laadt, herladen we de pagina één keer. Een tijdelijke notitie in de opslag van je browser voorkomt dat de pagina steeds opnieuw herlaadt. Die notitie verdwijnt als je het tabblad sluit.',
+      'Als een pagina van de app niet laadt, herladen we die één keer. Een tijdelijke notitie in de opslag van je browser voorkomt dat de pagina steeds opnieuw herlaadt. Die notitie verdwijnt als je het tabblad sluit.',
     unavailable:
       'Als je browser je instellingen niet kan opslaan, gelden wijzigingen alleen totdat je de pagina herlaadt. Daarna kunnen oudere instellingen terugkomen. Wis de gegevens van deze site in je browser om ze te verwijderen.',
     preferenceTitle: 'Optioneel (personalisatie)',
