@@ -31,7 +31,7 @@ None.
 - **Seed data**: made-up results for the two editions of "Amber Open". Every other **tournament** stays without results.
 - **Glossary**: the definition of **tournament detail page** gains the results.
 - **Dependencies**: none added.
-- **First-load size**: the budget for the JavaScript of the first page rises from 220,000 to 230,000 bytes ([design](design.md)).
+- **First-load size**: the budget for the gzipped JavaScript of the first page rises from 220,000 to 230,000 bytes ([design](design.md)).
 
 ## Out of Scope
 

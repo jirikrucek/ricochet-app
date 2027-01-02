@@ -69,9 +69,9 @@ At 320px the table is 288px wide. Four visible headings would leave about 60px f
 
 ### The first-load budget rises to 230,000 bytes
 
-With this change the first page loads 220,298 bytes of JavaScript, 298 over the budget of 220,000. `main` already loads 219,962. Leaving out every new text would still be 4 bytes over, so nothing in this change can meet the old budget. The owner chose to raise it, and [issue #805](https://github.com/jirikrucek/ricochet-app/issues/805) wins the bytes back.
+With this change the first page loads 220,298 bytes of gzipped JavaScript, 298 over the budget of 220,000. `main` already loads 219,962. Leaving out every new text would still be 4 bytes over, so nothing in this change can meet the old budget. The owner chose to raise it, and [issue #805](https://github.com/jirikrucek/ricochet-app/issues/805) wins the bytes back.
 
-- Loading only the **visitor**'s language first, before this change, was rejected by the owner: it changes how the app starts, and the results would wait for it.
+- Doing issue #805 before this change was rejected by the owner: it changes how the app starts, and the results would not ship until it is done.
 
 ### What is reused
 
