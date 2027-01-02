@@ -1,9 +1,18 @@
 import { describe, expect, it } from 'vitest';
 
 import { defaultLanguage, supportedLanguages } from './languages';
-import { resources } from './resources';
+import { bundledResources, translationLoaders } from './resources';
 
 type TranslationNode = Record<string, unknown>;
+
+const resources = {
+  ...bundledResources,
+  cs: { translation: (await translationLoaders.cs()).default },
+  de: { translation: (await translationLoaders.de()).default },
+  pl: { translation: (await translationLoaders.pl()).default },
+  nl: { translation: (await translationLoaders.nl()).default },
+  hu: { translation: (await translationLoaders.hu()).default },
+};
 
 function collectLeafKeys(node: TranslationNode, prefix = ''): string[] {
   const keys: string[] = [];

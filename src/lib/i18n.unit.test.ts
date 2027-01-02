@@ -11,7 +11,9 @@ async function loadI18n(browserLanguage: string) {
   vi.spyOn(window.navigator, 'languages', 'get').mockReturnValue([
     browserLanguage,
   ]);
-  return (await import('./i18n')).default;
+  const { default: i18n, i18nReady } = await import('./i18n');
+  await i18nReady;
+  return i18n;
 }
 
 describe('i18n document language and title', () => {
@@ -49,6 +51,51 @@ describe('i18n document language and title', () => {
     await i18n.changeLanguage('hu');
     expect(document.documentElement.lang).toBe('hu');
     expect(document.title).toBe('Ricochet alkalmazás');
+  });
+});
+
+describe('i18n language loading', () => {
+  beforeEach(() => {
+    window.localStorage.clear();
+    document.documentElement.lang = '';
+    document.title = '';
+  });
+
+  afterEach(() => {
+    vi.doUnmock('@/locales/cs');
+    vi.restoreAllMocks();
+  });
+
+  it('has the texts of the detected language, and of no other but English, once ready', async () => {
+    const i18n = await loadI18n('cs-CZ');
+
+    expect(i18n.t('nav.players')).toBe('Hráči');
+    expect(Object.keys(i18n.store.data).sort()).toEqual(['cs', 'en']);
+  });
+
+  it('shows English when the detected language fails to load', async () => {
+    vi.doMock('@/locales/cs', () => {
+      throw new TypeError('Failed to fetch dynamically imported module');
+    });
+
+    const i18n = await loadI18n('cs-CZ');
+
+    expect(i18n.t('nav.players')).toBe('Players');
+    expect(i18n.resolvedLanguage).toBe('en');
+    expect(document.documentElement.lang).toBe('en');
+    expect(document.title).toBe('Ricochet App');
+  });
+
+  it("saves the visitor's language on acceptance, not the English shown because it failed to load", async () => {
+    vi.doMock('@/locales/cs', () => {
+      throw new TypeError('Failed to fetch dynamically imported module');
+    });
+    await loadI18n('cs-CZ');
+    const { saveDecision } = await import('@/config/personalization');
+
+    saveDecision('accepted');
+
+    expect(localStorage.getItem('i18nextLng')).toBe('cs');
   });
 });
 

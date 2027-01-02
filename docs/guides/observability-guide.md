@@ -42,9 +42,9 @@ In the Production Sentry project, create one metric alert on the count of events
 1. **Threshold and window**: more than 2 events in 24 hours, low enough for Production's few visits to reach. Stale tabs can produce a few after a deploy. Raise the threshold when they alone trip the alert.
 2. **Severity**: ticket (act this week).
 
-**What it means**: more than 2 `failure:chunk-load` warnings arrived in 24 hours, so a deploy may have left visitors unable to load pages.
+**What it means**: more than 2 `failure:chunk-load` warnings arrived in 24 hours, so a deploy may have left visitors unable to load pages, or the texts of their language.
 
-**First thing to check**: compare the alert's start with the latest deploy, then open a few of the events and see whether the failing chunk URLs belong to the old build (stale tabs, which clear on their own) or the new one (a broken deploy).
+**First thing to check**: compare the alert's start with the latest deploy, then open a few of the events and see whether the failing chunk URLs belong to the old build (stale tabs: a failed navigation reloads the tab once, and a language file, such as `cs-<hash>.js`, keeps failing until the visitor reloads) or the new one (a broken deploy).
 
 ### Uptime monitor
 
