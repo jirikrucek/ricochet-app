@@ -4,8 +4,6 @@ The Playwright suite in `tests/e2e` runs the same way on a macOS host, in the de
 
 Which data each test level may use is set by `docs/standards/testing-standard.md` (see [ADR 0011](../adr/ADR0011-tests-reach-only-a-local-supabase-with-seed-data.md)).
 
-An agent's edit to a test that exists on `origin/main` stops for the human first, and shell edits get past that check ([Hooks Guide](hooks-guide.md#ask-before-a-test-edit)).
-
 When an agent ends a turn in a checkout with work to check, a hook runs `npm run typecheck`, `npm run lint` and `npm run test:unit`, and the agent continues the turn on a failure; integration and E2E tests stay with `npm run verify` and CI ([Hooks Guide](hooks-guide.md#run-the-fast-checks)).
 
 ## Driving Playwright outside the suite
