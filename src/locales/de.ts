@@ -4,6 +4,11 @@ const de = {
     bootstrapReady: 'Die Initialisierung des Workspaces ist bereit.',
     languageLabel: 'Sprache',
   },
+  languageLoadError: {
+    message:
+      '{{language}} konnte nicht geladen werden. Laden Sie die Seite neu und wählen Sie die Sprache dann erneut.',
+    close: 'Schließen',
+  },
   nav: {
     home: 'Ricochet',
     players: 'Spieler',
@@ -131,7 +136,7 @@ const de = {
       'Ab dem Moment, in dem Sie die App öffnen, erhält ein externer Überwachungsdienst (Sentry) Fehlerberichte, Leistungsdaten, Protokolle und einen Eintrag zu jedem Besuch, auch wenn Sie ablehnen. Sie enthalten Ihre IP-Adresse, Browserangaben, die Seiten, die Sie öffnen (samt Filtern), und die Seite, von der Sie kamen. Sie können auch Ihre Zeitzone, Klicks, Tastendrücke (nie das, was Sie eingeben) und Netzwerkanfragen enthalten. Der Dienst speichert sie bis zu 90 Tage, nennt für Besuchseinträge aber keine Frist.',
     reloadLabel: 'Neuladen der Seite.',
     reload:
-      'Wenn ein Teil der App nicht lädt, laden wir die Seite einmal neu. Ein vorübergehender Vermerk im Speicher Ihres Browsers verhindert, dass sie immer wieder neu lädt, und wird entfernt, wenn Sie den Tab schließen.',
+      'Wenn eine Seite der App nicht lädt, laden wir sie einmal neu. Ein vorübergehender Vermerk im Speicher Ihres Browsers verhindert, dass sie immer wieder neu lädt, und wird entfernt, wenn Sie den Tab schließen.',
     unavailable:
       'Wenn Ihr Browser Ihre Einstellungen nicht speichern kann, gelten Änderungen nur, bis Sie die Seite neu laden. Danach können ältere Einstellungen zurückkehren. Um sie zu entfernen, löschen Sie die Daten dieser Website in Ihrem Browser.',
     preferenceTitle: 'Optional (Personalisierung)',

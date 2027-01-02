@@ -32,6 +32,9 @@ beforeEach(async () => {
 });
 
 afterEach(() => {
+  // The selectors share a failed pick, so a later test would show its message.
+  const { result } = renderSelection();
+  act(() => result.current.dismissFailure());
   cleanup();
   vi.restoreAllMocks();
   // The clones share the app's texts, so a later test would find them loaded.
@@ -172,4 +175,30 @@ describe('useLanguageSelection', () => {
       expect(mobile.result.current.selectedLanguage).toBe(newer);
     },
   );
+
+  it('reports no failed pick when an older one fails after a newer pick', async () => {
+    const german = holdNextLoad();
+    const { result } = renderSelection();
+
+    act(() => result.current.onSelect('de'));
+    act(() => result.current.onSelect('cs'));
+    await waitFor(() => expect(result.current.selectedLanguage).toBe('cs'));
+    await german.fail();
+
+    expect(result.current.failedLanguage).toBeUndefined();
+  });
+
+  it('shows a failed pick in a selector mounted after the failure', async () => {
+    const german = holdNextLoad();
+    const { result, unmount } = renderSelection();
+    act(() => result.current.onSelect('de'));
+    unmount();
+    await german.fail();
+
+    render(<LanguageSelect />, { wrapper: Provider });
+
+    expect(screen.getByRole('alert').textContent).toContain(
+      "Deutsch couldn't be loaded.",
+    );
+  });
 });

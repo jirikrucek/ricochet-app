@@ -1,5 +1,24 @@
-import { expect, test, type Locator } from '../fixtures';
-import { DESKTOP, banner, openAt } from './shell';
+import { expect, test, type Locator, type Page } from '../fixtures';
+import { DESKTOP, PHONE, banner, boxOf, menu, openAt, openMenu } from './shell';
+
+// The bundler names a language's file after its file in src/locales/.
+const GERMAN_FILE = /\/assets\/de-[\w-]+\.js$/;
+const GERMAN_FILE_MISSING =
+  /Failed to load module script.*MIME type of "text\/html".*\/assets\/de-/;
+const CHUNK_LOAD_REPORT = /"failure":"chunk-load"/;
+
+// A deploy that changed the German texts replaced the file this page knows.
+// Vercel then answers with index.html, as vercel.json's rewrite tells it to.
+async function removeGermanFile(page: Page) {
+  await page.route(GERMAN_FILE, (route) =>
+    route.fulfill({ contentType: 'text/html', body: '<!doctype html>' }),
+  );
+}
+
+async function chooseLanguage(page: Page, trigger: Locator, name: string) {
+  await trigger.click();
+  await page.getByRole('option', { name }).click();
+}
 
 async function expectImageToHaveLoaded(image: Locator) {
   await expect(image).toBeVisible();
@@ -156,5 +175,134 @@ test.describe('Page language follows the UI language', () => {
 
     await expect(page.locator('#language-trigger')).toContainText('English');
     await expect(page.locator('html')).toHaveAttribute('lang', 'en');
+  });
+});
+
+test.describe("A language that can't load is explained", () => {
+  test.beforeEach(({ allowConsoleErrors, allowSentryReports }) => {
+    allowConsoleErrors(GERMAN_FILE_MISSING);
+    allowSentryReports(CHUNK_LOAD_REPORT);
+  });
+
+  test("Chosen language can't be loaded", async ({ page }) => {
+    await removeGermanFile(page);
+    await openAt(page, DESKTOP);
+    const trigger = banner(page).getByRole('combobox', { name: 'Language' });
+
+    await chooseLanguage(page, trigger, 'Deutsch');
+
+    const message = banner(page).getByRole('alert');
+    await expect(message).toContainText(
+      "Deutsch couldn't be loaded. Reload the page, then choose it again.",
+    );
+    const triggerBox = await boxOf(trigger);
+    const messageBox = await boxOf(message);
+    expect(messageBox.y).toBeGreaterThanOrEqual(
+      triggerBox.y + triggerBox.height,
+    );
+    expect(messageBox.x + messageBox.width).toBeLessThanOrEqual(DESKTOP.width);
+    await expect(trigger).toContainText('English');
+    await expect(
+      page.getByRole('heading', { name: 'Ricochet App' }),
+    ).toBeVisible();
+  });
+
+  test('Message follows the current UI language', async ({ page }) => {
+    await removeGermanFile(page);
+    await openAt(page, DESKTOP);
+    const trigger = page.locator('#language-trigger');
+    await chooseLanguage(page, trigger, 'Čeština');
+    await expect(trigger).toContainText('Čeština');
+
+    await chooseLanguage(page, trigger, 'Deutsch');
+
+    await expect(banner(page).getByRole('alert')).toContainText(
+      'Jazyk Deutsch se nepodařilo načíst. Obnovte stránku a vyberte ho znovu.',
+    );
+  });
+
+  test("Chosen language can't be loaded from the phone menu", async ({
+    page,
+  }) => {
+    await removeGermanFile(page);
+    await openAt(page, PHONE);
+    await openMenu(page);
+    const trigger = menu(page).getByRole('combobox', { name: 'Language' });
+
+    await chooseLanguage(page, trigger, 'Deutsch');
+
+    const message = menu(page).getByRole('alert');
+    await expect(message).toContainText("Deutsch couldn't be loaded.");
+    const triggerBox = await boxOf(trigger);
+    expect((await boxOf(message)).y).toBeGreaterThanOrEqual(
+      triggerBox.y + triggerBox.height,
+    );
+
+    // On a phone held sideways the menu scrolls to the message's buttons.
+    await page.setViewportSize({ width: 568, height: 320 });
+    const close = message.getByRole('button', { name: 'Close' });
+    await close.scrollIntoViewIfNeeded();
+    await expect(close).toBeInViewport({ ratio: 0.9 });
+  });
+
+  test('Reloading the page from the message', async ({ page }) => {
+    await removeGermanFile(page);
+    await openAt(page, DESKTOP);
+    const trigger = page.locator('#language-trigger');
+    await chooseLanguage(page, trigger, 'Deutsch');
+    const reload = banner(page).getByRole('button', { name: 'Reload page' });
+    await expect(reload).toBeVisible();
+
+    // The reloaded page knows the new file.
+    await page.unroute(GERMAN_FILE);
+    const loaded = page.waitForEvent('load');
+    await reload.click();
+    await loaded;
+    await chooseLanguage(page, trigger, 'Deutsch');
+
+    await expect(trigger).toContainText('Deutsch');
+    await expect(page.getByText('Sprache', { exact: true })).toBeVisible();
+  });
+});
+
+test.describe('The language message stays until the visitor acts', () => {
+  test.beforeEach(({ allowConsoleErrors, allowSentryReports }) => {
+    allowConsoleErrors(/net::ERR_INTERNET_DISCONNECTED.*\/assets\/de-/);
+    allowSentryReports(CHUNK_LOAD_REPORT);
+  });
+
+  async function failToLoadGerman(page: Page) {
+    await page.route(
+      GERMAN_FILE,
+      (route) => route.abort('internetdisconnected'),
+      { times: 1 },
+    );
+    await openAt(page, DESKTOP);
+    const trigger = page.locator('#language-trigger');
+    await chooseLanguage(page, trigger, 'Deutsch');
+    const message = banner(page).getByRole('alert');
+    await expect(message).toBeVisible();
+    return { trigger, message };
+  }
+
+  test('Choosing the language again after a dropped connection', async ({
+    page,
+  }) => {
+    const { trigger, message } = await failToLoadGerman(page);
+
+    await chooseLanguage(page, trigger, 'Deutsch');
+
+    await expect(page.getByText('Sprache', { exact: true })).toBeVisible();
+    await expect(message).toHaveCount(0);
+  });
+
+  test('Closing the message', async ({ page }) => {
+    const { trigger, message } = await failToLoadGerman(page);
+
+    await message.getByRole('button', { name: 'Close' }).click();
+
+    await expect(message).toHaveCount(0);
+    await expect(trigger).toContainText('English');
+    await expect(trigger).toBeFocused();
   });
 });
