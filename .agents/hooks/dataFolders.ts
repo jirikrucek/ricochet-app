@@ -1,8 +1,8 @@
 import path from 'node:path';
 
 import { supabaseArgs } from './hostedProject.ts';
+import { patchFiles } from './patchFiles.ts';
 import type { SimpleCommand } from './shellCommands.ts';
-import { patchFiles } from './testEdit.ts';
 
 // The data-folder check of the block-merge-and-discard hook
 // (docs/guides/hooks-guide.md#keep-to-the-supabase-data-folders-agents-may-use):
@@ -126,8 +126,8 @@ export function dataFolderAction(
  */
 export function patchDataFolderAction(patch: string, dir: string): string | undefined {
   for (const file of patchFiles(patch)) {
-    if (names(file.path, dir, PRODUCTION)) return inProduction(file.path);
-    if (names(file.path, dir, PREVIEW_BACKUPS)) return changesBackups(file.path);
+    if (names(file, dir, PRODUCTION)) return inProduction(file);
+    if (names(file, dir, PREVIEW_BACKUPS)) return changesBackups(file);
   }
   return undefined;
 }
