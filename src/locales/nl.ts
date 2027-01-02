@@ -91,6 +91,10 @@ const nl = {
     country: 'Land',
     results: {
       heading: 'Resultaten',
+      loading: 'Resultaten worden geladen',
+      error: {
+        message: 'De resultaten konden niet worden geladen.',
+      },
       empty: 'Nog geen resultaten',
       place: 'Plaats',
       player: 'Speler',

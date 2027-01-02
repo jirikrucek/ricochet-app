@@ -91,6 +91,10 @@ const hu = {
     country: 'Ország',
     results: {
       heading: 'Eredmények',
+      loading: 'Eredmények betöltése',
+      error: {
+        message: 'Nem sikerült betölteni az eredményeket.',
+      },
       empty: 'Még nincsenek eredmények',
       place: 'Hely',
       player: 'Játékos',

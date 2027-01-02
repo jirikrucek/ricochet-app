@@ -91,6 +91,10 @@ const en = {
     country: 'Country',
     results: {
       heading: 'Results',
+      loading: 'Loading results',
+      error: {
+        message: "The results couldn't be loaded.",
+      },
       empty: 'No results yet',
       place: 'Place',
       player: 'Player',

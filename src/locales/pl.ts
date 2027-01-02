@@ -91,6 +91,10 @@ const pl = {
     country: 'Kraj',
     results: {
       heading: 'Wyniki',
+      loading: 'Wczytywanie wyników',
+      error: {
+        message: 'Nie udało się wczytać wyników.',
+      },
       empty: 'Nie ma jeszcze wyników',
       place: 'Miejsce',
       player: 'Gracz',

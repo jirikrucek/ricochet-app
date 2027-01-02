@@ -17,11 +17,11 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 3. Keep the page when the results load or fail
 
-- [ ] 3.1 Write the failing E2E tests of "Tournament results load and fail on their own".
-- [ ] 3.2 Show the loading state, and the error with Retry, in place of the results.
-- [ ] 3.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 3.1 Write the failing E2E tests of "Tournament results load and fail on their own".
+- [x] 3.2 Show the loading state, and the error with Retry, in place of the results.
+- [x] 3.3 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 4. Final checks
 
-- [ ] 4.1 Look at the page in a browser at 320px and 1000px, in English and Hungarian.
-- [ ] 4.2 Run `openspec validate add-tournament-results --type change --strict` and `npm run spec:coverage`.
+- [x] 4.1 Look at the page in a browser at 320px and 1000px, in English and Hungarian.
+- [x] 4.2 Run `openspec validate add-tournament-results --type change --strict` and `npm run spec:coverage`.
