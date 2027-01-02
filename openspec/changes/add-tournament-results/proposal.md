@@ -31,6 +31,7 @@ None.
 - **Seed data**: made-up results for the two editions of "Amber Open". Every other **tournament** stays without results.
 - **Glossary**: the definition of **tournament detail page** gains the results.
 - **Dependencies**: none added.
+- **First-load size**: the budget for the JavaScript of the first page rises from 220,000 to 230,000 bytes ([design](design.md)).
 
 ## Out of Scope
 
@@ -39,7 +40,8 @@ None.
 3. A page of one **player** with their results, and links to it.
 4. A ranking across **tournaments**, and calculating **points** from a **place**.
 5. Adding or editing results in the app.
+6. Loading only the texts of the **visitor**'s language, which wins the bytes back: [issue #805](https://github.com/jirikrucek/ricochet-app/issues/805).
 
 ## Traceability
 
-[Issue #802](https://github.com/jirikrucek/ricochet-app/issues/802). In the planning session the owner chose the **nationality** column, one table without pages, the message for a **tournament** without results, and the error that leaves the rest of the page visible. The issue leaves two details open, decided here: a name reads first name first, and on a phone the **nationality** column's heading is read only by screen readers ([design](design.md)).
+[Issue #802](https://github.com/jirikrucek/ricochet-app/issues/802). In the planning session the owner chose the **nationality** column, one table without pages, the message for a **tournament** without results, and the error that leaves the rest of the page visible. The issue leaves two details open, decided here: a name reads first name first, and on a phone the **nationality** column's heading is read only by screen readers ([design](design.md)). During implementation the owner chose to raise the first-load budget.

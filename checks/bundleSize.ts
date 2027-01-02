@@ -9,7 +9,7 @@
  * Raise it, or lower it after a change that shrinks the total, only as the
  * Dependencies Standard says.
  */
-export const BUDGET_BYTES = 220_000;
+export const BUDGET_BYTES = 230_000;
 
 const STEP_BYTES = 10_000;
 

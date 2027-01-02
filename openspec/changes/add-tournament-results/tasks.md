@@ -25,3 +25,4 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 - [x] 4.1 Look at the page in a browser at 320px and 1000px, in English and Hungarian.
 - [x] 4.2 Run `openspec validate add-tournament-results --type change --strict` and `npm run spec:coverage`.
+- [x] 4.3 Raise `BUDGET_BYTES` in `checks/bundleSize.ts` to 230,000, and see `npm run bundle:check` pass on a fresh build.

@@ -67,6 +67,12 @@ At 320px the table is 288px wide. Four visible headings would leave about 60px f
 - Leaving the table to scroll sideways inside its container was rejected: the **points** would be cut off.
 - Putting the flag into the Player column was rejected: the issue asks for a column of its own.
 
+### The first-load budget rises to 230,000 bytes
+
+With this change the first page loads 220,298 bytes of JavaScript, 298 over the budget of 220,000. `main` already loads 219,962. Leaving out every new text would still be 4 bytes over, so nothing in this change can meet the old budget. The owner chose to raise it, and [issue #805](https://github.com/jirikrucek/ricochet-app/issues/805) wins the bytes back.
+
+- Loading only the **visitor**'s language first, before this change, was rejected by the owner: it changes how the app starts, and the results would wait for it.
+
 ### What is reused
 
 The error state is `ListLoadError`, the loading state `ListTableSkeleton`, and the flag `CountryFlag`, as on the **player overview**.
