@@ -2,8 +2,8 @@ E2E tests go to `tests/e2e/tournaments/`. Each is titled with its scenario, insi
 
 ## 1. Prefactor: share the surname function
 
-- [ ] 1.1 Move `formatSurname` and its unit test to `src/shared/domain/utils/`, and let it take any object with the three surname parts. No behavior changes: the existing tests pass with only their imports and mock data adapted.
-- [ ] 1.2 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 1.1 Move `formatSurname` and its unit test to `src/shared/domain/utils/`, and let it take any object with the three surname parts. No behavior changes: the existing tests pass with only their imports and mock data adapted.
+- [x] 1.2 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 2. See the results of a tournament
 
