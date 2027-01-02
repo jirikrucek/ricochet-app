@@ -7,7 +7,8 @@ import './styles/globals.css';
 
 initSentry(router);
 
-// Rendering earlier would show English to a visitor whose language is loading.
+// `useTranslation` waits for the visitor's language too, but any text shown
+// without that hook would be in English until the language has loaded.
 void i18nReady.then(() => {
   const container = document.getElementById('root');
 
