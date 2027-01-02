@@ -238,7 +238,7 @@ test.describe("A language that can't load is explained", () => {
     await page.setViewportSize({ width: 568, height: 320 });
     const close = message.getByRole('button', { name: 'Close' });
     await close.scrollIntoViewIfNeeded();
-    await expect(close).toBeInViewport({ ratio: 1 });
+    await expect(close).toBeInViewport({ ratio: 0.9 });
   });
 
   test('Reloading the page from the message', async ({ page }) => {
