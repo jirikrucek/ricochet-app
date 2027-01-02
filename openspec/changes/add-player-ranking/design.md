@@ -1,6 +1,6 @@
 ## Context
 
-The [proposal](proposal.md) adds **rank** and **points** to the **player overview**. The list comes from `players_sorted(ui_language)`, which returns every **player** with a unique `sort_position` by surname, and PostgREST filters, orders and pages its rows (ADR 0020). The **points** lie in `tournament_results`, one row per **player** and **tournament**. Every **visitor** can already read all three tables.
+The [proposal](proposal.md) adds **rank** and **points** to the **player overview**. The list comes from `players_sorted(ui_language)`, which returns every **player** with a unique `sort_position` by surname, and PostgREST filters, orders and pages its rows (ADR 0020). The **points** lie in `tournament_results`, one row per **player** and **tournament**. Nothing but its name says that a **tournament** is an edition of an earlier one. Every **visitor** can already read all three tables.
 
 ## Goals / Non-Goals
 
@@ -34,17 +34,29 @@ flowchart TD
         F["players_sorted(ui_language, ranking_date)"] --> P[(players)]
         F --> TR[(tournament_results)]
         F --> TO[(tournaments)]
+        TO -->|series_id| TS[(tournament_series)]
     end
 ```
 
 - The function ranks all **players** before PostgREST applies a **filter**, so a **filter** can't change a **rank**.
 - RLS still applies, because the function runs as its caller.
 
+### A table of tournament series
+
+`tournament_series` holds an id and a unique, nonblank name, and `tournaments.series_id` points to it and can't be null. The migration creates one series per distinct name of the stored **tournaments** and links them. The function groups by `series_id`.
+
+- Matching names by Levenshtein distance was rejected by the owner. "Czech Open" is 3 edits from "Dutch Open" but 5 from "Czech Open 2027", so no limit tells editions from other **tournaments**. A wrong match would silently change ranks.
+- Trigram similarity was rejected for the same reason: "Czech Open Junior" is closer to "Czech Open" than "Czech Ricochet Open" is.
+- A text column for the series was rejected: a typo in it would split a series as silently as one in the name.
+- A nullable column was rejected: a forgotten series would leave a **tournament** out of its group with no error.
+
+The table has RLS, no policy and no grant for `anon` and `authenticated`. The function needs only `tournaments.series_id`, which every **visitor** may read like the rest of the row, so no one has to read the table. A later page that shows series can open it.
+
 ### The ranking is calculated on each request, in `players_sorted`
 
 The function gains two output fields, `rank` and `points`:
 
-1. Take the **tournaments** that started before the ranking date and have at least one result, and number them per name from the latest.
+1. Take the **tournaments** that started before the ranking date and have at least one result, and number them per series from the latest. Two that start on the same day are ordered by id, so the result is always the same.
 2. Keep numbers 1 and 2 that started on or after the ranking date minus three years.
 3. Sum each **player**'s **points** in those **tournaments**.
 4. Rank the **players** that have such a result with `rank()`, which shares a number and skips the next ones. The others get a null `rank` and 0 `points`.
@@ -98,13 +110,14 @@ The cell shows an en dash hidden from assistive technology, and "No rank" as vis
 - [Each request ranks the whole list] → ADR 0020 accepts this cost for lists of this size. The number of results per **player** is small, and indexes on both keys exist.
 - [The day changes at midnight UTC, one or two hours after Central Europe] → A **tournament** counts from the day after it starts, usually before its results are loaded, so nobody notices.
 - [An open page keeps a ranking for up to 5 minutes] → The same cache time as every other list.
-- [A **tournament** renamed between years counts as two names] → The rule counts by name. Whoever loads the data keeps names the same.
+- [Whoever loads a **tournament** picks the wrong series] → The database refuses a missing or unknown one. A wrong one that exists can be corrected with one update, and the next request ranks by it.
+- [The script that loaded the **tournaments** fails when run again, because it names no series] → The Preview copy is updated before the merge, and a person copies it to Production. The release itself needs neither.
 
 ## Migration Plan
 
-1. One pull request carries the migration and the frontend. Preview gets the migration once the checks pass, and Production on merge, before the new frontend.
-2. No data to load: the owner confirmed the results are in Production.
-3. To roll back, revert the Vercel deployment. The earlier frontend works with the new function.
+1. One pull request carries both migrations and the frontend. Preview gets the migrations once the checks pass, and Production on merge, before the new frontend.
+2. No data to load: the owner confirmed the results are in Production, and the migration links the stored **tournaments** to their series.
+3. To roll back, revert the Vercel deployment. The earlier frontend works with the new function and ignores the series.
 
 ## Open Questions
 

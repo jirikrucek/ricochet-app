@@ -1,7 +1,7 @@
 ## ADDED Requirements
 
 ### Requirement: Points come from recent tournaments
-The system SHALL show as a **player**'s **points** the sum of the **points** of their **tournament results** in the **tournaments** that count. A **tournament** SHALL count when it started before today, started no more than three years ago, and is one of the two latest started **tournaments** of its name that have results. Which **tournaments** count SHALL be the same for every **player**.
+The system SHALL show as a **player**'s **points** the sum of the **points** of their **tournament results** in the **tournaments** that count. A **tournament** SHALL count when it started before today, started no more than three years ago, and is one of the two latest started **tournaments** of its **tournament series** that have results. Which **tournaments** count SHALL be the same for every **player**.
 
 #### Scenario: Points of several tournaments are added up
 - **GIVEN** a player gained 100 points in Amber Open 2025 and 80 points in Amber Open 2026
@@ -14,21 +14,27 @@ The system SHALL show as a **player**'s **points** the sum of the **points** of 
 - **WHEN** a visitor opens the player overview
 - **THEN** the player's points are 0
 
-#### Scenario: Only the two latest tournaments of a name count
-- **GIVEN** Willow Open took place in 2024, 2025 and 2026, all within the last three years
+#### Scenario: Only the two latest tournaments of a series count
+- **GIVEN** the series Willow Open took place in 2024, 2025 and 2026, all within the last three years
 - **AND** a player has results in all three and in no other tournament
 - **WHEN** a visitor opens the player overview
 - **THEN** the player's points are those of 2025 and 2026 added up
 
+#### Scenario: Differently named tournaments of one series count together
+- **GIVEN** the series Willow Open holds "Willow Open" of 2024 and 2025 and "Willow Ricochet Open" of 2026, all within the last three years
+- **AND** a player has a result only in "Willow Open" of 2024
+- **WHEN** a visitor opens the player overview
+- **THEN** the player's points are 0
+
 #### Scenario: Missing the latest tournament brings no older one back
-- **GIVEN** Willow Open took place in 2024, 2025 and 2026, all within the last three years
+- **GIVEN** the series Willow Open took place in 2024, 2025 and 2026, all within the last three years
 - **AND** a player has results only in those of 2024 and 2025
 - **WHEN** a visitor opens the player overview
 - **THEN** the player's points are those of 2025 only
 
 #### Scenario: Started tournament without results changes no points
-- **GIVEN** Willow Open of 2025 and of August 2026 have results
-- **AND** Willow Open of October 2026 has started but has no results yet
+- **GIVEN** the tournaments of the series Willow Open of 2025 and of August 2026 have results
+- **AND** the one of October 2026 has started but has no results yet
 - **WHEN** a visitor opens the player overview
 - **THEN** the points from 2025 and August 2026 still count
 

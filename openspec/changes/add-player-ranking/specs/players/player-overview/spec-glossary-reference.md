@@ -9,5 +9,6 @@
 | Filter | `glossary/business.md` | Narrows the list without changing ranks. |
 | Tournament | `glossary/business.md` | Counts toward the ranking when it is recent. |
 | Tournament result | `glossary/business.md` | Where the points come from. |
+| Tournament series | `glossary/business.md` | Groups the editions of which two count. |
 | Points | `glossary/business.md` | Summed per player. |
 | Rank | `glossary/business.md` | The new term, added by this change. |

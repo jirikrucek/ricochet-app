@@ -15,7 +15,7 @@ ADR review completed for this change. The [design](design.md) follows every in-f
 - ADR 0014 covers how a failed request is reported.
 - ADR 0015 and 0034 cover the UI components and design tokens.
 - ADR 0016, 0017 and 0024 cover the **module**, its layers and the mapping of rows.
-- ADR 0018 asks for ranking **points** in the backend, where the function calculates them.
+- ADR 0018 asks for integrity, which the series table's constraints keep, and for ranking **points** in the backend, where the function calculates them.
 - ADR 0019 covers the table, and ADR 0020 sorting and paging in the backend.
 - ADR 0021 and 0022 cover the **filters**, which keep their behavior.
 - ADR 0038 covers releasing without a feature toggle.
@@ -24,10 +24,13 @@ ADR review completed for this change. The [design](design.md) follows every in-f
 
 ## New Durable ADRs Created
 
-None. Two decisions were tested with `/write-adr`:
+None. Three decisions were tested with `/write-adr`:
 
 1. **The ranking is calculated on each request**: fails "hard to reverse", since a later migration can store it without changing the app.
-2. **The ranking date is a parameter**: fails "hard to reverse" too. The [design](design.md) holds its alternatives.
+2. **The ranking date is a parameter**: fails "hard to reverse" too.
+3. **A table of tournament series**: fails "hard to reverse" too, since one migration can drop the column and the table, and nothing in the app reads them.
+
+The [design](design.md) holds the alternatives of each.
 
 ## Standards and Guides Updated
 
