@@ -208,14 +208,19 @@ describe('fetchPlayersPage mapping and failures', () => {
   it('maps the rows to domain players', async () => {
     const { rows } = await fetchPlayersPage(view({ nationality: 'NL' }), 'en');
 
-    expect(rows).toContainEqual({
-      id: expect.any(Number),
-      firstName: 'Pieter',
-      surnamePrefix: 'de',
-      surname: 'Vries',
-      nationality: 'NL',
-      sex: 'male',
-    });
+    // The rank and the points depend on today, so playerRanking.integration.test.ts
+    // checks them.
+    expect(rows).toContainEqual(
+      expect.objectContaining({
+        id: expect.any(Number),
+        firstName: 'Pieter',
+        surnamePrefix: 'de',
+        surname: 'Vries',
+        nationality: 'NL',
+        sex: 'male',
+        points: expect.any(Number),
+      }),
+    );
     const anyWithoutPrefix = rows.find((p) => p.surnamePrefix === undefined);
     expect(anyWithoutPrefix).not.toHaveProperty('surnamePrefix');
     expect(anyWithoutPrefix).not.toHaveProperty('surnameSuffix');

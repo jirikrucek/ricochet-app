@@ -141,7 +141,7 @@ describe('PlayerOverview states', () => {
       fireEvent.click(within(alert).getByRole('button', { name: 'Retry' }));
     });
 
-    expect(await screen.findByRole('cell', { name: 'Nováková' })).toBeTruthy();
+    expect(await screen.findByRole('cell', { name: /^Nováková/ })).toBeTruthy();
     expect(fetchPlayersPage).toHaveBeenCalledTimes(2);
     expect(fetchPlayerNationalities).toHaveBeenCalledTimes(1);
     expect(screen.queryByRole('alert')).toBeNull();
@@ -162,7 +162,7 @@ describe('PlayerOverview states', () => {
       fireEvent.click(within(alert).getByRole('button', { name: 'Retry' }));
     });
 
-    expect(await screen.findByRole('cell', { name: 'Nováková' })).toBeTruthy();
+    expect(await screen.findByRole('cell', { name: /^Nováková/ })).toBeTruthy();
     expect(fetchPlayerNationalities).toHaveBeenCalledTimes(2);
     expect(fetchPlayersPage).toHaveBeenCalledTimes(1);
   });
@@ -310,8 +310,8 @@ describe('PlayerOverview with filters that match no players', () => {
       fireEvent.click(clear);
     });
 
-    expect(await screen.findByRole('cell', { name: 'Smith' })).toBeTruthy();
-    expect(screen.getByRole('cell', { name: 'Nováková' })).toBeTruthy();
+    expect(await screen.findByRole('cell', { name: /^Smith/ })).toBeTruthy();
+    expect(screen.getByRole('cell', { name: /^Nováková/ })).toBeTruthy();
     expect(router.state.location.search).toEqual({ sort: 'desc' });
     expect(
       screen.queryByText('No players match the selected filters'),

@@ -23,9 +23,9 @@ async function expectFirstSurname(
   page: import('@playwright/test').Page,
   surname: string,
 ) {
-  await expect(bodyRows(page).first().getByRole('cell').first()).toHaveText(
-    surname,
-  );
+  await expect(
+    bodyRows(page).first().getByRole('cell', { name: surname, exact: true }),
+  ).toBeVisible();
 }
 
 test.describe('Players are sorted by surname', () => {

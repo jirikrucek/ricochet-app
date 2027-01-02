@@ -53,10 +53,13 @@ const en = {
       message: 'No players match the selected filters',
     },
     columns: {
+      rank: 'Rank',
       surname: 'Surname',
       firstName: 'First name',
       nationality: 'Nationality',
+      points: 'Points',
     },
+    noRank: 'No rank',
   },
   tournaments: {
     heading: 'Tournaments',

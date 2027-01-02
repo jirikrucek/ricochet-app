@@ -1,5 +1,5 @@
 -- Seed data for local runs and CI (docs/standards/testing-standard.md): 100 fictional
--- players, then 30 fictional tournaments and the results of two of them.
+-- players, then 30 fictional tournaments and the results of some of them.
 -- Never put production data here. E2E expectations depend on these rows, and
 -- src/modules/players/data-access/api/seed.integration.test.ts checks the agreed facts:
 -- 100 players, 40 female, 24 CZ, 4 HU, no female GB, all seven nationalities,
@@ -146,15 +146,16 @@ with new_tournaments (name, host_country, start_date, end_date, venue_name, venu
     ('Poplar Open', 'NL', '2026-06-20', '2026-06-21', 'Poplar Sports Hall', 'https://maps.example.com/poplar-sports-hall'),
     ('Quartz Cup', 'HU', '2025-03-29', '2025-03-30', 'Quartz Sports Hall', 'https://maps.example.com/quartz-sports-hall'),
     ('Quartz Cup', 'HU', '2026-03-28', '2026-03-29', 'Quartz Sports Hall', 'https://maps.example.com/quartz-sports-hall'),
-    ('Rowan Open', 'DE', '2025-10-11', '2025-10-12', 'Rowan Sports Hall', 'https://maps.example.com/rowan-sports-hall'),
-    ('Rowan Open', 'DE', '2026-10-10', '2026-10-11', 'Rowan Sports Hall', 'https://maps.example.com/rowan-sports-hall'),
+    ('Willow Open', 'GB', '2024-08-31', '2024-09-01', 'Willow Sports Hall', 'https://maps.example.com/willow-sports-hall'),
     ('Willow Open', 'GB', '2025-08-30', '2025-08-31', 'Willow Sports Hall', 'https://maps.example.com/willow-sports-hall'),
-    ('Willow Open', 'GB', '2026-08-29', '2026-08-30', 'Willow Sports Hall', 'https://maps.example.com/willow-sports-hall')
+    ('Willow Ricochet Open', 'GB', '2026-08-29', '2026-08-30', 'Willow Sports Hall', 'https://maps.example.com/willow-sports-hall'),
+    ('Willow Open', 'GB', '2026-10-10', '2026-10-11', 'Willow Sports Hall', 'https://maps.example.com/willow-sports-hall')
 ),
--- Tournaments of the same name belong to one series.
+-- Tournaments of the same name belong to one series. Willow Ricochet Open belongs to the
+-- series of Willow Open.
 new_series as (
   insert into public.tournament_series (name)
-  select distinct name from new_tournaments
+  select distinct replace(name, 'Willow Ricochet Open', 'Willow Open') from new_tournaments
   returning id, name
 )
 insert into public.tournaments
@@ -168,10 +169,13 @@ select
   new_tournaments.venue_name,
   new_tournaments.venue_map_url
 from new_tournaments
-join new_series on new_series.name = new_tournaments.name;
+join new_series
+  on new_series.name = replace(new_tournaments.name, 'Willow Ricochet Open', 'Willow Open');
 
--- Made-up results of both editions of Amber Open, listed out of order, so no expected
--- order comes from the order they are inserted in. Every other tournament has none.
+-- Made-up results of both editions of Amber Open and of the Willow Open series, whose
+-- latest tournament has none. Listed out of order, so no expected order comes from the
+-- order they are inserted in. Every other tournament has none. The player ranking they
+-- give is in src/modules/players/data-access/api/playerRanking.integration.test.ts.
 -- src/modules/tournaments/data-access/api/seed.integration.test.ts checks them, which
 -- also catches a row dropped here because its tournament or player doesn't exist.
 insert into public.tournament_results (tournament_id, player_id, place, points)
@@ -183,7 +187,14 @@ from (values
   ('Amber Open', date '2026-09-12', 'Anna', 'Szabó', null, 4, 50),
   ('Amber Open', date '2026-09-12', 'Jana', 'Nováková', null, 2, 80),
   ('Amber Open', date '2025-09-13', 'Hugo', 'Moreau', null, 2, 80),
-  ('Amber Open', date '2025-09-13', 'Jana', 'Nováková', null, 1, 100)
+  ('Amber Open', date '2025-09-13', 'Jana', 'Nováková', null, 1, 100),
+  ('Willow Open', date '2024-08-31', 'Anna', 'Bakker', null, 2, 80),
+  ('Willow Open', date '2024-08-31', 'Petra', 'Szabó', null, 3, 65),
+  ('Willow Open', date '2024-08-31', 'Jan', 'Novák', null, 1, 100),
+  ('Willow Open', date '2025-08-30', 'Jan', 'Novák', null, 2, 25),
+  ('Willow Open', date '2025-08-30', 'Anna', 'Bakker', null, 1, 30),
+  ('Willow Ricochet Open', date '2026-08-29', 'Jan', 'Novák', null, 2, 20),
+  ('Willow Ricochet Open', date '2026-08-29', 'Arthur', 'Hughes', null, 1, 80)
 ) as results (tournament_name, start_date, first_name, surname, surname_suffix, place, points)
 join public.tournaments
   on tournaments.name = results.tournament_name

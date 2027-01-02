@@ -52,7 +52,7 @@ describe('players access with the publishable key', () => {
 
   it('reads the sorted players and the nationalities', async () => {
     const sorted = await supabase
-      .rpc('players_sorted', { ui_language: 'en' })
+      .rpc('players_sorted', { ui_language: 'en', ranking_date: '2027-01-02' })
       .select('id')
       .limit(1);
     const nationalities = await supabase

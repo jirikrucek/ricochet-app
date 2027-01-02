@@ -22,9 +22,11 @@ test.describe('Player overview lists every player in a table', () => {
 
     const table = playersTable(page);
     await expect(table.getByRole('columnheader')).toHaveText([
+      'Rank',
       'Surname',
       'First name',
       'Nationality',
+      'Points',
     ]);
     const row = rowFor(page, 'Nováková', 'Jana');
     await expect(row).toHaveCount(1);
@@ -45,9 +47,10 @@ test.describe('Player overview lists every player in a table', () => {
     await expectPlayersListed(page);
     await expect(playersTable(page)).toBeVisible();
     await expect(playersTable(page).getByRole('columnheader')).toHaveText([
+      'Rank',
       'Surname',
-      'First name',
       'Nationality',
+      'Points',
     ]);
     await expectNoHorizontalOverflow(page);
   });
@@ -65,6 +68,8 @@ test.describe('Player overview lists every player in a table', () => {
           surname_suffix: 'Jr.',
           nationality: 'CZ',
           sex: 'male',
+          rank: 1000,
+          points: 10000,
         },
       ]),
     );
@@ -73,5 +78,19 @@ test.describe('Player overview lists every player in a table', () => {
 
     await expectPlayersListed(page);
     await expectNoHorizontalOverflow(page);
+  });
+});
+
+test.describe('Names share one column on a narrow screen', () => {
+  test('First name shown below the surname', async ({ page }) => {
+    await openOverview(page, 'nationality=CZ', SMALL_PHONE);
+
+    await expect(
+      playersTable(page).getByRole('columnheader', { name: 'First name' }),
+    ).toHaveCount(0);
+    const cell = page.getByRole('cell', { name: 'Nováková Jana', exact: true });
+    // innerText breaks the line where the page does.
+    await expect(cell).toBeVisible();
+    expect(await cell.innerText()).toBe('Nováková\nJana');
   });
 });

@@ -191,7 +191,7 @@ export type Database = {
     };
     Functions: {
       players_sorted: {
-        Args: { ui_language: string };
+        Args: { ranking_date?: string; ui_language: string };
         Returns: Database['public']['CompositeTypes']['player_sorted'][];
         SetofOptions: {
           from: '*';
@@ -225,6 +225,8 @@ export type Database = {
         nationality: Database['public']['Enums']['country_code'] | null;
         sex: Database['public']['Enums']['player_sex'] | null;
         sort_position: number | null;
+        rank: number | null;
+        points: number | null;
       };
       tournament_sorted: {
         id: number | null;

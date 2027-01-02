@@ -14,14 +14,14 @@ No page shows a series, so this slice is verified by the database tests and by t
 
 ## 2. See rank and points of every player
 
-- [ ] 2.1 Extend `supabase/seed.sql`: turn the two "Rowan Open" rows into "Willow Open" of 2024-08-31 (GB, with results) and of 2026-10-10 (GB, without results), rename "Willow Open" of August 2026 to "Willow Ricochet Open", keep all four in the series Willow Open, and add made-up results for those of 2024, 2025 and August 2026, so that the third and fourth best **players** have equal **points**. Keep 30 **tournaments**. Check the facts the scenarios rely on in the seed integration tests.
-- [ ] 2.2 Write the failing integration tests in `playerRanking.integration.test.ts`, each with its own ranking date: the sum, the limits of today and three years, the two latest of a series, differently named **tournaments** of one series, a missed edition, a started edition without results, shared and skipped ranks, a **player** without a **rank**, and the request of the live frontend. Extend `access.integration.test.ts` for the new signature.
-- [ ] 2.3 Write the failing unit tests: `toPlayer` with a **rank**, without one, with a **rank** of 0 and with negative **points**, and `PlayerTable` with the column order and "No rank".
-- [ ] 2.4 Let the player E2E helpers add a fixed `ranking_date` to the app's request, and write the failing E2E tests of "Points come from recent tournaments", "Players are ranked by points", "Names share one column on a narrow screen" and "Player overview lists every player in a table". Add the new headers to the translation test.
-- [ ] 2.5 Write the migration that extends `player_sorted` and replaces `players_sorted`, with its grants. Regenerate the database types.
-- [ ] 2.6 Add **rank** and **points** to the **domain type**, the selected columns, the mapper and the table, with the joined name on a phone. Translate the new text into the six languages.
-- [ ] 2.7 Add **rank** to `glossary/business.md`, and update **player overview** and **points** there.
-- [ ] 2.8 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 2.1 Extend `supabase/seed.sql`: turn the two "Rowan Open" rows into "Willow Open" of 2024-08-31 (GB, with results) and of 2026-10-10 (GB, without results), rename "Willow Open" of August 2026 to "Willow Ricochet Open", keep all four in the series Willow Open, and add made-up results for those of 2024, 2025 and August 2026, so that the third and fourth best **players** have equal **points**. Keep 30 **tournaments**. Check the facts the scenarios rely on in the seed integration tests.
+- [x] 2.2 Write the failing integration tests in `playerRanking.integration.test.ts`, each with its own ranking date: the sum, the limits of today and three years, the two latest of a series, differently named **tournaments** of one series, a missed edition, a started edition without results, shared and skipped ranks, a **player** without a **rank**, and the request of the live frontend. Extend `access.integration.test.ts` for the new signature.
+- [x] 2.3 Write the failing unit tests: `toPlayer` with a **rank**, without one, with a **rank** of 0 and with negative **points**, and `PlayerTable` with the column order and "No rank".
+- [x] 2.4 Let the player E2E helpers add a fixed `ranking_date` to the app's request, and write the failing E2E tests of "Points come from recent tournaments", "Players are ranked by points", "Names share one column on a narrow screen" and "Player overview lists every player in a table". Add the new headers to the translation test.
+- [x] 2.5 Write the migration that extends `player_sorted` and replaces `players_sorted`, with its grants. Regenerate the database types.
+- [x] 2.6 Add **rank** and **points** to the **domain type**, the selected columns, the mapper and the table, with the joined name on a phone. Translate the new text into the six languages.
+- [x] 2.7 Add **rank** to `glossary/business.md`, and update **player overview** and **points** there.
+- [x] 2.8 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 3. Sort by rank, points or surname, by rank by default
 

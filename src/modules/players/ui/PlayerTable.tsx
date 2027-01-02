@@ -16,8 +16,10 @@ import {
   TableRow,
 } from '@/ui/table';
 
-// Cells wrap instead of scrolling, so the table fits a 320px viewport.
-const cellClassName = 'whitespace-normal wrap-break-word';
+// Cells wrap instead of scrolling, so the table fits a 320px viewport, and a phone
+// narrows their side padding to leave the names more room.
+const cellClassName = 'px-xs whitespace-normal wrap-break-word tablet:px-sm';
+const numberColumnClassName = `w-(--spacing-section) tablet:w-24 ${cellClassName}`;
 
 export function PlayerTable({
   tableRef,
@@ -42,6 +44,9 @@ export function PlayerTable({
       </TableCaption>
       <TableHeader>
         <TableRow>
+          <TableHead className={numberColumnClassName}>
+            {t('players.columns.rank')}
+          </TableHead>
           <SortableColumnHeader
             direction={sort}
             onSort={onToggleSort}
@@ -49,11 +54,20 @@ export function PlayerTable({
           >
             {t('players.columns.surname')}
           </SortableColumnHeader>
-          <TableHead className={cellClassName}>
+          <TableHead className={`hidden tablet:table-cell ${cellClassName}`}>
             {t('players.columns.firstName')}
           </TableHead>
-          <TableHead className={`w-24 ${cellClassName}`}>
-            {t('players.columns.nationality')}
+          {/* On a phone the column is only as wide as the flag needs, so its heading is
+              for screen readers alone. */}
+          <TableHead
+            className={`w-(--spacing-xxl) tablet:w-24 ${cellClassName}`}
+          >
+            <span className="sr-only tablet:not-sr-only">
+              {t('players.columns.nationality')}
+            </span>
+          </TableHead>
+          <TableHead className={`text-right ${numberColumnClassName}`}>
+            {t('players.columns.points')}
           </TableHead>
         </TableRow>
       </TableHeader>
@@ -61,11 +75,26 @@ export function PlayerTable({
         {rows.map((player) => (
           <TableRow key={player.id}>
             <TableCell className={cellClassName}>
-              {formatSurname(player)}
+              {player.rank ?? (
+                <>
+                  <span aria-hidden="true">–</span>
+                  <span className="sr-only">{t('players.noRank')}</span>
+                </>
+              )}
             </TableCell>
-            <TableCell className={cellClassName}>{player.firstName}</TableCell>
-            <TableCell>
+            <TableCell className={cellClassName}>
+              {formatSurname(player)}
+              {/* A phone has no First name column. */}
+              <div className="tablet:hidden">{player.firstName}</div>
+            </TableCell>
+            <TableCell className={`hidden tablet:table-cell ${cellClassName}`}>
+              {player.firstName}
+            </TableCell>
+            <TableCell className={cellClassName}>
               <CountryFlag countryCode={player.nationality} />
+            </TableCell>
+            <TableCell className={`text-right ${cellClassName}`}>
+              {player.points}
             </TableCell>
           </TableRow>
         ))}

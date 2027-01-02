@@ -53,10 +53,13 @@ const pl = {
       message: 'Żaden gracz nie pasuje do wybranych filtrów',
     },
     columns: {
+      rank: 'Ranking',
       surname: 'Nazwisko',
       firstName: 'Imię',
       nationality: 'Narodowość',
+      points: 'Punkty',
     },
+    noRank: 'Brak rankingu',
   },
   tournaments: {
     heading: 'Turnieje',
