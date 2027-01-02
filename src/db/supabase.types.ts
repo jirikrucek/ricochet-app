@@ -68,6 +68,46 @@ export type Database = {
         };
         Relationships: [];
       };
+      tournament_results: {
+        Row: {
+          created_at: string;
+          place: number;
+          player_id: number;
+          points: number;
+          tournament_id: number;
+        };
+        ComputedFields: never;
+        Insert: {
+          created_at?: string;
+          place: number;
+          player_id: number;
+          points: number;
+          tournament_id: number;
+        };
+        Update: {
+          created_at?: string;
+          place?: number;
+          player_id?: number;
+          points?: number;
+          tournament_id?: number;
+        };
+        Relationships: [
+          {
+            foreignKeyName: 'tournament_results_player_id_fkey';
+            columns: ['player_id'];
+            isOneToOne: false;
+            referencedRelation: 'players';
+            referencedColumns: ['id'];
+          },
+          {
+            foreignKeyName: 'tournament_results_tournament_id_fkey';
+            columns: ['tournament_id'];
+            isOneToOne: false;
+            referencedRelation: 'tournaments';
+            referencedColumns: ['id'];
+          },
+        ];
+      };
       tournaments: {
         Row: {
           created_at: string;

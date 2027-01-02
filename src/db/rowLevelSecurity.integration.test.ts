@@ -111,6 +111,11 @@ const readableColumnAllowlist: readonly string[] = [
   'anon SELECT on players.surname_prefix',
   'anon SELECT on players.surname_suffix',
   'anon SELECT on tournament_host_countries.host_country',
+  'anon SELECT on tournament_results.created_at',
+  'anon SELECT on tournament_results.place',
+  'anon SELECT on tournament_results.player_id',
+  'anon SELECT on tournament_results.points',
+  'anon SELECT on tournament_results.tournament_id',
   'anon SELECT on tournaments.created_at',
   'anon SELECT on tournaments.end_date',
   'anon SELECT on tournaments.host_country',
@@ -129,6 +134,11 @@ const readableColumnAllowlist: readonly string[] = [
   'authenticated SELECT on players.surname_prefix',
   'authenticated SELECT on players.surname_suffix',
   'authenticated SELECT on tournament_host_countries.host_country',
+  'authenticated SELECT on tournament_results.created_at',
+  'authenticated SELECT on tournament_results.place',
+  'authenticated SELECT on tournament_results.player_id',
+  'authenticated SELECT on tournament_results.points',
+  'authenticated SELECT on tournament_results.tournament_id',
   'authenticated SELECT on tournaments.created_at',
   'authenticated SELECT on tournaments.end_date',
   'authenticated SELECT on tournaments.host_country',
@@ -143,6 +153,7 @@ const readableColumnAllowlist: readonly string[] = [
 // Security Standard.
 const readEveryRowPolicyAllowlist: readonly string[] = [
   '"Players are readable by every visitor" on players',
+  '"Tournament results are readable by every visitor" on tournament_results',
   '"Tournaments are readable by every visitor" on tournaments',
 ];
 
