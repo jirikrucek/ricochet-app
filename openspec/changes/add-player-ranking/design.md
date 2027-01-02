@@ -92,7 +92,7 @@ More **points** always mean a better **rank**, so both columns use one order cla
 
 ### No table library
 
-The three sortable columns follow [ADR 0041](../../../docs/adr/ADR0041-render-sortable-tables-without-a-table-library.md).
+The three sortable columns follow [ADR 0019](../../../docs/adr/ADR0019-render-tables-without-a-table-library.md).
 
 ### Search params
 

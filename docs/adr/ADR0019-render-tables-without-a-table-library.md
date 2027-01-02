@@ -1,6 +1,6 @@
 # ADR 0019: Render Tables Without a Table Library
 
-- Status: Superseded by ADR 0041
+- Status: Accepted
 - Created: 2026-11-03
 - Updated: 2027-01-02
 - Supersedes: ADR 0010
@@ -31,4 +31,5 @@ Revisit this decision when any of these appears:
 
 - Positive: no extra dependency, and no second state model to sync with the URL.
 - Negative: capabilities such as column visibility, row selection, or multi-sort would have to be built by hand. Any of them is a trigger to revisit this ADR rather than to extend the hand-written code.
-- Follow-up: when a revisit trigger appears, record the outcome in a new ADR that supersedes this one.
+- Follow-up: when a revisit trigger appears, check whether this decision still holds. When it changes, write a new ADR that supersedes this one; otherwise note the outcome here.
+- Revisited on 2027-01-02, when the **player overview** got three sortable columns ([issue #810](https://github.com/jirikrucek/ricochet-app/issues/810)): the decision stays. A list is sorted by one column at a time, so a library would still have almost nothing to do.
