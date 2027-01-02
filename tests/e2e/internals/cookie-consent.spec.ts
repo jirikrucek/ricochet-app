@@ -121,3 +121,27 @@ test('A route that fails to load leaves only the reload marker', async ({
     expect.stringMatching(/^tanstack_router_reload:/),
   ]);
 });
+
+test('A language that fails to load causes no reload and leaves no reload marker', async ({
+  page,
+  allowConsoleErrors,
+  allowSentryReports,
+}) => {
+  allowConsoleErrors(/net::ERR_FAILED.*\/assets\/de-[\w-]+\.js/);
+  allowSentryReports(/"failure":"chunk-load"/);
+  await page.route(/\/assets\/de-[\w-]+\.js$/, (route) => route.abort());
+  await page.goto('/');
+  let loads = 0;
+  page.on('load', () => loads++);
+
+  await page.locator('#language-trigger').click();
+  await page.getByRole('option', { name: 'Deutsch' }).click();
+
+  await expect(page.getByRole('alert')).toBeVisible();
+  expect(loads).toBe(0);
+  expect(await browserState(page)).toEqual({
+    cookies: '',
+    local: {},
+    session: {},
+  });
+});

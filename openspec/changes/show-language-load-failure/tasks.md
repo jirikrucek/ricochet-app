@@ -11,7 +11,7 @@
 
 ## 2. Make the cookie policy match
 
-- [ ] 2.1 Write the internals test that a language that fails to load causes no reload and leaves no reload marker, in `tests/e2e/internals/cookie-consent.spec.ts`
-- [ ] 2.2 Say in the cookie policy, in all six languages, that a page that fails to load is reloaded once
-- [ ] 2.3 Run `openspec validate show-language-load-failure --type change --strict` and `npm run spec:coverage`
-- [ ] 2.4 Run /assess-code-health on this slice alone, with `HEAD` as the fixed point before committing it, and fix its critical findings
+- [x] 2.1 Write the internals test that a language that fails to load causes no reload and leaves no reload marker, in `tests/e2e/internals/cookie-consent.spec.ts`
+- [x] 2.2 Say in the cookie policy, in all six languages, that a page that fails to load is reloaded once
+- [x] 2.3 Run `openspec validate show-language-load-failure --type change --strict` and `npm run spec:coverage`
+- [x] 2.4 Run /assess-code-health on this slice alone, with `HEAD` as the fixed point before committing it, and fix its critical findings
