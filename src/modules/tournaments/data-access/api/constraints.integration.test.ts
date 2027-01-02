@@ -16,15 +16,15 @@ begin
 
   -- The same name on another date, and a tournament of one day, are both fine.
   insert into pg_temp.tournaments_constraint_probe
-    (name, host_country, start_date, end_date, venue_name, venue_map_url)
+    (name, series_id, host_country, start_date, end_date, venue_name, venue_map_url)
     values
-      ('Test Open', 'CZ', '2026-01-10', '2026-01-11', 'Hall', 'https://maps.example.com/hall'),
-      ('Test Open', 'CZ', '2027-01-09', '2027-01-09', 'Hall', 'https://maps.example.com/hall');
+      ('Test Open', 1, 'CZ', '2026-01-10', '2026-01-11', 'Hall', 'https://maps.example.com/hall'),
+      ('Test Open', 1, 'CZ', '2027-01-09', '2027-01-09', 'Hall', 'https://maps.example.com/hall');
 
   begin
     insert into pg_temp.tournaments_constraint_probe
-      (name, host_country, start_date, end_date, venue_name, venue_map_url)
-      values ('Other', 'ZZ', '2026-02-01', '2026-02-02', 'Hall', 'https://maps.example.com');
+      (name, series_id, host_country, start_date, end_date, venue_name, venue_map_url)
+      values ('Other', 1, 'ZZ', '2026-02-01', '2026-02-02', 'Hall', 'https://maps.example.com');
     raise exception 'Expected the country_code enum to reject an unknown host country';
   exception when invalid_text_representation then
     null;
@@ -41,8 +41,8 @@ begin
   loop
     begin
       insert into pg_temp.tournaments_constraint_probe
-        (name, host_country, start_date, end_date, venue_name, venue_map_url)
-      values (invalid.name, 'CZ', invalid.start_date, '2026-02-02',
+        (name, series_id, host_country, start_date, end_date, venue_name, venue_map_url)
+      values (invalid.name, 1, 'CZ', invalid.start_date, '2026-02-02',
         invalid.venue_name, invalid.venue_map_url);
       raise exception 'Expected % to reject the insert', invalid.constraint_name;
     exception when check_violation then
@@ -53,8 +53,8 @@ begin
 
   begin
     insert into pg_temp.tournaments_constraint_probe
-      (name, host_country, start_date, end_date, venue_name, venue_map_url)
-      values ('Test Open', 'PL', '2026-01-10', '2026-01-12', 'Other', 'https://maps.example.com');
+      (name, series_id, host_country, start_date, end_date, venue_name, venue_map_url)
+      values ('Test Open', 1, 'PL', '2026-01-10', '2026-01-12', 'Other', 'https://maps.example.com');
     raise exception 'Expected the natural key to reject the same name and start date';
   exception when unique_violation then
     null;

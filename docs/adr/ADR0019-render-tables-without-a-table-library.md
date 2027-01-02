@@ -1,8 +1,8 @@
 # ADR 0019: Render Tables Without a Table Library
 
-- Status: Accepted
+- Status: Superseded by ADR 0041
 - Created: 2026-11-03
-- Updated: 2026-12-06
+- Updated: 2027-01-02
 - Supersedes: ADR 0010
 
 ## Context

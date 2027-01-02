@@ -52,6 +52,7 @@ describe('tournaments access with the publishable key', () => {
       () =>
         supabase.from('tournaments').insert({
           name: 'Intruder Open',
+          series_id: 1,
           host_country: 'CZ',
           start_date: '2026-01-01',
           end_date: '2026-01-02',

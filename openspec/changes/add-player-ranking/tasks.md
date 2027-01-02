@@ -4,13 +4,13 @@ E2E tests go to `tests/e2e/players/`. Each is titled with its scenario, inside a
 
 No page shows a series, so this slice is verified by the database tests and by the **tournament** pages working as before.
 
-- [ ] 1.1 Write the failing integration tests in `tournamentSeries.integration.test.ts`: a missing series, an unknown one, a blank and a repeated series name are refused, and `anon` can't read or write the table. Extend the allowlists in `src/db/rowLevelSecurity.integration.test.ts` by `tournaments.series_id`.
-- [ ] 1.2 Write the migration that adds `tournament_series`, links the stored **tournaments** by name, and makes `series_id` required. Regenerate the database types.
-- [ ] 1.3 Give every **tournament** in `supabase/seed.sql` its series, and adapt the existing tests that insert a **tournament**.
-- [ ] 1.4 Run the migration's linking statements on made-up **tournaments** in a local transaction that is rolled back: two of one name share a series, and each other name has its own.
-- [ ] 1.5 Add **tournament series** to `glossary/business.md`.
-- [ ] 1.6 Update `20270101_tournaments.sql` in `supabase/data/preview/scripts/` of the main checkout to set the series. Check its statements with made-up rows in a local transaction that is rolled back, run twice. Never load it into a local database.
-- [ ] 1.7 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
+- [x] 1.1 Write the failing integration tests in `tournamentSeries.integration.test.ts`: a missing series, an unknown one, a blank and a repeated series name are refused, and `anon` can't read or write the table. Extend the allowlists in `src/db/rowLevelSecurity.integration.test.ts` by `tournaments.series_id`.
+- [x] 1.2 Write the migration that adds `tournament_series`, links the stored **tournaments** by name, and makes `series_id` required. Regenerate the database types.
+- [x] 1.3 Give every **tournament** in `supabase/seed.sql` its series, and adapt the existing tests that insert a **tournament**.
+- [x] 1.4 Run the migration's linking statements on made-up **tournaments** in a local transaction that is rolled back: two of one name share a series, and each other name has its own.
+- [x] 1.5 Add **tournament series** to `glossary/business.md`.
+- [x] 1.6 Update `20270101_tournaments.sql` in `supabase/data/preview/scripts/` of the main checkout to set the series. Check its statements with made-up rows in a local transaction that is rolled back, run twice. Never load it into a local database.
+- [x] 1.7 Run /assess-code-health on this slice alone with `HEAD` as the fixed point, before committing it, and fix its critical findings.
 
 ## 2. See rank and points of every player
 

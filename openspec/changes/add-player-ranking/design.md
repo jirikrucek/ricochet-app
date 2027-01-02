@@ -90,6 +90,10 @@ More **points** always mean a better **rank**, so both columns use one order cla
 
 - A position per order, as `tournaments_sorted` has, was rejected: PostgREST can express this order, including nulls last, so ADR 0020 asks for no position. Reversing one position would also put **players** without a **rank** first.
 
+### No table library
+
+The three sortable columns follow [ADR 0041](../../../docs/adr/ADR0041-render-sortable-tables-without-a-table-library.md).
+
 ### Search params
 
 `sort` is `rank`, `surname` or `points`, and `direction` is `asc` or `desc`, as on the **tournament overview**. The defaults are `rank` and `asc`, and the route strips them. An older `sort=desc` is an unknown column and falls back to the default.

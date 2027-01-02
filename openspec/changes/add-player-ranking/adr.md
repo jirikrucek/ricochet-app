@@ -16,7 +16,7 @@ ADR review completed for this change. The [design](design.md) follows every in-f
 - ADR 0015 and 0034 cover the UI components and design tokens.
 - ADR 0016, 0017 and 0024 cover the **module**, its layers and the mapping of rows.
 - ADR 0018 asks for integrity, which the series table's constraints keep, and for ranking **points** in the backend, where the function calculates them.
-- ADR 0019 covers the table, and ADR 0020 sorting and paging in the backend.
+- ADR 0041, which supersedes ADR 0019, covers the table, and ADR 0020 sorting and paging in the backend.
 - ADR 0021 and 0022 cover the **filters**, which keep their behavior.
 - ADR 0038 covers releasing without a feature toggle.
 - ADR 0040 covers how the migration reaches Preview and Production.
@@ -24,7 +24,9 @@ ADR review completed for this change. The [design](design.md) follows every in-f
 
 ## New Durable ADRs Created
 
-None. Three decisions were tested with `/write-adr`:
+- [ADR 0041](../../../docs/adr/ADR0041-render-sortable-tables-without-a-table-library.md): tables with several sortable columns still use no table library.
+
+Three other decisions were tested with `/write-adr` and need none:
 
 1. **The ranking is calculated on each request**: fails "hard to reverse", since a later migration can store it without changing the app.
 2. **The ranking date is a parameter**: fails "hard to reverse" too.
